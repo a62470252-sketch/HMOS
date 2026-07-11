@@ -81,6 +81,71 @@ Status: Active
 - Version Introduced: 1.2
 - Approved date: 2026-07-10
 
+### PR-00-003
+
+- ID: PR-00-003
+- Status: Testing
+- Section / Layout: Knowledge Management
+- Rule:
+
+  Для генерации Hero действуют следующие границы ответственности:
+
+  1. **Layout Library** является авторитетным источником назначения Layout, Composition, Visual Hierarchy, Required/Optional/Forbidden Objects и ссылок на совместимые модули.
+
+     Layout Library не содержит формулировки prompt и не дублирует параметры Prompt Components.
+
+  2. **Prompt Component** является утверждённой повторно используемой единицей prompt с явно установленной ответственностью.
+
+     Prompt Component выражает только инструкцию, необходимую для этой ответственности, и не:
+
+     - определяет Composition;
+     - выбирает Layout;
+     - является полным Hero Prompt;
+     - становится каноническим источником реализуемого им правила.
+
+  3. **Hero Prompt** является полной спецификацией prompt, используемой для генерации Hero.
+
+     Hero Prompt использует:
+
+     - утверждённое определение Hero Layout;
+     - применимые утверждённые Prompt Components;
+     - необходимые данные продукта и Artwork;
+     - применимые Production Rules.
+
+     Hero Prompt объединяет эти входы для генерации, но не переопределяет ответственности Layout, Prompt Components или Production Rules.
+
+  4. **Prompt Library** управляет объектами prompt посредством их идентификации, классификации, назначения владельца, версионирования, статуса, хранения, повторного использования, тестирования и контроля жизненного цикла.
+
+     Prompt Library не определяет Composition и не заменяет ответственность, установленную для Prompt Component или Hero Prompt.
+
+  5. Каждый Hero Prompt и Prompt Component, управляемый как объект prompt, должен иметь владельца, версию, статус, входные данные, ожидаемый результат и ограничения применения, зафиксированные в соответствии с требованиями Prompt Library.
+
+- Forbidden:
+
+  - Дублировать Composition в Prompt Components.
+  - Рассматривать Hero Prompt как канонический источник повторно используемых определений Layout, Prompt Components или Production Rules.
+  - Рассматривать управление со стороны Prompt Library как создание Composition или параметров модулей.
+  - Использовать неутверждённый Prompt Component как утверждённую зависимость.
+  - Назначать одну производственную ответственность более чем одному из четырёх объектов.
+
+- Reason:
+
+  Устранить подтверждённый Documentation Gap в границах ответственности между Layout Library, Prompt Library, Prompt Components и Hero Prompt и предотвратить дублирование производственных обязанностей между ними.
+
+- Knowledge: Required
+- Owner: HOLSTORY Project
+- Applies To:
+
+  - Project
+  - Layout Library
+  - Prompt Library
+  - Prompt Components
+  - Hero Prompt
+  - Knowledge Pack
+
+- Version Introduced: Not introduced — Draft
+- Approved date: Not applicable — Draft
+
 ## 10. Product
 
 ### PR-10-001
@@ -255,6 +320,18 @@ Status: Active
 - Approved date: 2026-07-10
 
 ## Changelog
+
+### Testing
+
+2026-07-11
+
+- статус PR-00-003 изменён с Draft на Testing.
+
+### Draft
+
+2026-07-11
+
+- записано правило PR-00-003 со статусом Draft.
 
 ### Version 1.2
 
