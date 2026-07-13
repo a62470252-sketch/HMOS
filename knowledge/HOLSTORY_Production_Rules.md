@@ -1,6 +1,6 @@
 ﻿# HOLSTORY Production Rules
 
-Version: 1.2
+Version: 1.3
 
 Status: Active
 
@@ -170,6 +170,62 @@ Status: Active
 - Version Introduced: 1.1
 - Approved date: 2026-07-10
 
+### PR-10-002
+
+- ID: PR-10-002
+- Status: Approved
+- Section / Layout: Product / SKU Variant Code
+- Rule:
+
+  1. Every HOLSTORY SKU must have one internal Variant Code in the format:
+
+     ```text
+     VAR-NNNN
+     ```
+
+     where `NNNN` is a zero-padded four-digit sequence.
+
+  2. The sequence is allocated within one Product, beginning with `VAR-0001`.
+
+  3. The controlled uniqueness key is:
+
+     ```text
+     Product ID + Variant Code
+     ```
+
+  4. Variant Code is non-semantic. Size, Color, Package Contents, Execution and other variant-forming characteristics are stored only in their existing SKU fields and are not encoded in Variant Code.
+
+  5. Variant Code is assigned only through an authorized SKU creation event after checking all existing Variant Codes for the Product.
+
+  6. After assignment, Variant Code does not change and is not reused within the Product.
+
+  7. Variant Code does not replace SKU ID and does not serve as an external marketplace identifier.
+
+- Forbidden:
+
+  - Use a Size ID, Color ID or other reference identifier as Variant Code.
+  - Encode Size, Color, Package Contents, Execution or marketplace data in Variant Code.
+  - Assign the same Variant Code to more than one SKU within one Product.
+  - Change or reuse an assigned Variant Code within the Product.
+  - Treat Variant Code as SKU ID, Wildberries vendor code, barcode or external SKU.
+  - Assign a Variant Code without an authorized SKU creation event.
+
+- Reason:
+
+  Provide a stable internal modification code for the mandatory `Код варианта` field while keeping corporate SKU identity and variant-forming characteristics separate and preserving Product-level uniqueness and traceability.
+
+- Knowledge: Required
+- Owner: HOLSTORY Project
+- Applies To:
+
+  - Product
+  - SKU
+  - Product Master Registry
+  - SKU creation process
+
+- Version Introduced: 1.3
+- Approved date: 2026-07-13
+
 ## 20. Layout
 
 ### PR-20-001
@@ -323,15 +379,30 @@ Status: Active
 
 ### Testing
 
+2026-07-13
+
+- статус PR-10-002 изменён с Draft на Testing.
+
 2026-07-11
 
 - статус PR-00-003 изменён с Draft на Testing.
 
 ### Draft
 
+2026-07-13
+
+- записано правило PR-10-002 со статусом Draft.
+
 2026-07-11
 
 - записано правило PR-00-003 со статусом Draft.
+
+### Version 1.3
+
+2026-07-13
+
+- PR-10-002 переведено из Testing в Approved после завершённого Retest с результатом PASS;
+- содержание Rule и Forbidden не изменялось.
 
 ### Version 1.2
 
