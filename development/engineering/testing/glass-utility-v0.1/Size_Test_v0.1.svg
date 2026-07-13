@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Glass Utility v0.1 deterministic Size test</title>
+  <desc id="desc">A Size-only technical layout for 35 by 44 centimetres. No artwork is present.</desc>
+  <defs>
+    <radialGradient id="tone-a" cx="0" cy="0" r="1" gradientTransform="translate(160 180) rotate(40) scale(520 420)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.70"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tone-b" cx="0" cy="0" r="1" gradientTransform="translate(760 1010) rotate(-135) scale(470 390)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DDE3DA" stop-opacity="0.22"/><stop offset="1" stop-color="#DDE3DA" stop-opacity="0"/></radialGradient>
+    <filter id="glass-shadow" x="-20%" y="-20%" width="140%" height="160%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1F2428" flood-opacity="0.08"/></filter>
+    <marker id="arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#667A68"/></marker>
+    <marker id="arrow-end" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#667A68"/></marker>
+  </defs>
+  <rect width="900" height="1200" fill="#F4F2EE"/>
+  <rect width="900" height="1200" fill="url(#tone-a)"/>
+  <rect width="900" height="1200" fill="url(#tone-b)"/>
+  <line x1="218" y1="144" x2="682" y2="144" stroke="#667A68" stroke-width="2" stroke-dasharray="8 8" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)"/>
+  <line x1="210" y1="104" x2="210" y2="184" stroke="#667A68" stroke-width="2"/>
+  <line x1="690" y1="104" x2="690" y2="184" stroke="#667A68" stroke-width="2"/>
+  <text x="450" y="120" text-anchor="middle" fill="#1F2428" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="700">35 см</text>
+  <rect x="226" y="216" width="448" height="563.2" rx="2" fill="none" stroke="#667A68" stroke-width="3"/>
+  <line x1="164" y1="224" x2="164" y2="771.2" stroke="#667A68" stroke-width="2" stroke-dasharray="8 8" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)"/>
+  <line x1="124" y1="216" x2="204" y2="216" stroke="#667A68" stroke-width="2"/>
+  <line x1="124" y1="779.2" x2="204" y2="779.2" stroke="#667A68" stroke-width="2"/>
+  <text x="126" y="515" text-anchor="middle" fill="#1F2428" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="700">44 см</text>
+  <g filter="url(#glass-shadow)" data-backdrop-blur="24"><rect x="130" y="844" width="640" height="268" rx="28" fill="#FFFFFF" fill-opacity="0.72" stroke="#FFFFFF" stroke-opacity="0.70" stroke-width="1"/></g>
+  <text x="450" y="914" text-anchor="middle" fill="#677078" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="600">РАЗМЕР</text>
+  <text x="450" y="1002" text-anchor="middle" fill="#1F2428" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="700">35 × 44 см</text>
+  <line x1="310" y1="1036" x2="590" y2="1036" stroke="#667A68" stroke-width="2"/>
+  <text x="450" y="1082" text-anchor="middle" fill="#677078" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="400">Рабочий размер</text>
+</svg>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=900, initial-scale=1">
+<title>Glass Utility v0.1 — Size Test R1</title>
+<style>
+  :root {
+    --background: #F4F2EE;
+    --primary: #1F2428;
+    --secondary: #677078;
+    --accent: #667A68;
+    --space: 8px;
+    --safe: 64px;
+    --gutter: 24px;
+    --radius: 28px;
+    --blur: 24px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 900px; height: 1200px; overflow: hidden; }
+  body { font-family: Inter, Arial, sans-serif; color: var(--primary); background: var(--background); }
+  .canvas {
+    position: relative;
+    width: 900px;
+    height: 1200px;
+    padding: var(--safe);
+    background:
+      radial-gradient(circle at 18% 14%, rgba(255,255,255,.70) 0, rgba(255,255,255,0) 46%),
+      radial-gradient(circle at 84% 86%, rgba(221,227,218,.22) 0, rgba(221,227,218,0) 42%),
+      var(--background);
+  }
+  .grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 96px 600px 280px 24px;
+    column-gap: var(--gutter);
+    row-gap: var(--gutter);
+  }
+  .measure {
+    position: relative;
+    grid-column: 2 / 12;
+    grid-row: 1;
+  }
+  .measure .value {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 64px;
+    line-height: 70px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .measure .line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    border-top: 2px dashed var(--accent);
+  }
+  .measure .line::before, .measure .line::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+  }
+  .measure .line::before { left: 0; border-right: 14px solid var(--accent); }
+  .measure .line::after { right: 0; border-left: 14px solid var(--accent); }
+  .diagram-area {
+    grid-column: 1 / 13;
+    grid-row: 2;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .height-value {
+    position: absolute;
+    left: 0;
+    top: 250px;
+    width: 128px;
+    transform: translate(-32px, 0) rotate(-90deg);
+    font-size: 64px;
+    line-height: 70px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .height-line {
+    position: absolute;
+    left: 88px;
+    top: 16px;
+    width: 2px;
+    height: 560px;
+    background: repeating-linear-gradient(to bottom, var(--accent) 0 8px, transparent 8px 16px);
+  }
+  .height-line::before, .height-line::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+  }
+  .height-line::before { top: 0; border-bottom: 14px solid var(--accent); }
+  .height-line::after { bottom: 0; border-top: 14px solid var(--accent); }
+  .working-size {
+    width: 448px;
+    aspect-ratio: 35 / 44;
+    border: 3px solid var(--accent);
+    border-radius: 2px;
+    margin-top: 16px;
+  }
+  .glass-card {
+    grid-column: 2 / 12;
+    grid-row: 3;
+    height: 264px;
+    align-self: start;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,.70);
+    background: rgba(255,255,255,.72);
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+    box-shadow: 0 12px 32px rgba(31,36,40,.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .section-label { color: var(--secondary); font-size: 28px; line-height: 36px; font-weight: 600; }
+  .primary-value { color: var(--primary); font-size: 64px; line-height: 70px; font-weight: 700; }
+  .divider { width: 280px; height: 2px; background: var(--accent); }
+  .explanation { color: var(--secondary); font-size: 20px; line-height: 28px; font-weight: 400; }
+</style>
+</head>
+<body>
+  <main class="canvas" aria-label="Size technical layout, no artwork">
+    <section class="grid">
+      <div class="measure" aria-label="Ширина 35 сантиметров"><div class="value">35 см</div><div class="line"></div></div>
+      <div class="diagram-area">
+        <div class="height-value">44 см</div>
+        <div class="height-line" aria-hidden="true"></div>
+        <div class="working-size" aria-label="Рабочий размер 35 на 44 сантиметра"></div>
+      </div>
+      <section class="glass-card" aria-label="Размер 35 на 44 сантиметра">
+        <div class="section-label">РАЗМЕР</div>
+        <div class="primary-value">35 × 44 см</div>
+        <div class="divider"></div>
+        <div class="explanation">Рабочий размер</div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
