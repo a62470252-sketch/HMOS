@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=900, initial-scale=1">
+  <title>Glass Utility v0.1 — Controlled Support Test</title>
+  <style>
+    :root {
+      --canvas-width: 900px;
+      --canvas-height: 1200px;
+      --safe-margin: 64px;
+      --gutter: 24px;
+      --space: 8px;
+      --background: #F4F2EE;
+      --primary: #1F2428;
+      --secondary: #677078;
+      --accent: #667A68;
+      --glass-fill: rgba(255, 255, 255, 0.72);
+      --glass-border: 1px solid rgba(255, 255, 255, 0.70);
+      --glass-radius: 28px;
+      --glass-blur: 24px;
+      --glass-shadow: 0 12px 32px rgba(31, 36, 40, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: var(--canvas-width); height: var(--canvas-height); margin: 0; overflow: hidden; background: var(--background); }
+    body { color: var(--primary); font-family: Inter, Arial, sans-serif; text-rendering: geometricPrecision; }
+    .canvas {
+      width: var(--canvas-width); height: var(--canvas-height); padding: var(--safe-margin);
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto;
+      column-gap: var(--gutter); row-gap: calc(var(--space) * 6);
+      background: radial-gradient(circle at 18% 12%, rgba(255,255,255,.48), transparent 34%), var(--background);
+    }
+    .heading { grid-column: 1 / 13; display: grid; gap: calc(var(--space) * 2); align-content: start; }
+    .eyebrow { margin: 0; color: var(--primary); font-size: 28px; font-weight: 600; line-height: 36px; letter-spacing: .02em; }
+    h1 { margin: 0; max-width: 680px; color: var(--primary); font-size: 64px; font-weight: 700; line-height: 70px; }
+    .cards { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: stretch; }
+    .card {
+      grid-column: span 4; min-width: 0; padding: calc(var(--space) * 4); display: flex; flex-direction: column;
+      justify-content: space-between; gap: calc(var(--space) * 4); background: var(--glass-fill); border: var(--glass-border);
+      border-radius: var(--glass-radius); backdrop-filter: blur(var(--glass-blur)); box-shadow: var(--glass-shadow);
+    }
+    .icon { width: 104px; height: 104px; color: var(--accent); }
+    .icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card-copy { display: grid; gap: var(--space); }
+    .card-id { margin: 0; color: var(--primary); font-size: 24px; font-weight: 600; line-height: 32px; }
+    .card-text { margin: 0; color: var(--secondary); font-size: 20px; font-weight: 400; line-height: 28px; }
+    .test-note { grid-column: 1 / 13; margin: 0; color: var(--secondary); font-size: 20px; font-weight: 400; line-height: 28px; }
+  </style>
+</head>
+<body>
+  <main class="canvas" aria-label="Controlled Support coverage test">
+    <header class="heading">
+      <p class="eyebrow">SUPPORT · CONTROLLED TEST</p>
+      <h1>Нейтральные тестовые данные</h1>
+    </header>
+    <section class="cards" id="fixture-cards" aria-label="Controlled fixture cards"></section>
+    <p class="test-note">Фикстуры не являются коммерческими обещаниями, утверждёнными иконками или постоянным Layout.</p>
+  </main>
+  <script>
+    // Controlled fixture data is intentionally separated from Glass Utility styling.
+    // It has no Production Authority and does not define Layout content.
+    const supportFixtures = [
+      { id: "SUP-FIX-A", text: "Контролируемый короткий текст A", icon: '<path d="M6 7.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/><path d="M8 12h8M8 15h5"/>' },
+      { id: "SUP-FIX-B", text: "Контролируемый короткий текст B", icon: '<path d="M12 3 5 6v5c0 4.4 2.8 8.4 7 10 4.2-1.6 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>' },
+      { id: "SUP-FIX-C", text: "Контролируемый короткий текст C", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>' }
+    ];
+    const cardRoot = document.getElementById("fixture-cards");
+    cardRoot.innerHTML = supportFixtures.map((fixture) => `
+      <article class="card" data-fixture="${fixture.id}">
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">${fixture.icon}</svg></div>
+        <div class="card-copy"><p class="card-id">${fixture.id}</p><p class="card-text">${fixture.text}</p></div>
+      </article>
+    `).join("");
+  </script>
+</body>
+</html>
