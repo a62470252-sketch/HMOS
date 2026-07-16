@@ -1,0 +1,12 @@
+{
+  "source": "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\knowledge\\HOLSTORY_Layout_Library_v1.1.docx",
+  "source_sha256": "BC432FF5CBE585F625533329BA18A3448DD4B6656249EE68FC219932744242DD",
+  "candidate": "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\testing\\hero-tpl-0001-v0.2\\docx-qa\\candidate\\HOLSTORY_Layout_Library_Hero_Slide_Type_Candidate_vNext.docx",
+  "candidate_sha256": "A586B1BF0346FB649E71E65A88547412978E980B155B4519E0ABE334C7A5A6B9",
+  "package_part_count": 17,
+  "changed_package_parts": [
+    "word/document.xml"
+  ],
+  "unchanged_package_parts": 16,
+  "inserted_paragraphs": 27
+}

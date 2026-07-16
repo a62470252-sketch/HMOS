@@ -1,0 +1,28 @@
+{
+  "recording_target": "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\knowledge\\HOLSTORY_Layout_Library_v1.2.docx",
+  "recording_target_sha256": "996153AAC7FADE4EE350285CEE305E83E7D24ABCC5F76B970D8160FDB2BDDDC4",
+  "candidate_sha256": "A586B1BF0346FB649E71E65A88547412978E980B155B4519E0ABE334C7A5A6B9",
+  "baseline_v1_1_sha256": "BC432FF5CBE585F625533329BA18A3448DD4B6656249EE68FC219932744242DD",
+  "recorded_paragraphs": 171,
+  "candidate_paragraphs": 172,
+  "baseline_paragraphs": 144,
+  "hero_subsection_paragraphs": 27,
+  "package_part_count": 17,
+  "changed_package_parts_from_candidate": [
+    "word/document.xml"
+  ],
+  "checks": {
+    "zip_integrity": "PASS",
+    "package_delta_only_document_xml": "PASS",
+    "authorized_recording_transform_exact": "PASS",
+    "hero_subsection_unchanged": "PASS",
+    "v1_1_baseline_preserved": "PASS",
+    "header_exact": "PASS",
+    "temporary_based_on_removed": "PASS",
+    "source_candidate_unchanged": "PASS",
+    "source_v1_1_unchanged": "PASS"
+  },
+  "structural_result": "PASS",
+  "visual_result": "PASS",
+  "visual_verification_basis": "User-confirmed complete visual review on 2026-07-16"
+}

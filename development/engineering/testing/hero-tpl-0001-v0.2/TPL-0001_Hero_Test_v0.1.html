@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPL-0001 Hero Controlled Test</title>
+  <style>
+    :root {
+      --canvas-width: 900px;
+      --canvas-height: 1200px;
+      --artwork-width: 660px;
+      --artwork-height: 825px;
+      --background: #f4f2ee;
+      --primary-text: #1f2428;
+      --secondary-text: #677078;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: var(--canvas-width);
+      height: var(--canvas-height);
+      margin: 0;
+      overflow: hidden;
+      background: var(--background);
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--primary-text);
+    }
+
+    .canvas {
+      width: var(--canvas-width);
+      height: var(--canvas-height);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 64px 56px;
+      background: var(--background);
+    }
+
+    .artwork-region {
+      width: var(--artwork-width);
+      height: var(--artwork-height);
+      flex: 0 0 auto;
+      overflow: visible;
+      outline: 2px solid var(--primary-text);
+      outline-offset: 0;
+      background: #ffffff;
+    }
+
+    .artwork {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      overflow: visible;
+      transform: none;
+      filter: none;
+      opacity: 1;
+    }
+
+    .product-copy {
+      width: 100%;
+      margin-top: 34px;
+      text-align: center;
+      flex: 0 0 auto;
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .product-facts {
+      margin: 14px 0 0;
+      color: var(--secondary-text);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+  </style>
+</head>
+<body>
+  <main
+    class="canvas"
+    data-layout-id="TPL-0001"
+    data-layout-name="Универсальный"
+    data-layout-category="Базовый"
+    data-layout-registry-status="Активен"
+    data-slide-type="Hero"
+    data-product-id="PROD-000001"
+    data-passport-id="PASS-000001"
+    data-sku-id="SKU-000001"
+    data-output-role="IMG-0001"
+  >
+    <div class="artwork-region" data-hierarchy-rank="1">
+      <img
+        class="artwork"
+        src="/525.jpeg"
+        alt="Египетская кошка"
+        width="660"
+        height="825"
+        data-source-width="800"
+        data-source-height="1000"
+        data-source-sha256="8C751A6858FE9C22084EE6FBDC8C10C97E0B8432C565833165739D8C4B92FB7E"
+      >
+    </div>
+
+    <section class="product-copy" data-hierarchy-rank="2">
+      <h1 class="product-name">Египетская кошка</h1>
+      <p class="product-facts">Картина на синтетическом холсте · 35 × 44 см</p>
+    </section>
+  </main>
+</body>
+</html>

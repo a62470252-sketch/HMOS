@@ -1,0 +1,233 @@
+{
+  "hashes": {
+    "index_source": "C40C14601F71C2C7A36B682CDDCF8A9A669559701012281FFF614B4CD3E8960C",
+    "index_output": "AE3EAD815AE8572AEBC279BC2B6058440A5D05F2E6B9EF33B6391BF4D649E58E",
+    "prompt_source": "397B77E09730DBF00F4F26AF1A334DAB2E7AD8CD1EA3EBBFF2A9EBF9515F343F",
+    "prompt_output": "CF9E85B0BE7B1023AC7ECF19F8CF44127ECD605BA207182145F101378A9A6FDD",
+    "docx_source": "996153AAC7FADE4EE350285CEE305E83E7D24ABCC5F76B970D8160FDB2BDDDC4",
+    "docx_output": "996153AAC7FADE4EE350285CEE305E83E7D24ABCC5F76B970D8160FDB2BDDDC4",
+    "operational_index": "B480504BE1B1988E3CE7366CDDB999DC00B9072F3A8DF751BC21FE387F8EC04D",
+    "operational_prompt": "76A4E359807D741C05F0291A8AA787A9E31E53AA4CC3504810FC3AB6D09DC474"
+  },
+  "operational_docx_exists": false,
+  "sheetnames": [
+    "Included Documents",
+    "Optional Documents",
+    "Excluded Documents",
+    "Loading Order",
+    "Update Policy",
+    "Production Rules Integration",
+    "Synchronization",
+    "Version History",
+    "Production Rules",
+    "Layout Library Integration"
+  ],
+  "value_differences": [
+    {
+      "sheet": "Synchronization",
+      "cell": "B4",
+      "source": "Candidate Synchronized — Non-binding",
+      "output": "Synchronized"
+    },
+    {
+      "sheet": "Synchronization",
+      "cell": "B7",
+      "source": "Candidate — Yes",
+      "output": "Yes"
+    },
+    {
+      "sheet": "Version History",
+      "cell": "C5",
+      "source": "Prepared — Non-binding",
+      "output": "Synchronized"
+    },
+    {
+      "sheet": "Version History",
+      "cell": "D5",
+      "source": "Prepared synchronization of the current HOLSTORY Layout Library reference from v1.1 to v1.2; corrected the Knowledge Pack path and checksum. Historical references preserved.",
+      "output": "Updated the current HOLSTORY Layout Library reference from v1.1 to v1.2; synchronized the Knowledge Pack path, version metadata and checksum. Historical references preserved."
+    }
+  ],
+  "style_difference_count": 0,
+  "style_difference_sample": [],
+  "formula_differences": [],
+  "formula_errors": [],
+  "structural_checks": [
+    {
+      "sheet": "Included Documents",
+      "source_dimension": "A1:M24",
+      "output_dimension": "A1:M24",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Optional Documents",
+      "source_dimension": "A1:K21",
+      "output_dimension": "A1:K21",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Excluded Documents",
+      "source_dimension": "A1:J272",
+      "output_dimension": "A1:J272",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Loading Order",
+      "source_dimension": "A1:I5",
+      "output_dimension": "A1:I5",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Update Policy",
+      "source_dimension": "A1:B10",
+      "output_dimension": "A1:B10",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Production Rules Integration",
+      "source_dimension": "A1:B14",
+      "output_dimension": "A1:B14",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Synchronization",
+      "source_dimension": "A1:B8",
+      "output_dimension": "A1:B8",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Version History",
+      "source_dimension": "A1:D5",
+      "output_dimension": "A1:D5",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Production Rules",
+      "source_dimension": "A1:H11",
+      "output_dimension": "A1:H11",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    },
+    {
+      "sheet": "Layout Library Integration",
+      "source_dimension": "A1:B9",
+      "output_dimension": "A1:B9",
+      "merged_equal": true,
+      "max_row_equal": true,
+      "max_column_equal": true
+    }
+  ],
+  "prompt_exact_authorized_transformation": true,
+  "render_inventory": [
+    {
+      "sheet": "Included Documents",
+      "output_exists": true,
+      "output_size": 518982,
+      "source_exists": true,
+      "source_size": 518982,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Optional Documents",
+      "output_exists": true,
+      "output_size": 312589,
+      "source_exists": true,
+      "source_size": 312589,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Excluded Documents",
+      "output_exists": true,
+      "output_size": 4035214,
+      "source_exists": true,
+      "source_size": 4035214,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Loading Order",
+      "output_exists": true,
+      "output_size": 70715,
+      "source_exists": true,
+      "source_size": 70715,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Update Policy",
+      "output_exists": true,
+      "output_size": 54319,
+      "source_exists": true,
+      "source_size": 54319,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Production Rules Integration",
+      "output_exists": true,
+      "output_size": 40043,
+      "source_exists": true,
+      "source_size": 40043,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Synchronization",
+      "output_exists": true,
+      "output_size": 25994,
+      "source_exists": true,
+      "source_size": 27778,
+      "pixel_file_identical": false
+    },
+    {
+      "sheet": "Version History",
+      "output_exists": true,
+      "output_size": 49820,
+      "source_exists": true,
+      "source_size": 49770,
+      "pixel_file_identical": false
+    },
+    {
+      "sheet": "Production Rules",
+      "output_exists": true,
+      "output_size": 81598,
+      "source_exists": true,
+      "source_size": 81598,
+      "pixel_file_identical": true
+    },
+    {
+      "sheet": "Layout Library Integration",
+      "output_exists": true,
+      "output_size": 28967,
+      "source_exists": true,
+      "source_size": 28967,
+      "pixel_file_identical": true
+    }
+  ],
+  "ki_lay": {
+    "KI-LAY-01": true,
+    "KI-LAY-02": true,
+    "KI-LAY-03": true,
+    "KI-LAY-04": true,
+    "KI-LAY-05": true,
+    "KI-LAY-06": true,
+    "KI-LAY-07": true,
+    "KI-LAY-08": true,
+    "KI-LAY-09": true,
+    "KI-LAY-10": true
+  },
+  "overall_pass": true
+}

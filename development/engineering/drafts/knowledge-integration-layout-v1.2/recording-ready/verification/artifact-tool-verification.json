@@ -1,0 +1,58 @@
+{
+  "source": "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\HOLSTORY_AI_KNOWLEDGE_INDEX_Candidate_vNext.xlsx",
+  "output": "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\HOLSTORY_AI_KNOWLEDGE_INDEX.xlsx",
+  "sourceSha256": "C40C14601F71C2C7A36B682CDDCF8A9A669559701012281FFF614B4CD3E8960C",
+  "outputSha256": "AE3EAD815AE8572AEBC279BC2B6058440A5D05F2E6B9EF33B6391BF4D649E58E",
+  "sheetCount": 10,
+  "sheetNames": [
+    "Included Documents",
+    "Optional Documents",
+    "Excluded Documents",
+    "Loading Order",
+    "Update Policy",
+    "Production Rules Integration",
+    "Synchronization",
+    "Version History",
+    "Production Rules",
+    "Layout Library Integration"
+  ],
+  "before": {
+    "versionHistoryC5": "Prepared — Non-binding",
+    "versionHistoryD5": "Prepared synchronization of the current HOLSTORY Layout Library reference from v1.1 to v1.2; corrected the Knowledge Pack path and checksum. Historical references preserved.",
+    "synchronizationB4": "Candidate Synchronized — Non-binding",
+    "synchronizationB7": "Candidate — Yes"
+  },
+  "after": {
+    "versionHistoryC5": "Synchronized",
+    "versionHistoryD5": "Updated the current HOLSTORY Layout Library reference from v1.1 to v1.2; synchronized the Knowledge Pack path, version metadata and checksum. Historical references preserved.",
+    "synchronizationB4": "Synchronized",
+    "synchronizationB7": "Yes"
+  },
+  "sheetInspection": "{\"kind\":\"sheet\",\"id\":\"ws/1ekkpr\",\"name\":\"Included Documents\",\"index\":0,\"range\":\"A1:M24\",\"address\":\"A1:M24\"}\n{\"kind\":\"sheet\",\"id\":\"ws/hiy1fk\",\"name\":\"Optional Documents\",\"index\":1,\"range\":\"A1:K21\",\"address\":\"A1:K21\"}\n{\"kind\":\"sheet\",\"id\":\"ws/vqyel7\",\"name\":\"Excluded Documents\",\"index\":2,\"range\":\"A1:J272\",\"address\":\"A1:J272\"}\n{\"kind\":\"sheet\",\"id\":\"ws/a1uipw\",\"name\":\"Loading Order\",\"index\":3,\"range\":\"A1:I5\",\"address\":\"A1:I5\"}\n{\"kind\":\"sheet\",\"id\":\"ws/61p4pn\",\"name\":\"Update Policy\",\"index\":4,\"range\":\"A1:B10\",\"address\":\"A1:B10\"}\n{\"kind\":\"sheet\",\"id\":\"ws/ca9jds\",\"name\":\"Production Rules Integration\",\"index\":5,\"range\":\"A1:B14\",\"address\":\"A1:B14\"}\n{\"kind\":\"sheet\",\"id\":\"ws/79nwk4\",\"name\":\"Synchronization\",\"index\":6,\"range\":\"A1:B8\",\"address\":\"A1:B8\"}\n{\"kind\":\"sheet\",\"id\":\"ws/rqs89a\",\"name\":\"Version History\",\"index\":7,\"range\":\"A1:D5\",\"address\":\"A1:D5\"}\n{\"kind\":\"sheet\",\"id\":\"ws/tgue9b\",\"name\":\"Production Rules\",\"index\":8,\"range\":\"A1:H11\",\"address\":\"A1:H11\"}\n{\"kind\":\"sheet\",\"id\":\"ws/ol3vho\",\"name\":\"Layout Library Integration\",\"index\":9,\"range\":\"A1:B9\",\"address\":\"A1:B9\"}",
+  "errorScan": "{\"kind\":\"notice\",\"message\":\"Cell search matched 0 entries.\"}",
+  "formulaInspection": "{\"kind\":\"notice\",\"message\":\"No records matched the requested kinds.\"}",
+  "sourceRenders": [
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Included Documents.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Optional Documents.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Excluded Documents.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Loading Order.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Update Policy.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Production Rules Integration.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Synchronization.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Version History.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Production Rules.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\source-index-renders\\Layout Library Integration.png"
+  ],
+  "outputRenders": [
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Included Documents.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Optional Documents.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Excluded Documents.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Loading Order.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Update Policy.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Production Rules Integration.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Synchronization.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Version History.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Production Rules.png",
+    "C:\\Users\\anna-\\Desktop\\для картин, подрамник, галерейная, 35 на 44\\HMOS\\development\\engineering\\drafts\\knowledge-integration-layout-v1.2\\recording-ready\\verification\\index-renders\\Layout Library Integration.png"
+  ]
+}
