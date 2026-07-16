@@ -1,12 +1,12 @@
 # HOLSTORY Project Start Prompt
 
-Version: 1.0
+Version: 1.1
 
 Status: Active
 
 ## Current State
 
-HOLSTORY Layout Library v1.0 is approved.
+HOLSTORY Layout Library v1.2 is approved.
 
 The Layout Library is the canonical HOLSTORY knowledge document for the Layout Object Model and approved Layout definitions.
 
