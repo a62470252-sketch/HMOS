@@ -1,0 +1,50 @@
+# HOLSTORY ChatGPT Project Knowledge Pack
+
+This folder is the compact operational document package for continued HOLSTORY work in ChatGPT.
+
+Start with:
+
+`00_PROJECT_CONTROL/HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.8.md`
+
+The manifest defines document priority, cumulative Start Context loading, Approved operational standards, Product Data usage and historical exclusions.
+
+HOLSTORY Production Rules v1.6 is the single authoritative source for new HOLSTORY production rules.
+
+The active Approved operational documents are:
+
+- `01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.6.md`
+- `02_LAYOUT_LIBRARY/Approved/HOLSTORY_Layout_Library_v1.12.docx`
+- `02_LAYOUT_LIBRARY/Approved/HOLSTORY_Glass_Utility_Visual_Specification_v1.0.md`
+- `03_PROMPT_LIBRARY/Approved/HOLSTORY_Prompt_Library_Standard_v1.2.md`
+- `05_HOLSTORY_SEO/Approved/HOLSTORY_SEO_Standard_v1.2.md`
+- `06_HOLSTORY_QA/Approved/HOLSTORY_Card_QA_Checklist_v1.2.md`
+- `06_HOLSTORY_QA/Approved/HOLSTORY_Size_Layout_QA_Checklist_v1.1.md`
+
+Approved Collection Profiles are loaded according to the selected Collection:
+
+- `03_LIB/Approved/HOLSTORY_Collection_Profile_White_Flowers_v1.0.md`
+- `03_LIB/Approved/HOLSTORY_Collection_Profile_Soft_Pastel_Blossoms_v1.0.md`
+- `03_LIB/Approved/HOLSTORY_Collection_Profile_Blue_Violets_v1.0.md`
+- `03_LIB/Approved/HOLSTORY_Collection_Profile_Blue_Meadow_v1.0.md`
+
+The cumulative Start Context modules remain unchanged and are preserved as operational history. They do not replace or override Approved Production Rules.
+
+Product Data remains available on demand according to the manifest.
+
+The active Approved Product Data controls are:
+
+- `08_PRODUCT_DATA/Approved/HMOS-AI-054.pdf`
+- `08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx`
+- `08_PRODUCT_DATA/Approved/HOLSTORY_Product_Master_Registry_Registration_Definition_v1.1.md`
+
+Product Master Registry v1.1 applies the Approved Product-local Variant Code format, allocation, authorization, immutability, non-reuse and QA controls.
+
+Previous Approved versions, including Production Rules v1.4-v1.5, Layout Library v1.2-v1.11, Prompt Library v1.0-v1.1, SEO Standard v1.0-v1.1, Card QA Checklist v1.0-v1.1 and Size Layout QA Checklist v1.0, remain unchanged for history and are excluded from normal work. Prompt/SEO/QA Testing files, Layout Working copies, the Production Rules v1.5 Working delta and proposals under `90_TESTING/Not_Default_Load` are also excluded by default.
+
+Size Layout verification uses the Approved Glass Utility Visual Specification v1.0. The former missing-specification blocking condition is resolved.
+
+For a quick inventory of current and historical sources, use:
+
+`00_PROJECT_CONTROL/HOLSTORY_KNOWLEDGE_INDEX_v1.4.md`
+
+Structure updated on 2026-07-26. Manifest v1.8 activates Production Rules v1.6 and Layout Library v1.12, including the Approved nine-category Layout architecture and controlled registry of 18 Category Technical Sets. Exact category compositions and visual templates still require separate Approved revisions before production use. Prompt Library v1.2, SEO Standard v1.2, Card QA Checklist v1.2, Size Layout QA Checklist v1.1, Product Master Registry v1.1 and Registration Definition v1.1 remain active. Replaced versions and Working documents are preserved for history and traceability.
