@@ -1,0 +1,36 @@
+# Dependency trees
+node_modules/
+.pnpm-store/
+
+# Codex scratch and validation workspaces
+.codex_work/
+.codex_tmp*/
+codex_staging/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated inspection payloads
+*.inspect.ndjson
+
+# Browser profiles and caches
+**/edge-profile/
+**/chrome-profile/
+**/browser-profile/
+
+# Raw recovery payloads retained locally only
+RECOVERY_Проверить_доступ_к_чату/local_session/
+RECOVERY_Проверить_доступ_к_чату/raw_pages/
+RECOVERY_Проверить_доступ_к_чату/attachments/temp_originals/
+RECOVERY_Проверить_доступ_к_чату/*.log
+
+# Known local full-project archive
+/HMOS_Project_Final_After_Changes_20260704_154225.zip
+
+# Temporary and operating-system files
+*.tmp
+*.db-journal
+~$*
+.DS_Store
+Thumbs.db
