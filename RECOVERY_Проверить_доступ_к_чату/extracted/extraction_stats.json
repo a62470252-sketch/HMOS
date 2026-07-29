@@ -1,0 +1,43 @@
+{
+  "source": "C:\\Users\\anna-\\OneDrive\\Документы\\HMOS_RAW HMOS_SORTED\\RECOVERY_Проверить_доступ_к_чату\\local_session\\rollout-full-original.jsonl",
+  "source_bytes": 4317784050,
+  "line_count": 18845,
+  "parse_errors": 0,
+  "message_count": 1497,
+  "compaction_count": 41,
+  "unique_attachment_paths": 154,
+  "embedded_image_records": 172,
+  "record_type_counts": {
+    "session_meta": 1,
+    "event_msg": 8699,
+    "response_item": 9566,
+    "world_state": 49,
+    "turn_context": 489,
+    "compacted": 41
+  },
+  "role_counts": {
+    "developer": 33,
+    "user": 500,
+    "assistant": 964
+  },
+  "content_type_counts": {
+    "input_text": 938,
+    "output_text": 964,
+    "input_image": 172
+  },
+  "event_type_counts": {
+    "task_started": 457,
+    "user_message": 485,
+    "agent_message": 964,
+    "token_count": 3035,
+    "mcp_tool_call_end": 1011,
+    "task_complete": 456,
+    "thread_settings_applied": 456,
+    "agent_reasoning": 1560,
+    "patch_apply_end": 202,
+    "thread_rolled_back": 3,
+    "context_compacted": 41,
+    "image_generation_end": 9,
+    "web_search_end": 20
+  }
+}

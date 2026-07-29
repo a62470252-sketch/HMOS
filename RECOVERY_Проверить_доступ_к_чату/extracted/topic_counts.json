@@ -1,0 +1,28 @@
+{
+  "turn_count": 484,
+  "assistant_heading_count": 776,
+  "topic_occurrences_in_assistant_text": {
+    "HMOS": 644,
+    "HOLSTORY": 797,
+    "Wildberries": 96,
+    "WB": 183,
+    "карточк": 315,
+    "фильтр": 63,
+    "Рисунок картины": 47,
+    "SEO": 236,
+    "классифик": 65,
+    "Master Registry": 19,
+    "Nonconformity": 0,
+    "compliance": 0,
+    "release": 0,
+    "registry": 98,
+    "prompt": 204,
+    "промпт": 71,
+    "изображ": 260,
+    "интерьер": 469,
+    "архитектур": 141,
+    "животн": 108,
+    "аниме": 29,
+    "карты": 13
+  }
+}
