@@ -42,7 +42,11 @@
 
 ## Структура архива
 
-- `local_session/rollout-full-original.jsonl` — точная полная копия журнала.
+- `C:\Users\anna-\HOLSTORY_LOCAL_ARCHIVE\RECOVERY_Проверить_доступ_к_чату\rollout-full-original.jsonl`
+  — точная полная копия журнала; 2 августа 2026 года перенесена из OneDrive в
+  локальный архив без изменения содержимого.
+- `ARCHIVE_LOCATION.md` — актуальный указатель на доказательный оригинал,
+  его размер и контрольную сумму.
 - `extracted/conversation.md` — полная хронология, включая служебные сообщения.
 - `extracted/user_assistant_turns.md` — очищенная хронология пользователя и Codex.
 - `extracted/messages.jsonl` — машиночитаемый текстовый архив сообщений.

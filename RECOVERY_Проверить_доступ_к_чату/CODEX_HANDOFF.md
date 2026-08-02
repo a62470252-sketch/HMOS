@@ -10,7 +10,10 @@
 
 1. `extracted/user_assistant_turns.md`;
 2. `extracted/messages.jsonl`;
-3. `local_session/rollout-full-original.jsonl` — доказательный оригинал.
+3. `C:\Users\anna-\HOLSTORY_LOCAL_ARCHIVE\RECOVERY_Проверить_доступ_к_чату\rollout-full-original.jsonl`
+   — доказательный оригинал, перенесённый из OneDrive 2 августа 2026 года без
+   изменения содержимого. Актуальные размер, SHA-256 и правила хранения указаны
+   в `ARCHIVE_LOCATION.md`.
 
 ## Основная цель старой задачи
 
