@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1-candidate",
   "artifact_type": "HOLSTORY_PROFILE_AWARE_GENERATION_POLICY",
-  "artifact_status": "CANDIDATE_NO_GENERATION",
+  "artifact_status": "CANDIDATE_PREFLIGHT_IMPLEMENTED_NO_GENERATION",
   "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
   "selection_chain": [
     "Exact confirmed artwork_id",
@@ -34,17 +34,17 @@
     "GP-CEREMONIAL-FIGURE-01": {
       "visual_mode": "CEREMONIAL_MUSEUM_GALLERY",
       "required_pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
-      "current_status": "BLOCKED_PACK_MISSING"
+      "current_status": "BLOCKED_PACK_INCOMPLETE_0_OF_17"
     },
     "GP-LIGHT-LARGE-FLORAL-01": {
       "visual_mode": "LIGHT_EDITORIAL_FLORAL_GALLERY",
       "required_pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
-      "current_status": "BLOCKED_PACK_MISSING"
+      "current_status": "BLOCKED_PACK_INCOMPLETE_0_OF_17"
     },
     "GP-URBAN-REFLECTIONS-01": {
       "visual_mode": "ARCHITECTURAL_URBAN_REFLECTIONS",
       "required_pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
-      "current_status": "BLOCKED_PACK_MISSING"
+      "current_status": "BLOCKED_PACK_INCOMPLETE_0_OF_17"
     }
   },
   "eleven_slide_sales_system": [
@@ -149,12 +149,29 @@
     "release_gate_required": true,
     "wb_upload_before_release_gate": false
   },
+  "preflight_engine": {
+    "engine": "profile_aware_preflight_engine_candidate_v0_1.py",
+    "current_report": "profile_aware_preflight_report_candidate_v0.1.json",
+    "joins": [
+      "Confirmed exact Group Profile scope",
+      "Confirmed profile visual directions",
+      "Confirmed Product/Passport/SKU mapping records",
+      "Corporate registry authority and generator-binding state",
+      "Three hash-pinned profile asset-pack reports",
+      "Deterministic 15x11 RenderPlans",
+      "Available-memory safety gate",
+      "Release state"
+    ],
+    "blocked_job_behavior": "DO_NOT_EMIT_GENERATION_JOB",
+    "current_status": "IMPLEMENTED_CURRENT_STATE_BLOCKED_15_OF_15"
+  },
   "current_result": {
     "generation_allowed": false,
-    "reason": "All three required profile asset packs are missing and Product/SKU gates are not complete",
+    "reason": "All three pack manifests are present but remain 0/17; 14 Product/Passport/SKU mappings are missing; reconciled registry binding and executable RenderPlans are not complete",
     "image_generation_performed": false,
     "gallery_wrap_runtime_calculation": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
-    "gallery_wrap_source_continuity_visual_qa": "PENDING"
+    "gallery_wrap_source_continuity_visual_qa": "PENDING",
+    "profile_aware_preflight": "IMPLEMENTED_CURRENT_REPORT_BLOCKED_15_OF_15"
   },
   "governance": {
     "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",

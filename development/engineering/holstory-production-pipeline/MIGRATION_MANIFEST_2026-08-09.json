@@ -22,7 +22,8 @@
     "gallery_wrap_runtime_geometry": "IMPLEMENTED_18_OF_18_PASS_SOURCE_CONTINUITY_VISUAL_QA_PENDING",
     "registration_work_order": "CREATED_BLOCKED_PENDING_14_CORPORATE_REGISTRATIONS",
     "profile_visual_directions": "OWNER_CONFIRMED_3_OF_3",
-    "profile_asset_packs": "THREE_MANIFESTS_PRESENT_ZERO_OF_17_EACH_GENERATION_BLOCKED"
+    "profile_asset_packs": "THREE_MANIFESTS_PRESENT_ZERO_OF_17_EACH_GENERATION_BLOCKED",
+    "profile_aware_preflight": "IMPLEMENTED_CURRENT_SNAPSHOT_BLOCKED_15_OF_15"
   },
   "safety": {
     "temporary_chat_audit_committed": false,
@@ -40,13 +41,14 @@
     "marketplace_evidence_audit": "24/24 PASS (local-only, not committed)",
     "gallery_wrap_geometry": "DETERMINISTIC_DRY_RUN_AND_UNIT_TESTS_PASS; VISUAL_SOURCE_CONTINUITY_QA_PENDING",
     "total_engine_tests": "43/43 PASS",
-    "asset_pack_registry": "3/3 MANIFESTS INSPECTED BLOCKED AS EXPECTED; 13 TESTS DEFINED NOT RUN"
+    "asset_pack_registry": "3/3 MANIFESTS INSPECTED BLOCKED AS EXPECTED; 13 TESTS DEFINED NOT RUN",
+    "profile_aware_preflight": "13 TESTS_DEFINED_NOT_RUN"
   },
   "files": [
     {
       "path": "development/engineering/holstory-production-pipeline/README.md",
-      "sha256": "DE5B784C4ED8CEA92805AA80BAAC50E9A5F16FBBC1C74466E94AC8CB37C6B258",
-      "size_bytes": 7632,
+      "sha256": "D17AB4C8EC66E65267B14398B36356D4DD723F609325E51D247246482E66DA69",
+      "size_bytes": 8699,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
@@ -168,8 +170,21 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/profile_aware_generation_policy_candidate_v0.1.json",
-      "sha256": "62B75EC9B4BC6986E82CBB593F0E5C4BA499BEDD90A0F4434C65DBEE48CC88B9",
-      "size_bytes": 7118,
+      "sha256": "506BDDEFAB2F690731FB6FB873D753C60EACCC2E8A8F9EC4972535DF273761D0",
+      "size_bytes": 8018,
+      "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+      "approved_project_knowledge": false
+    },
+    {
+      "path": "development/engineering/holstory-production-pipeline/pipeline/profile_aware_preflight_engine_candidate_v0_1.py",
+      "sha256": "0C8E6A2FC93FD760B462768428E53176A049F58A6BA7B863CA3F7B6EBC2D0E3C",
+      "size_bytes": 28052,
+      "classification": "ENGINEERING_CODE_OR_TEST"
+    },
+    {
+      "path": "development/engineering/holstory-production-pipeline/pipeline/profile_aware_preflight_report_candidate_v0.1.json",
+      "sha256": "D0FEC1E229AF382B31B439F82D9EDF4D7A68514E4CD47BCB0AC54E19BE78D0E6",
+      "size_bytes": 41613,
       "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
       "approved_project_knowledge": false
     },
@@ -194,8 +209,8 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/release_gate_state_machine_candidate_v0.1.json",
-      "sha256": "B8BA978D18E8693B340FDD8C1C7075359614E85411367723A82991FD5792FABD",
-      "size_bytes": 4717,
+      "sha256": "6601032BCEEE7AC009CDE5B9F6E57ACF6C1054A4D1215D50C2C757C9057A66EB",
+      "size_bytes": 4775,
       "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
       "approved_project_knowledge": false
     },
@@ -233,6 +248,12 @@
       "path": "development/engineering/holstory-production-pipeline/pipeline/test_profile_asset_pack_engine_candidate_v0_1.py",
       "sha256": "613110476622E9DAFEBE9C79B4D57EC162915B86D5B9C3CE0B9FFD7FC3457395",
       "size_bytes": 10900,
+      "classification": "ENGINEERING_CODE_OR_TEST"
+    },
+    {
+      "path": "development/engineering/holstory-production-pipeline/pipeline/test_profile_aware_preflight_engine_candidate_v0_1.py",
+      "sha256": "0CC91204789EEBEE2569DC511CE689650B650232531C9C3A4CAD7FD472D46BAD",
+      "size_bytes": 4468,
       "classification": "ENGINEERING_CODE_OR_TEST"
     },
     {
@@ -284,7 +305,7 @@
     }
   },
   "candidate_governance": {
-    "engineering_candidate_review_required_count": 12,
+    "engineering_candidate_review_required_count": 13,
     "approved_project_knowledge": false,
     "production_eligible": false,
     "release_eligible": false,

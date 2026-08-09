@@ -1,0 +1,1100 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_PROFILE_AWARE_GENERATION_PREFLIGHT",
+  "artifact_status": "BLOCKED_NO_GENERATION",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "scope": {
+    "profile_count": 3,
+    "artwork_count": 15,
+    "logical_slides_per_artwork": 11,
+    "exact_artwork_ids": [
+      518,
+      510,
+      525,
+      512,
+      966,
+      1101,
+      2008,
+      1136,
+      396,
+      598,
+      1048,
+      1042,
+      1047,
+      1050,
+      1043
+    ],
+    "artwork_966_required_and_present": true,
+    "artwork_965_forbidden_and_absent": true,
+    "visual_direction_gate_passed": true
+  },
+  "policy": {
+    "hard_blocks_present": true,
+    "card_canvas": {
+      "width_px": 1200,
+      "height_px": 1600,
+      "ratio": "3:4"
+    },
+    "card_canvas_is_product_ratio": false,
+    "automatic_fallback_allowed": false,
+    "aspect_ratio_substitution_allowed": false
+  },
+  "memory_gate": {
+    "available_memory_mb": 1085.4,
+    "minimum_required_mb": 1024,
+    "source": "LOCAL_OS_QUERY",
+    "status": "PASS",
+    "must_refresh_immediately_before_image_or_heavy_work": true
+  },
+  "registry_gate": {
+    "corporate_authority_confirmed": true,
+    "corporate_registry_sha256": "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+    "reconciled_registry_status": "DOES_NOT_YET_EXIST",
+    "reconciled_registry_accepted_and_generator_bound": false,
+    "gate_status": "BLOCKED_NOT_ACCEPTED_OR_BOUND"
+  },
+  "summary": {
+    "profile_count": 3,
+    "artwork_count": 15,
+    "slide_work_item_count": 165,
+    "confirmed_mapping_count": 1,
+    "missing_mapping_count": 14,
+    "ready_asset_pack_count": 0,
+    "blocked_asset_pack_count": 3,
+    "render_plan_structure_ready_count": 15,
+    "render_plan_execution_ready_count": 0,
+    "generation_ready_artwork_count": 0,
+    "blocked_artwork_count": 15,
+    "wb_ready_artwork_count": 0
+  },
+  "work_items": [
+    {
+      "artwork_id": 518,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "source_sha256": "2F3CA0784830B198E5689296A61D5A2AF48B9E2E8F11398BD183B98640CDEAE1",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 510,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "source_sha256": "A13CAEB6956E5654FF55D0C35A73CE49E5A5CEF2530948024BA1E1724027CE10",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 525,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "source_sha256": "8C751A6858FE9C22084EE6FBDC8C10C97E0B8432C565833165739D8C4B92FB7E",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": {
+        "mapping_id": "MAP-ART-525-PROD-000001-SKU-000001",
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "product_id": "PROD-000001",
+        "passport_id": "PASS-000001",
+        "sku_id": "SKU-000001",
+        "authority_sha256": "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+        "mapping_gate": "PASS_CONFIRMED"
+      },
+      "mapping_gate": "PASS_CONFIRMED",
+      "mapping_matches_current_render_plan": true,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": "PROD-000001",
+          "passport_id": "PASS-000001",
+          "sku_id": "SKU-000001"
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 512,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "source_sha256": "14FE3E71E59BCC7742BF0DCE52DA87C3DA54F3FA7363AAF57B7D56584F4A40B1",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 966,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "source_sha256": "F2E1D64C703008527F69560E27591486FA97EC2ED7A69FB4B262ED76EF6CB2ED",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1101,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "source_sha256": "1E61F5FCD1F6B1B2555BE30B7646E62D6A705B9F50B242D4FDB5F78513F94B8C",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 2008,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "source_sha256": "5565E9AD0259AC1F9CD28670686047862FE9B38043E5F7CADE29DEF1285B674D",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1136,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "source_sha256": "7CAF0B30DC4C79E8CC7EFAD028F27BC56CAEF3C0EFB5287D748B1FEE2A2DFE8B",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 396,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "source_sha256": "767EC6877465F7DAFB59A669D56060EC99A133AC92047F1EB1478032BE2AC6A8",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 598,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "source_sha256": "A6710BFB3CAC7B2743A5C0D4C1488BE7862693E9D1EBF66CEB962D6B29DA028D",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1048,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "source_sha256": "2C65C6BA54A123E9FEE181464B7C77CC288C50E0DE6382145AD489E2DCCE19A2",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-URBAN-REFLECTIONS-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1042,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "source_sha256": "2A64858025F722A1D25EBC24FE381D9B665FFA5C8FF28C014878F32813B08061",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-URBAN-REFLECTIONS-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1047,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "source_sha256": "7869FE179A39676CD98466B6EE18CA44651DD4CD08427E21C27AD483FB2F3380",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-URBAN-REFLECTIONS-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1050,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "source_sha256": "B0D841CE57DE65A92AD9217A8034ACF404BFD4DB1571150E405052A5463AEF4D",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-URBAN-REFLECTIONS-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    },
+    {
+      "artwork_id": 1043,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "source_sha256": "B2A102D6C76537901F6A21B4EC683CD0EDE8058EB765CB523AC3D4D1E3B1F001",
+      "card_canvas": {
+        "width_px": 1200,
+        "height_px": 1600,
+        "ratio": "3:4"
+      },
+      "product_geometry_source": "EXACT_CONFIRMED_SKU_ONLY",
+      "mapping": null,
+      "mapping_gate": "BLOCKED_MISSING",
+      "mapping_matches_current_render_plan": false,
+      "asset_pack_gate": {
+        "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "errors": []
+      },
+      "render_plan_gate": {
+        "profile_id": "GP-URBAN-REFLECTIONS-01",
+        "plan_status": "BLOCKED_NO_RENDER",
+        "structural_slide_count": 11,
+        "structural_gate": "PASS",
+        "blockers": [
+          "AUTHORITATIVE_REGISTRY_RECONCILIATION_REQUIRED",
+          "ARTWORK_TO_PRODUCT_MAPPING_NOT_HASH_PINNED",
+          "PRODUCT_SKU_GATE_NOT_PASSED",
+          "RELEASE_GATE_NOT_PASSED",
+          "VARIANT_COMPATIBILITY_NOT_APPROVED",
+          "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+          "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+          "PROFILE_ASSET_PACK_MISSING",
+          "GENERATION_DISABLED_BY_BINDING",
+          "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+          "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+          "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+          "WB_OWNER_PERMISSION_REQUIRED"
+        ],
+        "media_master_generation_allowed": false,
+        "wb_upload_allowed": false,
+        "corporate_chain": {
+          "product_id": null,
+          "passport_id": null,
+          "sku_id": null
+        },
+        "gallery_wrap_geometry_derived": true,
+        "gallery_wrap_source_continuity_verified": false
+      },
+      "generation_allowed": false,
+      "blockers": [
+        "RECONCILED_REGISTRY_NOT_ACCEPTED_AND_GENERATOR_BOUND",
+        "PRODUCT_PASSPORT_SKU_MAPPING_NOT_CONFIRMED",
+        "PROFILE_ASSET_PACK_INCOMPLETE",
+        "RENDER_PLAN_NOT_EXECUTABLE",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VERIFIED"
+      ],
+      "fallback_used": false
+    }
+  ],
+  "generation_jobs": [],
+  "release_state_snapshot": {
+    "project_scope": "S00_SCOPE_CONFIRMED",
+    "artwork_525": "S20_MAPPING_AND_WRAP_RULE_OWNER_CONFIRMED; RUNTIME_GEOMETRY_CALCULATION_18_OF_18_PASS; S30_BLOCKED_EXACT_SOURCE_REGION_AND_VISUAL_CONTINUITY_EVIDENCE",
+    "other_14_artworks": "BLOCKED_BEFORE_S20",
+    "profile_asset_packs": "THREE_MANIFESTS_PRESENT; EACH_0_OF_17; S40_BLOCKED_ASSETS_MISSING",
+    "wb_package_ready_count": 0
+  },
+  "latest_decision_resolution": {
+    "earlier_registry_confirmation_statement": "Mapping 525 was not confirmed at registry-decision time",
+    "later_owner_confirmation": "MAP-ART-525-PROD-000001-SKU-000001 is confirmed",
+    "effective_result": "525 mapping gate passes; registry promotion/binding, asset pack, RenderPlan refresh, visual continuity, QA, and release remain blocked"
+  },
+  "next_actions": [
+    {
+      "priority": 1,
+      "action": "Recover at least 1 GB available memory before image or heavy work",
+      "current_status": "PASS"
+    },
+    {
+      "priority": 2,
+      "action": "Accept, hash-pin, and bind the reconciled corporate registry",
+      "current_status": "BLOCKED_NOT_ACCEPTED_OR_BOUND"
+    },
+    {
+      "priority": 3,
+      "action": "Register and confirm Product/Passport/SKU mappings for the other 14 artworks",
+      "current_status": "1/15 confirmed"
+    },
+    {
+      "priority": 4,
+      "action": "Complete and human-approve all three 17-slot profile asset packs",
+      "current_status": "0/3 ready"
+    },
+    {
+      "priority": 5,
+      "action": "Regenerate executable RenderPlans using confirmed mappings and pinned packs",
+      "current_status": "0/15 executable"
+    },
+    {
+      "priority": 6,
+      "action": "Create one approved pilot per profile, then expand to 15x11",
+      "current_status": "NOT_STARTED"
+    }
+  ],
+  "runtime_safety": {
+    "local_only": true,
+    "network_used": false,
+    "external_api_called": false,
+    "image_generation_performed": false,
+    "heavy_process_performed": false,
+    "fallback_used": false,
+    "invented_product_data_used": false,
+    "secrets_embedded": false,
+    "wb_package_created": false
+  },
+  "input_artifacts": [
+    {
+      "path": "group_profiles_confirmation_v1.0.json",
+      "sha256": "3AC87E8ACEAB1294D9031FF723E2A31A9584205009F2439F34303DBC92061FEE"
+    },
+    {
+      "path": "profile_visual_directions_confirmation_v1.0.json",
+      "sha256": "9A614A85842DA4F29928188E19592970B0227D2EADCDD7D5E77CF14929383F1B"
+    },
+    {
+      "path": "profile_aware_generation_policy_candidate_v0.1.json",
+      "sha256": "506BDDEFAB2F690731FB6FB873D753C60EACCC2E8A8F9EC4972535DF273761D0"
+    },
+    {
+      "path": "registry_reconciliation_confirmation_v1.0.json",
+      "sha256": "A9CA379978328A5F37A0BEDD236835493CB54548CA200C13B6CB9E221BF8FBA6"
+    },
+    {
+      "path": "pilot_product_data_readiness_v0.1.json",
+      "sha256": "9684BEE5E6281E49F4DD730D675115C82FEAEFE8047C2BDA034A57904B683707"
+    },
+    {
+      "path": "profile_asset_packs/profile_asset_pack_registry_report_candidate_v0.1.json",
+      "sha256": "07D6095C9A8E9420E96A15556EDBE508C1598C471D94504A2EAACE3D53AA9716"
+    },
+    {
+      "path": "render_plan_dry_run_15x11_candidate_v0.1.json",
+      "sha256": "80CE247006A6268031155EBD785ED3B308CE28BB0A209FBD000A455B188C86D6"
+    },
+    {
+      "path": "release_gate_state_machine_candidate_v0.1.json",
+      "sha256": "6601032BCEEE7AC009CDE5B9F6E57ACF6C1054A4D1215D50C2C757C9057A66EB"
+    },
+    {
+      "path": "artwork_product_sku_mapping_confirmation_525_v1.0.json",
+      "sha256": "16E95C351D07F79A757A7B70C09D6C72EF7927B9D85A88C5A953C0D3E3DF8C71"
+    }
+  ]
+}

@@ -154,3 +154,23 @@ remain prerequisites.
   RenderPlans, outputs, logs, or Git.
 - Do not run image generation or other heavy processes below 1 GB available RAM.
 - Wildberries upload files are prohibited until Product/SKU and Release Gates pass.
+
+## Profile-aware generation preflight
+
+The local preflight engine now joins the exact confirmed 3-profile and
+15-artwork scope, later mapping confirmations, registry binding state, the
+three asset-pack reports, all 165 RenderPlan instructions, and the live memory
+gate. It emits no generation job for a blocked artwork.
+
+The current report correctly distinguishes structural readiness from execution
+permission: 15/15 RenderPlans contain 11 instructions, but 0/15 are executable.
+Artwork 525 has the only confirmed Product/Passport/SKU mapping; the other 14
+remain unregistered. All three pack manifests remain 0/17, the reconciled
+registry is not promoted and generator-bound, and gallery-wrap source
+continuity still lacks visual evidence.
+
+The captured memory observation was below 1 GB, so image and heavy work stayed
+blocked. No rendering, network call, external API, fallback, invented product
+data, secret handling, WB package creation, or upload occurred. Thirteen focused
+preflight tests are defined but were not run in this low-memory implementation
+step.
