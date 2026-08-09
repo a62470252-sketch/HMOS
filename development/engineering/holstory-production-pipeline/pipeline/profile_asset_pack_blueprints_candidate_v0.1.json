@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1-candidate",
   "artifact_type": "HOLSTORY_PROFILE_ASSET_PACK_BLUEPRINTS",
-  "artifact_status": "DESIGN_READY_ASSETS_NOT_CREATED",
+  "artifact_status": "VISUAL_DIRECTIONS_CONFIRMED_ASSETS_NOT_CREATED",
   "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
   "scope": {
     "profile_count": 3,
@@ -240,7 +240,14 @@
         "Crushed shadows that hide the artwork",
         "Decor that competes with the artwork"
       ],
-      "user_decision_needed": "Approve this restrained museum direction versus a warmer residential ceremonial direction"
+      "user_decision_needed": null,
+      "visual_direction_confirmation": {
+        "status": "OWNER_CONFIRMED",
+        "confirmed_on": "2026-08-09",
+        "primary": "RESTRAINED_MUSEUM_HERO_AND_CLOSING",
+        "secondary": "WARM_RESIDENTIAL_INTERIOR_AND_GIFT",
+        "technical": "PARCHMENT_INK_BRASS"
+      }
     },
     {
       "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
@@ -278,7 +285,14 @@
         "Low-contrast pastel text",
         "Decor that changes the perceived colors of the artwork"
       ],
-      "user_decision_needed": "Approve editorial freshness versus a softer romantic direction"
+      "user_decision_needed": null,
+      "visual_direction_confirmation": {
+        "status": "OWNER_CONFIRMED",
+        "confirmed_on": "2026-08-09",
+        "primary": "FRESH_EDITORIAL_HERO_AND_ATMOSPHERE",
+        "secondary": "SOFT_ROMANTIC_GIFT_ONLY",
+        "technical": "PORCELAIN_AQUA_CLEAN_PANELS"
+      }
     },
     {
       "profile_id": "GP-URBAN-REFLECTIONS-01",
@@ -316,13 +330,21 @@
         "Mirror effects applied to the artwork itself",
         "Blue grading that changes artwork colors"
       ],
-      "user_decision_needed": "Approve architectural twilight versus a brighter daytime urban direction"
+      "user_decision_needed": null,
+      "visual_direction_confirmation": {
+        "status": "OWNER_CONFIRMED",
+        "confirmed_on": "2026-08-09",
+        "primary": "ARCHITECTURAL_TWILIGHT_HERO_AND_CLOSING",
+        "secondary": "BRIGHT_CONTEMPORARY_INTERIOR",
+        "technical": "GRAPHITE_STEEL_BLUE_AMBER"
+      }
     }
   ],
   "next_gate": {
-    "gate_id": "PROFILE_VISUAL_DIRECTION_APPROVAL",
-    "prerequisite_for_asset_creation": true,
-    "prerequisite_for_generator_enablement": true
+    "gate_id": "PROFILE_ASSET_CREATION",
+    "profile_visual_direction_approval": "PASS_3_OF_3",
+    "assets_present": false,
+    "generator_enablement_allowed": false
   },
   "governance": {
     "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
@@ -345,5 +367,10 @@
       "profile_asset_may_not_replace_product_wrap_content": true,
       "missing_wrap_source_behavior": "BLOCK_GENERATION"
     }
+  },
+  "owner_visual_direction_confirmation": {
+    "status": "THREE_OF_THREE_CONFIRMED",
+    "confirmed_on": "2026-08-09",
+    "confirmation_text": "??????????? ??? ???????????"
   }
 }

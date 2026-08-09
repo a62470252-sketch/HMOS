@@ -133,6 +133,19 @@ slide. The deterministic JSON dry-run is regenerated without image rendering.
 Source-strip continuity still requires visual evidence and human QA. The five
 focused gallery-wrap tests pass as part of the 18/18 RenderPlan suite.
 
+## Profile asset-pack manifests
+
+The owner confirmed all three visual directions. Three profile-specific
+manifests now exist with the exact 17-slot blueprint. Every pack is
+intentionally 0/17 and BLOCKED_ASSET_PACKS_INCOMPLETE. No asset path,
+provenance, license, or hash has been invented.
+
+The local validator forbids remote URLs, secrets, path traversal, wrong-profile
+routing, unapproved cross-profile reuse, generic fallback, and replacement of
+the exact continuous product wrap with a profile asset. Thirteen focused tests
+are defined but are not yet run. Real local assets and human asset-pack QA
+remain prerequisites.
+
 ## Safety
 
 - Local-only by default; no network call or image generation is performed here.
