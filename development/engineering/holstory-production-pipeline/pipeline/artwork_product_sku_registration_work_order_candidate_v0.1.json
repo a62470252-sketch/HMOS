@@ -1,0 +1,664 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_ARTWORK_PRODUCT_SKU_REGISTRATION_WORK_ORDER",
+  "artifact_status": "BLOCKED_PENDING_14_CORPORATE_REGISTRATIONS",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "governance": {
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true,
+    "no_identifier_allocation_performed": true,
+    "no_operational_identifier_promoted": true
+  },
+  "immutable_scope": {
+    "profile_count": 3,
+    "artwork_count": 15,
+    "exact_artwork_ids": [
+      518,
+      510,
+      525,
+      512,
+      966,
+      1101,
+      2008,
+      1136,
+      396,
+      598,
+      1048,
+      1042,
+      1047,
+      1050,
+      1043
+    ],
+    "artwork_id_966_required": true,
+    "artwork_id_965_forbidden": true,
+    "logical_cards_per_product_media_master": 11,
+    "product_media_master_target": 165
+  },
+  "evidence_source": {
+    "path": "development/engineering/holstory-production-pipeline/pipeline/pilot_product_data_readiness_v0.1.json",
+    "sha256": "9684BEE5E6281E49F4DD730D675115C82FEAEFE8047C2BDA034A57904B683707",
+    "scope": "15 unique source-image matches and 15 operational 35x44 records",
+    "limitation": "Operational evidence does not create a corporate Product, Passport, SKU, Variant, approved Product name, or proof that no other physical sizes exist"
+  },
+  "registry_authority": {
+    "corporate_source_sha256": "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+    "stale_generator_copy_sha256": "1674501347DF754746D3B54EA1450FE265B6DD5BA2BF1DCC99EED4FFB286D9CA",
+    "reconciled_candidate_sha256": "5B9697E9FA10B6D405B670CAC718925230FDB646705D80A014BDA24E0A41A425",
+    "id_assignment_authority": "CORPORATE_REGISTRY_ID_CONTROL_ONLY",
+    "reconciled_candidate_promotion_status": "NOT_PROMOTED_NOT_GENERATOR_BOUND"
+  },
+  "registration_policy": {
+    "product_model": "ONE_ARTWORK_ONE_PRODUCT",
+    "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
+    "initial_size_scope": "35x44_OPERATIONAL_EVIDENCE_ONLY_UNTIL_CORPORATE_APPROVAL",
+    "other_sizes_policy": "NOT_AUDITED_NOT_INCLUDED",
+    "automatic_id_allocation": false,
+    "automatic_store_title_promotion": false,
+    "automatic_operational_size_promotion": false,
+    "automatic_fallback": false,
+    "missing_value_representation": null
+  },
+  "summary": {
+    "source_image_match_count": 15,
+    "operational_35x44_evidence_count": 15,
+    "owner_confirmed_corporate_chain_count": 1,
+    "missing_corporate_chain_count": 14,
+    "S20_pass_count": 1,
+    "S30_pass_count": 0,
+    "release_pass_count": 0,
+    "wb_package_ready_count": 0
+  },
+  "records": [
+    {
+      "artwork_id": 518,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=518]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 510,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=510]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 525,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=525]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "MATCHES_CONFIRMED_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": "PROD-000001",
+        "passport_id": "PASS-000001",
+        "sku_id": "SKU-000001",
+        "variant_code": "VAR-0001",
+        "mapping_status": "OWNER_CONFIRMED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "PASS_OWNER_CONFIRMED",
+        "S30_exact_sku_variant": "BLOCKED_EXACT_SOURCE_REGION_AND_RUNTIME_GEOMETRY_EVIDENCE_REQUIRED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Bind the exact source-image hash and continuous-wrap source regions",
+        "Implement and verify runtime front-visible and edge geometry",
+        "Complete profile asset-pack, technical QA, human QA, and release approval"
+      ]
+    },
+    {
+      "artwork_id": 512,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=512]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 966,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=966]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1101,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1101]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 2008,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=2008]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1136,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1136]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 396,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=396]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 598,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=598]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1048,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1048]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1042,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1042]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1047,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1047]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1050,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1050]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    },
+    {
+      "artwork_id": 1043,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "operational_evidence": {
+        "readiness_record_ref": "pilot_product_data_readiness_v0.1.json#records[artwork_id=1043]",
+        "unique_source_image_match": true,
+        "operational_35x44_record_present": true,
+        "operational_size_status": "EVIDENCE_ONLY_NOT_CORPORATE_SKU",
+        "other_sizes_status": "NOT_AUDITED_NOT_INCLUDED"
+      },
+      "owner_confirmed_gallery_wrap_geometry_for_35x44": {
+        "full_image_size_cm": "35x44",
+        "wrap_edge_cm_each_side": 1,
+        "wrap_mode": "CONTINUOUS_IMAGE",
+        "front_visible_size_cm": "33x42",
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14"
+      },
+      "corporate_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "variant_code": null,
+        "mapping_status": "MISSING_NO_ID_MAY_BE_INVENTED"
+      },
+      "gate_state": {
+        "S20_artwork_product_mapping": "BLOCKED_CORPORATE_MAPPING_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_S20_NOT_PASSED",
+        "release": "BLOCKED",
+        "wb_package": "PROHIBITED"
+      },
+      "required_next_actions": [
+        "Approve the Product identity without promoting the operational store title automatically",
+        "Allocate Product, Passport, SKU, and Variant identifiers only through corporate ID Control",
+        "Create and approve the explicit artwork-to-corporate-chain mapping",
+        "Approve 35x44 as a corporate SKU size before treating operational evidence as binding",
+        "Bind the exact source-image hash and continuous-wrap source regions"
+      ]
+    }
+  ],
+  "next_gate": {
+    "gate": "CONTROLLED_CORPORATE_REGISTRATION_FOR_14_ARTWORKS",
+    "batching_recommendation": "REGISTER_ONE_PROFILE_OF_FIVE_ARTWORKS_AT_A_TIME",
+    "first_recommended_batch": "GP-CEREMONIAL-FIGURE-01",
+    "reason": "Contains confirmed 525 reference chain and limits approval risk"
+  }
+}

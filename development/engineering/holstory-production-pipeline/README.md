@@ -86,6 +86,19 @@ not constitute runtime verification of the gallery-wrap calculation.
 - All fifteen release packages remain blocked.
 - Three profile asset packs are still missing and must be completed before render.
 
+## Controlled registration work order
+
+The registration work order records the exact 15-artwork scope without assigning
+or inventing corporate IDs. All fifteen artworks have a unique source-image
+match and operational 35 x 44 evidence, but operational evidence is not a
+corporate SKU. Artwork 525 is the only owner-confirmed corporate chain.
+
+For the other fourteen artworks, Product, Passport, SKU, and Variant values stay
+null until Corporate Registry ID Control allocates and approves them. Other
+physical sizes remain NOT_AUDITED_NOT_INCLUDED. The recommended registration
+unit is one complete Group Profile of five artworks at a time, starting with
+GP-CEREMONIAL-FIGURE-01 because it contains the confirmed 525 reference chain.
+
 ## Contents
 
 - pipeline/: deterministic profile selector, binding engine, RenderPlan engine,
