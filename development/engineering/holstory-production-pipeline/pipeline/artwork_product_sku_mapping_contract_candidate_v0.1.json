@@ -1,8 +1,8 @@
 {
   "schema_version": "0.1-candidate",
   "artifact_type": "HOLSTORY_ARTWORK_PRODUCT_SKU_MAPPING_CONTRACT",
-  "artifact_status": "AWAITING_USER_CONFIRMATION",
-  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "artifact_status": "OWNER_DECISIONS_RECORDED_CANDIDATE_REVIEW_REQUIRED",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
   "immutable_scope": {
     "profile_count": 3,
     "artwork_count": 15,
@@ -48,7 +48,13 @@
       "size_35x44_status": "One operational variant candidate, not a universal artwork ratio",
       "fit_policy": "CONTAIN_WITHOUT_STRETCH_OR_FALSE_3_TO_4_PRODUCT_REPRESENTATION",
       "other_sizes_supported": true,
-      "aspect_ratio_substitution_allowed": false
+      "aspect_ratio_substitution_allowed": false,
+      "dimension_unit": "CENTIMETERS",
+      "dimension_notation": "WIDTH_X_HEIGHT_CM",
+      "ratio_notation": "WIDTH_TO_HEIGHT",
+      "ratio_reduction_rule": "Reduce width:height only when a common divisor exists",
+      "illustrative_size_is_not_sku_evidence": true,
+      "size_specific_asset_or_approved_compatibility_required": true
     }
   },
   "release_unit_contract": {
@@ -497,5 +503,34 @@
     "evidence_chain_present_count": 1,
     "missing_corporate_chain_count": 14,
     "release_allowed_count": 0
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_product_model": {
+    "decision_date": "2026-08-09",
+    "decision_status": "CONFIRMED",
+    "model": "ONE_ARTWORK_ONE_PRODUCT",
+    "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
+    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY",
+    "physical_dimension_unit": "CENTIMETERS",
+    "physical_dimension_notation": "WIDTH_X_HEIGHT_CM",
+    "aspect_ratio_notation": "WIDTH_TO_HEIGHT_REDUCED_WHEN_POSSIBLE",
+    "size_confirmation_requires_authoritative_evidence": true,
+    "filename_or_visual_inference_is_confirmation": false,
+    "unconfirmed_size_creation_allowed": false
+  },
+  "confirmed_delivery_scope": {
+    "product_media_master_sets": 15,
+    "cards_per_set": 11,
+    "total_media_master_assets": 165,
+    "sku_release_binding_required": true,
+    "automatic_multiplication_by_unconfirmed_sizes": false,
+    "cross_size_reuse_requires_explicit_compatibility_decision": true
   }
 }

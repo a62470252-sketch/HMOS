@@ -2,7 +2,7 @@
   "schema_version": "0.1-candidate",
   "artifact_type": "HOLSTORY_HUMAN_VISUAL_QA_RUBRIC",
   "artifact_status": "CANDIDATE_NOT_EXECUTED",
-  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
   "review_levels": [
     {
       "level": "PROFILE_PILOT",
@@ -146,5 +146,20 @@
     "pilot_sets_available": false,
     "human_qa_executed": false,
     "approval_claimed": false
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_geometry_review": {
+    "card_canvas": "1200x1600_PX_3_TO_4",
+    "product_ratio_source": "EXACT_CONFIRMED_SKU_WIDTH_HEIGHT_CM",
+    "reject_stretch": true,
+    "reject_false_product_3_to_4": true,
+    "reject_unapproved_cross_size_substitution": true
   }
 }

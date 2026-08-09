@@ -2,7 +2,7 @@
   "schema_version": "0.1-candidate",
   "artifact_type": "HOLSTORY_PROFILE_AWARE_GENERATION_POLICY",
   "artifact_status": "CANDIDATE_NO_GENERATION",
-  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
   "selection_chain": [
     "Exact confirmed artwork_id",
     "Confirmed Group Profile",
@@ -140,5 +140,23 @@
     "generation_allowed": false,
     "reason": "All three required profile asset packs are missing and Product/SKU gates are not complete",
     "image_generation_performed": false
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_product_and_size_policy": {
+    "model": "ONE_ARTWORK_ONE_PRODUCT",
+    "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
+    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY",
+    "card_canvas_is_product_size": false,
+    "card_canvas_ratio": "3:4",
+    "product_ratio_source": "EXACT_CONFIRMED_SKU_WIDTH_HEIGHT_CM",
+    "missing_size_or_asset_behavior": "BLOCK_GENERATION",
+    "automatic_size_inference_allowed": false
   }
 }

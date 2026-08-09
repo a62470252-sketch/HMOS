@@ -22,6 +22,27 @@ only after Product/SKU and Release Gates pass.
 - No invented data, implicit fallback, default beige/floral substitution, or
   marketplace identifier promotion is allowed.
 
+## Owner-confirmed product model and candidate governance
+
+Owner decision recorded on 2026-08-09:
+
+- Keep the seven pipeline contracts in the repository as
+  ENGINEERING_CANDIDATE_REVIEW_REQUIRED.
+- They are not approved Project Knowledge, not production eligible, and not
+  release eligible until owner review through the Draft PR.
+- One artwork is one Product.
+- Each existing, evidence-confirmed physical size is a separate SKU/Variant.
+- Initial scope contains existing confirmed sizes only. No size may be invented
+  from a filename, visual similarity, another artwork, or an assumed assortment.
+- Physical dimensions use WIDTH x HEIGHT in centimeters. Aspect ratio uses
+  WIDTH:HEIGHT and may be mathematically reduced; this does not change the size.
+- The delivery target remains fifteen Product Media Master sets x eleven cards,
+  totalling 165 assets. Every exact SKU still requires an explicit compatibility
+  or release binding; cross-size reuse is never automatic.
+- The 1200 x 1600 pixel 3:4 canvas is the complete marketplace card, not the
+  product shape. The painting uses exact SKU geometry with CONTAIN, no stretch,
+  and no aspect-ratio substitution.
+
 ## Registry authority
 
 - Corporate data source:

@@ -2,7 +2,7 @@
   "schema_version": "0.1-candidate",
   "artifact_type": "HOLSTORY_RELEASE_GATE_STATE_MACHINE",
   "artifact_status": "CANDIDATE_NOT_ACTIVE",
-  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
   "states": [
     "S00_SCOPE_CONFIRMED",
     "S10_REGISTRY_AUTHORITY_APPROVED",
@@ -106,10 +106,23 @@
   ],
   "current_state": {
     "project_scope": "S00_SCOPE_CONFIRMED",
-    "registry_authority": "PENDING_USER_DECISION",
-    "artwork_525": "BLOCKED_BEFORE_S20",
+    "registry_authority": "ROOT_CORPORATE_HASH_OWNER_CONFIRMED; GENERATOR_RECONCILIATION_AND_REBIND_PENDING",
+    "artwork_525": "S20_MAPPING_OWNER_CONFIRMED; S30_REQUIRES_EXACT_SOURCE_IMAGE_AND_CHANNEL_EVIDENCE",
     "other_14_artworks": "BLOCKED_BEFORE_S20",
     "profile_asset_packs": "MISSING",
     "wb_package_ready_count": 0
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_product_model": {
+    "model": "ONE_ARTWORK_ONE_PRODUCT",
+    "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
+    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY"
   }
 }
