@@ -1,0 +1,243 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_CORPORATE_REGISTRATION_PROPOSAL",
+  "artifact_status": "OWNER_DECISION_REQUIRED_NO_IDS_RESERVED",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "scope": {
+    "registration_target_count": 14,
+    "already_confirmed_reference_artwork_id": 525,
+    "already_confirmed_reference_chain": "PROD-000001/PASS-000001/SKU-000001/VAR-0001",
+    "artwork_id_966_required": true,
+    "artwork_id_965_forbidden": true
+  },
+  "governance": {
+    "proposal_only": true,
+    "identifiers_reserved": false,
+    "registry_modified": false,
+    "generator_binding_modified": false,
+    "operational_store_title_promoted": false,
+    "operational_size_promoted": false,
+    "missing_data_invented": false,
+    "automatic_fallback_used": false,
+    "requires_fresh_id_control_check_before_reservation": true,
+    "requires_owner_confirmation": true
+  },
+  "recommended_identity_policy": {
+    "internal_name_pattern": "HOLSTORY ART-{artwork_id}",
+    "reason": "Stable neutral identity without promoting generic marketplace titles or inventing visual names",
+    "marketing_display_name": null,
+    "marketing_name_policy": "SEPARATE_HUMAN_APPROVAL_LATER",
+    "one_artwork_one_product": true
+  },
+  "recommended_id_policy": {
+    "allocation_authority": "CORPORATE_REGISTRY_ID_CONTROL_ONLY",
+    "allocation_mode": "SEQUENTIAL_AFTER_FRESH_CONTROL_CHECK_AND_OWNER_APPROVAL",
+    "proposed_product_range": "PROD-000002..PROD-000015",
+    "proposed_passport_range": "PASS-000002..PASS-000015",
+    "proposed_sku_range": "SKU-000002..SKU-000015",
+    "proposed_variant_range": "VAR-0002..VAR-0015",
+    "current_status": "PROPOSED_NOT_RESERVED"
+  },
+  "proposed_shared_physical_facts": {
+    "status": "OWNER_CONFIRMATION_REQUIRED_BEFORE_CORPORATE_USE",
+    "brand": "Holstory",
+    "category": "Paintings",
+    "material_proposal_from_525_reference": "MAT-0001 - Synthetic canvas",
+    "stretcher_present": "OWNER_CONFIRMATION_REQUIRED",
+    "gallery_wrap": {
+      "full_image_width_cm": 35,
+      "full_image_height_cm": 44,
+      "wrap_edge_cm_each_side": 1,
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "front_visible_width_cm": 33,
+      "front_visible_height_cm": 42,
+      "full_image_ratio": "35:44",
+      "front_visible_ratio": "11:14"
+    },
+    "package_dimensions_cm": {
+      "width": 36,
+      "length": 45,
+      "height": 2,
+      "authority": "OPERATIONAL_EVIDENCE_REQUIRES_OWNER_CONFIRMATION"
+    },
+    "other_physical_sizes": "NOT_AUDITED_NOT_INCLUDED"
+  },
+  "proposed_sequence": [
+    {
+      "artwork_id": 518,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "internal_name": "HOLSTORY ART-518",
+      "proposed_product_id": "PROD-000002",
+      "proposed_passport_id": "PASS-000002",
+      "proposed_sku_id": "SKU-000002",
+      "proposed_variant_code": "VAR-0002",
+      "source_sha256": "2F3CA0784830B198E5689296A61D5A2AF48B9E2E8F11398BD183B98640CDEAE1",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 510,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "internal_name": "HOLSTORY ART-510",
+      "proposed_product_id": "PROD-000003",
+      "proposed_passport_id": "PASS-000003",
+      "proposed_sku_id": "SKU-000003",
+      "proposed_variant_code": "VAR-0003",
+      "source_sha256": "A13CAEB6956E5654FF55D0C35A73CE49E5A5CEF2530948024BA1E1724027CE10",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 512,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "internal_name": "HOLSTORY ART-512",
+      "proposed_product_id": "PROD-000004",
+      "proposed_passport_id": "PASS-000004",
+      "proposed_sku_id": "SKU-000004",
+      "proposed_variant_code": "VAR-0004",
+      "source_sha256": "14FE3E71E59BCC7742BF0DCE52DA87C3DA54F3FA7363AAF57B7D56584F4A40B1",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 966,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "internal_name": "HOLSTORY ART-966",
+      "proposed_product_id": "PROD-000005",
+      "proposed_passport_id": "PASS-000005",
+      "proposed_sku_id": "SKU-000005",
+      "proposed_variant_code": "VAR-0005",
+      "source_sha256": "F2E1D64C703008527F69560E27591486FA97EC2ED7A69FB4B262ED76EF6CB2ED",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1101,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "internal_name": "HOLSTORY ART-1101",
+      "proposed_product_id": "PROD-000006",
+      "proposed_passport_id": "PASS-000006",
+      "proposed_sku_id": "SKU-000006",
+      "proposed_variant_code": "VAR-0006",
+      "source_sha256": "1E61F5FCD1F6B1B2555BE30B7646E62D6A705B9F50B242D4FDB5F78513F94B8C",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 2008,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "internal_name": "HOLSTORY ART-2008",
+      "proposed_product_id": "PROD-000007",
+      "proposed_passport_id": "PASS-000007",
+      "proposed_sku_id": "SKU-000007",
+      "proposed_variant_code": "VAR-0007",
+      "source_sha256": "5565E9AD0259AC1F9CD28670686047862FE9B38043E5F7CADE29DEF1285B674D",
+      "operational_weight_kg": 0.8,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1136,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "internal_name": "HOLSTORY ART-1136",
+      "proposed_product_id": "PROD-000008",
+      "proposed_passport_id": "PASS-000008",
+      "proposed_sku_id": "SKU-000008",
+      "proposed_variant_code": "VAR-0008",
+      "source_sha256": "7CAF0B30DC4C79E8CC7EFAD028F27BC56CAEF3C0EFB5287D748B1FEE2A2DFE8B",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 396,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "internal_name": "HOLSTORY ART-396",
+      "proposed_product_id": "PROD-000009",
+      "proposed_passport_id": "PASS-000009",
+      "proposed_sku_id": "SKU-000009",
+      "proposed_variant_code": "VAR-0009",
+      "source_sha256": "767EC6877465F7DAFB59A669D56060EC99A133AC92047F1EB1478032BE2AC6A8",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 598,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "internal_name": "HOLSTORY ART-598",
+      "proposed_product_id": "PROD-000010",
+      "proposed_passport_id": "PASS-000010",
+      "proposed_sku_id": "SKU-000010",
+      "proposed_variant_code": "VAR-0010",
+      "source_sha256": "A6710BFB3CAC7B2743A5C0D4C1488BE7862693E9D1EBF66CEB962D6B29DA028D",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1048,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "internal_name": "HOLSTORY ART-1048",
+      "proposed_product_id": "PROD-000011",
+      "proposed_passport_id": "PASS-000011",
+      "proposed_sku_id": "SKU-000011",
+      "proposed_variant_code": "VAR-0011",
+      "source_sha256": "2C65C6BA54A123E9FEE181464B7C77CC288C50E0DE6382145AD489E2DCCE19A2",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1042,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "internal_name": "HOLSTORY ART-1042",
+      "proposed_product_id": "PROD-000012",
+      "proposed_passport_id": "PASS-000012",
+      "proposed_sku_id": "SKU-000012",
+      "proposed_variant_code": "VAR-0012",
+      "source_sha256": "2A64858025F722A1D25EBC24FE381D9B665FFA5C8FF28C014878F32813B08061",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1047,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "internal_name": "HOLSTORY ART-1047",
+      "proposed_product_id": "PROD-000013",
+      "proposed_passport_id": "PASS-000013",
+      "proposed_sku_id": "SKU-000013",
+      "proposed_variant_code": "VAR-0013",
+      "source_sha256": "7869FE179A39676CD98466B6EE18CA44651DD4CD08427E21C27AD483FB2F3380",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1050,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "internal_name": "HOLSTORY ART-1050",
+      "proposed_product_id": "PROD-000014",
+      "proposed_passport_id": "PASS-000014",
+      "proposed_sku_id": "SKU-000014",
+      "proposed_variant_code": "VAR-0014",
+      "source_sha256": "B0D841CE57DE65A92AD9217A8034ACF404BFD4DB1571150E405052A5463AEF4D",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    },
+    {
+      "artwork_id": 1043,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "internal_name": "HOLSTORY ART-1043",
+      "proposed_product_id": "PROD-000015",
+      "proposed_passport_id": "PASS-000015",
+      "proposed_sku_id": "SKU-000015",
+      "proposed_variant_code": "VAR-0015",
+      "source_sha256": "B2A102D6C76537901F6A21B4EC683CD0EDE8058EB765CB523AC3D4D1E3B1F001",
+      "operational_weight_kg": 0.7,
+      "status": "PROPOSED_NOT_RESERVED"
+    }
+  ],
+  "owner_decisions_required": [
+    "Approve neutral internal names HOLSTORY ART-{artwork_id}",
+    "Authorize a fresh ID Control check and sequential reservation only if the ranges remain free",
+    "Approve 35x44 as the first corporate SKU size for the exact 14 artworks",
+    "Confirm that the 14 artworks share the 525 material and gallery-wrap construction, or identify exceptions",
+    "Confirm package dimensions and per-artwork operational weights, or identify exceptions"
+  ],
+  "next_action_after_owner_confirmation": "BUILD_SEPARATE_REGISTRATION_CANDIDATE_WITH_FRESH_ID_CONTROL_AND_NO_SOURCE_OVERWRITE"
+}

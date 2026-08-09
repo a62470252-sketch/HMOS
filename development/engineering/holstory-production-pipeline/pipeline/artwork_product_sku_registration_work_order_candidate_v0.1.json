@@ -684,6 +684,13 @@
       ]
     }
   ],
+  "owner_decision_proposal": {
+    "path": "corporate_registration_proposal_14_candidate_v0.1.json",
+    "status": "OWNER_DECISION_REQUIRED_NO_IDS_RESERVED",
+    "proposed_registration_count": 14,
+    "identifiers_reserved": false,
+    "registry_modified": false
+  },
   "next_gate": {
     "gate": "CONTROLLED_CORPORATE_REGISTRATION_FOR_14_ARTWORKS",
     "batching_recommendation": "REGISTER_ONE_PROFILE_OF_FIVE_ARTWORKS_AT_A_TIME",

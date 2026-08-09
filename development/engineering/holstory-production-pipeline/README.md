@@ -174,3 +174,17 @@ blocked. No rendering, network call, external API, fallback, invented product
 data, secret handling, WB package creation, or upload occurred. Thirteen focused
 preflight tests are defined but were not run in this low-memory implementation
 step.
+
+## Fourteen-artwork corporate registration proposal
+
+A non-binding proposal now assigns a deterministic proposed sequence from
+PROD/PASS/SKU-000002 through 000015 and VAR-0002 through 0015. The values are
+not reserved, are not written to either registry, and do not pass a Product or
+SKU Gate. A fresh Corporate Registry ID Control check and explicit owner
+approval are mandatory before allocation.
+
+The proposal uses neutral internal identities such as HOLSTORY ART-518 instead
+of promoting generic marketplace titles or inventing visual names. It also
+keeps the 35 x 44 operational size, shared material/construction, package
+dimensions, and weights in owner-confirmation status. Other sizes remain
+NOT_AUDITED_NOT_INCLUDED.

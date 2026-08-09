@@ -23,7 +23,8 @@
     "registration_work_order": "CREATED_BLOCKED_PENDING_14_CORPORATE_REGISTRATIONS",
     "profile_visual_directions": "OWNER_CONFIRMED_3_OF_3",
     "profile_asset_packs": "THREE_MANIFESTS_PRESENT_ZERO_OF_17_EACH_GENERATION_BLOCKED",
-    "profile_aware_preflight": "IMPLEMENTED_CURRENT_SNAPSHOT_BLOCKED_15_OF_15"
+    "profile_aware_preflight": "IMPLEMENTED_CURRENT_SNAPSHOT_BLOCKED_15_OF_15",
+    "corporate_registration_proposal": "CREATED_PENDING_OWNER_CONFIRMATION_NO_IDS_RESERVED"
   },
   "safety": {
     "temporary_chat_audit_committed": false,
@@ -47,8 +48,8 @@
   "files": [
     {
       "path": "development/engineering/holstory-production-pipeline/README.md",
-      "sha256": "D17AB4C8EC66E65267B14398B36356D4DD723F609325E51D247246482E66DA69",
-      "size_bytes": 8699,
+      "sha256": "2AF894CDEAB95504874622DFDD62A1E5432776D48AF258671A7DAB808D09EFDE",
+      "size_bytes": 9427,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
@@ -66,8 +67,15 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/artwork_product_sku_registration_work_order_candidate_v0.1.json",
-      "sha256": "A133A9B797693CEA9F047550D992AEB549F1822E2A34375D005611AD0BE6DEF6",
-      "size_bytes": 30207,
+      "sha256": "3CEA7CA1D4306BCF021750DFDCF294B3065E7CAE8C2054A0047EAA5214176BAC",
+      "size_bytes": 30475,
+      "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+      "approved_project_knowledge": false
+    },
+    {
+      "path": "development/engineering/holstory-production-pipeline/pipeline/corporate_registration_proposal_14_candidate_v0.1.json",
+      "sha256": "B9A957DB6C7383741D8520360C6691E8A83828ECE7F24476AFC774179A7FEDC6",
+      "size_bytes": 9741,
       "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
       "approved_project_knowledge": false
     },
@@ -305,7 +313,7 @@
     }
   },
   "candidate_governance": {
-    "engineering_candidate_review_required_count": 13,
+    "engineering_candidate_review_required_count": 14,
     "approved_project_knowledge": false,
     "production_eligible": false,
     "release_eligible": false,
