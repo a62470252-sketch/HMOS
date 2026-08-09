@@ -1,0 +1,3845 @@
+{
+  "_contract": {
+    "lifecycle": "STABILIZATION",
+    "release": "BLOCKED",
+    "execution": "VALIDATE_CONFIG_ONLY",
+    "provenance": "LEGACY_PROJECT_LAYOUT_REVIEWED_AGAINST_CANONICAL_HEAD_9e5087c",
+    "visual_layout_authority": "UNVERIFIED_DETERMINISTIC_RENDERER_DEFAULTS",
+    "product_identity_data": "NOT_INCLUDED",
+    "production_use": "PROHIBITED_UNTIL_ACCEPTED_QA_AND_RELEASE_DECISION"
+  },
+  "project_name": "HMOS_GENERATOR_STABILIZATION_BASE",
+  "repository_root": "../../..",
+  "approved_reference_directory": "HOLSTORY_AI_KNOWLEDGE/02_LAYOUT_LIBRARY/Approved/References/CAT-LAY-FLOWERS-001/Portrait",
+  "product_registry": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+  "size_variant_sources": [],
+  "category": "Цветы",
+  "orientation": "Portrait",
+  "artwork_format_detection": {
+    "square_min_ratio": 0.9,
+    "square_max_ratio": 1.1,
+    "supported_formats": [
+      "vertical",
+      "square",
+      "horizontal"
+    ]
+  },
+  "artwork_format_overrides": {},
+  "production_canvas": [
+    1200,
+    1600
+  ],
+  "layout_canvas": [
+    1086,
+    1448
+  ],
+  "recommended_minimum_source_dimensions": [
+    900,
+    900
+  ],
+  "mobile_export": {
+    "enabled": true,
+    "widths": [
+      320,
+      375,
+      430
+    ],
+    "jpeg_quality": 92,
+    "sharpen_amount": 0.18,
+    "sharpen_noise_threshold": 1.6,
+    "reflow_enabled": true,
+    "semantic_clean_plate": true,
+    "reflow_reference_width": 375,
+    "minimum_critical_text_px": 12,
+    "minimum_secondary_text_px": 8,
+    "maximum_reflow_artwork_overlap": 0.12,
+    "minimum_text_contrast": 0.052,
+    "minimum_text_feature_height": 2.2,
+    "minimum_safe_margin_px": 4,
+    "minimum_artwork_density_ratio": 0.82,
+    "maximum_file_size_bytes": 250000
+  },
+  "mobile_native_composition": {
+    "enabled": true,
+    "minimum_protected_visibility": 0.995,
+    "protection_margin": 10,
+    "profiles": {
+      "10": {
+        "anchor": [
+          0.46,
+          0.48
+        ],
+        "zoom_by_width": {
+          "320": 1.105,
+          "375": 1.075,
+          "430": 1.045
+        }
+      },
+      "02": {
+        "anchor": [
+          0.47,
+          0.51
+        ],
+        "zoom_by_width": {
+          "320": 1.105,
+          "375": 1.075,
+          "430": 1.045
+        }
+      },
+      "03": {
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "zoom_by_width": {
+          "320": 1.075,
+          "375": 1.05,
+          "430": 1.03
+        }
+      },
+      "04": {
+        "anchor": [
+          0.45,
+          0.54
+        ],
+        "zoom_by_width": {
+          "320": 1.085,
+          "375": 1.06,
+          "430": 1.035
+        }
+      },
+      "05": {
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "zoom_by_width": {
+          "320": 1.05,
+          "375": 1.03,
+          "430": 1.015
+        }
+      },
+      "09": {
+        "anchor": [
+          0.46,
+          0.51
+        ],
+        "zoom_by_width": {
+          "320": 1.1,
+          "375": 1.07,
+          "430": 1.04
+        }
+      }
+    }
+  },
+  "release_readiness": {
+    "release_status": "BLOCKED",
+    "global_required_fields": [
+      "registry_sync.product_verified",
+      "registry_sync.sku_verified",
+      "category_approved",
+      "orientation_approved",
+      "collection_approved",
+      "brand_safe_verified"
+    ],
+    "slide_requirements": {
+      "01": [
+        "canvas_feature_verified",
+        "stretch_feature_verified",
+        "print_feature_verified",
+        "mounting_feature_verified"
+      ],
+      "06": [
+        "available_sizes",
+        "selected_size"
+      ],
+      "07": [
+        "materials_verified",
+        "material"
+      ],
+      "08": [
+        "package_contents_verified",
+        "package_contents"
+      ]
+    },
+    "ready_directory": "READY_FOR_UPLOAD",
+    "maximum_desktop_file_size_bytes": 2000000,
+    "required_desktop_dimensions": [
+      1200,
+      1600
+    ],
+    "required_mobile_widths": [
+      320,
+      375,
+      430
+    ]
+  },
+  "catalog_diversity": {
+    "enabled": true,
+    "variant_directory": "HERO_VARIANTS",
+    "adjacent_variant_bonus": 8,
+    "scene_distance_bonus": 10,
+    "usage_penalty": 4.5,
+    "minimum_scene_distance": 0.045,
+    "candidates": [
+      {
+        "code": "A_REFERENCE",
+        "title": "Основной Hero",
+        "source_slide": "01",
+        "priority_bonus": 3
+      },
+      {
+        "code": "B_ATMOSPHERE",
+        "title": "Атмосферный интерьер",
+        "source_slide": "02",
+        "priority_bonus": 1
+      },
+      {
+        "code": "C_CLOSING",
+        "title": "Интерьерная обложка",
+        "source_slide": "10",
+        "priority_bonus": 0
+      }
+    ]
+  },
+  "mobile_reflow_profiles": {
+    "10": {
+      "zones": [
+        {
+          "rect": [
+            20,
+            80,
+            405,
+            565
+          ],
+          "align": "left",
+          "panel_opacity": 0.92,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 20,
+              "min_font_size": 15,
+              "divider_after": true
+            },
+            {
+              "text": "Элегантный акцент для современного интерьера",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        }
+      ],
+      "width_overrides": {
+        "320": {
+          "zone_rects": [
+            [
+              18,
+              70,
+              425,
+              590
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.1,
+            "body": 1.07
+          }
+        },
+        "375": {
+          "zone_rects": [
+            [
+              20,
+              75,
+              415,
+              580
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.06,
+            "body": 1.04
+          }
+        },
+        "430": {
+          "zone_rects": [
+            [
+              22,
+              80,
+              410,
+              570
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.03,
+            "body": 1.02
+          }
+        }
+      }
+    },
+    "11": {
+      "preserve_rendered": true,
+      "zones": [
+        {
+          "rect": [
+            95,
+            600,
+            420,
+            750
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.82,
+          "blocks": [
+            {
+              "text": "Используем защитную транспортную упаковку",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 9.5,
+              "min_font_size": 8
+            }
+          ]
+        },
+        {
+          "rect": [
+            475,
+            600,
+            805,
+            750
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.82,
+          "blocks": [
+            {
+              "text": "Внимательно относимся к каждой картине",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 9.5,
+              "min_font_size": 8
+            }
+          ]
+        },
+        {
+          "rect": [
+            95,
+            965,
+            420,
+            1110
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.82,
+          "blocks": [
+            {
+              "text": "Стремимся, чтобы покупка радовала",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 9.5,
+              "min_font_size": 8
+            }
+          ]
+        },
+        {
+          "rect": [
+            475,
+            965,
+            805,
+            1110
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.82,
+          "blocks": [
+            {
+              "text": "Поможем подобрать размер и комплектацию",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 9.5,
+              "min_font_size": 8
+            }
+          ]
+        }
+      ]
+    },
+    "01": {
+      "preserve_rendered": true,
+      "zones": [
+        {
+          "rect": [
+            590,
+            235,
+            895,
+            575
+          ],
+          "align": "left",
+          "panel_opacity": 0.94,
+          "blocks": [
+            {
+              "field": "hero_title",
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 20,
+              "min_font_size": 13,
+              "divider_after": true
+            },
+            {
+              "field": "hero_subtitle",
+              "role": "subheading",
+              "priority": "secondary",
+              "font_size": 16,
+              "min_font_size": 11
+            }
+          ]
+        },
+        {
+          "rect": [
+            255,
+            915,
+            645,
+            1010
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.95,
+          "blocks": [
+            {
+              "slide_field": "unverified_feature_status",
+              "role": "status",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        }
+      ]
+    },
+    "02": {
+      "zones": [
+        {
+          "rect": [
+            30,
+            150,
+            365,
+            610
+          ],
+          "align": "left",
+          "text_shadow_opacity": 42,
+          "panel_opacity": 0.91,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 20,
+              "min_font_size": 15,
+              "divider_after": true
+            },
+            {
+              "text": "Искусство, создающее уют и атмосферу.",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        }
+      ],
+      "width_overrides": {
+        "320": {
+          "zone_rects": [
+            [
+              18,
+              125,
+              390,
+              610
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.12,
+            "body": 1.08
+          }
+        },
+        "375": {
+          "zone_rects": [
+            [
+              20,
+              135,
+              385,
+              610
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.08,
+            "body": 1.05
+          }
+        },
+        "430": {
+          "zone_rects": [
+            [
+              25,
+              145,
+              380,
+              600
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.04,
+            "body": 1.02
+          }
+        }
+      }
+    },
+    "03": {
+      "zones": [
+        {
+          "rect": [
+            15,
+            25,
+            380,
+            485
+          ],
+          "align": "left",
+          "panel_opacity": 0.93,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 20,
+              "min_font_size": 15,
+              "divider_after": true
+            },
+            {
+              "text": "Изысканный акцент для разных пространств.",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        }
+      ],
+      "width_overrides": {
+        "320": {
+          "zone_rects": [
+            [
+              15,
+              20,
+              395,
+              510
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.08,
+            "body": 1.06
+          }
+        },
+        "375": {
+          "zone_rects": [
+            [
+              15,
+              25,
+              390,
+              500
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.05,
+            "body": 1.04
+          }
+        },
+        "430": {
+          "zone_rects": [
+            [
+              18,
+              25,
+              385,
+              490
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.03,
+            "body": 1.02
+          }
+        }
+      }
+    },
+    "04": {
+      "zones": [
+        {
+          "rect": [
+            20,
+            15,
+            430,
+            465
+          ],
+          "align": "left",
+          "panel_opacity": 0.94,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 20,
+              "min_font_size": 15,
+              "divider_after": true
+            },
+            {
+              "text": "Легко сочетается с современными интерьерами.",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        }
+      ],
+      "width_overrides": {
+        "320": {
+          "zone_rects": [
+            [
+              18,
+              15,
+              445,
+              485
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.08,
+            "body": 1.06
+          }
+        },
+        "375": {
+          "zone_rects": [
+            [
+              20,
+              15,
+              440,
+              475
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.05,
+            "body": 1.04
+          }
+        },
+        "430": {
+          "zone_rects": [
+            [
+              22,
+              18,
+              430,
+              465
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.03,
+            "body": 1.02
+          }
+        }
+      }
+    },
+    "05": {
+      "zones": [
+        {
+          "rect": [
+            15,
+            20,
+            360,
+            365
+          ],
+          "align": "left",
+          "vertical_align": "center",
+          "panel_opacity": 0.94,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 20,
+              "min_font_size": 15,
+              "divider_after": true
+            }
+          ]
+        }
+      ],
+      "width_overrides": {
+        "320": {
+          "zone_rects": [
+            [
+              15,
+              18,
+              380,
+              380
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.08
+          }
+        },
+        "375": {
+          "zone_rects": [
+            [
+              15,
+              20,
+              370,
+              375
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.05
+          }
+        },
+        "430": {
+          "zone_rects": [
+            [
+              18,
+              20,
+              365,
+              370
+            ]
+          ],
+          "role_font_scales": {
+            "heading": 1.03
+          }
+        }
+      }
+    },
+    "06": {
+      "preserve_rendered": true,
+      "zones": [
+        {
+          "rect": [
+            35,
+            35,
+            620,
+            520
+          ],
+          "align": "left",
+          "panel_opacity": 0.94,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 21,
+              "min_font_size": 16,
+              "divider_after": true
+            },
+            {
+              "expected_index": 1,
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        },
+        {
+          "rect": [
+            165,
+            990,
+            745,
+            1120
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.92,
+          "blocks": [
+            {
+              "text": "Размеры уточняются после регистрации SKU",
+              "role": "status",
+              "priority": "secondary",
+              "font_size": 10,
+              "min_font_size": 8
+            }
+          ]
+        }
+      ]
+    },
+    "07": {
+      "preserve_rendered": true,
+      "zones": [
+        {
+          "rect": [
+            130,
+            365,
+            770,
+            790
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.91,
+          "blocks": [
+            {
+              "slide_field": "placeholder_title",
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 18,
+              "min_font_size": 14,
+              "divider_after": true
+            },
+            {
+              "text": "Данные появятся после регистрации и проверки карточки товара",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 10,
+              "min_font_size": 8
+            }
+          ]
+        }
+      ]
+    },
+    "08": {
+      "preserve_rendered": true,
+      "zones": [
+        {
+          "rect": [
+            130,
+            365,
+            770,
+            790
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "panel_opacity": 0.91,
+          "blocks": [
+            {
+              "slide_field": "placeholder_title",
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 18,
+              "min_font_size": 14,
+              "divider_after": true
+            },
+            {
+              "text": "Данные появятся после регистрации и проверки карточки товара",
+              "role": "body",
+              "priority": "secondary",
+              "font_size": 10,
+              "min_font_size": 8
+            }
+          ]
+        }
+      ]
+    },
+    "09": {
+      "zones": [
+        {
+          "rect": [
+            20,
+            40,
+            345,
+            1040
+          ],
+          "align": "left",
+          "vertical_align": "space_between",
+          "block_rects": [
+            [
+              20,
+              35,
+              345,
+              275
+            ],
+            [
+              30,
+              360,
+              300,
+              450
+            ],
+            [
+              30,
+              560,
+              300,
+              650
+            ],
+            [
+              30,
+              755,
+              300,
+              845
+            ],
+            [
+              30,
+              955,
+              300,
+              1045
+            ]
+          ],
+          "block_aligns": [
+            "left",
+            "center",
+            "center",
+            "center",
+            "center"
+          ],
+          "label_font_scale": 1.14,
+          "panel_opacity": 0.94,
+          "blocks": [
+            {
+              "expected_index": 0,
+              "role": "heading",
+              "priority": "critical",
+              "font_size": 18,
+              "min_font_size": 14,
+              "divider_after": true
+            },
+            {
+              "text": "День рождения",
+              "role": "label",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9,
+              "divider_after": true
+            },
+            {
+              "text": "8 Марта",
+              "role": "label",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9,
+              "divider_after": true
+            },
+            {
+              "text": "Новоселье",
+              "role": "label",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9,
+              "divider_after": true
+            },
+            {
+              "text": "День матери",
+              "role": "label",
+              "priority": "secondary",
+              "font_size": 11,
+              "min_font_size": 9
+            }
+          ]
+        }
+      ],
+      "width_overrides": {
+        "320": {
+          "role_font_scales": {
+            "heading": 1.08,
+            "label": 1.06
+          }
+        },
+        "375": {
+          "role_font_scales": {
+            "heading": 1.05,
+            "label": 1.04
+          }
+        },
+        "430": {
+          "role_font_scales": {
+            "heading": 1.03,
+            "label": 1.02
+          }
+        }
+      }
+    }
+  },
+  "desktop_semantic_profiles": {
+    "10": {
+      "template_clean_plate": true,
+      "clean_regions": [
+        {
+          "rect": [
+            5,
+            65,
+            370,
+            585
+          ],
+          "method": "tone",
+          "dark_threshold": 178,
+          "saturation_maximum": 85,
+          "dilate": 2,
+          "radius": 7
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            20,
+            80,
+            405,
+            565
+          ],
+          "align": "left",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "11": {
+      "preserve_rendered": true,
+      "clean_regions": [
+        {
+          "rect": [
+            95,
+            600,
+            420,
+            750
+          ],
+          "threshold": 195,
+          "include_gold": false,
+          "dilate": 2,
+          "radius": 5
+        },
+        {
+          "rect": [
+            475,
+            600,
+            805,
+            750
+          ],
+          "threshold": 195,
+          "include_gold": false,
+          "dilate": 2,
+          "radius": 5
+        },
+        {
+          "rect": [
+            95,
+            965,
+            420,
+            1110
+          ],
+          "threshold": 195,
+          "include_gold": false,
+          "dilate": 2,
+          "radius": 5
+        },
+        {
+          "rect": [
+            475,
+            965,
+            805,
+            1110
+          ],
+          "threshold": 195,
+          "include_gold": false,
+          "dilate": 2,
+          "radius": 5
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            95,
+            600,
+            420,
+            750
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0
+        },
+        {
+          "rect": [
+            475,
+            600,
+            805,
+            750
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 1
+        },
+        {
+          "rect": [
+            95,
+            965,
+            420,
+            1110
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 2
+        },
+        {
+          "rect": [
+            475,
+            965,
+            805,
+            1110
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 3
+        }
+      ]
+    },
+    "01": {
+      "preserve_rendered": true,
+      "clean_regions": [
+        {
+          "rect": [
+            570,
+            220,
+            900,
+            600
+          ],
+          "feather": 26
+        },
+        {
+          "rect": [
+            255,
+            915,
+            645,
+            1010
+          ],
+          "threshold": 190,
+          "include_gold": true,
+          "dilate": 2,
+          "radius": 6
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            590,
+            235,
+            895,
+            575
+          ],
+          "align": "left",
+          "source_mobile_zone": 0
+        },
+        {
+          "rect": [
+            255,
+            915,
+            645,
+            1010
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 1
+        }
+      ]
+    },
+    "02": {
+      "template_clean_plate": true,
+      "clean_regions": [
+        {
+          "rect": [
+            20,
+            135,
+            377,
+            625
+          ],
+          "method": "tone",
+          "dark_threshold": 102,
+          "saturation_maximum": 95,
+          "dilate": 2,
+          "radius": 7
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            30,
+            150,
+            365,
+            610
+          ],
+          "align": "left",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "03": {
+      "template_clean_plate": true,
+      "clean_regions": [
+        {
+          "rect": [
+            0,
+            0,
+            390,
+            485
+          ],
+          "method": "tone",
+          "dark_threshold": 180,
+          "saturation_maximum": 85,
+          "dilate": 2,
+          "radius": 7
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            15,
+            25,
+            380,
+            485
+          ],
+          "align": "left",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "04": {
+      "template_clean_plate": true,
+      "clean_regions": [
+        {
+          "rect": [
+            8,
+            0,
+            455,
+            485
+          ],
+          "method": "tone",
+          "dark_threshold": 178,
+          "saturation_maximum": 85,
+          "dilate": 2,
+          "radius": 7
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            20,
+            15,
+            430,
+            465
+          ],
+          "align": "left",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "05": {
+      "template_clean_plate": true,
+      "clean_regions": [
+        {
+          "rect": [
+            5,
+            5,
+            340,
+            410
+          ],
+          "method": "tone",
+          "dark_threshold": 182,
+          "saturation_maximum": 85,
+          "dilate": 2,
+          "radius": 7
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            15,
+            20,
+            360,
+            365
+          ],
+          "align": "left",
+          "vertical_align": "center",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "06": {
+      "preserve_rendered": true,
+      "clean_regions": [
+        {
+          "rect": [
+            20,
+            20,
+            660,
+            545
+          ],
+          "feather": 30
+        },
+        {
+          "rect": [
+            165,
+            990,
+            745,
+            1120
+          ],
+          "threshold": 195,
+          "include_gold": false,
+          "dilate": 2,
+          "radius": 6
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            35,
+            35,
+            620,
+            520
+          ],
+          "align": "left",
+          "source_mobile_zone": 0
+        },
+        {
+          "rect": [
+            165,
+            990,
+            745,
+            1120
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 1
+        }
+      ]
+    },
+    "07": {
+      "preserve_rendered": true,
+      "clean_regions": [
+        {
+          "rect": [
+            90,
+            430,
+            810,
+            820
+          ],
+          "feather": 28
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            130,
+            365,
+            770,
+            790
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "08": {
+      "preserve_rendered": true,
+      "clean_regions": [
+        {
+          "rect": [
+            90,
+            430,
+            810,
+            820
+          ],
+          "feather": 28
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            130,
+            365,
+            770,
+            790
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0
+        }
+      ]
+    },
+    "09": {
+      "template_clean_plate": true,
+      "clean_regions": [
+        {
+          "rect": [
+            35,
+            40,
+            335,
+            275
+          ],
+          "method": "tone",
+          "dark_threshold": 175,
+          "saturation_maximum": 82,
+          "dilate": 2,
+          "radius": 7,
+          "include_gold": true
+        },
+        {
+          "rect": [
+            42,
+            382,
+            265,
+            432
+          ],
+          "method": "tone",
+          "dark_threshold": 150,
+          "saturation_maximum": 82,
+          "dilate": 2,
+          "radius": 6
+        },
+        {
+          "rect": [
+            42,
+            582,
+            265,
+            632
+          ],
+          "method": "tone",
+          "dark_threshold": 150,
+          "saturation_maximum": 82,
+          "dilate": 2,
+          "radius": 6
+        },
+        {
+          "rect": [
+            42,
+            777,
+            265,
+            827
+          ],
+          "method": "tone",
+          "dark_threshold": 150,
+          "saturation_maximum": 82,
+          "dilate": 2,
+          "radius": 6
+        },
+        {
+          "rect": [
+            42,
+            977,
+            265,
+            1027
+          ],
+          "method": "tone",
+          "dark_threshold": 150,
+          "saturation_maximum": 82,
+          "dilate": 2,
+          "radius": 6
+        }
+      ],
+      "zones": [
+        {
+          "rect": [
+            20,
+            35,
+            345,
+            275
+          ],
+          "align": "left",
+          "vertical_align": "center",
+          "source_mobile_zone": 0,
+          "block_indices": [
+            0
+          ]
+        },
+        {
+          "rect": [
+            30,
+            360,
+            300,
+            450
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0,
+          "block_indices": [
+            1
+          ],
+          "suppress_dividers": true
+        },
+        {
+          "rect": [
+            30,
+            560,
+            300,
+            650
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0,
+          "block_indices": [
+            2
+          ],
+          "suppress_dividers": true
+        },
+        {
+          "rect": [
+            30,
+            755,
+            300,
+            845
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0,
+          "block_indices": [
+            3
+          ],
+          "suppress_dividers": true
+        },
+        {
+          "rect": [
+            30,
+            955,
+            300,
+            1045
+          ],
+          "align": "center",
+          "vertical_align": "center",
+          "source_mobile_zone": 0,
+          "block_indices": [
+            4
+          ],
+          "suppress_dividers": true
+        }
+      ]
+    }
+  },
+  "artwork_fidelity_lock": true,
+  "active_controls": [
+    "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16",
+    "HOLSTORY_CONTENT_PRODUCTION_RULES_v1.10",
+    "HOLSTORY_CATEGORY_LAYOUT_FLOWERS_v1.1",
+    "HOLSTORY_GLASS_UTILITY_STANDARD_v1.1",
+    "HOLSTORY_CARD_QA_v1.6",
+    "HOLSTORY_SIZE_QA_v1.3"
+  ],
+  "input_directory": "input",
+  "output_directory_preview": "project_output_preview",
+  "output_directory_release": "project_output_release",
+  "slides": [
+    {
+      "id": "01",
+      "name": "Hero",
+      "template": "template/hero_template_feature_clean.png",
+      "template_scope": "local",
+      "renderer": "hero_uv",
+      "format_variants": {
+        "square": {
+          "template": "format_templates_clean/Square/01_Hero.png",
+          "template_scope": "local",
+          "visual_config": {
+            "physical_front_width": 40,
+            "physical_front_height": 40,
+            "working_front_width_px": 1600,
+            "working_front_height_px": 1600,
+            "expected_input_ratio": 1,
+            "ratio_warning_tolerance": 0.1,
+            "front_quad": [
+              [
+                144,
+                374
+              ],
+              [
+                735,
+                380
+              ],
+              [
+                735,
+                971
+              ],
+              [
+                144,
+                965
+              ]
+            ],
+            "left_quad": [
+              [
+                112,
+                362
+              ],
+              [
+                144,
+                374
+              ],
+              [
+                144,
+                965
+              ],
+              [
+                112,
+                983
+              ]
+            ],
+            "top_quad": [
+              [
+                112,
+                362
+              ],
+              [
+                735,
+                375
+              ],
+              [
+                735,
+                380
+              ],
+              [
+                144,
+                374
+              ]
+            ],
+            "left_shading_outer": 0.58,
+            "horizontal_shading_outer": 0.68,
+            "wrap_horizontal_seam_luminance": 0.88,
+            "wrap_side_seam_luminance": 0.82,
+            "wrap_seam_shadow_scale": 0.7,
+            "edge_shadow_strength": 0.15,
+            "edge_shadow_sigma_px": 0.65,
+            "canvas_shadow_offset": [
+              -13,
+              17
+            ],
+            "canvas_shadow_sigma_px": 15,
+            "canvas_shadow_opacity": 0.2
+          }
+        },
+        "horizontal": {
+          "template": "format_templates_clean/Horizontal/01_Hero.png",
+          "template_scope": "local",
+          "visual_config": {
+            "physical_front_width": 50,
+            "physical_front_height": 40,
+            "working_front_width_px": 1500,
+            "working_front_height_px": 1200,
+            "expected_input_ratio": 1.25,
+            "ratio_warning_tolerance": 0.1,
+            "front_quad": [
+              [
+                144,
+                447
+              ],
+              [
+                733,
+                453
+              ],
+              [
+                733,
+                924
+              ],
+              [
+                144,
+                918
+              ]
+            ],
+            "left_quad": [
+              [
+                108,
+                435
+              ],
+              [
+                144,
+                447
+              ],
+              [
+                144,
+                918
+              ],
+              [
+                108,
+                930
+              ]
+            ],
+            "top_quad": [
+              [
+                108,
+                435
+              ],
+              [
+                733,
+                448
+              ],
+              [
+                733,
+                453
+              ],
+              [
+                144,
+                447
+              ]
+            ],
+            "left_shading_outer": 0.58,
+            "horizontal_shading_outer": 0.68,
+            "wrap_horizontal_seam_luminance": 0.88,
+            "wrap_side_seam_luminance": 0.82,
+            "wrap_seam_shadow_scale": 0.7,
+            "edge_shadow_strength": 0.15,
+            "edge_shadow_sigma_px": 0.65,
+            "canvas_shadow_offset": [
+              -13,
+              17
+            ],
+            "canvas_shadow_sigma_px": 15,
+            "canvas_shadow_opacity": 0.2
+          }
+        }
+      },
+      "text_overlays": [
+        {
+          "field": "hero_title",
+          "default_text": "Интерьерная картина",
+          "clean_plate": true,
+          "always_draw": true,
+          "rect": [
+            772,
+            345,
+            1084,
+            472
+          ],
+          "font": "georgia.ttf",
+          "font_size": 50,
+          "min_font_size": 38,
+          "color": [
+            76,
+            72,
+            68
+          ],
+          "line_spacing": 3
+        },
+        {
+          "field": "hero_subtitle",
+          "default_text": "Грация цветения",
+          "clean_plate": true,
+          "always_draw": true,
+          "rect": [
+            772,
+            525,
+            1084,
+            628
+          ],
+          "font": "georgia.ttf",
+          "font_size": 44,
+          "min_font_size": 32,
+          "color": [
+            76,
+            72,
+            68
+          ],
+          "line_spacing": 2
+        }
+      ],
+      "feature_overlays": [
+        {
+          "field": "canvas_feature",
+          "verified_field": "canvas_feature_verified",
+          "center": [
+            210,
+            1345
+          ],
+          "width": 190
+        },
+        {
+          "field": "stretch_feature",
+          "verified_field": "stretch_feature_verified",
+          "center": [
+            444,
+            1345
+          ],
+          "width": 190
+        },
+        {
+          "field": "print_feature",
+          "verified_field": "print_feature_verified",
+          "center": [
+            680,
+            1345
+          ],
+          "width": 190
+        },
+        {
+          "field": "mounting_feature",
+          "verified_field": "mounting_feature_verified",
+          "center": [
+            916,
+            1345
+          ],
+          "width": 190
+        }
+      ],
+      "unverified_feature_status": "Характеристики уточняются",
+      "unverified_feature_status_center": [
+        543,
+        1136
+      ],
+      "adaptive_glass_rects": [
+        [
+          100,
+          1195,
+          316,
+          1448
+        ],
+        [
+          332,
+          1195,
+          555,
+          1448
+        ],
+        [
+          570,
+          1195,
+          792,
+          1448
+        ],
+        [
+          804,
+          1195,
+          1024,
+          1448
+        ]
+      ],
+      "qa_text_regions": [
+        [
+          620,
+          250,
+          900,
+          540
+        ],
+        [
+          285,
+          915,
+          625,
+          1005
+        ]
+      ],
+      "regression_regions": [
+        {
+          "name": "hero_text",
+          "rect": [
+            625,
+            250,
+            900,
+            530
+          ]
+        },
+        {
+          "name": "hero_features",
+          "rect": [
+            70,
+            980,
+            850,
+            1170
+          ]
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "02",
+      "name": "Atmosphere",
+      "template": "layered_templates/02_Atmosphere_SEMANTIC_CLEAN.png",
+      "template_scope": "local",
+      "lighting_template": "02_Atmosphere.png",
+      "renderer": "artwork_quads",
+      "format_variants": {
+        "square": {
+          "template": "format_templates_clean/Square/02_Atmosphere.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Square/02_Atmosphere.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  435,
+                  319
+                ],
+                [
+                  942,
+                  313
+                ],
+                [
+                  942,
+                  820
+                ],
+                [
+                  435,
+                  826
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  942,
+                  313
+                ],
+                [
+                  963,
+                  319
+                ],
+                [
+                  963,
+                  809
+                ],
+                [
+                  942,
+                  820
+                ]
+              ]
+            }
+          ]
+        },
+        "horizontal": {
+          "template": "format_templates_clean/Horizontal/02_Atmosphere.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Horizontal/02_Atmosphere.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  389,
+                  352
+                ],
+                [
+                  961,
+                  346
+                ],
+                [
+                  961,
+                  804
+                ],
+                [
+                  389,
+                  810
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  961,
+                  346
+                ],
+                [
+                  978,
+                  352
+                ],
+                [
+                  978,
+                  793
+                ],
+                [
+                  961,
+                  804
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "palette_strength": 0.42,
+      "qa_expected_texts": [
+        "Спокойствие в каждой детали"
+      ],
+      "qa_text_regions": [
+        [
+          40,
+          170,
+          370,
+          600
+        ]
+      ],
+      "regression_regions": [
+        {
+          "name": "canvas",
+          "rect": [
+            370,
+            140,
+            810,
+            790
+          ]
+        }
+      ],
+      "enabled": true,
+      "placements": [
+        {
+          "quad": [
+            [
+              455,
+              203
+            ],
+            [
+              956,
+              183
+            ],
+            [
+              956,
+              939
+            ],
+            [
+              455,
+              915
+            ]
+          ],
+          "right_side_quad": [
+            [
+              956,
+              183
+            ],
+            [
+              968,
+              193
+            ],
+            [
+              968,
+              930
+            ],
+            [
+              956,
+              939
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.035,
+          "light_from": [
+            1,
+            0.3
+          ],
+          "contact_shadow_opacity": 0.34,
+          "cast_shadow_opacity": 0.2,
+          "side_source_fraction": 0.025,
+          "auto_side_shading": false,
+          "side_shading_outer": 0.64,
+          "side_shading_seam": 0.77,
+          "side_edge_shadow": 0.18,
+          "brightness": 0.8,
+          "contrast": 0.91,
+          "saturation": 0.78,
+          "light_corners": [
+            1.08,
+            0.88,
+            0.94,
+            0.99
+          ],
+          "warmth_corners": [
+            -0.025,
+            0.035,
+            0.12,
+            0.025
+          ],
+          "ambient_rgb": [
+            208,
+            174,
+            142
+          ],
+          "ambient_strength": 0.11,
+          "radial_lights": [
+            {
+              "center": [
+                -0.15,
+                0.15
+              ],
+              "radius": 0.65,
+              "strength": 0.08,
+              "warmth": -0.02
+            },
+            {
+              "center": [
+                1.15,
+                0.86
+              ],
+              "radius": 0.4,
+              "strength": 0.24,
+              "warmth": 0.16
+            }
+          ],
+          "right_edge_shadow": 0.15,
+          "right_edge_softness": 0.035,
+          "bottom_edge_shadow": 0.08,
+          "bottom_edge_softness": 0.045,
+          "shadow_offset": [
+            11,
+            9
+          ],
+          "shadow_sigma": 15,
+          "shadow_opacity": 0.075,
+          "bevel_strength": 0.05
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "name": "Interior",
+      "template": "layered_templates/03_Interior_SEMANTIC_CLEAN.png",
+      "template_scope": "local",
+      "lighting_template": "03_Interior.png",
+      "renderer": "artwork_quads",
+      "format_variants": {
+        "square": {
+          "template": "format_templates/Square/03_Interior.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Square/03_Interior.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  650,
+                  117
+                ],
+                [
+                  850,
+                  117
+                ],
+                [
+                  850,
+                  310
+                ],
+                [
+                  650,
+                  310
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  850,
+                  117
+                ],
+                [
+                  861,
+                  122
+                ],
+                [
+                  861,
+                  305
+                ],
+                [
+                  850,
+                  310
+                ]
+              ]
+            },
+            {
+              "quad": [
+                [
+                  200,
+                  665
+                ],
+                [
+                  365,
+                  665
+                ],
+                [
+                  365,
+                  825
+                ],
+                [
+                  200,
+                  825
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  365,
+                  665
+                ],
+                [
+                  373,
+                  670
+                ],
+                [
+                  373,
+                  820
+                ],
+                [
+                  365,
+                  825
+                ]
+              ]
+            },
+            {
+              "quad": [
+                [
+                  714,
+                  686
+                ],
+                [
+                  866,
+                  686
+                ],
+                [
+                  866,
+                  824
+                ],
+                [
+                  714,
+                  824
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  866,
+                  686
+                ],
+                [
+                  875,
+                  691
+                ],
+                [
+                  875,
+                  819
+                ],
+                [
+                  866,
+                  824
+                ]
+              ]
+            },
+            {
+              "quad": [
+                [
+                  522,
+                  1139
+                ],
+                [
+                  678,
+                  1139
+                ],
+                [
+                  678,
+                  1271
+                ],
+                [
+                  522,
+                  1271
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  678,
+                  1139
+                ],
+                [
+                  687,
+                  1144
+                ],
+                [
+                  687,
+                  1266
+                ],
+                [
+                  678,
+                  1271
+                ]
+              ]
+            }
+          ]
+        },
+        "horizontal": {
+          "template": "format_templates/Horizontal/03_Interior.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Horizontal/03_Interior.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  623,
+                  134
+                ],
+                [
+                  899,
+                  134
+                ],
+                [
+                  899,
+                  317
+                ],
+                [
+                  623,
+                  317
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  899,
+                  134
+                ],
+                [
+                  910,
+                  139
+                ],
+                [
+                  910,
+                  312
+                ],
+                [
+                  899,
+                  317
+                ]
+              ]
+            },
+            {
+              "quad": [
+                [
+                  172,
+                  697
+                ],
+                [
+                  398,
+                  697
+                ],
+                [
+                  398,
+                  832
+                ],
+                [
+                  172,
+                  832
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  398,
+                  697
+                ],
+                [
+                  407,
+                  702
+                ],
+                [
+                  407,
+                  827
+                ],
+                [
+                  398,
+                  832
+                ]
+              ]
+            },
+            {
+              "quad": [
+                [
+                  700,
+                  699
+                ],
+                [
+                  893,
+                  699
+                ],
+                [
+                  893,
+                  832
+                ],
+                [
+                  700,
+                  832
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  893,
+                  699
+                ],
+                [
+                  902,
+                  704
+                ],
+                [
+                  902,
+                  827
+                ],
+                [
+                  893,
+                  832
+                ]
+              ]
+            },
+            {
+              "quad": [
+                [
+                  501,
+                  1145
+                ],
+                [
+                  735,
+                  1145
+                ],
+                [
+                  735,
+                  1287
+                ],
+                [
+                  501,
+                  1287
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  735,
+                  1145
+                ],
+                [
+                  745,
+                  1150
+                ],
+                [
+                  745,
+                  1282
+                ],
+                [
+                  735,
+                  1287
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "palette_strength": 0.18,
+      "qa_expected_texts": [
+        "Гармонично в любом интерьере"
+      ],
+      "qa_text_regions": [
+        [
+          0,
+          0,
+          460,
+          430
+        ]
+      ],
+      "regression_regions": [
+        {
+          "name": "interior_canvases",
+          "rect": [
+            135,
+            30,
+            735,
+            1100
+          ]
+        }
+      ],
+      "enabled": true,
+      "placements": [
+        {
+          "quad": [
+            [
+              635,
+              50
+            ],
+            [
+              838,
+              50
+            ],
+            [
+              838,
+              332
+            ],
+            [
+              635,
+              332
+            ]
+          ],
+          "right_side_quad": [
+            [
+              838,
+              50
+            ],
+            [
+              848,
+              56
+            ],
+            [
+              848,
+              327
+            ],
+            [
+              838,
+              332
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.025,
+          "light_from": [
+            -1,
+            -0.2
+          ],
+          "side_shading_outer": 0.62,
+          "side_shading_seam": 0.76,
+          "brightness": 0.94,
+          "contrast": 0.96,
+          "saturation": 0.9,
+          "light_corners": [
+            1.04,
+            0.98,
+            0.95,
+            1
+          ],
+          "warmth_corners": [
+            0,
+            0.008,
+            0.018,
+            0.008
+          ],
+          "right_edge_shadow": 0.08,
+          "shadow_offset": [
+            7,
+            7
+          ],
+          "shadow_sigma": 9,
+          "shadow_opacity": 0.065,
+          "bevel_strength": 0.055
+        },
+        {
+          "quad": [
+            [
+              182,
+              646
+            ],
+            [
+              368,
+              644
+            ],
+            [
+              368,
+              856
+            ],
+            [
+              182,
+              856
+            ]
+          ],
+          "right_side_quad": [
+            [
+              368,
+              644
+            ],
+            [
+              376,
+              650
+            ],
+            [
+              376,
+              851
+            ],
+            [
+              368,
+              856
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.025,
+          "light_from": [
+            -1,
+            -0.12
+          ],
+          "side_shading_outer": 0.58,
+          "side_shading_seam": 0.72,
+          "brightness": 0.88,
+          "contrast": 0.94,
+          "saturation": 0.84,
+          "light_corners": [
+            1.04,
+            0.94,
+            0.91,
+            0.99
+          ],
+          "warmth_corners": [
+            0.01,
+            0.025,
+            0.055,
+            0.025
+          ],
+          "right_edge_shadow": 0.1,
+          "shadow_offset": [
+            6,
+            6
+          ],
+          "shadow_sigma": 8,
+          "shadow_opacity": 0.06,
+          "bevel_strength": 0.055
+        },
+        {
+          "quad": [
+            [
+              714,
+              651
+            ],
+            [
+              874,
+              651
+            ],
+            [
+              874,
+              855
+            ],
+            [
+              714,
+              855
+            ]
+          ],
+          "right_side_quad": [
+            [
+              874,
+              651
+            ],
+            [
+              882,
+              656
+            ],
+            [
+              882,
+              850
+            ],
+            [
+              874,
+              855
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.025,
+          "light_from": [
+            -1,
+            -0.18
+          ],
+          "side_shading_outer": 0.55,
+          "side_shading_seam": 0.7,
+          "brightness": 0.84,
+          "contrast": 0.93,
+          "saturation": 0.82,
+          "light_corners": [
+            1.02,
+            0.92,
+            0.9,
+            0.97
+          ],
+          "warmth_corners": [
+            0.018,
+            0.035,
+            0.06,
+            0.03
+          ],
+          "right_edge_shadow": 0.11,
+          "shadow_offset": [
+            6,
+            6
+          ],
+          "shadow_sigma": 8,
+          "shadow_opacity": 0.06,
+          "bevel_strength": 0.05
+        },
+        {
+          "quad": [
+            [
+              536,
+              1108
+            ],
+            [
+              708,
+              1108
+            ],
+            [
+              708,
+              1305
+            ],
+            [
+              536,
+              1305
+            ]
+          ],
+          "right_side_quad": [
+            [
+              708,
+              1108
+            ],
+            [
+              716,
+              1114
+            ],
+            [
+              716,
+              1300
+            ],
+            [
+              708,
+              1305
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.025,
+          "light_from": [
+            -1,
+            -0.12
+          ],
+          "side_shading_outer": 0.6,
+          "side_shading_seam": 0.74,
+          "brightness": 0.89,
+          "contrast": 0.95,
+          "saturation": 0.86,
+          "light_corners": [
+            1.05,
+            0.96,
+            0.93,
+            1
+          ],
+          "warmth_corners": [
+            0.006,
+            0.018,
+            0.035,
+            0.015
+          ],
+          "right_edge_shadow": 0.09,
+          "shadow_offset": [
+            7,
+            7
+          ],
+          "shadow_sigma": 9,
+          "shadow_opacity": 0.06,
+          "bevel_strength": 0.055
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "name": "Palette",
+      "template": "layered_templates/04_Palette_SEMANTIC_CLEAN.png",
+      "template_scope": "local",
+      "lighting_template": "04_Palette.png",
+      "renderer": "artwork_quads",
+      "format_variants": {
+        "square": {
+          "template": "format_templates_clean/Square/04_Palette.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Square/04_Palette.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  184,
+                  850
+                ],
+                [
+                  625,
+                  855
+                ],
+                [
+                  615,
+                  1296
+                ],
+                [
+                  174,
+                  1291
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  625,
+                  855
+                ],
+                [
+                  646,
+                  865
+                ],
+                [
+                  636,
+                  1286
+                ],
+                [
+                  615,
+                  1296
+                ]
+              ]
+            }
+          ]
+        },
+        "horizontal": {
+          "template": "format_templates_clean/Horizontal/04_Palette.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Horizontal/04_Palette.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  158,
+                  946
+                ],
+                [
+                  659,
+                  950
+                ],
+                [
+                  649,
+                  1351
+                ],
+                [
+                  148,
+                  1347
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  659,
+                  950
+                ],
+                [
+                  680,
+                  960
+                ],
+                [
+                  670,
+                  1341
+                ],
+                [
+                  649,
+                  1351
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "palette_strength": 0.32,
+      "qa_expected_texts": [
+        "Палитра, созданная для уюта"
+      ],
+      "qa_text_regions": [
+        [
+          25,
+          15,
+          440,
+          460
+        ]
+      ],
+      "regression_regions": [
+        {
+          "name": "canvas",
+          "rect": [
+            100,
+            480,
+            560,
+            1130
+          ]
+        }
+      ],
+      "palette_swatches": [
+        {
+          "rect": [
+            748,
+            0,
+            1086,
+            268
+          ],
+          "strength": 0.3,
+          "max_chroma": 20
+        },
+        {
+          "rect": [
+            748,
+            281,
+            1086,
+            538
+          ],
+          "strength": 0.34,
+          "max_chroma": 24
+        },
+        {
+          "rect": [
+            748,
+            552,
+            1086,
+            810
+          ],
+          "strength": 0.28,
+          "max_chroma": 30
+        },
+        {
+          "rect": [
+            748,
+            823,
+            1086,
+            1080
+          ],
+          "strength": 0.32,
+          "max_chroma": 24
+        },
+        {
+          "rect": [
+            748,
+            1093,
+            1086,
+            1448
+          ],
+          "strength": 0.36,
+          "max_chroma": 26
+        }
+      ],
+      "enabled": true,
+      "placements": [
+        {
+          "quad": [
+            [
+              191,
+              612
+            ],
+            [
+              649,
+              590
+            ],
+            [
+              630,
+              1355
+            ],
+            [
+              144,
+              1312
+            ]
+          ],
+          "right_side_quad": [
+            [
+              649,
+              590
+            ],
+            [
+              671,
+              604
+            ],
+            [
+              651,
+              1343
+            ],
+            [
+              630,
+              1355
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.03,
+          "light_from": [
+            -1,
+            -0.55
+          ],
+          "contact_shadow_opacity": 0.32,
+          "cast_shadow_opacity": 0.16,
+          "ground_shadow_opacity": 0.36,
+          "side_source_fraction": 0.028,
+          "auto_side_shading": false,
+          "side_shading_outer": 0.63,
+          "side_shading_seam": 0.77,
+          "side_edge_shadow": 0.18,
+          "brightness": 0.9,
+          "contrast": 0.95,
+          "saturation": 0.87,
+          "light_corners": [
+            1.06,
+            0.93,
+            0.9,
+            1
+          ],
+          "warmth_corners": [
+            0.004,
+            0.02,
+            0.038,
+            0.016
+          ],
+          "right_edge_shadow": 0.11,
+          "shadow_offset": [
+            13,
+            10
+          ],
+          "shadow_sigma": 17,
+          "shadow_opacity": 0.075,
+          "bevel_strength": 0.06
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "name": "Details",
+      "template": "layered_templates/05_Details_SEMANTIC_CLEAN.png",
+      "template_scope": "local",
+      "renderer": "artwork_crops",
+      "palette_strength": 0.12,
+      "qa_expected_texts": [
+        "Каждая деталь — совершенство"
+      ],
+      "qa_text_regions": [
+        [
+          15,
+          20,
+          450,
+          310
+        ]
+      ],
+      "enabled": true,
+      "placements": [
+        {
+          "quad": [
+            [
+              425,
+              40
+            ],
+            [
+              1063,
+              40
+            ],
+            [
+              1063,
+              958
+            ],
+            [
+              425,
+              958
+            ]
+          ],
+          "rect": [
+            425,
+            40,
+            1063,
+            958
+          ],
+          "mask": "rounded_rect",
+          "corner_radius": 12,
+          "source_crop": [
+            0.2,
+            0,
+            0.85,
+            0.75
+          ],
+          "smart_crop": true,
+          "crop_role": "main_subject",
+          "crop_scale": 0.72,
+          "overlap_penalty": 0,
+          "diversity_penalty": 0.12,
+          "brightness": 1,
+          "bevel_strength": 0
+        },
+        {
+          "quad": [
+            [
+              27,
+              618
+            ],
+            [
+              407,
+              618
+            ],
+            [
+              407,
+              958
+            ],
+            [
+              27,
+              958
+            ]
+          ],
+          "rect": [
+            27,
+            618,
+            407,
+            958
+          ],
+          "mask": "rounded_rect",
+          "corner_radius": 11,
+          "source_crop": [
+            0,
+            0,
+            0.7,
+            0.5
+          ],
+          "smart_crop": true,
+          "crop_role": "metallic_texture",
+          "crop_scale": 0.45,
+          "overlap_penalty": 0.46,
+          "diversity_penalty": 0.27,
+          "brightness": 0.98,
+          "bevel_strength": 0
+        },
+        {
+          "quad": [
+            [
+              27,
+              979
+            ],
+            [
+              649,
+              979
+            ],
+            [
+              649,
+              1416
+            ],
+            [
+              27,
+              1416
+            ]
+          ],
+          "rect": [
+            27,
+            979,
+            649,
+            1416
+          ],
+          "mask": "rounded_rect",
+          "corner_radius": 11,
+          "source_crop": [
+            0.05,
+            0.5,
+            0.85,
+            0.95
+          ],
+          "smart_crop": true,
+          "crop_role": "secondary_subject",
+          "crop_scale": 0.48,
+          "overlap_penalty": 0.56,
+          "diversity_penalty": 0.31,
+          "brightness": 0.97,
+          "bevel_strength": 0
+        },
+        {
+          "quad": [
+            [
+              669,
+              979
+            ],
+            [
+              1063,
+              979
+            ],
+            [
+              1063,
+              1416
+            ],
+            [
+              669,
+              1416
+            ]
+          ],
+          "rect": [
+            669,
+            979,
+            1063,
+            1416
+          ],
+          "mask": "rounded_rect",
+          "corner_radius": 11,
+          "source_crop": [
+            0.55,
+            0.48,
+            1,
+            0.92
+          ],
+          "smart_crop": true,
+          "crop_role": "background_texture",
+          "crop_scale": 0.5,
+          "overlap_penalty": 0.6,
+          "diversity_penalty": 0.36,
+          "brightness": 0.98,
+          "bevel_strength": 0
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "name": "Sizes",
+      "template": "layered_templates/06_Sizes_GEOMETRY_CLEAN.png",
+      "template_scope": "local",
+      "renderer": "sizes_hmos",
+      "qa_expected_texts": [
+        "Выберите подходящий размер",
+        "Для любого пространства"
+      ],
+      "qa_text_regions": [
+        [
+          35,
+          35,
+          840,
+          520
+        ],
+        [
+          170,
+          1000,
+          740,
+          1110
+        ]
+      ],
+      "adaptive_glass_rects": [
+        [
+          55,
+          704,
+          272,
+          1215
+        ],
+        [
+          293,
+          704,
+          530,
+          1215
+        ],
+        [
+          551,
+          704,
+          775,
+          1215
+        ],
+        [
+          796,
+          704,
+          1032,
+          1215
+        ]
+      ],
+      "qa_tone_exempt": true,
+      "enabled": true
+    },
+    {
+      "id": "07",
+      "name": "Materials",
+      "template": "07_Materials.png",
+      "renderer": "verified_fact_guard",
+      "verification_field": "materials_verified",
+      "placeholder_title": "Материалы уточняются",
+      "qa_text_regions": [
+        [
+          80,
+          360,
+          820,
+          850
+        ]
+      ],
+      "adaptive_glass_rects": [
+        [
+          60,
+          300,
+          1026,
+          1308
+        ]
+      ],
+      "qa_tone_exempt": true,
+      "enabled": true
+    },
+    {
+      "id": "08",
+      "name": "Completeness",
+      "template": "08_Completeness.png",
+      "renderer": "verified_fact_guard",
+      "verification_field": "package_contents_verified",
+      "placeholder_title": "Комплектация уточняется",
+      "qa_text_regions": [
+        [
+          80,
+          360,
+          820,
+          850
+        ]
+      ],
+      "adaptive_glass_rects": [
+        [
+          60,
+          300,
+          1026,
+          1308
+        ]
+      ],
+      "qa_tone_exempt": true,
+      "enabled": true
+    },
+    {
+      "id": "09",
+      "name": "Gift",
+      "template": "layered_templates/09_Gift_SEMANTIC_CLEAN.png",
+      "template_scope": "local",
+      "lighting_template": "09_Gift.png",
+      "renderer": "artwork_quads",
+      "format_variants": {
+        "square": {
+          "template": "format_templates_clean/Square/09_Gift.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Square/09_Gift.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  407,
+                  455
+                ],
+                [
+                  864,
+                  457
+                ],
+                [
+                  864,
+                  914
+                ],
+                [
+                  407,
+                  912
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  864,
+                  457
+                ],
+                [
+                  883,
+                  461
+                ],
+                [
+                  883,
+                  904
+                ],
+                [
+                  864,
+                  914
+                ]
+              ],
+              "top_side_quad": [
+                [
+                  407,
+                  449
+                ],
+                [
+                  883,
+                  453
+                ],
+                [
+                  864,
+                  457
+                ],
+                [
+                  407,
+                  455
+                ]
+              ],
+              "occlusion_restore_rects": [
+                [
+                  380,
+                  660,
+                  430,
+                  750
+                ],
+                [
+                  845,
+                  670,
+                  920,
+                  785
+                ]
+              ]
+            }
+          ]
+        },
+        "horizontal": {
+          "template": "format_templates_clean/Horizontal/09_Gift.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Horizontal/09_Gift.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  378,
+                  525
+                ],
+                [
+                  910,
+                  536
+                ],
+                [
+                  910,
+                  962
+                ],
+                [
+                  378,
+                  951
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  910,
+                  536
+                ],
+                [
+                  930,
+                  540
+                ],
+                [
+                  930,
+                  952
+                ],
+                [
+                  910,
+                  962
+                ]
+              ],
+              "top_side_quad": [
+                [
+                  378,
+                  519
+                ],
+                [
+                  930,
+                  528
+                ],
+                [
+                  910,
+                  536
+                ],
+                [
+                  378,
+                  525
+                ]
+              ],
+              "occlusion_restore_rects": [
+                [
+                  350,
+                  750,
+                  405,
+                  840
+                ],
+                [
+                  880,
+                  745,
+                  950,
+                  870
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "palette_strength": 0.22,
+      "qa_expected_texts": [
+        "Подарок, наполненный красотой"
+      ],
+      "qa_text_regions": [
+        [
+          25,
+          45,
+          350,
+          1080
+        ]
+      ],
+      "adaptive_glass_rects": [
+        [
+          60,
+          356,
+          308,
+          566
+        ],
+        [
+          60,
+          583,
+          308,
+          798
+        ],
+        [
+          60,
+          810,
+          308,
+          1025
+        ],
+        [
+          60,
+          1040,
+          308,
+          1248
+        ]
+      ],
+      "regression_regions": [
+        {
+          "name": "left_hand",
+          "rect": [
+            300,
+            500,
+            355,
+            610
+          ]
+        },
+        {
+          "name": "right_hand",
+          "rect": [
+            715,
+            495,
+            790,
+            650
+          ]
+        },
+        {
+          "name": "canvas_bottom",
+          "rect": [
+            315,
+            800,
+            760,
+            885
+          ]
+        }
+      ],
+      "enabled": true,
+      "placements": [
+        {
+          "quad": [
+            [
+              397,
+              303
+            ],
+            [
+              894,
+              284
+            ],
+            [
+              894,
+              1039
+            ],
+            [
+              397,
+              1023
+            ]
+          ],
+          "right_side_quad": [
+            [
+              894,
+              284
+            ],
+            [
+              907,
+              278
+            ],
+            [
+              907,
+              1033
+            ],
+            [
+              894,
+              1039
+            ]
+          ],
+          "top_side_quad": [
+            [
+              390,
+              300
+            ],
+            [
+              907,
+              278
+            ],
+            [
+              894,
+              284
+            ],
+            [
+              397,
+              303
+            ]
+          ],
+          "occlusion_restore_rects": [
+            [
+              370,
+              610,
+              420,
+              725
+            ],
+            [
+              870,
+              600,
+              930,
+              760
+            ]
+          ],
+          "foreground_depth": {
+            "enabled": true,
+            "include_skin_seed": true,
+            "skin_only": true,
+            "dilate": false,
+            "skin_saturation_min": 70,
+            "maximum_area_ratio": 0.025,
+            "maximum_component_aspect": 7,
+            "feather_sigma": 0.58
+          },
+          "auto_side_shading": false,
+          "side_shading_outer": 0.66,
+          "side_shading_seam": 0.78,
+          "top_side_shading_outer": 0.76,
+          "top_side_shading_seam": 0.9,
+          "bottom_side_shading_seam": 0.67,
+          "bottom_side_shading_outer": 0.54,
+          "mount_mode": "held",
+          "scene_luminance_strength": 0.035,
+          "light_from": [
+            1,
+            -0.15
+          ],
+          "edge_highlight_opacity": 0.07,
+          "edge_shade_opacity": 0.08,
+          "brightness": 0.85,
+          "contrast": 0.93,
+          "saturation": 0.82,
+          "light_corners": [
+            1.04,
+            0.91,
+            0.94,
+            0.99
+          ],
+          "warmth_corners": [
+            0.01,
+            0.035,
+            0.1,
+            0.03
+          ],
+          "ambient_rgb": [
+            211,
+            178,
+            148
+          ],
+          "ambient_strength": 0.09,
+          "right_edge_shadow": 0.13,
+          "shadow_offset": [
+            13,
+            11
+          ],
+          "shadow_sigma": 16,
+          "shadow_opacity": 0,
+          "bevel_strength": 0.06
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Closing",
+      "template": "layered_templates/10_Closing_SEMANTIC_CLEAN.png",
+      "template_scope": "local",
+      "lighting_template": "10_Closing.png",
+      "renderer": "artwork_quads",
+      "format_variants": {
+        "square": {
+          "template": "format_templates_clean/Square/10_Closing.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Square/10_Closing.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  451,
+                  359
+                ],
+                [
+                  948,
+                  346
+                ],
+                [
+                  948,
+                  843
+                ],
+                [
+                  451,
+                  856
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  948,
+                  346
+                ],
+                [
+                  966,
+                  353
+                ],
+                [
+                  966,
+                  833
+                ],
+                [
+                  948,
+                  843
+                ]
+              ]
+            }
+          ]
+        },
+        "horizontal": {
+          "template": "format_templates_clean/Horizontal/10_Closing.png",
+          "template_scope": "local",
+          "lighting_template": "format_templates/Horizontal/10_Closing.png",
+          "lighting_template_scope": "local",
+          "placement_overrides": [
+            {
+              "quad": [
+                [
+                  399,
+                  344
+                ],
+                [
+                  970,
+                  322
+                ],
+                [
+                  970,
+                  779
+                ],
+                [
+                  399,
+                  801
+                ]
+              ],
+              "right_side_quad": [
+                [
+                  970,
+                  322
+                ],
+                [
+                  988,
+                  328
+                ],
+                [
+                  988,
+                  769
+                ],
+                [
+                  970,
+                  779
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "palette_strength": 0.22,
+      "qa_expected_texts": [
+        "Дом, наполненный гармонией"
+      ],
+      "qa_text_regions": [
+        [
+          20,
+          90,
+          400,
+          540
+        ]
+      ],
+      "regression_regions": [
+        {
+          "name": "canvas",
+          "rect": [
+            370,
+            120,
+            800,
+            790
+          ]
+        }
+      ],
+      "enabled": true,
+      "placements": [
+        {
+          "quad": [
+            [
+              458,
+              183
+            ],
+            [
+              941,
+              157
+            ],
+            [
+              941,
+              938
+            ],
+            [
+              458,
+              910
+            ]
+          ],
+          "right_side_quad": [
+            [
+              941,
+              157
+            ],
+            [
+              955,
+              166
+            ],
+            [
+              955,
+              929
+            ],
+            [
+              941,
+              938
+            ]
+          ],
+          "mount_mode": "embedded",
+          "scene_luminance_strength": 0.03,
+          "light_from": [
+            -1,
+            -0.3
+          ],
+          "contact_shadow_opacity": 0.34,
+          "cast_shadow_opacity": 0.19,
+          "side_source_fraction": 0.03,
+          "auto_side_shading": false,
+          "side_shading_outer": 0.64,
+          "side_shading_seam": 0.78,
+          "side_edge_shadow": 0.18,
+          "brightness": 0.91,
+          "contrast": 0.95,
+          "saturation": 0.87,
+          "light_corners": [
+            1.05,
+            0.96,
+            0.98,
+            1.01
+          ],
+          "warmth_corners": [
+            0.004,
+            0.015,
+            0.035,
+            0.012
+          ],
+          "right_edge_shadow": 0.11,
+          "shadow_offset": [
+            13,
+            10
+          ],
+          "shadow_sigma": 15,
+          "shadow_opacity": 0.07,
+          "bevel_strength": 0.06
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "name": "Support",
+      "template": "11_Support.png",
+      "renderer": "support_hmos",
+      "qa_expected_texts": [
+        "Мы всегда рядом",
+        "Защитная упаковка",
+        "Контроль качества",
+        "Мы ценим доверие",
+        "Возник вопрос"
+      ],
+      "qa_text_regions": [
+        [
+          35,
+          35,
+          865,
+          1120
+        ]
+      ],
+      "adaptive_glass_rects": [
+        [
+          113,
+          377,
+          520,
+          840
+        ],
+        [
+          563,
+          377,
+          970,
+          840
+        ],
+        [
+          113,
+          878,
+          520,
+          1335
+        ],
+        [
+          563,
+          878,
+          970,
+          1335
+        ]
+      ],
+      "qa_tone_exempt": true,
+      "enabled": true
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "profile_size_wb_binding_applier_v1.py"
+sys.path.insert(0, str(MODULE_PATH.parent))
 
 
 def load_applier():
@@ -34,10 +35,10 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         lock_call = main_source.index(
             "_enforce_apply_lock(validate_only=args.validate_only)"
         )
-        source_read = main_source.index(
-            "_read_authoritative_sources(args.matrix.resolve())"
+        locator_read = main_source.index(
+            "selection = binding_runtime.select_locator_path(args.locator)"
         )
-        self.assertLess(lock_call, source_read)
+        self.assertLess(lock_call, locator_read)
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -73,9 +74,9 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
                     "display_size": f"{width}×{height}",
                     "source_size": f"{width}х{height}",
                     "seller_article": article,
-                    "source_path": "synthetic-upload.xlsx",
-                    "source_sheet": "synthetic",
-                    "source_row": width,
+                    "source_file": "synthetic-upload.xlsx",
+                    "matrix_artwork_index": 0,
+                    "matrix_record_index": len(rows),
                 }
             )
         exact = rows[1]["seller_article"]
@@ -87,9 +88,8 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
                 near_match: {
                     "wb_article": "SYNTHETIC_WB",
                     "barcode": "SYNTHETIC_BARCODE",
-                    "source_path": "synthetic-wb.xlsx",
-                    "source_sheet": "synthetic",
-                    "source_row": 1,
+                    "matrix_artwork_index": 0,
+                    "matrix_record_index": 1,
                 }
             },
         )
@@ -120,8 +120,30 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
     def test_existing_near_match_fails_closed(self) -> None:
         product = {"seller_article": " SYNTH 900001 30х40"}
         variants = [{"seller_article": "SYNTH 900001 30х40"}]
-        with self.assertRaisesRegex(ValueError, "no exact match"):
+        with self.assertRaises(self.applier.binding_runtime.BindingSafetyError) as caught:
             self.applier._select_existing_variant(product, variants)
+        self.assertEqual(caught.exception.code, "PROFILE_SELECTED_ARTICLE_MISMATCH")
+
+    def test_missing_selected_identity_never_falls_back_to_first_variant(self) -> None:
+        with self.assertRaises(self.applier.binding_runtime.BindingSafetyError) as caught:
+            self.applier._select_existing_variant(
+                {"seller_article": None},
+                [{"seller_article": "SYNTH 900001 30\u044540"}],
+            )
+        self.assertEqual(caught.exception.code, "PROFILE_SELECTED_ARTICLE_MISSING")
+
+    def test_duplicate_existing_exact_identity_is_blocked(self) -> None:
+        identity = " SYNTH 900001 30\u044540 "
+        with self.assertRaises(self.applier.binding_runtime.BindingSafetyError) as caught:
+            self.applier._index_existing_variants(
+                {
+                    "size_variants": [
+                        {"seller_article": identity},
+                        {"seller_article": identity},
+                    ]
+                }
+            )
+        self.assertEqual(caught.exception.code, "PROFILE_SELLER_ARTICLE_DUPLICATE")
 
 
 if __name__ == "__main__":

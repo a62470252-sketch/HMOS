@@ -29,6 +29,16 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   fail-closed and limited to no-write configuration validation until the exact
   upload-Excel/WB binding, physical-format authority, and continuous source-wrap
   rules are connected and independently verified.
+- Reviewed base configuration and its boundary: `generator/runtime/config.base.json`,
+  `generator/runtime/project.base.json`, and `generator/config/BASE_CONFIG_REVIEW.md`.
+  These files are safe validation inputs, not Release approval.
+- Local-path binding contract and no-write all-profile planner:
+  `pipeline/PROFILE_BINDING_LOCATOR.md` and
+  `pipeline/profile_size_wb_binding_applier_v1.py`. Real locators remain local
+  and untracked; binding mutation remains locked.
+- Exact per-SKU composition planner:
+  `pipeline/exact_sku_10_plus_1_planner_v1.py`. It proves an in-memory plan only;
+  package copying and manifest emission remain locked.
 - The former external `HeroGenerator_v0.6.1_candidate` path is superseded local
   evidence only. New tasks must not execute, edit, or treat it as authority.
 - Protected immutable source-only generator evidence:

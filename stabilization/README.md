@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_1_BASELINE_COMMITTED_LOCAL`<br>
+Статус: `PHASE_3_NO_WRITE_CONTROLS_COMMITTED_LOCAL`<br>
 Дата начала: 2026-08-09
 
 Этот каталог фиксирует безопасную исходную точку проекта. Он не объявляет текущий хаотичный workspace каноническим репозиторием и не разрешает Release.
@@ -18,6 +18,8 @@
 - `PHASE_1_INVENTORY_v1.0.json` — машинно-читаемый baseline корней, Git и rescue.
 - `CANONICAL_STRUCTURE_PROPOSAL_v1.md` — предлагаемая структура; пока не миграция.
 - `KNOWN_GAPS.md` — обнаруженные дефекты и условия их исправления.
+- `PHASE_3_CONFIG_BINDING_SKU_PLAN_2026-08-09.md` — границы проверенных
+  base-конфигов, binding-плана и точного SKU-плана `10+1`.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.

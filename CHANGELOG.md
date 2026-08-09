@@ -34,3 +34,13 @@
 - Locked binding workspace mutation while retaining a read-only `--validate-only` plan; transactional multi-profile apply and machine-local locators remain required before unlock.
 - Strengthened the staged safety gate for ignored runtime/controlled paths, JSON-style credential assignments, and additional text configuration formats; added self-tests without printing matched values.
 - Added technical stabilization locks to every retained mutating/render verification utility and to the Windows OCR script; none can emit files, render geometry, or invoke OCR while validation-only mode is active.
+- Added reviewed deterministic base configs with no machine paths or product
+  identities, removed both legacy size sources, retained all 11 slide layouts,
+  and documented that inherited visual/physical values are not production authority.
+- Replaced binding-applier hardcoded locations with one ignored local locator
+  contract, pinned the accepted matrix authority, added complete source-set and
+  all-profile no-write validation, and exercised rollback only in marked
+  synthetic system-temp roots while keeping real apply locked.
+- Added a pure no-write exact SKU `10+1` planner with deterministic manifest
+  hashing, exact identity/format/profile selection, asset SHA-256/provenance,
+  Release blockers, and a first-line package-mutation lock.

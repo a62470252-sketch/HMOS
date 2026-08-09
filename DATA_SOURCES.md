@@ -37,6 +37,22 @@ The current operational evidence is `pipeline/selected_15_format_size_wb_matrix_
 - 14 exact WB matches;
 - 76 WB articles not yet assigned.
 
-The unexecuted `HOLSTORY_LOCAL_SOURCE_VAULT/2026-08-09/build_source_vault.ps1` is not evidence that a complete vault or 15 WB matches currently exist. Until the vault is actually built and verified, the later matrix above governs this batch.
+The unexecuted Source Vault builder exists only in the external mixed evidence
+workspace, outside the canonical worktree. Its presence is non-authoritative and
+is not evidence that a complete vault or 15 WB matches currently exist. Until a
+vault is actually built and verified, the later matrix above governs this batch.
 
 Legacy Batch 58/60 workbooks are historical evidence. They must not automatically overwrite current upload Excel or WB-export data. Conflicts require explicit reconciliation.
+
+## Local source locators
+
+`pipeline/source_locator.example.json` defines path fields only. A real
+`source_locator.local.json` is local and ignored. It may locate the approved
+matrix evidence, canonical generator, registry, and isolated profile staging;
+it cannot add, remove, normalize, or override any artwork, format, size, seller
+article, WB article, barcode, or Group Profile fact.
+
+The binding validator pins the accepted matrix file, metadata, and SHA-256, then
+requires the exact selected-artwork identity sets in the upload and WB sources
+to match it. A missing, changed, duplicate, or additional identity blocks the
+plan. CLI summaries contain counts and status only, never local paths or values.

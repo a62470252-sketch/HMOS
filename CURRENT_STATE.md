@@ -40,19 +40,40 @@ Machine-readable authorities:
 - Synthetic tests cover config precedence, redacted CLI errors/metadata, product schema, exact identity, containment, approval state routing, current-authority enforcement, source syntax, and byte-exact rescue preservation without rendering or real product data.
 - Exact seller-article identity in `pipeline/profile_size_wb_binding_applier_v1.py` now preserves leading/trailing characters and keeps Cyrillic `х`, Latin `x`, and `×` distinct. Regression tests use synthetic identifiers only.
 - The archived profile preflight syntax and retired 1 GB gate were repaired only in a clearly quarantined `legacy-15x11` development copy. Low/unavailable memory is telemetry, not a blocker; the copy remains incompatible with current `240 / 10+1 / six-size` authority.
+- Reviewed tracked `generator/runtime/config.base.json` and
+  `generator/runtime/project.base.json` now provide complete no-write validation
+  inputs. They contain no machine path or product identity, keep
+  `size_variant_sources: []`, and explicitly mark inherited visual/physical
+  values as non-production renderer defaults.
+- The binding applier now selects one ignored local locator, pins the accepted
+  matrix path/metadata/SHA-256, validates the complete upload/WB identity sets,
+  and computes every profile change in memory before any transaction boundary.
+  Real apply remains technically locked; the rollback engine is executable only
+  inside a marked synthetic system-temp test root.
+- `pipeline/exact_sku_10_plus_1_planner_v1.py` now validates a deterministic,
+  no-write package plan: 10 exact shared cards plus one exact size slide 06,
+  with file hashes, provenance, format/profile boundaries, collision checks,
+  and explicit WB Release blockers.
 
 ## What is not production-ready
 
-- The active generator source is in Git, but reviewed `config.base.json` and `project.base.json` do not yet exist. Synthetic examples are intentionally non-production and cannot be selected automatically.
+- The reviewed base configs are validation-ready but have not been render-tested;
+  their inherited tuning and fixed physical-front defaults are not all-SKU authority.
 - The controlled bundled Python lacks OpenCV, so renderer import/smoke remains explicitly `SKIPPED_MISSING_CV2`; no dependency installation was authorized or attempted.
 - No confirmed `project_output_release` exists. Product Readiness in the inspected preview is blocked.
-- The final gated per-SKU assembler proving the exact `10 shared + 1 correct size` composition is missing.
+- The exact per-SKU `10+1` planner is proven on synthetic files, but package
+  copying, emitted manifests, and Release integration remain locked.
 - The profile/WB binding adapter has not produced active `generator_profiles` in this workspace.
-- The external binding adapter and the old live generator configuration still contain machine-specific paths; one old path uses `HMOS_RAW HMOS SORTED` instead of the actual `HMOS_RAW HMOS_SORTED`.
-- The binding applier still contains machine-specific registry/generator paths. Workspace mutation is now locked; only `--validate-only` may build and report a no-write plan until local locators, all-profile prevalidation, and transactional writes exist.
+- Old external adapters and live configs still contain machine-specific paths,
+  but they are superseded evidence and are no longer an active path source.
+- The new binding locator, all-profile planner, and synthetic rollback engine
+  exist. A real ignored locator has not been created or used here, and production
+  workspace mutation remains locked pending an explicit acceptance decision.
 - Legacy Batch 58/60 adapter code remains historical implementation material, but current configuration must keep `size_variant_sources: []` and cannot activate it.
 - Square and horizontal rules exist, but the current 15-artwork matrix contains no square or horizontal records, so those batch paths are not yet proven.
-- Source-vault execution is not proven. The current vault folder contains the builder script, not a verified completed vault.
+- Source-vault execution is not proven. A builder script exists only in the
+  external mixed evidence workspace, outside this canonical worktree; it is
+  non-authoritative and no completed vault has been verified.
 - The current workspace and remote Git histories are not safe to reconcile with bulk pull/reset/add/clean operations.
 - Existing `HMOS_REPOSITORY` worktrees contain local modifications and untracked files, so stabilization must use a new clean worktree rather than either existing working directory.
 - `tools/verify_full_face_source_wrap.py` is absent from the active external candidate, but an exact source candidate was recovered from an older backup: its size and timestamp match the active Python 3.12 bytecode header. It remains non-active until review and test.
@@ -60,11 +81,15 @@ Machine-readable authorities:
 
 ## Immediate stabilization priority
 
-1. Review and promote complete deterministic `config.base.json` and `project.base.json` with relative paths and `size_variant_sources: []`; do not copy live configs wholesale.
-2. Remove binding-applier machine paths through explicit local source/generator locators, then add all-profile prevalidation and transactional apply before unlocking writes.
-3. Connect exact upload-Excel/WB binding and route physical format from that accepted binding, never from source-image aspect ratio.
-4. Prove continuous source-bleed/full-face wrapping and block legacy invented, mirrored, stretched, extrapolated, or flat edge modes.
-5. Implement and test the per-SKU `10+1` assembler and manifest.
-6. After those authorities are accepted and a controlled OpenCV runtime exists, unlock one synthetic no-render fixture first, then prove one artwork, five, and all fifteen in separate reviewed steps.
+1. Independently review and accept the local locator/all-profile transaction
+   contract before any real profile write is enabled.
+2. Connect exact upload-Excel/WB binding to the active generator and route
+   physical format from that accepted binding, never from source-image aspect ratio.
+3. Prove continuous source-bleed/full-face wrapping and block legacy invented,
+   mirrored, stretched, extrapolated, or flat edge modes.
+4. Add a locked-to-reviewed transition for emitting the already validated
+   `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
+5. Establish a controlled OpenCV environment, then unlock one synthetic
+   no-render fixture before one artwork, five, and all fifteen in separate reviews.
 
 No publication, Git push, mass regeneration, WB upload, deletion, or archive-folder cleanup is authorized by this document.

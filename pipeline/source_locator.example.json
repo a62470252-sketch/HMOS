@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "paths": {
+    "authoritative_source_root": "<ABSOLUTE_LOCAL_AUTHORITATIVE_SOURCE_ROOT>",
+    "generator_runtime_root": "<ABSOLUTE_LOCAL_GENERATOR_RUNTIME_ROOT>",
+    "profile_staging_root": "<ABSOLUTE_LOCAL_PROFILE_STAGING_ROOT>",
+    "product_registry_file": "<ABSOLUTE_LOCAL_PRODUCT_REGISTRY_XLSX>",
+    "profiles_root": "<ABSOLUTE_LOCAL_PROFILE_ROOT>",
+    "repository_root": "<ABSOLUTE_LOCAL_CANONICAL_REPOSITORY_ROOT>",
+    "upload_catalog_directory": "<ABSOLUTE_LOCAL_UPLOAD_CATALOG_DIRECTORY>",
+    "wb_export_file": "<ABSOLUTE_LOCAL_WB_EXPORT_XLSX>"
+  },
+  "expected_sha256": {
+    "product_registry_file": "<64_HEX_SHA256>"
+  }
+}

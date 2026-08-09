@@ -1,0 +1,133 @@
+{
+  "_contract": {
+    "lifecycle": "STABILIZATION",
+    "release": "BLOCKED",
+    "execution": "VALIDATE_CONFIG_ONLY",
+    "provenance": "LEGACY_RENDERER_DEFAULTS_REVIEWED_AGAINST_CANONICAL_HEAD_9e5087c",
+    "visual_settings_authority": "UNVERIFIED_DETERMINISTIC_RENDERER_DEFAULTS",
+    "physical_front_dimensions_authority": "NOT_CURRENT_ALL_SKU_PRODUCT_AUTHORITY",
+    "production_use": "PROHIBITED_UNTIL_GEOMETRY_AND_VISUAL_QA_APPROVAL"
+  },
+  "template_path": "template/hero_template.png",
+  "output_suffix": "_Hero_UV_v1",
+  "physical_front_width": 35,
+  "physical_front_height": 44,
+  "wrap_thickness": 1,
+  "working_front_width_px": 1400,
+  "working_front_height_px": 1760,
+  "front_quad": [
+    [
+      109,
+      38
+    ],
+    [
+      746,
+      153
+    ],
+    [
+      746,
+      1055
+    ],
+    [
+      109,
+      1096
+    ]
+  ],
+  "left_quad": [
+    [
+      84,
+      49
+    ],
+    [
+      109,
+      38
+    ],
+    [
+      109,
+      1096
+    ],
+    [
+      84,
+      1088
+    ]
+  ],
+  "left_shading_outer": 0.66,
+  "left_shading_seam": 0.82,
+  "continuous_wrap_seam": true,
+  "wrap_mode": "source_bleed_gallery_wrap",
+  "wrap_bleed_fraction": 0.028,
+  "wrap_source_return_sharpen_strength": 0.95,
+  "wrap_source_return_sharpen_sigma": 0.58,
+  "wrap_side_seam_luminance": 0.86,
+  "wrap_nonvertical_side_seam_luminance": 0.8,
+  "wrap_nonvertical_side_auto_shading_max": 0.64,
+  "wrap_nonvertical_side_ambient_mix": 0.06,
+  "wrap_nonvertical_horizontal_seam_luminance": 0.74,
+  "wrap_nonvertical_top_shading_outer": 0.58,
+  "wrap_nonvertical_bottom_shading_outer": 0.48,
+  "wrap_shading_gamma": 2.15,
+  "wrap_seam_shadow_scale": 1,
+  "edge_shadow_strength": 0.22,
+  "wrap_nonvertical_edge_shadow_strength": 0.18,
+  "edge_shadow_sigma_px": 0.55,
+  "format_edge_profiles": {
+    "vertical": {
+      "side_luminance_scale": 1.07,
+      "edge_shadow_scale": 0.86,
+      "outer_highlight_scale": 0.72,
+      "ambient_mix_scale": 1.08
+    },
+    "square": {
+      "side_luminance_scale": 1.02,
+      "edge_shadow_scale": 1.08,
+      "outer_highlight_scale": 0.8,
+      "ambient_mix_scale": 1.05
+    },
+    "horizontal": {
+      "side_luminance_scale": 0.98,
+      "edge_shadow_scale": 1.12,
+      "outer_highlight_scale": 0.85,
+      "ambient_mix_scale": 1
+    }
+  },
+  "front_light_left": 0.97,
+  "front_light_right": 1.025,
+  "front_light_warmth": 0.012,
+  "bevel_highlight_strength": 0.075,
+  "bevel_highlight_width_px": 1,
+  "bevel_highlight_sigma_px": 0.45,
+  "bevel_highlight_rgb": [
+    255,
+    238,
+    205
+  ],
+  "canvas_texture_strength": 0.02,
+  "canvas_texture_period_x": 8,
+  "canvas_texture_period_y": 9,
+  "canvas_texture_noise_mix": 0.22,
+  "canvas_texture_seed": 1406,
+  "adaptive_palette_enabled": true,
+  "palette_adaptation_strength": 0.3,
+  "palette_neutral_saturation_limit": 0.34,
+  "palette_minimum_value": 0.38,
+  "palette_max_chroma": 18,
+  "palette_min_art_saturation": 35,
+  "palette_accent_value": 210,
+  "blend_brightness": 0.96,
+  "blend_contrast": 0.98,
+  "blend_saturation": 0.98,
+  "blend_red": 1.015,
+  "blend_green": 1.005,
+  "blend_blue": 0.985,
+  "blend_blur_sigma": 0.35,
+  "blend_blur_mix": 0.08,
+  "expected_input_ratio": 0.8,
+  "ratio_warning_tolerance": 0.02,
+  "jpeg_quality": 96,
+  "extensions": [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp"
+  ]
+}

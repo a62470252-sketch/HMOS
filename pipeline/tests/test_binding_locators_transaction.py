@@ -1,0 +1,1015 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+import stat
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+
+PIPELINE = Path(__file__).resolve().parents[1]
+EXAMPLE_LOCATOR = PIPELINE / "source_locator.example.json"
+APPLIER_PATH = PIPELINE / "profile_size_wb_binding_applier_v1.py"
+sys.path.insert(0, str(PIPELINE))
+
+import binding_runtime  # noqa: E402
+import profile_size_wb_binding_applier_v1 as applier  # noqa: E402
+
+
+def write_json(path: Path, value: object) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def make_locator_tree(root: Path, name: str = "local"):
+    base = root / name
+    repository = base / "repository"
+    generator = repository / "generator" / "runtime"
+    registry = repository / "registry" / "registry.xlsx"
+    sources = base / "authoritative-sources"
+    uploads = sources / "uploads"
+    wb_export = sources / "wb-export.xlsx"
+    profile_staging = base / "profile-staging"
+    profiles = profile_staging / "generator_profiles"
+    generator.mkdir(parents=True)
+    registry.parent.mkdir(parents=True)
+    uploads.mkdir(parents=True)
+    profiles.mkdir(parents=True)
+    (profile_staging / binding_runtime.PROFILE_STAGING_MARKER).write_bytes(
+        binding_runtime.PROFILE_STAGING_MARKER_BYTES
+    )
+    (generator / "hero.py").write_text("# synthetic\n", encoding="utf-8")
+    (generator / "project_generator.py").write_text("# synthetic\n", encoding="utf-8")
+    registry.write_bytes(b"synthetic-registry")
+    wb_export.write_bytes(b"synthetic-wb")
+    (uploads / "upload.xlsx").write_bytes(b"synthetic-upload")
+    payload = {
+        "version": "1.0",
+        "paths": {
+            "authoritative_source_root": str(sources.resolve()),
+            "generator_runtime_root": str(generator.resolve()),
+            "profile_staging_root": str(profile_staging.resolve()),
+            "product_registry_file": str(registry.resolve()),
+            "profiles_root": str(profiles.resolve()),
+            "repository_root": str(repository.resolve()),
+            "upload_catalog_directory": str(uploads.resolve()),
+            "wb_export_file": str(wb_export.resolve()),
+        },
+        "expected_sha256": {
+            "product_registry_file": hashlib.sha256(registry.read_bytes()).hexdigest(),
+        },
+    }
+    locator_path = write_json(base / "source_locator.local.json", payload)
+    selection = binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+    return payload, locator_path, binding_runtime.load_locators(selection)
+
+
+def synthetic_matrix(profile_ids=("SYNTH-PROFILE-A",), artwork_ids=(900001,)) -> dict:
+    artworks = []
+    sizes = ((10, 20), (20, 30), (30, 40), (40, 50), (50, 60), (60, 70))
+    for profile_id, artwork_id in zip(profile_ids, artwork_ids):
+        records = []
+        for index, (width, height) in enumerate(sizes):
+            article = f"SYNTH {artwork_id} {width}\u0445{height}"
+            assigned = index == 0
+            records.append(
+                {
+                    "size_cm": f"{width}\u0445{height}",
+                    "seller_article": article,
+                    "source_file": "upload.xlsx",
+                    "wb_article": "SYNTH-WB" if assigned else None,
+                    "barcode": "SYNTH-BARCODE" if assigned else None,
+                    "wb_status": (
+                        "ASSIGNED_EXACT_MATCH" if assigned else "WB_NOT_ASSIGNED_YET"
+                    ),
+                }
+            )
+        artworks.append(
+            {
+                "artwork_id": artwork_id,
+                "group_profile_id": profile_id,
+                "seller_type": "SYNTH",
+                "confirmed_formats": ["VERTICAL"],
+                "format_count": 1,
+                "media_master_assets": 16,
+                "size_records": records,
+            }
+        )
+    return {
+        "version": "1.0",
+        "status": "SYNTHETIC_TEST_ONLY",
+        "sources": {
+            "planned_upload_catalog_directory": "LEGACY_PATH_MUST_NOT_BE_USED",
+            "wb_export": "LEGACY_PATH_MUST_NOT_BE_USED",
+        },
+        "artworks": artworks,
+    }
+
+
+def scanned_records_from_matrix(matrix: dict, source_role: str, source_file: str):
+    target_ids = {int(item["artwork_id"]) for item in matrix["artworks"]}
+    records = []
+    for artwork in matrix["artworks"]:
+        for index, item in enumerate(artwork["size_records"]):
+            parsed = applier._parse_article(item["seller_article"], target_ids)
+            if parsed is None:
+                raise AssertionError("synthetic article did not parse")
+            parsed.update(
+                {
+                    "source_role": source_role,
+                    "source_file": source_file,
+                    "source_sheet": "synthetic",
+                    "source_row": index + 2,
+                    "wb_article": item["wb_article"],
+                    "barcode": item["barcode"],
+                }
+            )
+            records.append(parsed)
+    return records
+
+
+def create_profile_workspaces(locators, matrix: dict) -> None:
+    for artwork in matrix["artworks"]:
+        profile_id = artwork["group_profile_id"]
+        workspace = locators.profiles_root / profile_id
+        workspace.mkdir(parents=True, exist_ok=True)
+        article = artwork["size_records"][0]["seller_article"]
+        project = {
+            "repository_root": "legacy-local-value",
+            "product_registry": "legacy-local-value",
+            "size_variant_sources": [],
+        }
+        product_data = {
+            "artworks": {
+                str(artwork["artwork_id"]): {
+                    "seller_article": article,
+                    "size_variants": [{"seller_article": article, "sku_id": "SYNTH-SKU"}],
+                    "registry_sync": {"sku_verified": True},
+                }
+            }
+        }
+        write_json(workspace / "project.json", project)
+        write_json(workspace / "product_data.json", product_data)
+        (workspace / "run_profile_preview.py").write_text(
+            "# synthetic old runner\n", encoding="utf-8"
+        )
+
+
+def tree_snapshot(root: Path):
+    return {
+        path.relative_to(root).as_posix(): (path.read_bytes(), path.stat().st_mtime_ns)
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+class LocatorContractTests(unittest.TestCase):
+    def test_cli_precedes_named_environment_and_environment_is_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, cli_path, _ = make_locator_tree(root, "cli")
+            _, env_path, _ = make_locator_tree(root, "env")
+            with patch.dict(
+                os.environ,
+                {binding_runtime.LOCATOR_ENV: str(env_path)},
+                clear=False,
+            ):
+                selected = binding_runtime.select_locator_path(cli_path)
+                self.assertEqual(selected.source, "cli")
+                self.assertEqual(selected.path, cli_path.resolve())
+                selected = binding_runtime.select_locator_path(None)
+                self.assertEqual(selected.source, "environment")
+                self.assertEqual(selected.path, env_path.resolve())
+
+    def test_locator_requires_named_cli_or_environment_path(self) -> None:
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.select_locator_path(None)
+        self.assertEqual(caught.exception.code, "LOCATOR_NOT_SELECTED")
+
+    def test_example_is_placeholder_only_and_cannot_be_loaded(self) -> None:
+        payload = json.loads(EXAMPLE_LOCATOR.read_text(encoding="utf-8"))
+        self.assertTrue(all(value.startswith("<") for value in payload["paths"].values()))
+        self.assertTrue(
+            all(value.startswith("<") for value in payload["expected_sha256"].values())
+        )
+        selection = binding_runtime.LocatorSelection(EXAMPLE_LOCATOR.resolve(), "cli")
+        with self.assertRaises(binding_runtime.LocatorError) as caught:
+            binding_runtime.load_locators(selection)
+        self.assertEqual(caught.exception.code, "LOCATOR_PLACEHOLDER_ACTIVE")
+
+    def test_missing_and_malformed_locator_errors_are_redacted(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            sentinel = "DO_NOT_ECHO_LOCAL_PATH_OR_VALUE"
+            root = Path(raw) / sentinel
+            root.mkdir()
+            missing = root / "missing.json"
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.select_locator_path(missing)
+            self.assertNotIn(sentinel, str(caught.exception))
+            malformed = root / "malformed.json"
+            malformed.write_text('{"private":"' + sentinel + '",}', encoding="utf-8")
+            selection = binding_runtime.LocatorSelection(malformed.resolve(), "cli")
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(selection)
+            self.assertNotIn(sentinel, str(caught.exception))
+            self.assertNotIn(str(root), str(caught.exception))
+
+            invalid_encoding = root / binding_runtime.LOCAL_LOCATOR_FILENAME
+            invalid_encoding.write_bytes(b"\xff\xfe\x00PRIVATE_VALUE")
+            selection = binding_runtime.LocatorSelection(
+                invalid_encoding.resolve(), "cli"
+            )
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(selection)
+            self.assertEqual(caught.exception.code, "LOCATOR_ENCODING_INVALID")
+            self.assertNotIn(sentinel, str(caught.exception))
+            self.assertNotIn(str(root), str(caught.exception))
+
+    def test_schema_rejects_missing_fields_and_matrix_facts(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            payload, locator_path, _ = make_locator_tree(root)
+            missing = copy.deepcopy(payload)
+            missing["paths"].pop("wb_export_file")
+            write_json(locator_path, missing)
+            with self.assertRaises(binding_runtime.LocatorError):
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            forbidden = copy.deepcopy(payload)
+            forbidden["artworks"] = []
+            write_json(locator_path, forbidden)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "LOCATOR_SCHEMA_INVALID")
+
+    def test_duplicate_locator_json_key_is_rejected_without_echoing_value(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            sentinel = "DO_NOT_ECHO_DUPLICATE_VALUE"
+            path = Path(raw) / "source_locator.local.json"
+            path.write_text(
+                '{"version":"1.0","version":"' + sentinel + '"}',
+                encoding="utf-8",
+            )
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "LOCATOR_JSON_DUPLICATE_KEY")
+            self.assertNotIn(sentinel, str(caught.exception))
+
+    def test_containment_and_registry_hash_are_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            payload, locator_path, _ = make_locator_tree(root)
+            outside = root / "outside"
+            outside.mkdir()
+            payload["paths"]["upload_catalog_directory"] = str(outside.resolve())
+            write_json(locator_path, payload)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "LOCATOR_CONTAINMENT_FAILED")
+            payload, locator_path, _ = make_locator_tree(root, "hash")
+            payload["expected_sha256"]["product_registry_file"] = "0" * 64
+            write_json(locator_path, payload)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "LOCATOR_REGISTRY_HASH_MISMATCH")
+
+    def test_profiles_root_inside_tracked_repository_is_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            payload, locator_path, _ = make_locator_tree(root)
+            repository = Path(payload["paths"]["repository_root"])
+            staging = repository / "profile-staging"
+            profiles = staging / "generator_profiles"
+            profiles.mkdir(parents=True)
+            payload["paths"]["profile_staging_root"] = str(staging.resolve())
+            payload["paths"]["profiles_root"] = str(profiles.resolve())
+            write_json(locator_path, payload)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(
+                caught.exception.code, "PROFILE_STAGING_REPOSITORY_OVERLAP"
+            )
+
+    def test_profile_staging_cannot_overlap_sources_or_filesystem_root(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            payload, locator_path, _ = make_locator_tree(root)
+            source_root = Path(payload["paths"]["authoritative_source_root"])
+            staging = source_root / "profile-staging"
+            profiles = staging / "generator_profiles"
+            profiles.mkdir(parents=True)
+            (staging / binding_runtime.PROFILE_STAGING_MARKER).write_bytes(
+                binding_runtime.PROFILE_STAGING_MARKER_BYTES
+            )
+            payload["paths"]["profile_staging_root"] = str(staging.resolve())
+            payload["paths"]["profiles_root"] = str(profiles.resolve())
+            write_json(locator_path, payload)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_STAGING_SOURCE_OVERLAP")
+
+            payload, locator_path, _ = make_locator_tree(root, "reverse-overlap")
+            staging = Path(payload["paths"]["profile_staging_root"])
+            nested_source = staging / "nested-source"
+            nested_uploads = nested_source / "uploads"
+            nested_uploads.mkdir(parents=True)
+            nested_wb = nested_source / "wb-export.xlsx"
+            nested_wb.write_bytes(b"synthetic-wb")
+            (nested_uploads / "upload.xlsx").write_bytes(b"synthetic-upload")
+            payload["paths"]["authoritative_source_root"] = str(nested_source.resolve())
+            payload["paths"]["upload_catalog_directory"] = str(nested_uploads.resolve())
+            payload["paths"]["wb_export_file"] = str(nested_wb.resolve())
+            write_json(locator_path, payload)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_STAGING_SOURCE_OVERLAP")
+
+            payload, locator_path, _ = make_locator_tree(root, "filesystem-root")
+            payload["paths"]["profile_staging_root"] = str(
+                Path(root.anchor).resolve()
+            )
+            write_json(locator_path, payload)
+            with self.assertRaises(binding_runtime.LocatorError) as caught:
+                binding_runtime.load_locators(
+                    binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_STAGING_ROOT_TOO_BROAD")
+
+    def test_applier_import_and_synthetic_tests_do_not_require_openpyxl(self) -> None:
+        spec = importlib.util.spec_from_file_location("applier_without_openpyxl", APPLIER_PATH)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        module = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"openpyxl": None}):
+            spec.loader.exec_module(module)
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                module._scan_workbook(Path("SYNTHETIC_NOT_READ"), {1}, "SYNTHETIC")
+        self.assertEqual(caught.exception.code, "WORKBOOK_READER_UNAVAILABLE")
+        self.assertNotIn("SYNTHETIC_NOT_READ", str(caught.exception))
+
+
+class MatrixAuthorityTests(unittest.TestCase):
+    def test_arbitrary_matrix_path_and_unreviewed_content_are_blocked_before_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, _, locators = make_locator_tree(root)
+            alternate = write_json(root / "alternate.json", synthetic_matrix())
+            scanner = Mock(side_effect=AssertionError("scanner must not run"))
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                applier._read_authoritative_sources(
+                    alternate,
+                    locators,
+                    scanner=scanner,
+                )
+            self.assertEqual(caught.exception.code, "MATRIX_PATH_NOT_CANONICAL")
+            scanner.assert_not_called()
+
+            pinned = write_json(root / applier.ACCEPTED_MATRIX_FILENAME, synthetic_matrix())
+            with patch.object(applier, "ACCEPTED_MATRIX_PATH", pinned), patch.object(
+                applier, "ACCEPTED_MATRIX_SHA256", "0" * 64
+            ):
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._read_authoritative_sources(
+                        pinned,
+                        locators,
+                        scanner=scanner,
+                    )
+            self.assertEqual(caught.exception.code, "MATRIX_HASH_MISMATCH")
+            scanner.assert_not_called()
+
+            unaccepted = synthetic_matrix()
+            unaccepted.update(
+                {
+                    "document_type": applier.ACCEPTED_MATRIX_CONTRACT["document_type"],
+                    "status": "UNREVIEWED",
+                    "version": applier.ACCEPTED_MATRIX_CONTRACT["version"],
+                }
+            )
+            write_json(pinned, unaccepted)
+            pinned_hash = hashlib.sha256(pinned.read_bytes()).hexdigest()
+            with patch.object(applier, "ACCEPTED_MATRIX_PATH", pinned), patch.object(
+                applier, "ACCEPTED_MATRIX_SHA256", pinned_hash
+            ):
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._read_authoritative_sources(
+                        pinned,
+                        locators,
+                        scanner=scanner,
+                    )
+            self.assertEqual(caught.exception.code, "MATRIX_CONTRACT_MISMATCH")
+            scanner.assert_not_called()
+
+    def test_matrix_materialization_is_exact_and_does_not_mutate_facts(self) -> None:
+        matrix = synthetic_matrix()
+        before = copy.deepcopy(matrix)
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        self.assertEqual(matrix, before)
+        self.assertEqual(len(upload_records), 6)
+        self.assertEqual(len(wb_by_article), 1)
+        expected = matrix["artworks"][0]["size_records"][0]["seller_article"]
+        self.assertEqual(upload_records[0]["seller_article"], expected)
+
+    def test_filesystem_sources_validate_matrix_but_cannot_rewrite_it(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, _, locators = make_locator_tree(root)
+            matrix = synthetic_matrix()
+            matrix_path = write_json(root / "matrix.json", matrix)
+            before = matrix_path.read_bytes()
+
+            def scanner(path, target_ids, source_role):
+                self.assertEqual(target_ids, {900001})
+                return scanned_records_from_matrix(matrix, source_role, path.name)
+
+            loaded, upload_records, wb_by_article = applier._read_authoritative_sources(
+                matrix_path,
+                locators,
+                scanner=scanner,
+                enforce_accepted_matrix=False,
+            )
+            self.assertEqual(matrix_path.read_bytes(), before)
+            self.assertEqual(loaded, matrix)
+            self.assertEqual(len(upload_records), 6)
+            self.assertEqual(len(wb_by_article), 1)
+
+    def test_source_difference_blocks_instead_of_rewriting_matrix(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, _, locators = make_locator_tree(root)
+            matrix = synthetic_matrix()
+            matrix_path = write_json(root / "matrix.json", matrix)
+            before = matrix_path.read_bytes()
+
+            def scanner(path, target_ids, source_role):
+                rows = scanned_records_from_matrix(matrix, source_role, path.name)
+                if source_role == "PRODUCT_UPLOAD_EXCEL":
+                    rows[0]["seller_article"] = rows[0]["seller_article"].replace(
+                        "\u0445", "x"
+                    )
+                return rows
+
+            with self.assertRaises(binding_runtime.BindingSafetyError):
+                applier._read_authoritative_sources(
+                    matrix_path,
+                    locators,
+                    scanner=scanner,
+                    enforce_accepted_matrix=False,
+                )
+            self.assertEqual(matrix_path.read_bytes(), before)
+
+    def test_extra_upload_or_wb_identity_for_selected_artwork_blocks(self) -> None:
+        for extra_role in ("PRODUCT_UPLOAD_EXCEL", "WB_CABINET_EXPORT"):
+            with self.subTest(extra_role=extra_role), tempfile.TemporaryDirectory() as raw:
+                root = Path(raw)
+                _, _, locators = make_locator_tree(root)
+                matrix = synthetic_matrix()
+                matrix_path = write_json(root / "matrix.json", matrix)
+
+                def scanner(path, target_ids, source_role):
+                    rows = scanned_records_from_matrix(matrix, source_role, path.name)
+                    if source_role == extra_role:
+                        extra = applier._parse_article(
+                            "SYNTH 900001 70\u044580", target_ids
+                        )
+                        if extra is None:
+                            raise AssertionError("synthetic extra article did not parse")
+                        extra.update(
+                            {
+                                "source_file": path.name,
+                                "wb_article": "SYNTH-EXTRA-WB",
+                                "barcode": "SYNTH-EXTRA-BARCODE",
+                            }
+                        )
+                        rows.append(extra)
+                    return rows
+
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._read_authoritative_sources(
+                        matrix_path,
+                        locators,
+                        scanner=scanner,
+                        enforce_accepted_matrix=False,
+                    )
+                expected_code = (
+                    "UPLOAD_SOURCE_MATRIX_SET_MISMATCH"
+                    if extra_role == "PRODUCT_UPLOAD_EXCEL"
+                    else "WB_SOURCE_MATRIX_SET_MISMATCH"
+                )
+                self.assertEqual(caught.exception.code, expected_code)
+
+    def test_identical_duplicate_exact_source_rows_are_rejected(self) -> None:
+        for duplicate_role in ("PRODUCT_UPLOAD_EXCEL", "WB_CABINET_EXPORT"):
+            with self.subTest(role=duplicate_role), tempfile.TemporaryDirectory() as raw:
+                root = Path(raw)
+                _, _, locators = make_locator_tree(root)
+                matrix = synthetic_matrix()
+                matrix_path = write_json(root / "matrix.json", matrix)
+
+                def scanner(path, target_ids, source_role):
+                    rows = scanned_records_from_matrix(matrix, source_role, path.name)
+                    if source_role == duplicate_role:
+                        duplicate_index = (
+                            0 if duplicate_role == "PRODUCT_UPLOAD_EXCEL" else 1
+                        )
+                        rows.append(copy.deepcopy(rows[duplicate_index]))
+                    return rows
+
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._read_authoritative_sources(
+                        matrix_path,
+                        locators,
+                        scanner=scanner,
+                        enforce_accepted_matrix=False,
+                    )
+                expected_code = (
+                    "UPLOAD_SOURCE_DUPLICATE"
+                    if duplicate_role == "PRODUCT_UPLOAD_EXCEL"
+                    else "WB_SOURCE_DUPLICATE"
+                )
+                self.assertEqual(caught.exception.code, expected_code)
+
+
+class AllProfilePlannerTests(unittest.TestCase):
+    def build_fixture(self, root: Path):
+        _, _, locators = make_locator_tree(root)
+        matrix = synthetic_matrix(
+            profile_ids=("SYNTH-PROFILE-A", "SYNTH-PROFILE-B"),
+            artwork_ids=(900001, 900002),
+        )
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        bindings = applier._build_bindings(matrix, upload_records, wb_by_article)
+        create_profile_workspaces(locators, matrix)
+        return locators, matrix, bindings
+
+    def test_all_profiles_are_planned_in_memory_without_writes(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            locators, matrix, bindings = self.build_fixture(Path(raw))
+            matrix_before = copy.deepcopy(matrix)
+            bindings_before = copy.deepcopy(bindings)
+            before = tree_snapshot(locators.profiles_root)
+            plan = applier._plan_all_profile_changes(
+                locators,
+                bindings,
+                validate_only=True,
+            )
+            after = tree_snapshot(locators.profiles_root)
+            self.assertEqual(after, before)
+            self.assertEqual(matrix, matrix_before)
+            self.assertEqual(bindings, bindings_before)
+            self.assertEqual(plan.summary["profile_count"], 2)
+            self.assertEqual(plan.summary["planned_write_count"], 10)
+            self.assertFalse(plan.summary["writes_performed"])
+            self.assertEqual(len(plan.writes), 10)
+            runner_write = next(
+                item for item in plan.writes if item.target.name == "run_profile_preview.py"
+            )
+            runner_source = runner_write.content.decode("utf-8")
+            self.assertNotIn(str(locators.generator_runtime_root), runner_source)
+            self.assertNotIn(str(locators.profiles_root), runner_source)
+            self.assertIn("GENERATOR_RELATIVE", runner_source)
+
+    def test_case_alias_profile_ids_block_before_profile_reads_or_writes(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, _, locators = make_locator_tree(root)
+            matrix = synthetic_matrix(
+                profile_ids=("SYNTH-PROFILE-A", "synth-profile-a"),
+                artwork_ids=(900001, 900002),
+            )
+            upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+            bindings = applier._build_bindings(matrix, upload_records, wb_by_article)
+            create_profile_workspaces(locators, matrix)
+            before = tree_snapshot(locators.profiles_root)
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                applier._plan_all_profile_changes(
+                    locators,
+                    bindings,
+                    validate_only=True,
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_WORKSPACE_COLLISION")
+            self.assertEqual(tree_snapshot(locators.profiles_root), before)
+
+    def test_windows_aliased_profile_names_are_unsafe(self) -> None:
+        for profile_id in (
+            "SYNTH-PROFILE.",
+            "CON",
+            "con.json",
+            "PRN",
+            "AUX.preview",
+            "NUL",
+            "COM1",
+            "com9.profile",
+            "LPT1",
+            "lpt9.preview",
+        ):
+            with self.subTest(profile_id=profile_id):
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._safe_profile_id(profile_id)
+                self.assertEqual(caught.exception.code, "PROFILE_ID_UNSAFE")
+
+    def test_late_profile_failure_leaves_every_profile_unchanged(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            locators, matrix, bindings = self.build_fixture(Path(raw))
+            second = matrix["artworks"][1]
+            second_catalog = locators.profiles_root / second["group_profile_id"] / "product_data.json"
+            write_json(second_catalog, {"artworks": {}})
+            before = tree_snapshot(locators.profiles_root)
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                applier._plan_all_profile_changes(
+                    locators,
+                    bindings,
+                    validate_only=True,
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_ARTWORK_MISSING")
+            self.assertEqual(tree_snapshot(locators.profiles_root), before)
+            first_workspace = (
+                locators.profiles_root / matrix["artworks"][0]["group_profile_id"]
+            )
+            self.assertFalse((first_workspace / "size_wb_binding_manifest.json").exists())
+            self.assertFalse((first_workspace / "holstory_size_renderer_override.py").exists())
+
+    def test_non_regular_new_target_blocks_complete_plan_without_writes(self) -> None:
+        for target_name in (
+            "holstory_size_renderer_override.py",
+            "size_wb_binding_manifest.json",
+        ):
+            with self.subTest(target=target_name), tempfile.TemporaryDirectory() as raw:
+                locators, matrix, bindings = self.build_fixture(Path(raw))
+                first_workspace = (
+                    locators.profiles_root / matrix["artworks"][0]["group_profile_id"]
+                )
+                blocked_target = first_workspace / target_name
+                blocked_target.mkdir()
+                before = tree_snapshot(locators.profiles_root)
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._plan_all_profile_changes(
+                        locators,
+                        bindings,
+                        validate_only=True,
+                    )
+                self.assertEqual(caught.exception.code, "PLAN_TARGET_NOT_REGULAR_FILE")
+                self.assertEqual(tree_snapshot(locators.profiles_root), before)
+                self.assertTrue(blocked_target.is_dir())
+
+    def test_full_plan_preflight_requires_the_profile_staging_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            locators, _, bindings = self.build_fixture(Path(raw))
+            marker = locators.profile_staging_root / binding_runtime.PROFILE_STAGING_MARKER
+            marker.write_bytes(b"INVALID SYNTHETIC MARKER\n")
+            before = tree_snapshot(locators.profiles_root)
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                applier._plan_all_profile_changes(
+                    locators,
+                    bindings,
+                    validate_only=True,
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_PLAN_MARKER_INVALID")
+            self.assertEqual(tree_snapshot(locators.profiles_root), before)
+
+    def test_missing_selected_identity_and_duplicate_identity_fail_closed(self) -> None:
+        for defect in ("missing-selected", "duplicate"):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as raw:
+                locators, matrix, bindings = self.build_fixture(Path(raw))
+                artwork = matrix["artworks"][0]
+                product_path = (
+                    locators.profiles_root
+                    / artwork["group_profile_id"]
+                    / "product_data.json"
+                )
+                catalog = json.loads(product_path.read_text(encoding="utf-8"))
+                product = catalog["artworks"][str(artwork["artwork_id"])]
+                if defect == "missing-selected":
+                    product["seller_article"] = None
+                    expected_code = "PROFILE_SELECTED_ARTICLE_MISSING"
+                else:
+                    product["size_variants"] = [
+                        copy.deepcopy(product["size_variants"][0]),
+                        copy.deepcopy(product["size_variants"][0]),
+                    ]
+                    expected_code = "PROFILE_SELLER_ARTICLE_DUPLICATE"
+                write_json(product_path, catalog)
+                before = tree_snapshot(locators.profiles_root)
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._plan_all_profile_changes(
+                        locators,
+                        bindings,
+                        validate_only=True,
+                    )
+                self.assertEqual(caught.exception.code, expected_code)
+                self.assertEqual(tree_snapshot(locators.profiles_root), before)
+
+    def test_planner_and_legacy_apply_are_locked_for_non_validation(self) -> None:
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._plan_all_profile_changes(None, {}, validate_only=False)
+        self.assertEqual(caught.exception.code, "APPLY_LOCKED")
+        with self.assertRaises(binding_runtime.BindingSafetyError):
+            applier._apply_to_profile_workspaces(Path("SYNTHETIC"), {})
+
+
+class TransactionTests(unittest.TestCase):
+    def mark_synthetic_root(self, root: Path) -> None:
+        (root / binding_runtime.SYNTHETIC_TEST_MARKER).write_bytes(
+            binding_runtime.SYNTHETIC_TEST_MARKER_BYTES
+        )
+
+    def make_plan(self, root: Path, *, include_new: bool = False):
+        first = root / "first.json"
+        second = root / "second.json"
+        first.write_bytes(b"before-first")
+        second.write_bytes(b"before-second")
+        writes = [
+            binding_runtime.planned_write(first, b"after-first"),
+            binding_runtime.planned_write(second, b"after-second"),
+        ]
+        new_target = root / "new.json"
+        if include_new:
+            writes.append(binding_runtime.planned_write(new_target, b"after-new"))
+        return (
+            binding_runtime.TransactionPlan(tuple(writes), {"synthetic": True}),
+            first,
+            second,
+            new_target,
+        )
+
+    def assert_no_transaction_artifacts(self, root: Path) -> None:
+        names = [path.name for path in root.iterdir()]
+        self.assertFalse(any(name.endswith(".bak") or name.endswith(".tmp") for name in names))
+
+    def test_direct_transaction_commit_is_locked(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            plan, first, second, _ = self.make_plan(root)
+            before = (first.read_bytes(), second.read_bytes())
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction(plan, root)
+            self.assertEqual(caught.exception.code, "APPLY_LOCKED")
+            self.assertEqual((first.read_bytes(), second.read_bytes()), before)
+
+    def test_read_only_full_plan_rejects_case_alias_target_collision(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            (root / binding_runtime.PROFILE_STAGING_MARKER).write_bytes(
+                binding_runtime.PROFILE_STAGING_MARKER_BYTES
+            )
+            parent = root / "profiles" / "SYNTH-PROFILE"
+            parent.mkdir(parents=True)
+            upper = parent / "Future.json"
+            lower = parent / "future.json"
+            plan = binding_runtime.TransactionPlan(
+                (
+                    binding_runtime.planned_write(upper, b"upper"),
+                    binding_runtime.planned_write(lower, b"lower"),
+                ),
+                {"status": "SYNTHETIC_PREFLIGHT"},
+            )
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.validate_profile_plan_read_only(plan, root)
+            self.assertEqual(caught.exception.code, "TRANSACTION_TARGET_DUPLICATE")
+            self.assertFalse(upper.exists())
+            self.assertFalse(lower.exists())
+
+    def test_test_transaction_engine_rejects_unmarked_or_non_test_temp_root(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            plan, first, second, _ = self.make_plan(root)
+            before = (first.read_bytes(), second.read_bytes())
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(
+                caught.exception.code, "SYNTHETIC_TRANSACTION_BOUNDARY_REQUIRED"
+            )
+            with self.assertRaises(binding_runtime.TransactionError):
+                binding_runtime._commit_transaction_synthetic(
+                    plan,
+                    root,
+                    fail_after_promotions=None,
+                )
+            self.assertEqual((first.read_bytes(), second.read_bytes()), before)
+
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw:
+            root = Path(raw)
+            plan, first, second, _ = self.make_plan(root)
+            before = (first.read_bytes(), second.read_bytes())
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(
+                caught.exception.code, "SYNTHETIC_TRANSACTION_MARKER_MISSING"
+            )
+            self.assertEqual((first.read_bytes(), second.read_bytes()), before)
+
+    def test_synthetic_same_filesystem_commit_updates_all_targets(self) -> None:
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw:
+            root = Path(raw)
+            self.mark_synthetic_root(root)
+            plan, first, second, _ = self.make_plan(root)
+            binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(first.read_bytes(), b"after-first")
+            self.assertEqual(second.read_bytes(), b"after-second")
+            self.assert_no_transaction_artifacts(root)
+
+    def test_injected_failure_rolls_back_existing_and_new_targets(self) -> None:
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw:
+            root = Path(raw)
+            self.mark_synthetic_root(root)
+            plan, first, second, new_target = self.make_plan(root, include_new=True)
+            before = (first.read_bytes(), second.read_bytes())
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction_for_synthetic_test(
+                    plan,
+                    root,
+                    fail_after_promotions=3,
+                )
+            self.assertEqual(caught.exception.code, "TRANSACTION_ROLLED_BACK")
+            self.assertEqual((first.read_bytes(), second.read_bytes()), before)
+            self.assertFalse(new_target.exists())
+            self.assert_no_transaction_artifacts(root)
+
+    def test_changed_precondition_blocks_before_any_promotion(self) -> None:
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw:
+            root = Path(raw)
+            self.mark_synthetic_root(root)
+            plan, first, second, _ = self.make_plan(root)
+            first_before = first.read_bytes()
+            second.write_bytes(b"external-change")
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(caught.exception.code, "TRANSACTION_PRECONDITION_CHANGED")
+            self.assertEqual(first.read_bytes(), first_before)
+            self.assertEqual(second.read_bytes(), b"external-change")
+            self.assert_no_transaction_artifacts(root)
+
+    def test_target_outside_transaction_root_is_blocked_without_writes(self) -> None:
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw, tempfile.TemporaryDirectory() as other_raw:
+            root = Path(raw)
+            self.mark_synthetic_root(root)
+            outside = Path(other_raw) / "outside.json"
+            outside.write_bytes(b"outside-before")
+            plan = binding_runtime.TransactionPlan(
+                (binding_runtime.planned_write(outside, b"outside-after"),),
+                {"synthetic": True},
+            )
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(caught.exception.code, "TRANSACTION_TARGET_OUTSIDE_ROOT")
+            self.assertEqual(outside.read_bytes(), b"outside-before")
+
+    def test_existing_non_regular_target_is_blocked_before_mutation(self) -> None:
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw:
+            root = Path(raw)
+            self.mark_synthetic_root(root)
+            target = root / "directory-target"
+            target.mkdir()
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.planned_write(target, b"replacement")
+            self.assertEqual(caught.exception.code, "PLAN_TARGET_NOT_REGULAR_FILE")
+            plan = binding_runtime.TransactionPlan(
+                (
+                    binding_runtime.PlannedWrite(
+                        target=target,
+                        content=b"replacement",
+                        expected_before_sha256=None,
+                    ),
+                ),
+                {"synthetic": True},
+            )
+            with self.assertRaises(binding_runtime.TransactionError) as caught:
+                binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(
+                caught.exception.code, "TRANSACTION_TARGET_NOT_REGULAR_FILE"
+            )
+            self.assertTrue(target.is_dir())
+
+    def test_planned_write_rejects_symlink_and_reparse_status(self) -> None:
+        target = Path("synthetic-target")
+        for status in (
+            Mock(st_mode=0o120777, st_file_attributes=0),
+            Mock(
+                st_mode=0o100666,
+                st_file_attributes=getattr(
+                    stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024
+                ),
+            ),
+        ):
+            with self.subTest(status=status.st_mode), patch.object(
+                Path, "lstat", return_value=status
+            ):
+                with self.assertRaises(binding_runtime.TransactionError) as caught:
+                    binding_runtime.planned_write(target, b"replacement")
+                self.assertEqual(caught.exception.code, "PLAN_TARGET_NOT_REGULAR_FILE")
+
+    def test_backup_cleanup_failure_is_reported_not_silenced(self) -> None:
+        with tempfile.TemporaryDirectory(
+            prefix=binding_runtime.SYNTHETIC_TEST_ROOT_PREFIX
+        ) as raw:
+            root = Path(raw)
+            self.mark_synthetic_root(root)
+            plan, first, second, _ = self.make_plan(root)
+            original_unlink = Path.unlink
+
+            def fail_backup_unlink(path, *args, **kwargs):
+                if path.name.endswith(".bak"):
+                    raise OSError("synthetic backup cleanup failure")
+                return original_unlink(path, *args, **kwargs)
+
+            with patch.object(Path, "unlink", new=fail_backup_unlink):
+                with self.assertRaises(binding_runtime.TransactionError) as caught:
+                    binding_runtime.commit_transaction_for_synthetic_test(plan, root)
+            self.assertEqual(
+                caught.exception.code, "TRANSACTION_BACKUP_CLEANUP_FAILED"
+            )
+            self.assertEqual(first.read_bytes(), b"after-first")
+            self.assertEqual(second.read_bytes(), b"after-second")
+            backups = list(root.glob("*.bak")) + list(root.glob(".*.bak"))
+            self.assertTrue(backups)
+            for backup in backups:
+                backup.unlink(missing_ok=True)
+
+
+class MainLockTests(unittest.TestCase):
+    def test_main_apply_lock_runs_before_locator_or_matrix_access(self) -> None:
+        sentinel = "DO_NOT_ECHO_SELECTED_PATH"
+        output = StringIO()
+        with patch.object(sys, "argv", ["binding", "--locator", sentinel]), patch.object(
+            binding_runtime,
+            "select_locator_path",
+            side_effect=AssertionError("locator must not be read"),
+        ), redirect_stdout(output):
+            result = applier.main()
+        self.assertEqual(result, 2)
+        self.assertNotIn(sentinel, output.getvalue())
+        self.assertIn('"error_code": "APPLY_LOCKED"', output.getvalue())
+        main_source = APPLIER_PATH.read_text(encoding="utf-8-sig")
+        self.assertNotIn('parser.add_argument(\n        "--matrix"', main_source)
+
+    def test_unexpected_failure_is_sanitized_without_traceback_value(self) -> None:
+        sentinel = "DO_NOT_ECHO_UNEXPECTED_LOCAL_VALUE"
+        output = StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["binding", "--validate-only", "--locator", "synthetic"],
+        ), patch.object(
+            binding_runtime,
+            "select_locator_path",
+            side_effect=RuntimeError(sentinel),
+        ), redirect_stdout(output):
+            result = applier.main()
+        self.assertEqual(result, 3)
+        self.assertNotIn(sentinel, output.getvalue())
+        self.assertIn('"error_code": "UNEXPECTED_VALIDATION_FAILURE"', output.getvalue())
+
+    def test_invalid_cli_argument_is_redacted(self) -> None:
+        sentinel = "DO_NOT_ECHO_INVALID_CLI_VALUE"
+        output = StringIO()
+        errors = StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            ["binding", "--unknown-local-path", sentinel],
+        ), redirect_stdout(output), redirect_stderr(errors):
+            result = applier.main()
+        self.assertEqual(result, 2)
+        self.assertNotIn(sentinel, output.getvalue())
+        self.assertNotIn(sentinel, errors.getvalue())
+        self.assertIn('"error_code": "CLI_ARGUMENT_INVALID"', output.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

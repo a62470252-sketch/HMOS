@@ -1,0 +1,52 @@
+{
+  "schema_version": "hmos.exact_sku_10_plus_1.input.v1",
+  "authority": {
+    "media_master_decision": "decisions/2026-08-09-media-master-and-sku-package.md",
+    "product_data_decision": "decisions/2026-08-09-product-data-authority.md",
+    "geometry_decision": "decisions/2026-08-09-product-geometry-and-gallery-wrap.md",
+    "product_identity_source": "PRODUCT_UPLOAD_EXCEL",
+    "wb_identity_source": "WB_CABINET_EXPORT",
+    "wb_join_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY"
+  },
+  "media_assets": [
+    {
+      "asset_id": "<SYNTHETIC_ASSET_ID>",
+      "artwork_id": "<SYNTHETIC_ARTWORK_ID>",
+      "group_profile_id": "<SYNTHETIC_GROUP_PROFILE_ID>",
+      "format": "VERTICAL",
+      "slide": "01",
+      "size": null,
+      "seller_article": null,
+      "relative_path": "<LOCAL_RELATIVE_DIRECTORY>/<SYNTHETIC_FILENAME>.png",
+      "sha256": "<SHA256_OF_LOCAL_SYNTHETIC_FILE>",
+      "provenance": [
+        {
+          "source_role": "MEDIA_MASTER_ASSET",
+          "record_id": "<SYNTHETIC_SOURCE_RECORD_ID>",
+          "source_sha256": "<SHA256_OF_SYNTHETIC_SOURCE_RECORD>"
+        }
+      ]
+    }
+  ],
+  "sku_records": [
+    {
+      "sku_id": "<SYNTHETIC_SKU_ID>",
+      "artwork_id": "<SYNTHETIC_ARTWORK_ID>",
+      "group_profile_id": "<SYNTHETIC_GROUP_PROFILE_ID>",
+      "format": "VERTICAL",
+      "size": "<SYNTHETIC_EXACT_SIZE>",
+      "seller_article": "<SYNTHETIC_EXACT_SELLER_ARTICLE>",
+      "wb_article": null,
+      "barcode": null,
+      "wb_assignment_status": "UNASSIGNED",
+      "output_directory": "packages/<SYNTHETIC_SAFE_PACKAGE_ID>",
+      "provenance": [
+        {
+          "source_role": "PRODUCT_UPLOAD_EXCEL",
+          "record_id": "<SYNTHETIC_PRODUCT_RECORD_ID>",
+          "source_sha256": "<SHA256_OF_SYNTHETIC_PRODUCT_SOURCE>"
+        }
+      ]
+    }
+  ]
+}
