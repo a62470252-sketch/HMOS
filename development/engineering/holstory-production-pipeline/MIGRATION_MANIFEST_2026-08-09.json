@@ -19,7 +19,7 @@
     "product_gate": "BLOCKED_FOR_14_OF_15_ARTWORKS",
     "release_gate": "BLOCKED_FOR_ALL_15_ARTWORKS",
     "wb_upload": "PROHIBITED_UNTIL_GATES_PASS",
-    "gallery_wrap_runtime_geometry": "BLOCKED_PENDING_IMPLEMENTATION_AND_VERIFICATION",
+    "gallery_wrap_runtime_geometry": "IMPLEMENTED_18_OF_18_PASS_SOURCE_CONTINUITY_VISUAL_QA_PENDING",
     "registration_work_order": "CREATED_BLOCKED_PENDING_14_CORPORATE_REGISTRATIONS"
   },
   "safety": {
@@ -33,22 +33,23 @@
   "validation": {
     "selector": "17/17 PASS",
     "binding": "8/8 PASS",
-    "render_plan": "13/13 PASS",
+    "render_plan": "18/18 PASS",
     "registry": "14/14 PASS",
     "marketplace_evidence_audit": "24/24 PASS (local-only, not committed)",
-    "gallery_wrap_geometry": "CONTRACT_AND_GATE_UPDATE_ONLY_NOT_RUNTIME_TESTED"
+    "gallery_wrap_geometry": "DETERMINISTIC_DRY_RUN_AND_UNIT_TESTS_PASS; VISUAL_SOURCE_CONTINUITY_QA_PENDING",
+    "total_engine_tests": "43/43 PASS"
   },
   "files": [
     {
       "path": "development/engineering/holstory-production-pipeline/README.md",
-      "sha256": "75ED2690C401F18981A317F60128A84A681632AE0B506868CB59697782FE48CE",
-      "size_bytes": 6489,
+      "sha256": "E6D38B7012E936CDB2CC98087D607AA68D260D7631E5A4B9FC1B63B7484A3E1B",
+      "size_bytes": 7005,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/artwork_product_sku_mapping_confirmation_525_v1.0.json",
-      "sha256": "E0618E354259D74188A7056CF31DBFB9E60ADE367E39DB36698973DD95FFD2D0",
-      "size_bytes": 2512,
+      "sha256": "16E95C351D07F79A757A7B70C09D6C72EF7927B9D85A88C5A953C0D3E3DF8C71",
+      "size_bytes": 2616,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
@@ -60,8 +61,8 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/artwork_product_sku_registration_work_order_candidate_v0.1.json",
-      "sha256": "1C06B79247C9FE21E40A75FFB78B43B59809A7D4C482D638EAC03B978028AAB3",
-      "size_bytes": 28133,
+      "sha256": "A133A9B797693CEA9F047550D992AEB549F1822E2A34375D005611AD0BE6DEF6",
+      "size_bytes": 30207,
       "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
       "approved_project_knowledge": false
     },
@@ -79,8 +80,8 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/group_profile_implementation_bindings_candidate_v1.0.json",
-      "sha256": "8D71B0B2B98821DED7DEBDEDB98089113613E6FA3C4FC080ED98B5323611311D",
-      "size_bytes": 6358,
+      "sha256": "D3D316E9CE2E1E57B6F06B9BA17C107DB5B07C9DC41A43FE6CB741F0E393FC69",
+      "size_bytes": 6551,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
@@ -91,8 +92,8 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/group_profiles_confirmation_v1.0.json",
-      "sha256": "A00D15D7F7CAC699F61639116F415613F1F2707843EBB9567B77B69B2698491E",
-      "size_bytes": 1860,
+      "sha256": "3AC87E8ACEAB1294D9031FF723E2A31A9584205009F2439F34303DBC92061FEE",
+      "size_bytes": 2873,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
@@ -130,8 +131,8 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/profile_aware_generation_policy_candidate_v0.1.json",
-      "sha256": "D3A5BEC4B3428728846D8BAE08429038BC928912728A4DEA6C9B44A1A67FD514",
-      "size_bytes": 6973,
+      "sha256": "62B75EC9B4BC6986E82CBB593F0E5C4BA499BEDD90A0F4434C65DBEE48CC88B9",
+      "size_bytes": 7118,
       "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
       "approved_project_knowledge": false
     },
@@ -156,27 +157,27 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/release_gate_state_machine_candidate_v0.1.json",
-      "sha256": "3AA63AF7167BCCC9C593F929541552EB6C553B391E7911A7FDF4313BD21332FE",
-      "size_bytes": 4673,
+      "sha256": "B8BA978D18E8693B340FDD8C1C7075359614E85411367723A82991FD5792FABD",
+      "size_bytes": 4717,
       "classification": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
       "approved_project_knowledge": false
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/render_plan_dry_run_15x11_candidate_v0.1.json",
-      "sha256": "ABAE75E97AC155476ADC9D0538F59D5F8388D8E366F11C99C5E69E44BE2780AE",
-      "size_bytes": 515879,
+      "sha256": "80CE247006A6268031155EBD785ED3B308CE28BB0A209FBD000A455B188C86D6",
+      "size_bytes": 575415,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/render_plan_engine_candidate_v0_1.py",
-      "sha256": "E7D44316ECB124BB21B861D346CB2D87580FD1C3A804F9EA1DA0C14C554F5579",
-      "size_bytes": 28033,
+      "sha256": "A8680CC1A270AE889CC21813B58DBF5488CD55A116E6BBA94E929CA360E420F3",
+      "size_bytes": 33044,
       "classification": "ENGINEERING_CODE_OR_TEST"
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/render_plan_schema_candidate_v1.0.json",
-      "sha256": "A782EA80191EAE87E72B901F2BE0B52E6FD5941AF70C14454E881DF168F55C5B",
-      "size_bytes": 7442,
+      "sha256": "6D69FF32A6462D99AA3860558E3C94AF20B0BCAA4D86B801F743186341B6E148",
+      "size_bytes": 9293,
       "classification": "ENGINEERING_CONTRACT_OR_CONFIRMATION"
     },
     {
@@ -193,8 +194,8 @@
     },
     {
       "path": "development/engineering/holstory-production-pipeline/pipeline/test_render_plan_engine_candidate_v0_1.py",
-      "sha256": "1AEBCBFA0F22E292E8B2967AEE9862DFFF35A3A20EE58F7FD59B78B69216F1AA",
-      "size_bytes": 6636,
+      "sha256": "15998A22AAB5F6DA0D192585E4D5869CF770F5CE52C1C114B1ADFA9E92C972AF",
+      "size_bytes": 9912,
       "classification": "ENGINEERING_CODE_OR_TEST"
     },
     {

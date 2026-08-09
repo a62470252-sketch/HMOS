@@ -35,7 +35,12 @@
         "asset_fallback_allowed",
         "aspect_ratio_substitution_allowed",
         "image_rendering_performed",
-        "heavy_work_min_available_memory_gb"
+        "heavy_work_min_available_memory_gb",
+        "gallery_wrap_size_semantics",
+        "gallery_wrap_edge_cm_each_side",
+        "gallery_wrap_mode",
+        "front_visible_geometry_derived",
+        "source_continuity_visual_qa_performed"
       ]
     },
     "input_artifacts": {
@@ -57,7 +62,9 @@
         "slide_instruction_count",
         "blocked_plan_count",
         "media_master_generation_allowed_count",
-        "wb_release_allowed_count"
+        "wb_release_allowed_count",
+        "gallery_wrap_geometry_derived_count",
+        "gallery_wrap_source_continuity_verified_count"
       ],
       "properties": {
         "artwork_count": {
@@ -76,6 +83,12 @@
           "const": 0
         },
         "wb_release_allowed_count": {
+          "const": 0
+        },
+        "gallery_wrap_geometry_derived_count": {
+          "const": 15
+        },
+        "gallery_wrap_source_continuity_verified_count": {
           "const": 0
         }
       }
@@ -131,12 +144,19 @@
               "height_cm",
               "physical_ratio",
               "is_universal_artwork_ratio",
-              "fit_policy"
+              "fit_policy",
+              "size_semantics",
+              "full_image_width_cm",
+              "full_image_height_cm",
+              "front_visible_width_cm",
+              "front_visible_height_cm",
+              "full_image_ratio",
+              "front_visible_ratio",
+              "gallery_wrap_geometry"
             ],
             "properties": {
               "gallery_wrap_geometry": {
                 "type": "object",
-                "description": "Mandatory before any plan can advance beyond blocked dry-run status. Full SKU dimensions include continuous 1 cm wrap edges.",
                 "required": [
                   "size_semantics",
                   "full_image_width_cm",
@@ -146,7 +166,15 @@
                   "front_visible_width_cm",
                   "front_visible_height_cm",
                   "full_image_ratio",
-                  "front_visible_ratio"
+                  "front_visible_ratio",
+                  "front_source_region_cm",
+                  "edge_source_policy",
+                  "mirror_wrap_allowed",
+                  "stretched_wrap_allowed",
+                  "solid_or_generated_wrap_allowed",
+                  "runtime_geometry_calculation_implemented",
+                  "source_region_continuity_verified",
+                  "release_eligible"
                 ],
                 "properties": {
                   "size_semantics": {
@@ -180,12 +208,38 @@
                   "front_visible_ratio": {
                     "type": "string"
                   },
-                  "runtime_geometry_verified": {
+                  "front_source_region_cm": {
+                    "type": "object",
+                    "required": [
+                      "left",
+                      "top",
+                      "right",
+                      "bottom"
+                    ]
+                  },
+                  "edge_source_policy": {
+                    "const": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY"
+                  },
+                  "mirror_wrap_allowed": {
+                    "const": false
+                  },
+                  "stretched_wrap_allowed": {
+                    "const": false
+                  },
+                  "solid_or_generated_wrap_allowed": {
+                    "const": false
+                  },
+                  "runtime_geometry_calculation_implemented": {
+                    "const": true
+                  },
+                  "source_region_continuity_verified": {
+                    "const": false
+                  },
+                  "release_eligible": {
                     "const": false
                   }
                 },
-                "additionalProperties": false,
-                "x-release-requirement": "REQUIRED_AND_RUNTIME_VERIFIED_BEFORE_S30_PASS"
+                "additionalProperties": false
               }
             }
           },

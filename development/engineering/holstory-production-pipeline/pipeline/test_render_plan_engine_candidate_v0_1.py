@@ -10,6 +10,8 @@ from render_plan_engine_candidate_v0_1 import (
     EXPECTED_ARTWORK_IDS,
     ROLE_BY_SLIDE,
     SCHEMA_FILENAME,
+    _gallery_wrap_geometry,
+    _parse_size,
     build_render_plan_bundle,
     write_render_plan_bundle,
 )
@@ -112,6 +114,83 @@ class RenderPlanCandidateTests(unittest.TestCase):
                 "NO_FALSE_3_TO_4",
                 plan["artwork_geometry"]["fit_policy"],
             )
+
+    def test_size_ratios_are_reduced_without_changing_dimensions(self) -> None:
+        self.assertEqual(_parse_size("28x35"), (28, 35, "4:5"))
+        self.assertEqual(_parse_size("35x44"), (35, 44, "35:44"))
+        self.assertEqual(_parse_size("55x70"), (55, 70, "11:14"))
+        self.assertEqual(_parse_size("100x120"), (100, 120, "5:6"))
+
+    def test_confirmed_35x44_gallery_wrap_geometry(self) -> None:
+        geometry = _gallery_wrap_geometry(35, 44)
+        self.assertEqual(geometry["full_image_ratio"], "35:44")
+        self.assertEqual(
+            (
+                geometry["front_visible_width_cm"],
+                geometry["front_visible_height_cm"],
+            ),
+            (33, 42),
+        )
+        self.assertEqual(geometry["front_visible_ratio"], "11:14")
+        self.assertEqual(geometry["wrap_edge_cm_each_side"], 1)
+        self.assertEqual(geometry["wrap_mode"], "CONTINUOUS_IMAGE")
+        self.assertFalse(geometry["source_region_continuity_verified"])
+        self.assertFalse(geometry["release_eligible"])
+
+    def test_every_plan_derives_separate_full_and_front_geometry(self) -> None:
+        for plan in self.plans:
+            geometry = plan["artwork_geometry"]["gallery_wrap_geometry"]
+            self.assertEqual(
+                (
+                    geometry["full_image_width_cm"],
+                    geometry["full_image_height_cm"],
+                ),
+                (35, 44),
+            )
+            self.assertEqual(
+                (
+                    geometry["front_visible_width_cm"],
+                    geometry["front_visible_height_cm"],
+                ),
+                (33, 42),
+            )
+            self.assertEqual(geometry["full_image_ratio"], "35:44")
+            self.assertEqual(geometry["front_visible_ratio"], "11:14")
+            self.assertNotEqual(
+                plan["canvas"]["ratio"],
+                geometry["front_visible_ratio"],
+            )
+
+    def test_every_slide_binds_explicit_gallery_wrap_policy(self) -> None:
+        for plan in self.plans:
+            for slide in plan["slides"]:
+                self.assertEqual(
+                    slide["gallery_wrap_geometry_ref"],
+                    "artwork_geometry.gallery_wrap_geometry",
+                )
+                self.assertTrue(slide["gallery_wrap_view_policy"])
+            self.assertEqual(
+                plan["slides"][0]["gallery_wrap_view_policy"],
+                "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
+            )
+            self.assertEqual(
+                plan["slides"][5]["gallery_wrap_view_policy"],
+                "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
+            )
+
+    def test_gallery_wrap_summary_and_release_blocks_are_explicit(self) -> None:
+        summary = self.bundle["summary"]
+        self.assertEqual(summary["gallery_wrap_geometry_derived_count"], 15)
+        self.assertEqual(
+            summary["gallery_wrap_source_continuity_verified_count"],
+            0,
+        )
+        required = {
+            "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+            "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
+        }
+        for plan in self.plans:
+            self.assertTrue(required.issubset(set(plan["blockers"])))
 
     def test_slide_roles_and_three_commercial_layers_are_fixed(self) -> None:
         expected_roles = list(ROLE_BY_SLIDE.values())

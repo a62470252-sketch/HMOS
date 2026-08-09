@@ -5,7 +5,12 @@
   "scope": "Implementation-only bindings for the symbolic pilot variation axes. These bindings do not change the confirmed Group Profile meaning and do not authorize rendering before local asset packs and integration tests pass.",
   "immutable_sources": {
     "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-    "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+    "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2",
+    "slide_contract_amendment": {
+      "owner_confirmed_on": "2026-08-09",
+      "scope": "CONTINUOUS_1_CM_GALLERY_WRAP_GEOMETRY",
+      "profiles_or_artwork_membership_changed": false
+    }
   },
   "runtime_contract": {
     "network_required": false,

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -20,6 +21,9 @@ from group_profile_engine_v1 import (
 SCHEMA_VERSION = "1.0-candidate"
 ARTIFACT_TYPE = "HOLSTORY_RENDER_PLAN_DRY_RUN"
 ARTIFACT_STATUS = "CANDIDATE_BLOCKED_NO_RENDER"
+GALLERY_WRAP_EDGE_CM = 1
+GALLERY_WRAP_MODE = "CONTINUOUS_IMAGE"
+GALLERY_WRAP_SIZE_SEMANTICS = "FULL_IMAGE_INCLUDES_WRAP_EDGES"
 
 CONFIRMATION_FILENAME = "group_profiles_confirmation_v1.0.json"
 PROFILE_FILENAME = "group_profiles_candidate_v1.0.json"
@@ -89,6 +93,20 @@ VARIANT_BINDING_POLICY_BY_SLIDE = {
     "Slide09": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
     "Slide10": "EXACT_CURRENT_SKU_REQUIRED",
     "Slide11": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
+}
+
+GALLERY_WRAP_VIEW_POLICY_BY_SLIDE = {
+    "Slide01": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
+    "Slide02": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
+    "Slide03": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
+    "Slide04": "SMALL_FRONT_VISIBLE_CONTEXT",
+    "Slide05": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
+    "Slide06": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
+    "Slide07": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
+    "Slide08": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
+    "Slide09": "FRONT_VISIBLE_GIFT_CONTEXT",
+    "Slide10": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
+    "Slide11": "NO_PRODUCT_GEOMETRY_CLAIM",
 }
 
 IDENTIFIER_PATTERNS = {
@@ -352,6 +370,17 @@ def _selector_sku_token(record: Mapping[str, Any]) -> tuple[str, str]:
     )
 
 
+def _normalized_number(value: float) -> float | int:
+    return int(value) if value.is_integer() else value
+
+
+def _ratio_label(width: float | int, height: float | int) -> str:
+    if width <= 0 or height <= 0:
+        raise RenderPlanError("Ratio dimensions must be positive")
+    ratio = Fraction(str(width)) / Fraction(str(height))
+    return f"{ratio.numerator}:{ratio.denominator}"
+
+
 def _parse_size(label: Any) -> tuple[float | None, float | None, str | None]:
     if not isinstance(label, str):
         return None, None, None
@@ -360,9 +389,63 @@ def _parse_size(label: Any) -> tuple[float | None, float | None, str | None]:
         return None, None, None
     width = float(match.group("width").replace(",", "."))
     height = float(match.group("height").replace(",", "."))
-    width_out: float | int = int(width) if width.is_integer() else width
-    height_out: float | int = int(height) if height.is_integer() else height
-    return width_out, height_out, f"{width_out:g}:{height_out:g}"
+    width_out = _normalized_number(width)
+    height_out = _normalized_number(height)
+    return width_out, height_out, _ratio_label(width_out, height_out)
+
+
+def _gallery_wrap_geometry(
+    full_width_cm: float | int | None,
+    full_height_cm: float | int | None,
+) -> dict[str, Any]:
+    if full_width_cm is None or full_height_cm is None:
+        raise RenderPlanError(
+            "Gallery-wrap geometry requires parseable full-image dimensions"
+        )
+    if (
+        full_width_cm <= 2 * GALLERY_WRAP_EDGE_CM
+        or full_height_cm <= 2 * GALLERY_WRAP_EDGE_CM
+    ):
+        raise RenderPlanError(
+            "Full-image dimensions are too small for 1 cm wrap on every side"
+        )
+
+    front_width_cm = _normalized_number(
+        float(full_width_cm) - 2 * GALLERY_WRAP_EDGE_CM
+    )
+    front_height_cm = _normalized_number(
+        float(full_height_cm) - 2 * GALLERY_WRAP_EDGE_CM
+    )
+    right = _normalized_number(float(full_width_cm) - GALLERY_WRAP_EDGE_CM)
+    bottom = _normalized_number(float(full_height_cm) - GALLERY_WRAP_EDGE_CM)
+
+    return {
+        "size_semantics": GALLERY_WRAP_SIZE_SEMANTICS,
+        "full_image_width_cm": full_width_cm,
+        "full_image_height_cm": full_height_cm,
+        "wrap_edge_cm_each_side": GALLERY_WRAP_EDGE_CM,
+        "wrap_mode": GALLERY_WRAP_MODE,
+        "front_visible_width_cm": front_width_cm,
+        "front_visible_height_cm": front_height_cm,
+        "full_image_ratio": _ratio_label(full_width_cm, full_height_cm),
+        "front_visible_ratio": _ratio_label(
+            front_width_cm,
+            front_height_cm,
+        ),
+        "front_source_region_cm": {
+            "left": GALLERY_WRAP_EDGE_CM,
+            "top": GALLERY_WRAP_EDGE_CM,
+            "right": right,
+            "bottom": bottom,
+        },
+        "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+        "mirror_wrap_allowed": False,
+        "stretched_wrap_allowed": False,
+        "solid_or_generated_wrap_allowed": False,
+        "runtime_geometry_calculation_implemented": True,
+        "source_region_continuity_verified": False,
+        "release_eligible": False,
+    }
 
 
 def _normalized_canvas(contract: Mapping[str, Any]) -> dict[str, Any]:
@@ -456,6 +539,12 @@ def _build_slides(
                 "artwork_fit_policy": (
                     "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION"
                 ),
+                "gallery_wrap_geometry_ref": (
+                    "artwork_geometry.gallery_wrap_geometry"
+                ),
+                "gallery_wrap_view_policy": (
+                    GALLERY_WRAP_VIEW_POLICY_BY_SLIDE[slide_id]
+                ),
                 "visual_routes": visual_routes,
                 "placeholder_policy": (
                     "TECHNICAL_PREVIEW_ONLY_IF_SEPARATELY_AUTHORIZED"
@@ -479,6 +568,8 @@ def _record_blockers(
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
     ]
 
     asset_status = str(profile_binding.get("asset_status") or "").upper()
@@ -555,6 +646,7 @@ def _build_plan(
 
     size_label = operational.get("size")
     width_cm, height_cm, physical_ratio = _parse_size(size_label)
+    gallery_wrap_geometry = _gallery_wrap_geometry(width_cm, height_cm)
     corporate_chain = {
         "product_id": _find_identifier(corporate, "product_id"),
         "passport_id": _find_identifier(corporate, "passport_id"),
@@ -579,6 +671,20 @@ def _build_plan(
             "width_cm": width_cm,
             "height_cm": height_cm,
             "physical_ratio": physical_ratio,
+            "size_semantics": GALLERY_WRAP_SIZE_SEMANTICS,
+            "full_image_width_cm": width_cm,
+            "full_image_height_cm": height_cm,
+            "front_visible_width_cm": gallery_wrap_geometry[
+                "front_visible_width_cm"
+            ],
+            "front_visible_height_cm": gallery_wrap_geometry[
+                "front_visible_height_cm"
+            ],
+            "full_image_ratio": gallery_wrap_geometry["full_image_ratio"],
+            "front_visible_ratio": gallery_wrap_geometry[
+                "front_visible_ratio"
+            ],
+            "gallery_wrap_geometry": gallery_wrap_geometry,
             "is_universal_artwork_ratio": False,
             "other_registered_sizes_may_exist": True,
             "fit_policy": (
@@ -712,6 +818,11 @@ def build_render_plan_bundle(base_dir: str | Path) -> dict[str, Any]:
             "profile_fallback_allowed": False,
             "asset_fallback_allowed": False,
             "aspect_ratio_substitution_allowed": False,
+            "gallery_wrap_size_semantics": GALLERY_WRAP_SIZE_SEMANTICS,
+            "gallery_wrap_edge_cm_each_side": GALLERY_WRAP_EDGE_CM,
+            "gallery_wrap_mode": GALLERY_WRAP_MODE,
+            "front_visible_geometry_derived": True,
+            "source_continuity_visual_qa_performed": False,
             "image_rendering_performed": False,
             "heavy_work_min_available_memory_gb": 1.0,
             "dirty_repository_policy": "READ_ONLY_NO_STAGE_NO_COMMIT",
@@ -736,6 +847,18 @@ def build_render_plan_bundle(base_dir: str | Path) -> dict[str, Any]:
             ),
             "corporate_chain_present_count": sum(
                 plan["variant_binding"]["corporate_chain_present"]
+                for plan in plans
+            ),
+            "gallery_wrap_geometry_derived_count": sum(
+                plan["artwork_geometry"]["gallery_wrap_geometry"][
+                    "runtime_geometry_calculation_implemented"
+                ]
+                for plan in plans
+            ),
+            "gallery_wrap_source_continuity_verified_count": sum(
+                plan["artwork_geometry"]["gallery_wrap_geometry"][
+                    "source_region_continuity_verified"
+                ]
                 for plan in plans
             ),
         },

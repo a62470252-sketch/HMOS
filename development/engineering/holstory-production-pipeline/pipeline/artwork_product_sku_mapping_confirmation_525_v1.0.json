@@ -33,7 +33,9 @@
     "release_allowed": false,
     "wb_upload_allowed": false,
     "gallery_wrap_geometry_confirmed": true,
-    "runtime_geometry_implementation_verified": false
+    "runtime_geometry_calculation_implemented": true,
+    "runtime_geometry_calculation_test_status": "18/18 RENDERPLAN PASS",
+    "source_region_continuity_visual_verified": false
   },
   "remaining_blockers": [
     "Reconciled registry candidate has not passed acceptance",
@@ -41,7 +43,7 @@
     "Exact pilot decision is not recorded",
     "Technical QA and human visual QA are not passed",
     "Release approval is not recorded",
-    "Runtime generator and RenderPlan geometry have not yet been verified for continuous 1 cm gallery wrap"
+    "Exact source-region continuity and human visual gallery-wrap QA are not passed"
   ],
   "gallery_wrap_geometry": {
     "confirmation_status": "OWNER_CONFIRMED",

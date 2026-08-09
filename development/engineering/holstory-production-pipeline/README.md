@@ -119,9 +119,19 @@ Run from development/engineering/holstory-production-pipeline/pipeline:
 python -m unittest -v test_group_profile_engine_v1.py test_group_profile_binding_engine_v1.py test_render_plan_engine_candidate_v0_1.py
 ~~~
 
-Expected: selector 17/17, binding 8/8, RenderPlan 13/13, total 38/38.
+Current result: selector 17/17, binding 8/8, RenderPlan 18/18, total 43/43 PASS.
 The local-only marketplace evidence audit is 24/24 PASS but is excluded because
 its governing metadata says Do Not Commit.
+
+## Gallery-wrap RenderPlan runtime candidate
+
+The RenderPlan engine now derives full-image and front-visible geometry
+separately, reduces ratios without changing physical dimensions, records exact
+front source-region coordinates, and binds a gallery-wrap view policy to every
+slide. The deterministic JSON dry-run is regenerated without image rendering.
+
+Source-strip continuity still requires visual evidence and human QA. The five
+focused gallery-wrap tests pass as part of the 18/18 RenderPlan suite.
 
 ## Safety
 

@@ -35,6 +35,11 @@
     "profile_fallback_allowed": false,
     "asset_fallback_allowed": false,
     "aspect_ratio_substitution_allowed": false,
+    "gallery_wrap_size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+    "gallery_wrap_edge_cm_each_side": 1,
+    "gallery_wrap_mode": "CONTINUOUS_IMAGE",
+    "front_visible_geometry_derived": true,
+    "source_continuity_visual_qa_performed": false,
     "image_rendering_performed": false,
     "heavy_work_min_available_memory_gb": 1.0,
     "dirty_repository_policy": "READ_ONLY_NO_STAGE_NO_COMMIT"
@@ -46,15 +51,15 @@
     },
     {
       "filename": "group_profiles_confirmation_v1.0.json",
-      "sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e"
+      "sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee"
     },
     {
       "filename": "holstory_11_slide_contract_v1.0.json",
-      "sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+      "sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
     },
     {
       "filename": "group_profile_implementation_bindings_candidate_v1.0.json",
-      "sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d"
+      "sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69"
     },
     {
       "filename": "pilot_product_data_readiness_v0.1.json",
@@ -62,7 +67,7 @@
     },
     {
       "filename": "render_plan_schema_candidate_v1.0.json",
-      "sha256": "13b465df14de17fcb40fdf85fd241d4d344e8ff2bc30fed68fe83da0e6eadb91"
+      "sha256": "6d69ff32a6462d99aa3860558e3c94af20b0bcaa4d86b801f743186341b6e148"
     }
   ],
   "summary": {
@@ -72,7 +77,9 @@
     "blocked_plan_count": 15,
     "media_master_generation_allowed_count": 0,
     "wb_release_allowed_count": 0,
-    "corporate_chain_present_count": 1
+    "corporate_chain_present_count": 1,
+    "gallery_wrap_geometry_derived_count": 15,
+    "gallery_wrap_source_continuity_verified_count": 0
   },
   "plans": [
     {
@@ -96,6 +103,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -206,9 +244,9 @@
           "technical_subsystem": "light_neutral surfaces, metal_accent lines and icons, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -216,7 +254,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "da915281a2d76fd973ff89b8714697dd22ca5b21085787d44567219060bdadc3"
+        "render_contract_sha256": "20486e47863fc16e07f07bde9308319bfaea4e65ec416ebc0a3457bd9a0dbec1"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -225,8 +263,8 @@
         "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
         "artwork_id": "518",
         "sku_id": "КИ518(35х44)",
-        "selection_sha256": "da915281a2d76fd973ff89b8714697dd22ca5b21085787d44567219060bdadc3",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "20486e47863fc16e07f07bde9308319bfaea4e65ec416ebc0a3457bd9a0dbec1",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_left_text_right",
           "angle_route": {
@@ -272,7 +310,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "9d09a32e2491a1c835de481a93a38426bdc1cee4b156e7a6931ed90771adead4"
+        "binding_resolution_sha256": "f3273c5107045d4ffc86ffd9c39bd71cad9d17efb98160e88d707ade39c4b79c"
       },
       "profile_asset_binding": {
         "profile_id": "GP-CEREMONIAL-FIGURE-01",
@@ -376,7 +414,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -397,14 +436,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -414,6 +457,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -448,13 +493,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -464,6 +511,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -513,6 +562,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -561,6 +612,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -611,6 +664,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -644,13 +699,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -660,6 +719,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -694,13 +755,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -710,6 +773,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -760,6 +825,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -809,6 +876,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -857,6 +926,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -905,6 +976,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -935,6 +1008,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -970,6 +1045,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -1080,9 +1186,9 @@
           "technical_subsystem": "light_neutral surfaces, metal_accent lines and icons, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -1090,7 +1196,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "fde110841baff4f94fa45ff3ca04238611c390d9a9ba3020911d17a55e0ec246"
+        "render_contract_sha256": "b4331ae20dd7abb92638550e4be584a7162f21808d74532dc29157835ba3d3dc"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -1099,8 +1205,8 @@
         "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
         "artwork_id": "510",
         "sku_id": "КИ510(35х44)",
-        "selection_sha256": "fde110841baff4f94fa45ff3ca04238611c390d9a9ba3020911d17a55e0ec246",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "b4331ae20dd7abb92638550e4be584a7162f21808d74532dc29157835ba3d3dc",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_right_text_left",
           "angle_route": {
@@ -1146,7 +1252,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "329d97cd8c1201687bf1f5b3db6e82e6972d68115b3981eaaf8dfc0a1ee0b6d4"
+        "binding_resolution_sha256": "337d42665b826fb4aa9713fbca1b4dd301c4e9ce177afcb6b1b7e49afb23df34"
       },
       "profile_asset_binding": {
         "profile_id": "GP-CEREMONIAL-FIGURE-01",
@@ -1250,7 +1356,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -1271,14 +1378,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -1288,6 +1399,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1322,13 +1435,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -1338,6 +1453,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1387,6 +1504,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1435,6 +1554,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1485,6 +1606,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1518,13 +1641,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -1534,6 +1661,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1568,13 +1697,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -1584,6 +1715,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1634,6 +1767,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1683,6 +1818,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1731,6 +1868,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1779,6 +1918,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -1809,6 +1950,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -1844,6 +1987,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -1954,9 +2128,9 @@
           "technical_subsystem": "light_neutral surfaces, metal_accent lines and icons, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -1964,7 +2138,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "2042bdde492e19e87b673740c28f3c3e810cf6666d14d1cf7219deeb51b95333"
+        "render_contract_sha256": "7979f88eb9a7afb31cb1be10f9c780d107cc162c29ffcf104ff0ad8ab7274495"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -1973,8 +2147,8 @@
         "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
         "artwork_id": "525",
         "sku_id": "SKU-000001",
-        "selection_sha256": "2042bdde492e19e87b673740c28f3c3e810cf6666d14d1cf7219deeb51b95333",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "7979f88eb9a7afb31cb1be10f9c780d107cc162c29ffcf104ff0ad8ab7274495",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_center_upper_information_lower",
           "angle_route": {
@@ -2020,7 +2194,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "0c84a57b1fd12838b711fdf67c8eda22253ef483b3ccb8fd4379fbeaca7f875c"
+        "binding_resolution_sha256": "a7f9358e48a97b041fb269c5800eaea87b5b1cf51cd2c0a8f218bb06f3d402a0"
       },
       "profile_asset_binding": {
         "profile_id": "GP-CEREMONIAL-FIGURE-01",
@@ -2124,7 +2298,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -2145,14 +2320,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -2162,6 +2341,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2196,13 +2377,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -2212,6 +2395,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2261,6 +2446,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2309,6 +2496,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2359,6 +2548,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2392,13 +2583,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -2408,6 +2603,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2442,13 +2639,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -2458,6 +2657,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2508,6 +2709,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2557,6 +2760,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2605,6 +2810,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2653,6 +2860,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -2683,6 +2892,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "WB_OWNER_PERMISSION_REQUIRED"
@@ -2715,6 +2926,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -2825,9 +3067,9 @@
           "technical_subsystem": "light_neutral surfaces, metal_accent lines and icons, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -2835,7 +3077,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "980fb89342e5df2048b2fb68f0be920f568aa7d9ea614be29b742560643bf82a"
+        "render_contract_sha256": "e222bc03c4287859ca766c06079db567c84660d83575647b9cd3249a9a99cb58"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -2844,8 +3086,8 @@
         "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
         "artwork_id": "512",
         "sku_id": "КИ512(35х44)",
-        "selection_sha256": "980fb89342e5df2048b2fb68f0be920f568aa7d9ea614be29b742560643bf82a",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "e222bc03c4287859ca766c06079db567c84660d83575647b9cd3249a9a99cb58",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_left_text_right",
           "angle_route": {
@@ -2891,7 +3133,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "ada79cd67a585a3c3bfd012bc329daaa63b358aa37f5eea2ebabc4f8e25beddd"
+        "binding_resolution_sha256": "71f644581a218af38cb071803681b7a02e25e8b5ad79f662a6b1163b23c51dc8"
       },
       "profile_asset_binding": {
         "profile_id": "GP-CEREMONIAL-FIGURE-01",
@@ -2995,7 +3237,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -3016,14 +3259,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -3033,6 +3280,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3067,13 +3316,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -3083,6 +3334,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3132,6 +3385,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3180,6 +3435,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3230,6 +3487,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3263,13 +3522,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -3279,6 +3542,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3313,13 +3578,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -3329,6 +3596,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3379,6 +3648,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3428,6 +3699,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3476,6 +3749,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3524,6 +3799,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -3554,6 +3831,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -3589,6 +3868,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -3699,9 +4009,9 @@
           "technical_subsystem": "light_neutral surfaces, metal_accent lines and icons, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -3709,7 +4019,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "55cf94cf7ce99f7cfc269508b939dba97556e5b15a4db7c955f607e15124ae0f"
+        "render_contract_sha256": "d849b7bdf3367dfd8a684296edb26e1102d38089d0001697a9b29497498434b0"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -3718,8 +4028,8 @@
         "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
         "artwork_id": "966",
         "sku_id": "КИ966(35х44)",
-        "selection_sha256": "55cf94cf7ce99f7cfc269508b939dba97556e5b15a4db7c955f607e15124ae0f",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "d849b7bdf3367dfd8a684296edb26e1102d38089d0001697a9b29497498434b0",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_right_text_left",
           "angle_route": {
@@ -3765,7 +4075,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "c5865f60a7ad572d9bdacc3cba51dbf306c86fd321312d86e9a34983e65b7ce8"
+        "binding_resolution_sha256": "e8d1a9923a3e5f508607449575685cb9bf62c934636dad0e552d422ef7955e8c"
       },
       "profile_asset_binding": {
         "profile_id": "GP-CEREMONIAL-FIGURE-01",
@@ -3869,7 +4179,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -3890,14 +4201,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -3907,6 +4222,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -3941,13 +4258,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -3957,6 +4276,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4006,6 +4327,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4054,6 +4377,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4104,6 +4429,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4137,13 +4464,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -4153,6 +4484,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4187,13 +4520,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -4203,6 +4538,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4253,6 +4590,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4302,6 +4641,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4350,6 +4691,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4398,6 +4741,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -4428,6 +4773,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -4463,6 +4810,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -4573,9 +4951,9 @@
           "technical_subsystem": "light_base surfaces, botanical_mist structure and bloom_accent markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -4583,7 +4961,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "dfb55f0fa59012ea1918e84844d59853d85182fd474c6205d7e1a765f2fc2894"
+        "render_contract_sha256": "7741e2ace0b7112cfa9e1735b1df3062199c62a39a1af0b5f7cd9ea17319459f"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -4592,8 +4970,8 @@
         "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
         "artwork_id": "1101",
         "sku_id": "КИ1101(35х44)",
-        "selection_sha256": "dfb55f0fa59012ea1918e84844d59853d85182fd474c6205d7e1a765f2fc2894",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "7741e2ace0b7112cfa9e1735b1df3062199c62a39a1af0b5f7cd9ea17319459f",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_left_text_right",
           "angle_route": {
@@ -4639,7 +5017,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "7fba77e37d119f5df9c0003c86ca46488d616b26961973e64508389b752f1937"
+        "binding_resolution_sha256": "cc8415fea9badcc13d3f85430cac856f6915285825a1c86738282873c78c116a"
       },
       "profile_asset_binding": {
         "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
@@ -4743,7 +5121,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -4764,14 +5143,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -4781,6 +5164,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -4815,13 +5200,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -4831,6 +5218,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -4880,6 +5269,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -4928,6 +5319,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -4978,6 +5371,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5011,13 +5406,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -5027,6 +5426,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5061,13 +5462,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -5077,6 +5480,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5127,6 +5532,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5176,6 +5583,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5224,6 +5633,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5272,6 +5683,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -5302,6 +5715,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -5337,6 +5752,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -5447,9 +5893,9 @@
           "technical_subsystem": "light_base surfaces, botanical_mist structure and bloom_accent markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -5457,7 +5903,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "1abf04f113086f8f86df293392feb1a3efa5d1c23b44d6bea7091e5643e4f8ca"
+        "render_contract_sha256": "a1fcea94ea6a2192df82e8bf78057e61589bc21bb22f155a3b796a5d9b64c2b4"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -5466,8 +5912,8 @@
         "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
         "artwork_id": "2008",
         "sku_id": "КИ2008(35х44)",
-        "selection_sha256": "1abf04f113086f8f86df293392feb1a3efa5d1c23b44d6bea7091e5643e4f8ca",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "a1fcea94ea6a2192df82e8bf78057e61589bc21bb22f155a3b796a5d9b64c2b4",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_right_text_left",
           "angle_route": {
@@ -5513,7 +5959,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "d8a58c4b7f2cdbf212f1eca69757cb3f91e18df18e2e34b155ed48b505315e75"
+        "binding_resolution_sha256": "abfb440f15ce39829887a8f2215909aec5b890126076f6571a9fc1906b1d3972"
       },
       "profile_asset_binding": {
         "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
@@ -5617,7 +6063,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -5638,14 +6085,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -5655,6 +6106,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -5689,13 +6142,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -5705,6 +6160,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -5754,6 +6211,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -5802,6 +6261,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -5852,6 +6313,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -5885,13 +6348,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -5901,6 +6368,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -5935,13 +6404,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -5951,6 +6422,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -6001,6 +6474,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -6050,6 +6525,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -6098,6 +6575,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -6146,6 +6625,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -6176,6 +6657,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -6211,6 +6694,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -6321,9 +6835,9 @@
           "technical_subsystem": "light_base surfaces, botanical_mist structure and bloom_accent markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -6331,7 +6845,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "113782f32809f400d97a5ac09fedd34416e2972e9b0ee188dc3523ed08665dd4"
+        "render_contract_sha256": "47461a8a107d2155fad02637f9609cbdbe8d8797b29179dfc13ecb2e4a843efd"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -6340,8 +6854,8 @@
         "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
         "artwork_id": "1136",
         "sku_id": "КИ1136(35х44)",
-        "selection_sha256": "113782f32809f400d97a5ac09fedd34416e2972e9b0ee188dc3523ed08665dd4",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "47461a8a107d2155fad02637f9609cbdbe8d8797b29179dfc13ecb2e4a843efd",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_center_lower_air_above",
           "angle_route": {
@@ -6387,7 +6901,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "51cd82e2641593a1ed3b520614ac236767acdbb6f5f86000ee7d115727ad0b15"
+        "binding_resolution_sha256": "44e7080d24ab16fad9eebf8a2432265e235348acc7ac85f7ed37a116cf67edff"
       },
       "profile_asset_binding": {
         "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
@@ -6491,7 +7005,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -6512,14 +7027,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -6529,6 +7048,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6563,13 +7084,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -6579,6 +7102,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6628,6 +7153,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6676,6 +7203,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6726,6 +7255,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6759,13 +7290,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -6775,6 +7310,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6809,13 +7346,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -6825,6 +7364,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6875,6 +7416,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6924,6 +7467,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -6972,6 +7517,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -7020,6 +7567,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -7050,6 +7599,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -7085,6 +7636,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -7195,9 +7777,9 @@
           "technical_subsystem": "light_base surfaces, botanical_mist structure and bloom_accent markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -7205,7 +7787,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "9a2ca9ff17b59852332a2e15e10b387d17a23a1b3330056a67e5741535538a82"
+        "render_contract_sha256": "e07386c20d556f035d5fda1184329b8c4f6964345c66b3381fa1926ef8c5bfc7"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -7214,8 +7796,8 @@
         "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
         "artwork_id": "396",
         "sku_id": "КИ396(35х44)",
-        "selection_sha256": "9a2ca9ff17b59852332a2e15e10b387d17a23a1b3330056a67e5741535538a82",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "e07386c20d556f035d5fda1184329b8c4f6964345c66b3381fa1926ef8c5bfc7",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_left_text_right",
           "angle_route": {
@@ -7261,7 +7843,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "27368269438105a4993eef5448e36fe006b710bec122bb2066873dcf80f89472"
+        "binding_resolution_sha256": "848d9151093fb9b3db590c20a4fa3858c655618efceab55a24618c53f4159098"
       },
       "profile_asset_binding": {
         "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
@@ -7365,7 +7947,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -7386,14 +7969,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -7403,6 +7990,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7437,13 +8026,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -7453,6 +8044,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7502,6 +8095,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7550,6 +8145,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7600,6 +8197,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7633,13 +8232,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -7649,6 +8252,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7683,13 +8288,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -7699,6 +8306,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7749,6 +8358,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7798,6 +8409,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7846,6 +8459,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7894,6 +8509,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -7924,6 +8541,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -7959,6 +8578,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -8069,9 +8719,9 @@
           "technical_subsystem": "light_base surfaces, botanical_mist structure and bloom_accent markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -8079,7 +8729,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "10ecbce5e7142c62bdc9831cab1f3ec55b44aa213894b6747ad1e6f543772004"
+        "render_contract_sha256": "0a2cc2c80ddbe5126c3db9db2463e92fc4d992aa5cd545cb17645389d7341385"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -8088,8 +8738,8 @@
         "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
         "artwork_id": "598",
         "sku_id": "КИ598(35х44)",
-        "selection_sha256": "10ecbce5e7142c62bdc9831cab1f3ec55b44aa213894b6747ad1e6f543772004",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "0a2cc2c80ddbe5126c3db9db2463e92fc4d992aa5cd545cb17645389d7341385",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_right_text_left",
           "angle_route": {
@@ -8135,7 +8785,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "b108135d4e8bfeaa7155311fab69a7e21a49f0c576f2884837ec943ff78a857e"
+        "binding_resolution_sha256": "3d3ae2c3a2a687e2c7b19a5f95e4aa7f2000b0612e8285a2e37264f4da98f73a"
       },
       "profile_asset_binding": {
         "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
@@ -8239,7 +8889,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -8260,14 +8911,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -8277,6 +8932,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8311,13 +8968,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -8327,6 +8986,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8376,6 +9037,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8424,6 +9087,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8474,6 +9139,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8507,13 +9174,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -8523,6 +9194,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8557,13 +9230,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -8573,6 +9248,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8623,6 +9300,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8672,6 +9351,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8720,6 +9401,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8768,6 +9451,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -8798,6 +9483,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -8833,6 +9520,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -8943,9 +9661,9 @@
           "technical_subsystem": "atmospheric_steel surfaces, urban_ink typography and signal_amber markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -8953,7 +9671,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "9e14aa8da93024bc9b549e00c9f35dfb5c6ec6a9749abb3fc5c63d6d1eb02a9a"
+        "render_contract_sha256": "551334808e0667013f2b899e8f69634fe7ea0ad1828eb7c63c40d5499e389896"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -8962,8 +9680,8 @@
         "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
         "artwork_id": "1048",
         "sku_id": "КИ1048(35х44)",
-        "selection_sha256": "9e14aa8da93024bc9b549e00c9f35dfb5c6ec6a9749abb3fc5c63d6d1eb02a9a",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "551334808e0667013f2b899e8f69634fe7ea0ad1828eb7c63c40d5499e389896",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_left_text_right",
           "angle_route": {
@@ -9009,7 +9727,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "9c244b5ba250535b37ef189a02a0c13766f30797c0b3bf1607c2b363c8bbfe95"
+        "binding_resolution_sha256": "b8647a50090eeff1af4787dedb3ee868fc143f70e8e8dc729f0a2a46ab2797bb"
       },
       "profile_asset_binding": {
         "profile_id": "GP-URBAN-REFLECTIONS-01",
@@ -9113,7 +9831,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -9134,14 +9853,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -9151,6 +9874,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9185,13 +9910,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -9201,6 +9928,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9250,6 +9979,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9298,6 +10029,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9348,6 +10081,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9381,13 +10116,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -9397,6 +10136,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9431,13 +10172,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -9447,6 +10190,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9497,6 +10242,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9546,6 +10293,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9594,6 +10343,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9642,6 +10393,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -9672,6 +10425,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -9707,6 +10462,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -9817,9 +10603,9 @@
           "technical_subsystem": "atmospheric_steel surfaces, urban_ink typography and signal_amber markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -9827,7 +10613,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "f7cc8cd6ac287886d903eb5b7b21b3da8a52024a8e6e1f6e0b7b910d9ca02a86"
+        "render_contract_sha256": "5da72a0cbaeaf550b305a242c78a4c4cace4346f71d15d85d8b2815e6a38605b"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -9836,8 +10622,8 @@
         "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
         "artwork_id": "1042",
         "sku_id": "КИ1042(35х44)",
-        "selection_sha256": "f7cc8cd6ac287886d903eb5b7b21b3da8a52024a8e6e1f6e0b7b910d9ca02a86",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "5da72a0cbaeaf550b305a242c78a4c4cace4346f71d15d85d8b2815e6a38605b",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_right_text_left",
           "angle_route": {
@@ -9883,7 +10669,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "06cf0c812c5399033189d97071b832b1a2509e3feb7ce6576d510a476d71bb7d"
+        "binding_resolution_sha256": "68c32ba72feaeb1e77222e423acf357c12b4378c31a039c837993cafe8b61b12"
       },
       "profile_asset_binding": {
         "profile_id": "GP-URBAN-REFLECTIONS-01",
@@ -9987,7 +10773,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -10008,14 +10795,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -10025,6 +10816,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10059,13 +10852,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -10075,6 +10870,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10124,6 +10921,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10172,6 +10971,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10222,6 +11023,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10255,13 +11058,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -10271,6 +11078,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10305,13 +11114,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -10321,6 +11132,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10371,6 +11184,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10420,6 +11235,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10468,6 +11285,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10516,6 +11335,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -10546,6 +11367,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -10581,6 +11404,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -10691,9 +11545,9 @@
           "technical_subsystem": "atmospheric_steel surfaces, urban_ink typography and signal_amber markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -10701,7 +11555,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "83faf1fbb6f9c19fcf659391c3e96bbf633526405c17e2f58dc09231df8c32c5"
+        "render_contract_sha256": "447f0622a0ab843e16fd45196a19820564e35dd2f1f2b5243fc77d1988ab80e2"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -10710,8 +11564,8 @@
         "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
         "artwork_id": "1047",
         "sku_id": "КИ1047(35х44)",
-        "selection_sha256": "83faf1fbb6f9c19fcf659391c3e96bbf633526405c17e2f58dc09231df8c32c5",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "447f0622a0ab843e16fd45196a19820564e35dd2f1f2b5243fc77d1988ab80e2",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_center_offset_architectural_axis",
           "angle_route": {
@@ -10757,7 +11611,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "79c174255de5624446753f48657b0b16df06adcecf084497eb429db53bd733c3"
+        "binding_resolution_sha256": "449dea88129fffaba358aa2653b31c9d5647c52a86301928c04bf9ba2cb47b03"
       },
       "profile_asset_binding": {
         "profile_id": "GP-URBAN-REFLECTIONS-01",
@@ -10861,7 +11715,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -10882,14 +11737,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -10899,6 +11758,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -10933,13 +11794,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -10949,6 +11812,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -10998,6 +11863,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11046,6 +11913,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11096,6 +11965,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11129,13 +12000,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -11145,6 +12020,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11179,13 +12056,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -11195,6 +12074,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11245,6 +12126,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11294,6 +12177,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11342,6 +12227,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11390,6 +12277,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H3",
@@ -11420,6 +12309,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -11455,6 +12346,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -11565,9 +12487,9 @@
           "technical_subsystem": "atmospheric_steel surfaces, urban_ink typography and signal_amber markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -11575,7 +12497,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "736df8402c30aa0b113f6fc70417e42952fbb652576a2d18c795cb3de8f1bafd"
+        "render_contract_sha256": "f6a225dce5dd941e7a451b3845f13dd99617d2f85b1bbf7f985d7c6bbd9a59d3"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -11584,8 +12506,8 @@
         "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
         "artwork_id": "1050",
         "sku_id": "КИ1050(35х44)",
-        "selection_sha256": "736df8402c30aa0b113f6fc70417e42952fbb652576a2d18c795cb3de8f1bafd",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "f6a225dce5dd941e7a451b3845f13dd99617d2f85b1bbf7f985d7c6bbd9a59d3",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_left_text_right",
           "angle_route": {
@@ -11631,7 +12553,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "a2bef3678c355a924651948e7734feed7e51d59d04e770f377a40d76fc51023b"
+        "binding_resolution_sha256": "66d1c4e2545b40468c8736ba04a46bc8f2469d8f659a631b1e14c884ca1daf26"
       },
       "profile_asset_binding": {
         "profile_id": "GP-URBAN-REFLECTIONS-01",
@@ -11735,7 +12657,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -11756,14 +12679,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -11773,6 +12700,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -11807,13 +12736,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -11823,6 +12754,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -11872,6 +12805,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -11920,6 +12855,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -11970,6 +12907,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12003,13 +12942,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -12019,6 +12962,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12053,13 +12998,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -12069,6 +13016,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12119,6 +13068,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12168,6 +13119,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12216,6 +13169,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12264,6 +13219,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H1",
@@ -12294,6 +13251,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -12329,6 +13288,37 @@
         "width_cm": 35,
         "height_cm": 44,
         "physical_ratio": "35:44",
+        "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+        "full_image_width_cm": 35,
+        "full_image_height_cm": 44,
+        "front_visible_width_cm": 33,
+        "front_visible_height_cm": 42,
+        "full_image_ratio": "35:44",
+        "front_visible_ratio": "11:14",
+        "gallery_wrap_geometry": {
+          "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+          "full_image_width_cm": 35,
+          "full_image_height_cm": 44,
+          "wrap_edge_cm_each_side": 1,
+          "wrap_mode": "CONTINUOUS_IMAGE",
+          "front_visible_width_cm": 33,
+          "front_visible_height_cm": 42,
+          "full_image_ratio": "35:44",
+          "front_visible_ratio": "11:14",
+          "front_source_region_cm": {
+            "left": 1,
+            "top": 1,
+            "right": 34,
+            "bottom": 43
+          },
+          "edge_source_policy": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY",
+          "mirror_wrap_allowed": false,
+          "stretched_wrap_allowed": false,
+          "solid_or_generated_wrap_allowed": false,
+          "runtime_geometry_calculation_implemented": true,
+          "source_region_continuity_verified": false,
+          "release_eligible": false
+        },
         "is_universal_artwork_ratio": false,
         "other_registered_sizes_may_exist": true,
         "fit_policy": "CONTAIN_NO_STRETCH_NO_FALSE_3_TO_4_PRODUCT_REPRESENTATION"
@@ -12439,9 +13429,9 @@
           "technical_subsystem": "atmospheric_steel surfaces, urban_ink typography and signal_amber markers, identical grid on Slides 06, 07, 08 and 11"
         },
         "immutable_sources": {
-          "confirmation_sha256": "a00d15d7f7cac699f61639116f415613f1f2707843ebb9567b77b69b2698491e",
+          "confirmation_sha256": "3ac87e8aceab1294d9031ff723e2a31a9584205009f2439f34303dbc92061fee",
           "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
-          "slide_contract_sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43"
+          "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2"
         },
         "lifecycle": {
           "implementation_allowed": true,
@@ -12449,7 +13439,7 @@
           "automatic_extension_allowed": false,
           "ready_for_upload_implied": false
         },
-        "render_contract_sha256": "198fa873034350ae78a65ee77a3419db5dbeea7826f41628135bb0151c763044"
+        "render_contract_sha256": "56aa46b5f9842e4ef516566bb666e1fe98dc3f74d68306675ceb921bb86a117e"
       },
       "resolved_implementation_binding": {
         "schema_version": "1.0",
@@ -12458,8 +13448,8 @@
         "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
         "artwork_id": "1043",
         "sku_id": "КИ1043(35х44)",
-        "selection_sha256": "198fa873034350ae78a65ee77a3419db5dbeea7826f41628135bb0151c763044",
-        "binding_manifest_sha256": "8d71b0b2b98821ded7debdedb98089113613e6fa3c4fc080ed98b5323611311d",
+        "selection_sha256": "56aa46b5f9842e4ef516566bb666e1fe98dc3f74d68306675ceb921bb86a117e",
+        "binding_manifest_sha256": "d3d316e9ce2e1e57b6f06b9ba17c107db5b07c9dc41a43fe6cb741f0e393fc69",
         "resolved_logic": {
           "hero_layout": "art_right_text_left",
           "angle_route": {
@@ -12505,7 +13495,7 @@
           "generator_integration_tests"
         ],
         "generation_allowed": false,
-        "binding_resolution_sha256": "f1c771889dbc850e984347fde56306da2b831d72056f599d325cabf767a02996"
+        "binding_resolution_sha256": "0aa75167719b99c325d06eede8b00a75016b18e84b66dc02439397627b042947"
       },
       "profile_asset_binding": {
         "profile_id": "GP-URBAN-REFLECTIONS-01",
@@ -12609,7 +13599,8 @@
           "variable_by_sku": [
             "verified_size_data",
             "verified_material_data",
-            "verified_package_contents"
+            "verified_package_contents",
+            "verified_gallery_wrap_geometry"
           ],
           "preview_placeholder_allowed": true,
           "release_placeholder_allowed": false
@@ -12630,14 +13621,18 @@
             "verified_gallery_wrap_badge",
             "verified_stretcher_badge",
             "verified_digital_print_badge",
-            "subtle_background_harmonized_glow"
+            "subtle_background_harmonized_glow",
+            "front_visible_geometry_from_exact_sku",
+            "continuous_one_cm_gallery_wrap_surface"
           ],
-          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+          "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print. Head-on geometry uses the derived visible front; the visible physical side uses the matching continuous 1 cm source strip.",
           "forbidden": [
             "seo_description",
             "unverified_badge",
             "product_name_rewrite",
-            "gift_packaging_claim"
+            "gift_packaging_claim",
+            "mirror_or_generated_wrap_edge",
+            "full_image_ratio_used_as_front_face_ratio"
           ],
           "canvas": {
             "width_px": 1200,
@@ -12647,6 +13642,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12681,13 +13678,15 @@
             "verified_current_size_once",
             "opposite_canvas_side_from_slide_01",
             "short_observable_character_text",
-            "more_interior_context_than_slide_01"
+            "more_interior_context_than_slide_01",
+            "continuous_wrap_on_opposite_physical_side"
           ],
           "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
           "forbidden": [
             "slide_01_angle_repeat",
             "feature_badge_repeat",
-            "technical_material_list"
+            "technical_material_list",
+            "mirrored_or_repeated_edge_content"
           ],
           "canvas": {
             "width_px": 1200,
@@ -12697,6 +13696,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "ANGLED_FRONT_PLUS_EXACT_CONTINUOUS_OPPOSITE_SIDE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12746,6 +13747,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12794,6 +13797,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SMALL_FRONT_VISIBLE_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12844,6 +13849,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "SOURCE_DETAILS_NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12877,13 +13884,17 @@
           "required_inputs": [
             "authoritative_registered_size_range",
             "current_sku_highlight",
-            "one_release_variant_matching_current_sku"
+            "one_release_variant_matching_current_sku",
+            "full_image_size_including_wrap",
+            "derived_front_visible_size",
+            "one_cm_each_side_wrap_disclosure"
           ],
           "composition": "Technical grid using the profile's technical sub-system.",
           "forbidden": [
             "unregistered_size",
             "future_size_presented_as_available",
-            "aspect_ratio_substitution"
+            "aspect_ratio_substitution",
+            "full_size_presented_as_front_visible_size"
           ],
           "canvas": {
             "width_px": 1200,
@@ -12893,6 +13904,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_AND_REGISTERED_SIZE_SET_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_FULL_AND_FRONT_GEOMETRY",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12927,13 +13940,15 @@
             "verified_canvas_material",
             "verified_stretcher_material",
             "verified_gallery_wrap_or_construction_fact",
-            "approved_technical_references"
+            "approved_technical_references",
+            "continuous_image_wrap_edge_one_cm_each_side"
           ],
           "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
           "forbidden": [
             "unverified_material",
             "quality_superlative",
-            "decorative_reference_substitution"
+            "decorative_reference_substitution",
+            "mirror_stretch_or_solid_color_wrap_substitution"
           ],
           "canvas": {
             "width_px": 1200,
@@ -12943,6 +13958,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_PRODUCT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "TECHNICAL_CONTINUOUS_WRAP_CONSTRUCTION",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -12993,6 +14010,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_COMPLETENESS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_OR_VERIFIED_COMPONENT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -13042,6 +14061,8 @@
           },
           "variant_binding_policy": "ARTWORK_IDENTITY_WITH_CURRENT_SKU_CONTEXT",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GIFT_CONTEXT",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -13090,6 +14111,8 @@
           },
           "variant_binding_policy": "EXACT_CURRENT_SKU_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "FRONT_VISIBLE_GEOMETRY_IN_PERSPECTIVE",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -13138,6 +14161,8 @@
           },
           "variant_binding_policy": "VERIFIED_CURRENT_SKU_SUPPORT_FACTS_REQUIRED",
           "artwork_fit_policy": "CONTAIN_NO_STRETCH_NO_ASPECT_RATIO_SUBSTITUTION",
+          "gallery_wrap_geometry_ref": "artwork_geometry.gallery_wrap_geometry",
+          "gallery_wrap_view_policy": "NO_PRODUCT_GEOMETRY_CLAIM",
           "visual_routes": {
             "recipe_axis_tokens": {
               "H": "H2",
@@ -13168,6 +14193,8 @@
         "PRODUCT_SKU_GATE_NOT_PASSED",
         "RELEASE_GATE_NOT_PASSED",
         "VARIANT_COMPATIBILITY_NOT_APPROVED",
+        "GALLERY_WRAP_SOURCE_CONTINUITY_NOT_VISUALLY_VERIFIED",
+        "GALLERY_WRAP_RELEASE_EVIDENCE_NOT_APPROVED",
         "PROFILE_ASSET_PACK_MISSING",
         "GENERATION_DISABLED_BY_BINDING",
         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
@@ -13183,5 +14210,5 @@
       }
     }
   ],
-  "canonical_payload_sha256": "7dc0e4fec0eb3f8daccca92c71e4bd4bbf8521076389862e80d7c199cce02e24"
+  "canonical_payload_sha256": "8a345b6c1ad0d1d0ddb895cd7fdcc0bacb395a0fbcc20d748a0cc914dba08bc6"
 }

@@ -87,7 +87,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -126,7 +128,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -165,7 +169,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": "PROD-000001",
@@ -176,13 +182,12 @@
       },
       "gate_state": {
         "S20_artwork_product_mapping": "PASS_OWNER_CONFIRMED",
-        "S30_exact_sku_variant": "BLOCKED_EXACT_SOURCE_REGION_AND_RUNTIME_GEOMETRY_EVIDENCE_REQUIRED",
+        "S30_exact_sku_variant": "BLOCKED_EXACT_SOURCE_REGION_AND_VISUAL_CONTINUITY_EVIDENCE_REQUIRED",
         "release": "BLOCKED",
         "wb_package": "PROHIBITED"
       },
       "required_next_actions": [
         "Bind the exact source-image hash and continuous-wrap source regions",
-        "Implement and verify runtime front-visible and edge geometry",
         "Complete profile asset-pack, technical QA, human QA, and release approval"
       ]
     },
@@ -202,7 +207,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -241,7 +248,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -280,7 +289,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -319,7 +330,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -358,7 +371,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -397,7 +412,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -436,7 +453,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -475,7 +494,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -514,7 +535,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -553,7 +576,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -592,7 +617,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,
@@ -631,7 +658,9 @@
         "wrap_mode": "CONTINUOUS_IMAGE",
         "front_visible_size_cm": "33x42",
         "full_image_ratio": "35:44",
-        "front_visible_ratio": "11:14"
+        "front_visible_ratio": "11:14",
+        "runtime_geometry_calculation_status": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+        "source_continuity_visual_qa": "PENDING"
       },
       "corporate_mapping": {
         "product_id": null,

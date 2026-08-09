@@ -152,7 +152,9 @@
   "current_result": {
     "generation_allowed": false,
     "reason": "All three required profile asset packs are missing and Product/SKU gates are not complete",
-    "image_generation_performed": false
+    "image_generation_performed": false,
+    "gallery_wrap_runtime_calculation": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+    "gallery_wrap_source_continuity_visual_qa": "PENDING"
   },
   "governance": {
     "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
