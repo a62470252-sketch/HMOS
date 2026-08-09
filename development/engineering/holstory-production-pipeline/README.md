@@ -43,6 +43,24 @@ Owner decision recorded on 2026-08-09:
   product shape. The painting uses exact SKU geometry with CONTAIN, no stretch,
   and no aspect-ratio substitution.
 
+## Owner-confirmed gallery-wrap geometry
+
+The physical size stored for each SKU is the full image size including a
+continuous 1 cm wrap region on every side. The visible front is derived as:
+
+- front width = full image width - 2 cm;
+- front height = full image height - 2 cm;
+- full-image and front-visible aspect ratios are stored separately.
+
+For the confirmed 35 x 44 cm SKU, the visible front is 33 x 42 cm (11:14).
+A head-on render uses 33:42 geometry. An angled render adds the exact continuous
+source strips on the physical sides. Mirror wrap, stretched wrap, solid-color
+replacement, generated edge content, and use of 35:44 as the front-face ratio
+are release blockers.
+
+This commit updates contracts and gates only. Existing blocked RenderPlans do
+not constitute runtime verification of the gallery-wrap calculation.
+
 ## Registry authority
 
 - Corporate data source:

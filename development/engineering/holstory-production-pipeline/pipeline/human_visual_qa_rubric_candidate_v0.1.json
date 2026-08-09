@@ -160,6 +160,17 @@
     "product_ratio_source": "EXACT_CONFIRMED_SKU_WIDTH_HEIGHT_CM",
     "reject_stretch": true,
     "reject_false_product_3_to_4": true,
-    "reject_unapproved_cross_size_substitution": true
+    "reject_unapproved_cross_size_substitution": true,
+    "gallery_wrap": {
+      "full_size_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "front_visible_dimensions_must_be_derived": true,
+      "head_on_view_must_use_front_visible_ratio": true,
+      "angled_view_must_show_continuous_source_content": true,
+      "reject_mirror_wrap": true,
+      "reject_stretched_wrap": true,
+      "reject_solid_color_wrap_substitution": true,
+      "reject_full_image_ratio_as_front_face_ratio": true
+    }
   }
 }

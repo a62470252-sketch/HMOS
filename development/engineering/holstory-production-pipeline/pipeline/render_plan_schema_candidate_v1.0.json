@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://local.holstory.invalid/render-plan-schema-candidate-v1.0.json",
   "title": "HOLSTORY RenderPlan Candidate v1.0",
-  "description": "Local-only non-rendering contract. Temporary candidate, not approved Project Knowledge.",
+  "description": "Local-only non-rendering contract. Engineering candidate requiring review; not approved Project Knowledge. Gallery-wrap geometry is mandatory before release.",
   "type": "object",
   "required": [
     "schema_version",
@@ -15,9 +15,15 @@
     "canonical_payload_sha256"
   ],
   "properties": {
-    "schema_version": {"const": "1.0-candidate"},
-    "artifact_type": {"const": "HOLSTORY_RENDER_PLAN_DRY_RUN"},
-    "artifact_status": {"const": "CANDIDATE_BLOCKED_NO_RENDER"},
+    "schema_version": {
+      "const": "1.0-candidate"
+    },
+    "artifact_type": {
+      "const": "HOLSTORY_RENDER_PLAN_DRY_RUN"
+    },
+    "artifact_status": {
+      "const": "CANDIDATE_BLOCKED_NO_RENDER"
+    },
     "runtime_policy": {
       "type": "object",
       "required": [
@@ -37,7 +43,10 @@
       "minItems": 5,
       "items": {
         "type": "object",
-        "required": ["filename", "sha256"]
+        "required": [
+          "filename",
+          "sha256"
+        ]
       }
     },
     "summary": {
@@ -51,12 +60,24 @@
         "wb_release_allowed_count"
       ],
       "properties": {
-        "artwork_count": {"const": 15},
-        "logical_slides_per_artwork": {"const": 11},
-        "slide_instruction_count": {"const": 165},
-        "blocked_plan_count": {"const": 15},
-        "media_master_generation_allowed_count": {"const": 0},
-        "wb_release_allowed_count": {"const": 0}
+        "artwork_count": {
+          "const": 15
+        },
+        "logical_slides_per_artwork": {
+          "const": 11
+        },
+        "slide_instruction_count": {
+          "const": 165
+        },
+        "blocked_plan_count": {
+          "const": 15
+        },
+        "media_master_generation_allowed_count": {
+          "const": 0
+        },
+        "wb_release_allowed_count": {
+          "const": 0
+        }
       }
     },
     "plans": {
@@ -87,11 +108,20 @@
           "release"
         ],
         "properties": {
-          "artwork_id": {"type": "integer"},
-          "plan_status": {"const": "BLOCKED_NO_RENDER"},
+          "artwork_id": {
+            "type": "integer"
+          },
+          "plan_status": {
+            "const": "BLOCKED_NO_RENDER"
+          },
           "canvas": {
             "type": "object",
-            "required": ["width_px", "height_px", "ratio", "purpose"]
+            "required": [
+              "width_px",
+              "height_px",
+              "ratio",
+              "purpose"
+            ]
           },
           "artwork_geometry": {
             "type": "object",
@@ -102,7 +132,62 @@
               "physical_ratio",
               "is_universal_artwork_ratio",
               "fit_policy"
-            ]
+            ],
+            "properties": {
+              "gallery_wrap_geometry": {
+                "type": "object",
+                "description": "Mandatory before any plan can advance beyond blocked dry-run status. Full SKU dimensions include continuous 1 cm wrap edges.",
+                "required": [
+                  "size_semantics",
+                  "full_image_width_cm",
+                  "full_image_height_cm",
+                  "wrap_edge_cm_each_side",
+                  "wrap_mode",
+                  "front_visible_width_cm",
+                  "front_visible_height_cm",
+                  "full_image_ratio",
+                  "front_visible_ratio"
+                ],
+                "properties": {
+                  "size_semantics": {
+                    "const": "FULL_IMAGE_INCLUDES_WRAP_EDGES"
+                  },
+                  "full_image_width_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 2
+                  },
+                  "full_image_height_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 2
+                  },
+                  "wrap_edge_cm_each_side": {
+                    "const": 1
+                  },
+                  "wrap_mode": {
+                    "const": "CONTINUOUS_IMAGE"
+                  },
+                  "front_visible_width_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "front_visible_height_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "full_image_ratio": {
+                    "type": "string"
+                  },
+                  "front_visible_ratio": {
+                    "type": "string"
+                  },
+                  "runtime_geometry_verified": {
+                    "const": false
+                  }
+                },
+                "additionalProperties": false,
+                "x-release-requirement": "REQUIRED_AND_RUNTIME_VERIFIED_BEFORE_S30_PASS"
+              }
+            }
           },
           "slides": {
             "type": "array",
@@ -132,7 +217,9 @@
                   "minimum": 1,
                   "maximum": 11
                 },
-                "plan_status": {"const": "BLOCKED_NO_RENDER"}
+                "plan_status": {
+                  "const": "BLOCKED_NO_RENDER"
+                }
               }
             }
           },
@@ -149,9 +236,15 @@
               "wb_upload_allowed"
             ],
             "properties": {
-              "media_master_generation_allowed": {"const": false},
-              "wb_package_generation_allowed": {"const": false},
-              "wb_upload_allowed": {"const": false}
+              "media_master_generation_allowed": {
+                "const": false
+              },
+              "wb_package_generation_allowed": {
+                "const": false
+              },
+              "wb_upload_allowed": {
+                "const": false
+              }
             }
           }
         }

@@ -220,6 +220,23 @@
     "fit_policy": "CONTAIN",
     "stretch_allowed": false,
     "aspect_ratio_substitution_allowed": false,
-    "size_specific_asset_or_approved_compatibility_required": true
+    "size_specific_asset_or_approved_compatibility_required": true,
+    "gallery_wrap": {
+      "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+      "wrap_edge_cm_each_side": 1,
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "front_visible_width_formula": "W - 2",
+      "front_visible_height_formula": "H - 2",
+      "front_visible_dimensions_positive_required": true,
+      "full_and_front_ratios_both_required": true,
+      "source_region_continuity_required": true,
+      "head_on_front_ratio_check_required": true,
+      "angled_side_strip_check_required": true,
+      "mirror_stretch_solid_or_generated_edge_behavior": "BLOCK"
+    },
+    "confirmed_35x44_expected_result": {
+      "front_visible_size_cm": "33x42",
+      "front_visible_ratio": "11:14"
+    }
   }
 }

@@ -55,6 +55,22 @@
       "ratio_reduction_rule": "Reduce width:height only when a common divisor exists",
       "illustrative_size_is_not_sku_evidence": true,
       "size_specific_asset_or_approved_compatibility_required": true
+    },
+    "gallery_wrap": {
+      "owner_confirmation_date": "2026-08-09",
+      "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "wrap_edge_cm_each_side": 1,
+      "front_visible_width_formula": "full_image_width_cm - 2 * wrap_edge_cm_each_side",
+      "front_visible_height_formula": "full_image_height_cm - 2 * wrap_edge_cm_each_side",
+      "full_image_ratio_formula": "full_image_width_cm:full_image_height_cm",
+      "front_visible_ratio_formula": "front_visible_width_cm:front_visible_height_cm",
+      "head_on_render_uses": "FRONT_VISIBLE_GEOMETRY",
+      "angled_render_uses": "FRONT_VISIBLE_GEOMETRY_PLUS_CONTINUOUS_WRAP_SURFACE",
+      "mirror_wrap_allowed": false,
+      "stretched_wrap_allowed": false,
+      "solid_color_wrap_substitution_allowed": false,
+      "generic_or_generated_edge_content_allowed": false
     }
   },
   "release_unit_contract": {
@@ -523,7 +539,18 @@
     "aspect_ratio_notation": "WIDTH_TO_HEIGHT_REDUCED_WHEN_POSSIBLE",
     "size_confirmation_requires_authoritative_evidence": true,
     "filename_or_visual_inference_is_confirmation": false,
-    "unconfirmed_size_creation_allowed": false
+    "unconfirmed_size_creation_allowed": false,
+    "gallery_wrap_size_semantics": "FULL_IMAGE_DIMENSIONS_INCLUDE_1_CM_EDGE_ON_EACH_SIDE",
+    "front_visible_geometry_must_be_derived": true,
+    "confirmed_35x44_example": {
+      "full_image_width_cm": 35,
+      "full_image_height_cm": 44,
+      "wrap_edge_cm_each_side": 1,
+      "front_visible_width_cm": 33,
+      "front_visible_height_cm": 42,
+      "full_image_ratio": "35:44",
+      "front_visible_ratio": "11:14"
+    }
   },
   "confirmed_delivery_scope": {
     "product_media_master_sets": 15,

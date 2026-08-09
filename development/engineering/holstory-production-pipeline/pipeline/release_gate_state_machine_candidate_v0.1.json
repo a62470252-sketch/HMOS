@@ -36,7 +36,8 @@
       "from": "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
       "to": "S30_EXACT_SKU_VARIANT_APPROVED",
       "requires": [
-        "Exact physical size, SKU, source image, and channel identifiers"
+        "Exact physical size, SKU, source image, and channel identifiers",
+        "Full image dimensions, 1 cm continuous wrap on each side, and derived front-visible geometry"
       ]
     },
     {
@@ -71,14 +72,16 @@
       "from": "S70_MEDIA_MASTER_SET_COMPLETE",
       "to": "S80_TECHNICAL_QA_PASS",
       "requires": [
-        "Technical QA contract PASS with evidence"
+        "Technical QA contract PASS with evidence",
+        "Technical verification of full-image, front-visible, and continuous-wrap geometry"
       ]
     },
     {
       "from": "S80_TECHNICAL_QA_PASS",
       "to": "S90_HUMAN_VISUAL_QA_PASS",
       "requires": [
-        "Human visual rubric approval"
+        "Human visual rubric approval",
+        "Human confirmation that front and angled views preserve continuous gallery wrap"
       ]
     },
     {
@@ -102,12 +105,14 @@
     "No Media Master implies SKU compatibility",
     "No WB package may be created from Preview placeholders",
     "No generator may upload directly",
-    "No automatic fallback may satisfy a missing prerequisite"
+    "No automatic fallback may satisfy a missing prerequisite",
+    "No full-image ratio may be presented as the front-visible ratio",
+    "No mirror, stretch, solid color, or generated content may replace continuous wrap"
   ],
   "current_state": {
     "project_scope": "S00_SCOPE_CONFIRMED",
     "registry_authority": "ROOT_CORPORATE_HASH_OWNER_CONFIRMED; GENERATOR_RECONCILIATION_AND_REBIND_PENDING",
-    "artwork_525": "S20_MAPPING_OWNER_CONFIRMED; S30_REQUIRES_EXACT_SOURCE_IMAGE_AND_CHANNEL_EVIDENCE",
+    "artwork_525": "S20_MAPPING_AND_WRAP_RULE_OWNER_CONFIRMED; S30_REQUIRES_EXACT_SOURCE_REGION_AND_RUNTIME_GEOMETRY_EVIDENCE",
     "other_14_artworks": "BLOCKED_BEFORE_S20",
     "profile_asset_packs": "MISSING",
     "wb_package_ready_count": 0
@@ -123,6 +128,12 @@
   "owner_confirmed_product_model": {
     "model": "ONE_ARTWORK_ONE_PRODUCT",
     "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
-    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY"
+    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY",
+    "gallery_wrap": {
+      "full_size_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "confirmed_35x44_front_visible_size_cm": "33x42"
+    }
   }
 }

@@ -336,6 +336,14 @@
     "three_profile_specific_packs_required": true,
     "product_geometry_may_not_be_supplied_by_profile_fallback": true,
     "size_specific_product_asset_binding_required": true,
-    "unconfirmed_size_asset_generation_allowed": false
+    "unconfirmed_size_asset_generation_allowed": false,
+    "gallery_wrap_source_contract": {
+      "full_product_source_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "front_and_four_edge_regions_must_share_one_source": true,
+      "profile_asset_may_not_replace_product_wrap_content": true,
+      "missing_wrap_source_behavior": "BLOCK_GENERATION"
+    }
   }
 }
