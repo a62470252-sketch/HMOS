@@ -120,17 +120,7 @@ class AuthorityIntegrationTests(unittest.TestCase):
     def test_product_catalog_schema_fails_closed_before_runtime(self) -> None:
         valid = {
             "default": {"available_sizes": [], "size_variants": []},
-            "artworks": {
-                "SYNTH": {
-                    "available_sizes": ["20x30"],
-                    "size_variants": [
-                        {
-                            "size": "20x30",
-                            "seller_article": " SYNTH(1)-20x30 ",
-                        }
-                    ],
-                }
-            },
+            "artworks": {},
         }
         self.assertIs(data_authority.validate_product_catalog(valid), valid)
         invalid_values = (
@@ -146,6 +136,14 @@ class AuthorityIntegrationTests(unittest.TestCase):
             with self.subTest(value_type=type(value).__name__):
                 with self.assertRaises(data_authority.DataAuthorityError):
                     data_authority.validate_product_catalog(value)
+
+    def test_product_json_duplicate_keys_fail_without_echoing_key(self) -> None:
+        sentinel = "SYNTHETIC_DUPLICATE_KEY_VALUE"
+        with self.assertRaises(data_authority.DataAuthorityError) as caught:
+            data_authority.unique_json_object(
+                [(sentinel, {"first": True}), (sentinel, {"second": True})]
+            )
+        self.assertNotIn(sentinel, str(caught.exception))
 
     def test_registry_overlay_rejects_synthetic_size_or_article_authority(self) -> None:
         allowed = {
@@ -184,6 +182,26 @@ class AuthorityIntegrationTests(unittest.TestCase):
         self.assertEqual(len(variants), 1)
         self.assertEqual(variants[0]["seller_article"], identity)
 
+    def test_project_merge_preserves_bound_physical_fields(self) -> None:
+        merge = load_project_variant_merge()
+        variants = merge(
+            [
+                {
+                    "size": "20\u00d730",
+                    "source_size": "20\u044530",
+                    "width_cm": 20,
+                    "height_cm": 30,
+                    "format": "VERTICAL",
+                    "seller_article": "SYNTHETIC-SELLER-20\u044530",
+                }
+            ]
+        )
+        self.assertEqual(len(variants), 1)
+        self.assertEqual(variants[0]["source_size"], "20\u044530")
+        self.assertEqual(variants[0]["width_cm"], 20)
+        self.assertEqual(variants[0]["height_cm"], 30)
+        self.assertEqual(variants[0]["format"], "VERTICAL")
+
     def test_registry_cannot_enter_variant_merge(self) -> None:
         overlay_source = function_source(PROJECT_GENERATOR, "registry_overlay_for_product")
         product_source = function_source(PROJECT_GENERATOR, "product_for_artwork")
@@ -194,7 +212,9 @@ class AuthorityIntegrationTests(unittest.TestCase):
         self.assertNotIn("registry_variants", overlay_source)
         self.assertNotIn('overlay["selected_size"]', overlay_source)
         self.assertNotIn("registry_variants", product_source)
-        self.assertIn("_merge_size_variants(manual_variants, adapter_variants)", product_source)
+        self.assertNotIn("adapter_variants", product_source)
+        self.assertIn("legacy size adapter data is not authorized", product_source)
+        self.assertIn('product["size_variants"] = manual_variants', product_source)
 
     def test_adapter_conflict_check_uses_exact_seller_identity(self) -> None:
         source = function_source(PROJECT_GENERATOR, "_size_variant_conflict_fields")

@@ -275,6 +275,13 @@ def load_project(bundle: ConfigBundle) -> dict[str, Any]:
 def validate_current_authority(project: Mapping[str, Any]) -> None:
     """Block legacy size adapters that can override the accepted current matrix."""
 
+    format_overrides = project.get("artwork_format_overrides", {})
+    if not isinstance(format_overrides, dict):
+        raise ConfigurationError("artwork_format_overrides must be a JSON object")
+    if format_overrides:
+        raise ConfigurationError(
+            "project artwork-format overrides are blocked by the accepted binding contract"
+        )
     sources = project.get("size_variant_sources", [])
     if not isinstance(sources, list):
         raise ConfigurationError("size_variant_sources must be a JSON array")

@@ -19,6 +19,15 @@ The active stabilization split is:
 - ignored `product_data.local.json`: controlled local product facts;
 - ignored `.runtime/`: inputs, caches, approvals, diagnostics and outputs.
 
+A non-empty local product catalog is not a free-form override. It must contain
+the exact pinned binding marker and bound physical-format records produced by
+the reviewed, pinned no-write contract derived from the accepted matrix.
+Missing or changed provenance, format, orientation, numeric size, or selected
+identity blocks validation. A partial WB article/barcode pair also blocks;
+having both fields absent is valid prepared-product state, but keeps Release
+blocked. An empty synthetic example remains valid for schema-only configuration
+checks.
+
 The review and provenance boundary is recorded in `BASE_CONFIG_REVIEW.md`.
 These base files make no claim of render, visual-QA, or Release approval.
 Examples never authorize Release or real-data execution.

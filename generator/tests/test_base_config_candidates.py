@@ -232,6 +232,7 @@ class BaseConfigCandidateTests(unittest.TestCase):
     def test_current_authority_and_runtime_path_contract(self) -> None:
         self.assertEqual(self.project["production_canvas"], [1200, 1600])
         self.assertEqual(self.project["size_variant_sources"], [])
+        self.assertEqual(self.project["artwork_format_overrides"], {})
         runtime_config.validate_current_authority(self.project)
         with patch.dict(
             os.environ, {runtime_config.RUNTIME_ROOT_ENV: ""}, clear=False

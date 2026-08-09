@@ -54,6 +54,15 @@ Machine-readable authorities:
   no-write package plan: 10 exact shared cards plus one exact size slide 06,
   with file hashes, provenance, format/profile boundaries, collision checks,
   and explicit WB Release blockers.
+- The pipeline now carries the pinned binding marker, exact Group Profile,
+  format/orientation, and integer physical width/height into each planned
+  product record. Its generated runner and historical renderer override are
+  technical BLOCKED stubs and cannot import or invoke the renderer.
+- The active generator has a frozen, standard-library physical-format plan.
+  Every non-empty product catalog is validated against the pinned binding
+  contract before output creation; the scene key comes only from the bound
+  product format. Source-image ratio is retained as composition telemetry and
+  project format overrides are blocked.
 
 ## What is not production-ready
 
@@ -63,7 +72,17 @@ Machine-readable authorities:
 - No confirmed `project_output_release` exists. Product Readiness in the inspected preview is blocked.
 - The exact per-SKU `10+1` planner is proven on synthetic files, but package
   copying, emitted manifests, and Release integration remain locked.
-- The profile/WB binding adapter has not produced active `generator_profiles` in this workspace.
+- The profile/WB binding adapter has not been applied to real
+  `generator_profiles`; no real local locator or product catalog was used.
+- The physical-format plan transports trusted numeric dimensions but Hero does
+  not yet consume an accepted exact-cm geometry/source-partition plan. Legacy
+  mirror, edge-repeat, extrapolated, flat, and invented wrap branches remain
+  pre-unlock blockers.
+- The accepted continuous source partition is 1 cm from every side: 2 cm total
+  is removed from both full width and full height, so 35×44 cm becomes a
+  33×42 cm visible front. The Approved factual product depth is 1.7 cm and is a
+  separate concept. Their renderer fields have not yet been separated and
+  visually verified.
 - Old external adapters and live configs still contain machine-specific paths,
   but they are superseded evidence and are no longer an active path source.
 - The new binding locator, all-profile planner, and synthetic rollback engine
@@ -81,12 +100,13 @@ Machine-readable authorities:
 
 ## Immediate stabilization priority
 
-1. Independently review and accept the local locator/all-profile transaction
-   contract before any real profile write is enabled.
-2. Connect exact upload-Excel/WB binding to the active generator and route
-   physical format from that accepted binding, never from source-image aspect ratio.
-3. Prove continuous source-bleed/full-face wrapping and block legacy invented,
-   mirrored, stretched, extrapolated, or flat edge modes.
+1. Keep real profile apply locked until the local locator/all-profile
+   transaction contract receives a separate explicit acceptance decision.
+2. Add a pure exact-cm geometry authority: full dimensions, visible front,
+   per-axis 1 cm source partition, product depth, and visual-QA boundary must
+   remain distinct.
+3. Connect that geometry plan to Hero and block every legacy invented,
+   mirrored, stretched, repeated-edge, extrapolated, or flat wrap mode.
 4. Add a locked-to-reviewed transition for emitting the already validated
    `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
 5. Establish a controlled OpenCV environment, then unlock one synthetic

@@ -14,6 +14,14 @@ Updated: 2026-08-09
 3. Product Readiness и Release остаются заблокированы. Per-SKU планировщик уже
    доказывает состав `10 shared + 1 exact-size slide 06` на синтетических файлах,
    но копирование пакета и запись Release-манифеста технически заблокированы.
+4. Phase 4 доставляет в генератор доверенный physical-format plan и числовые
+   размеры, но не разблокирует Hero. Текущий renderer ещё не доказал точное
+   выделение 1 см с каждой стороны — 2 см суммарно по ширине и высоте,
+   35×44→33×42 — непрерывное распределение source content и отсутствие
+   mirror/edge-repeat/extrapolated/flat/invented wrap.
+5. Принятый 1 см source-wrap band и Approved физическая глубина изделия 1.7 см
+   должны храниться как разные факты. Один общий `wrap_thickness` не может быть
+   authority для обоих.
 
 ## Важные, но не потеря данных
 
@@ -26,6 +34,14 @@ Updated: 2026-08-09
 - Source Vault не построен: builder script находится только во внешнем смешанном
   evidence-workspace за пределами канонического worktree, не является authority,
   а подтверждённого готового vault нет.
+- Реальный local binding locator, реальные profile workspaces и executable
+  runner не создавались. Planned runner/override остаются BLOCKED stubs до
+  отдельного reviewed unlock.
+- Current source validation is pinned to the accepted matrix facts, but the
+  workbook scanner still derives some validation fields from seller-article
+  syntax and does not pin complete Upload/WB workbook hashes. Production unlock
+  requires explicit Upload columns and reviewed source-file hashes; article
+  text remains only the exact join identity.
 
 ## Правило обработки
 

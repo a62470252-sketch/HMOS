@@ -34,9 +34,9 @@ must not be a filesystem root, and must contain a local marker named
 `.hmos-local-profile-staging-root` with the exact UTF-8 line
 `HMOS LOCAL PROFILE STAGING ONLY`. Planned local profile files are operational,
 ignored/external state and must never be committed. `project.json` necessarily
-stores its local repository root for the external profile runtime; the generated
-runner stores only repository-relative generator and registry references and
-derives its own workspace from `__file__`.
+stores its local repository root for the external profile runtime. The generated
+runner is a static stabilization BLOCKED stub and does not read that file or
+derive/import an executable generator runtime.
 
 Errors and CLI summaries expose field names, lifecycle states, and aggregate
 counts only. They do not print locator paths, seller articles, workbook values, or
@@ -47,3 +47,13 @@ candidate file contents in memory. The coordinated same-filesystem transaction
 engine is exercisable only through its synthetic-test capability. Production main,
 the legacy apply helper, and direct transaction commit remain locked pending a
 later explicit acceptance decision.
+
+The planned product bytes also carry the Phase 4 generator binding contract,
+accepted matrix SHA-256, Group Profile, exact format/orientation, and integer
+physical width/height for every size variant. These facts can be validated by
+the active generator without reading the source workbooks again.
+
+`run_profile_preview.py` and the historical renderer override are not active
+adapters. Their planned forms are technical BLOCKED stubs: they do not read a
+profile JSON file, resolve a local path, import Hero/OpenCV, or call the
+renderer. A later executable runner requires its own reviewed unlock.

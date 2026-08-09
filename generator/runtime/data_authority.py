@@ -1,10 +1,217 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
 
 
 class DataAuthorityError(ValueError):
     """Raised when an input would weaken the accepted data-authority rules."""
+
+
+EXPECTED_BINDING_CONTRACT = MappingProxyType({
+    "version": "1.0",
+    "status": "ACCEPTED_MATRIX_BOUND",
+    "matrix_sha256": "155e98f57201dd0e1d15c5a577f12d7e4452b8e4a560c750082b55caa87ff3d0",
+    "product_scope_source": "PRODUCT_UPLOAD_EXCEL",
+    "wb_identity_source": "WB_CABINET_EXPORT",
+    "join_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY",
+    "release_execution_allowed": False,
+})
+
+FORMAT_CONTRACT = MappingProxyType({
+    "VERTICAL": ("vertical", "Portrait"),
+    "SQUARE": ("square", "Square"),
+    "HORIZONTAL": ("horizontal", "Landscape"),
+})
+
+BOUND_VARIANT_SOURCE = "AUTHORITATIVE_UPLOAD_EXCEL_AND_EXACT_WB_JOIN"
+
+
+@dataclass(frozen=True)
+class PhysicalFormatPlan:
+    """Immutable, renderer-free physical-format authority for one artwork."""
+
+    version: str
+    status: str
+    matrix_sha256: str
+    artwork_id: str
+    group_profile_id: str
+    format_code: str
+    scene_key: str
+    orientation: str
+    sizes_cm: tuple[tuple[int, int], ...]
+    selected_size_cm: tuple[int, int]
+    release_execution_allowed: bool
+
+
+def unique_json_object(pairs: Iterable[tuple[str, object]]) -> dict[str, object]:
+    """Build one JSON object while rejecting duplicate keys without echoing them."""
+
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise DataAuthorityError("product data contains a duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _bound_text(value: object, message: str) -> str:
+    if not isinstance(value, str) or value == "" or value.isspace():
+        raise DataAuthorityError(message)
+    return value
+
+
+def _bound_dimension(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise DataAuthorityError("bound physical dimensions must be positive integers")
+    return value
+
+
+def _geometric_format(width_cm: int, height_cm: int) -> str:
+    if height_cm > width_cm:
+        return "VERTICAL"
+    if height_cm == width_cm:
+        return "SQUARE"
+    return "HORIZONTAL"
+
+
+def plan_physical_format(
+    product: Mapping[str, object],
+    *,
+    artwork_id: object,
+) -> PhysicalFormatPlan:
+    """Validate one accepted binding and return its no-write format plan.
+
+    The function intentionally accepts no path, environment, project override,
+    image, or aspect-ratio input. Source-image geometry therefore cannot become
+    product-format authority through this interface.
+    """
+
+    if not isinstance(product, Mapping) or not product:
+        raise DataAuthorityError("bound artwork product must be a non-empty object")
+    if not isinstance(artwork_id, str) or product.get("artwork_id") != artwork_id:
+        raise DataAuthorityError("bound artwork identity does not match its catalog key")
+
+    contract = product.get("binding_contract")
+    if (
+        not isinstance(contract, Mapping)
+        or dict(contract) != EXPECTED_BINDING_CONTRACT
+        or contract.get("release_execution_allowed") is not False
+    ):
+        raise DataAuthorityError("product binding contract is missing or invalid")
+    if product.get("binding_verified") is not True:
+        raise DataAuthorityError("product binding is not verified")
+
+    group_profile_id = _bound_text(
+        product.get("group_profile_id"),
+        "product binding has no exact group profile identity",
+    )
+    format_code = product.get("artwork_format")
+    if not isinstance(format_code, str) or format_code not in FORMAT_CONTRACT:
+        raise DataAuthorityError("product binding has no accepted exact format")
+    if product.get("format") != format_code:
+        raise DataAuthorityError("product format aliases do not match exactly")
+    scene_key, expected_orientation = FORMAT_CONTRACT[format_code]
+    if product.get("orientation") != expected_orientation:
+        raise DataAuthorityError("product orientation conflicts with its exact format")
+    if product.get("release_execution_allowed") is not False:
+        raise DataAuthorityError("bound product must remain release-blocked")
+
+    variants = product.get("size_variants")
+    if not isinstance(variants, list) or len(variants) != 6:
+        raise DataAuthorityError("product binding must contain exactly six size variants")
+
+    dimensions: list[tuple[int, int]] = []
+    size_identities: set[str] = set()
+    seller_identities: set[str] = set()
+    variants_by_size: dict[str, Mapping[str, object]] = {}
+    for variant in variants:
+        if not isinstance(variant, Mapping):
+            raise DataAuthorityError("each bound size variant must be an object")
+        width_cm = _bound_dimension(variant.get("width_cm"))
+        height_cm = _bound_dimension(variant.get("height_cm"))
+        size_identity = f"{width_cm}\u00d7{height_cm}"
+        source_size = f"{width_cm}\u0445{height_cm}"
+        if variant.get("size") != size_identity:
+            raise DataAuthorityError("bound size identity is not canonical")
+        if variant.get("source_size") != source_size:
+            raise DataAuthorityError("bound source-size identity is not exact")
+        if variant.get("format") != format_code:
+            raise DataAuthorityError("bound size format conflicts with the product format")
+        if _geometric_format(width_cm, height_cm) != format_code:
+            raise DataAuthorityError("bound dimensions conflict with the product format")
+        if variant.get("source") != BOUND_VARIANT_SOURCE:
+            raise DataAuthorityError("bound size variant has invalid source authority")
+        if variant.get("verified") is not True:
+            raise DataAuthorityError("bound size variant is not verified")
+        if variant.get("release_allowed") is not False:
+            raise DataAuthorityError("bound size variant must remain release-blocked")
+
+        seller_article = _bound_text(
+            variant.get("seller_article"),
+            "bound size variant has no exact seller identity",
+        )
+        if size_identity in size_identities:
+            raise DataAuthorityError("product binding contains a duplicate physical size")
+        if seller_article in seller_identities:
+            raise DataAuthorityError("product binding contains a duplicate seller identity")
+
+        wb_article = variant.get("wb_article")
+        barcode = variant.get("barcode")
+        if (wb_article is None) != (barcode is None):
+            raise DataAuthorityError("WB article and barcode must be assigned as one pair")
+        if wb_article is not None:
+            _bound_text(wb_article, "assigned WB identity must be a non-empty string")
+            _bound_text(barcode, "assigned barcode must be a non-empty string")
+
+        dimensions.append((width_cm, height_cm))
+        size_identities.add(size_identity)
+        seller_identities.add(seller_article)
+        variants_by_size[size_identity] = variant
+
+    expected_available_sizes = [
+        f"{width_cm}\u00d7{height_cm}" for width_cm, height_cm in dimensions
+    ]
+    if product.get("available_sizes") != expected_available_sizes:
+        raise DataAuthorityError(
+            "available physical sizes conflict with the exact bound variants"
+        )
+    selected_size = product.get("selected_size")
+    if not isinstance(selected_size, str) or selected_size not in variants_by_size:
+        raise DataAuthorityError("selected physical size has no exact bound variant")
+    selected_seller = _bound_text(
+        product.get("seller_article"),
+        "selected product has no exact seller identity",
+    )
+    if variants_by_size[selected_size].get("seller_article") != selected_seller:
+        raise DataAuthorityError("selected seller identity conflicts with selected size")
+
+    selected_variant = variants_by_size[selected_size]
+    if (
+        product.get("wb_article") != selected_variant.get("wb_article")
+        or product.get("barcode") != selected_variant.get("barcode")
+    ):
+        raise DataAuthorityError(
+            "selected WB identity pair conflicts with the selected size"
+        )
+    selected_dimensions = (
+        int(selected_variant["width_cm"]),
+        int(selected_variant["height_cm"]),
+    )
+    return PhysicalFormatPlan(
+        version=str(contract["version"]),
+        status=str(contract["status"]),
+        matrix_sha256=str(contract["matrix_sha256"]),
+        artwork_id=artwork_id,
+        group_profile_id=group_profile_id,
+        format_code=format_code,
+        scene_key=scene_key,
+        orientation=expected_orientation,
+        sizes_cm=tuple(sorted(dimensions)),
+        selected_size_cm=selected_dimensions,
+        release_execution_allowed=False,
+    )
 
 
 REGISTRY_VARIANT_AUTHORITY_FIELDS = frozenset(
@@ -94,9 +301,10 @@ def validate_product_catalog(value: object) -> dict:
     if not isinstance(artworks, dict):
         raise DataAuthorityError("product data artworks must be a JSON object")
     records = [default]
-    for record in artworks.values():
+    for artwork_id, record in artworks.items():
         if not isinstance(record, dict):
             raise DataAuthorityError("each product artwork must be a JSON object")
+        plan_physical_format(record, artwork_id=artwork_id)
         records.append(record)
     for record in records:
         exact_seller_article(record.get("seller_article"))

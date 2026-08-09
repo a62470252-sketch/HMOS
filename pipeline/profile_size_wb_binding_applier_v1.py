@@ -634,6 +634,8 @@ def _build_bindings(matrix: dict, upload_records: list[dict], wb_by_article: dic
                 {
                     "size": row["display_size"],
                     "source_size": row["source_size"],
+                    "width_cm": int(row["width_cm"]),
+                    "height_cm": int(row["height_cm"]),
                     "format": artwork_format,
                     "seller_article": row["seller_article"],
                     "wb_article": wb_article,
@@ -666,51 +668,42 @@ def _json_bytes(payload: dict) -> bytes:
 def _renderer_override_source() -> str:
     return '''from __future__ import annotations
 
-import copy
+OVERRIDE_STATUS = "BLOCKED_RETIRED_DURING_STABILIZATION"
 
 
-WB_NOT_ASSIGNED = "\\u043d\\u0435 \\u043f\\u0440\\u0438\\u0441\\u0432\\u043e\\u0435\\u043d"
-
-
-def install(project_generator_module) -> None:
-    original = project_generator_module.render_sizes_hmos
-    if getattr(original, "_holstory_wb_binding_v1", False):
-        return
-
-    def render_sizes_hmos_with_wb_status(template, product, slide):
-        display_product = copy.deepcopy(product)
-        for variant in display_product.get("size_variants", []):
-            if not variant.get("wb_article"):
-                variant["wb_article"] = WB_NOT_ASSIGNED
-        return original(template, display_product, slide)
-
-    render_sizes_hmos_with_wb_status._holstory_wb_binding_v1 = True
-    project_generator_module.render_sizes_hmos = render_sizes_hmos_with_wb_status
+def install(_project_generator_module=None) -> None:
+    raise RuntimeError(
+        "renderer override is retired and blocked during stabilization"
+    )
 '''
 
 
-def _runner_source(generator_relative: str) -> str:
-    return f'''from __future__ import annotations
+def _runner_source() -> str:
+    return '''from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-STAGING_ROOT = Path(__file__).resolve().parent
-GENERATOR_RELATIVE = Path({generator_relative!r})
-PROJECT = json.loads((STAGING_ROOT / "project.json").read_text(encoding="utf-8-sig"))
-REPOSITORY_ROOT = Path(PROJECT["repository_root"]).resolve()
-GENERATOR_ROOT = (REPOSITORY_ROOT / GENERATOR_RELATIVE).resolve()
-sys.path.insert(0, str(GENERATOR_ROOT))
 
-import hero
-import project_generator
-from holstory_size_renderer_override import install as install_size_renderer_override
+BLOCKED_RESULT = {
+    "status": "BLOCKED",
+    "code": "GENERATOR_EXECUTION_LOCKED_DURING_STABILIZATION",
+    "release_execution_allowed": False,
+    "reads_performed": False,
+    "writes_performed": False,
+}
 
-hero.ROOT = STAGING_ROOT
-project_generator.ROOT = STAGING_ROOT
-install_size_renderer_override(project_generator)
-project_generator.main()
+
+def blocked_result() -> dict[str, object]:
+    return dict(BLOCKED_RESULT)
+
+
+def main() -> int:
+    print(json.dumps(BLOCKED_RESULT, sort_keys=True))
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 '''
 
 
@@ -760,6 +753,178 @@ def _safe_profile_id(value: object) -> str:
             "accepted matrix contains an unsafe profile identity",
         )
     return profile_id
+
+
+def _build_bound_product_record(
+    existing_product: dict,
+    binding: dict,
+    *,
+    catalog_key: str | None = None,
+) -> dict:
+    """Return one exact bound product without reading or mutating external state."""
+
+    if not isinstance(existing_product, dict) or not isinstance(binding, dict):
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_INPUT_INVALID",
+            "bound product transformation requires two JSON objects",
+        )
+    product = copy.deepcopy(existing_product)
+    binding_copy = copy.deepcopy(binding)
+    try:
+        artwork_id = binding_copy["artwork_id"]
+        profile_id = _safe_profile_id(binding_copy["profile_id"])
+        artwork_format = binding_copy["format"]
+        orientation = binding_copy["orientation"]
+        variants = binding_copy["variants"]
+    except KeyError:
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_BINDING_INCOMPLETE",
+            "one exact binding lacks a required product field",
+        ) from None
+    if isinstance(artwork_id, bool) or not isinstance(artwork_id, int):
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_ARTWORK_INVALID",
+            "one exact binding contains an invalid artwork identity",
+        )
+    canonical_artwork_id = str(artwork_id)
+    if catalog_key is not None:
+        if not isinstance(catalog_key, str) or catalog_key == "":
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_CATALOG_KEY_INVALID",
+                "one target catalog contains an invalid artwork key",
+            )
+        if catalog_key != canonical_artwork_id:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_CATALOG_KEY_MISMATCH",
+                "one target catalog key differs from the exact binding identity",
+            )
+    existing_artwork_id = product.get("artwork_id")
+    if existing_artwork_id is not None:
+        if not isinstance(existing_artwork_id, str) or existing_artwork_id == "":
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_EXISTING_ARTWORK_INVALID",
+                "one existing product contains an invalid artwork identity",
+            )
+        if existing_artwork_id != canonical_artwork_id:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_EXISTING_ARTWORK_MISMATCH",
+                "one existing product identity differs from its exact binding",
+            )
+    if artwork_format not in FORMAT_ORIENTATION:
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_FORMAT_INVALID",
+            "one exact binding contains an unsupported physical format",
+        )
+    if orientation != FORMAT_ORIENTATION[artwork_format]:
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_ORIENTATION_CONFLICT",
+            "one exact binding format conflicts with its orientation",
+        )
+    if not isinstance(variants, list) or len(variants) != 6:
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_VARIANTS_INVALID",
+            "one exact binding must contain exactly six size variants",
+        )
+
+    existing_variants = _index_existing_variants(product)
+    registry_sync = product.get("registry_sync", {})
+    if not isinstance(registry_sync, dict):
+        raise binding_runtime.BindingSafetyError(
+            "BOUND_PRODUCT_REGISTRY_SYNC_INVALID",
+            "one existing product contains invalid registry linkage state",
+        )
+    seen_articles: set[str] = set()
+    for variant in variants:
+        if not isinstance(variant, dict):
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_VARIANT_INVALID",
+                "one exact binding contains an invalid size variant",
+            )
+        identity = _seller_article_identity(variant.get("seller_article"))
+        if identity is None or identity.isspace():
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_VARIANT_IDENTITY_INVALID",
+                "one exact binding contains an invalid seller-article identity",
+            )
+        if identity in seen_articles:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_VARIANT_IDENTITY_DUPLICATE",
+                "one exact binding contains a duplicate seller-article identity",
+            )
+        seen_articles.add(identity)
+        for dimension in ("width_cm", "height_cm"):
+            value = variant.get(dimension)
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise binding_runtime.BindingSafetyError(
+                    "BOUND_PRODUCT_DIMENSION_INVALID",
+                    "one exact binding contains an invalid integer physical dimension",
+                )
+        if variant.get("format") != artwork_format:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_VARIANT_FORMAT_CONFLICT",
+                "one size variant conflicts with the exact product format",
+            )
+        if not isinstance(variant.get("source_size"), str) or not variant["source_size"]:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_SOURCE_SIZE_INVALID",
+                "one size variant lacks its exact source-size field",
+            )
+        if not isinstance(variant.get("size"), str) or not variant["size"]:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_DISPLAY_SIZE_INVALID",
+                "one size variant lacks its display-size field",
+            )
+        if variant.get("release_allowed") is not False:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_RELEASE_STATE_INVALID",
+                "every exact size variant must remain blocked from Release",
+            )
+        if "wb_article" not in variant or "barcode" not in variant:
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_WB_FIELDS_MISSING",
+                "one size variant lacks its current exact WB fields",
+            )
+        previous = existing_variants.get(identity, {})
+        if (
+            previous.get("sku_id")
+            and registry_sync.get("sku_verified")
+            and variant.get("wb_article")
+        ):
+            variant["sku_id"] = previous.get("sku_id")
+            variant["variant_code"] = previous.get("variant_code")
+
+    selected_variant = _select_existing_variant(product, variants)
+    product["artwork_id"] = canonical_artwork_id
+    product["group_profile_id"] = profile_id
+    product["format"] = artwork_format
+    product["artwork_format"] = artwork_format
+    product["orientation"] = orientation
+    product["available_sizes"] = [item["size"] for item in variants]
+    product["size_variants"] = variants
+    product["selected_size"] = selected_variant["size"]
+    product["seller_article"] = selected_variant["seller_article"]
+    product["wb_article"] = selected_variant.get("wb_article")
+    product["barcode"] = selected_variant.get("barcode")
+    product["wb_status"] = (
+        "ASSIGNED_EXACT_MATCH"
+        if selected_variant.get("wb_article")
+        else "WB_NOT_ASSIGNED_YET"
+    )
+    product["source_authority"] = (
+        "PRODUCT_UPLOAD_EXCEL_PLUS_EXACT_WB_EXPORT_JOIN"
+    )
+    product["binding_verified"] = True
+    product["binding_contract"] = {
+        "version": "1.0",
+        "status": "ACCEPTED_MATRIX_BOUND",
+        "matrix_sha256": ACCEPTED_MATRIX_SHA256,
+        "product_scope_source": "PRODUCT_UPLOAD_EXCEL",
+        "wb_identity_source": "WB_CABINET_EXPORT",
+        "join_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY",
+        "release_execution_allowed": False,
+    }
+    product["release_execution_allowed"] = False
+    return product
 
 
 def _plan_all_profile_changes(
@@ -822,52 +987,29 @@ def _plan_all_profile_changes(
                     "PROFILE_ARTWORK_MISSING",
                     "one matrix artwork is missing from its target profile",
                 )
-            product = copy.deepcopy(artworks[artwork_key])
-            if not isinstance(product, dict):
+            existing_product = artworks[artwork_key]
+            if not isinstance(existing_product, dict):
                 raise binding_runtime.BindingSafetyError(
                     "PROFILE_PRODUCT_INVALID",
                     "one target profile contains an invalid artwork product",
                 )
-            existing_variants = _index_existing_variants(product)
-            variants = copy.deepcopy(binding["variants"])
-            for variant in variants:
-                identity = _seller_article_identity(variant.get("seller_article"))
-                previous = existing_variants.get(identity, {})
-                if (
-                    previous.get("sku_id")
-                    and product.get("registry_sync", {}).get("sku_verified")
-                    and variant.get("wb_article")
-                ):
-                    variant["sku_id"] = previous.get("sku_id")
-                    variant["variant_code"] = previous.get("variant_code")
-            product["orientation"] = binding["orientation"]
-            product["artwork_format"] = binding["format"]
-            product["available_sizes"] = [item["size"] for item in variants]
-            product["size_variants"] = variants
-            selected_variant = _select_existing_variant(product, variants)
-            product["selected_size"] = selected_variant["size"]
-            product["seller_article"] = selected_variant["seller_article"]
-            product["wb_article"] = selected_variant.get("wb_article")
-            product["barcode"] = selected_variant.get("barcode")
-            product["wb_status"] = (
-                "ASSIGNED_EXACT_MATCH" if selected_variant.get("wb_article") else "WB_NOT_ASSIGNED_YET"
+            artworks[artwork_key] = _build_bound_product_record(
+                existing_product,
+                binding,
+                catalog_key=artwork_key,
             )
-            product["source_authority"] = "PRODUCT_UPLOAD_EXCEL_PLUS_EXACT_WB_EXPORT_JOIN"
-            artworks[artwork_key] = product
 
         project["size_variant_sources"] = []
+        project["artwork_format_overrides"] = {}
         project["repository_root"] = str(locators.repository_root)
         try:
             registry_reference = locators.product_registry_file.relative_to(
                 locators.repository_root
             ).as_posix()
-            generator_reference = locators.generator_runtime_root.relative_to(
-                locators.repository_root
-            ).as_posix()
         except ValueError:
             raise binding_runtime.BindingSafetyError(
                 "PROFILE_RUNTIME_CONTAINMENT_FAILED",
-                "registry or generator runtime is outside the configured repository root",
+                "registry runtime is outside the configured repository root",
             ) from None
         project["product_registry"] = registry_reference
         project["product_registry_expected_sha256"] = (
@@ -900,10 +1042,6 @@ def _plan_all_profile_changes(
             "legacy_repository_size_sources_disabled": True,
             "release_execution_allowed": False,
         }
-        override_path = binding_runtime.contained_target(
-            workspace,
-            "holstory_size_renderer_override.py",
-        )
         manifest_path = binding_runtime.contained_target(
             workspace,
             "size_wb_binding_manifest.json",
@@ -913,12 +1051,8 @@ def _plan_all_profile_changes(
                 binding_runtime.planned_write(project_path, _json_bytes(project)),
                 binding_runtime.planned_write(product_path, _json_bytes(catalog)),
                 binding_runtime.planned_write(
-                    override_path,
-                    _renderer_override_source().encode("utf-8"),
-                ),
-                binding_runtime.planned_write(
                     runner_path,
-                    _runner_source(generator_reference).encode("utf-8"),
+                    _runner_source().encode("utf-8"),
                 ),
                 binding_runtime.planned_write(manifest_path, _json_bytes(manifest)),
             )

@@ -56,3 +56,15 @@ The binding validator pins the accepted matrix file, metadata, and SHA-256, then
 requires the exact selected-artwork identity sets in the upload and WB sources
 to match it. A missing, changed, duplicate, or additional identity blocks the
 plan. CLI summaries contain counts and status only, never local paths or values.
+
+## Generator handoff
+
+The generator may obtain physical format, orientation, and numeric dimensions
+only from the pinned binding contract produced from this authority chain. It
+must not infer them from source-image aspect ratio, project format overrides,
+the corporate Registry, the WB export alone, or seller-article parsing.
+
+Source-image aspect ratio may be retained only as composition telemetry. It
+does not change the exact product format or physical dimensions. Missing WB
+identity still leaves the prepared product and its format/size in the plan, but
+Release remains blocked and no value is invented.

@@ -582,16 +582,279 @@ class AllProfilePlannerTests(unittest.TestCase):
             self.assertEqual(matrix, matrix_before)
             self.assertEqual(bindings, bindings_before)
             self.assertEqual(plan.summary["profile_count"], 2)
-            self.assertEqual(plan.summary["planned_write_count"], 10)
+            self.assertEqual(plan.summary["planned_write_count"], 8)
             self.assertFalse(plan.summary["writes_performed"])
-            self.assertEqual(len(plan.writes), 10)
+            self.assertEqual(len(plan.writes), 8)
+            self.assertNotIn(
+                "holstory_size_renderer_override.py",
+                {item.target.name for item in plan.writes},
+            )
             runner_write = next(
                 item for item in plan.writes if item.target.name == "run_profile_preview.py"
             )
             runner_source = runner_write.content.decode("utf-8")
             self.assertNotIn(str(locators.generator_runtime_root), runner_source)
             self.assertNotIn(str(locators.profiles_root), runner_source)
-            self.assertIn("GENERATOR_RELATIVE", runner_source)
+            for forbidden in (
+                "import hero",
+                "import project_generator",
+                "import cv2",
+                "from pathlib",
+                "open(",
+                "read_text",
+                "read_bytes",
+                "mkdir(",
+                "json.loads",
+            ):
+                with self.subTest(forbidden=forbidden):
+                    self.assertNotIn(forbidden, runner_source)
+            namespace = {"__name__": "synthetic_runner_test"}
+            exec(compile(runner_source, "<synthetic-runner>", "exec"), namespace)
+            self.assertEqual(
+                namespace["blocked_result"](),
+                {
+                    "status": "BLOCKED",
+                    "code": "GENERATOR_EXECUTION_LOCKED_DURING_STABILIZATION",
+                    "release_execution_allowed": False,
+                    "reads_performed": False,
+                    "writes_performed": False,
+                },
+            )
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(namespace["main"](), 2)
+            self.assertEqual(json.loads(output.getvalue())["status"], "BLOCKED")
+
+            product_writes = [
+                item for item in plan.writes if item.target.name == "product_data.json"
+            ]
+            self.assertEqual(len(product_writes), 2)
+            contract = {
+                "version": "1.0",
+                "status": "ACCEPTED_MATRIX_BOUND",
+                "matrix_sha256": applier.ACCEPTED_MATRIX_SHA256,
+                "product_scope_source": "PRODUCT_UPLOAD_EXCEL",
+                "wb_identity_source": "WB_CABINET_EXPORT",
+                "join_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY",
+                "release_execution_allowed": False,
+            }
+            for planned in product_writes:
+                payload = json.loads(planned.content.decode("utf-8"))
+                for product in payload["artworks"].values():
+                    self.assertTrue(product["binding_verified"])
+                    self.assertEqual(product["binding_contract"], contract)
+                    self.assertEqual(product["format"], "VERTICAL")
+                    self.assertEqual(product["artwork_format"], "VERTICAL")
+                    self.assertEqual(product["orientation"], "Portrait")
+                    self.assertTrue(product["group_profile_id"].startswith("SYNTH-PROFILE-"))
+                    self.assertIsInstance(product["artwork_id"], str)
+                    self.assertTrue(product["artwork_id"])
+                    self.assertFalse(product["release_execution_allowed"])
+                    self.assertEqual(len(product["size_variants"]), 6)
+                    for variant in product["size_variants"]:
+                        self.assertIs(type(variant["width_cm"]), int)
+                        self.assertIs(type(variant["height_cm"]), int)
+                        self.assertGreater(variant["width_cm"], 0)
+                        self.assertGreater(variant["height_cm"], 0)
+                        self.assertEqual(variant["format"], "VERTICAL")
+                        self.assertTrue(variant["source_size"])
+                        self.assertIs(variant["release_allowed"], False)
+                        self.assertIn("seller_article", variant)
+                        self.assertIn("wb_article", variant)
+                        self.assertIn("barcode", variant)
+
+            project_writes = [
+                item for item in plan.writes if item.target.name == "project.json"
+            ]
+            self.assertEqual(len(project_writes), 2)
+            for planned in project_writes:
+                payload = json.loads(planned.content.decode("utf-8"))
+                self.assertEqual(payload["size_variant_sources"], [])
+                self.assertEqual(payload["artwork_format_overrides"], {})
+
+    def test_pure_bound_product_record_is_deep_copied_and_exact(self) -> None:
+        matrix = synthetic_matrix()
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        binding = applier._build_bindings(matrix, upload_records, wb_by_article)[900001]
+        selected = binding["variants"][0]
+        existing = {
+            "seller_article": selected["seller_article"],
+            "size_variants": [
+                {
+                    "seller_article": selected["seller_article"],
+                    "sku_id": "SYNTH-SKU",
+                    "variant_code": "SYNTH-VARIANT",
+                }
+            ],
+            "registry_sync": {"sku_verified": True},
+        }
+        existing_before = copy.deepcopy(existing)
+        binding_before = copy.deepcopy(binding)
+        with (
+            patch("builtins.open", side_effect=AssertionError("I/O forbidden")),
+            patch.object(Path, "read_text", side_effect=AssertionError("I/O forbidden")),
+            patch.object(Path, "write_text", side_effect=AssertionError("I/O forbidden")),
+            patch.object(Path, "mkdir", side_effect=AssertionError("I/O forbidden")),
+        ):
+            product = applier._build_bound_product_record(existing, binding)
+        self.assertEqual(existing, existing_before)
+        self.assertEqual(binding, binding_before)
+        self.assertIsNot(product, existing)
+        self.assertIsNot(product["size_variants"], binding["variants"])
+        self.assertEqual(product["seller_article"], selected["seller_article"])
+        self.assertEqual(product["group_profile_id"], binding["profile_id"])
+        self.assertEqual(product["artwork_id"], str(binding["artwork_id"]))
+        self.assertEqual(product["format"], binding["format"])
+        self.assertEqual(product["orientation"], binding["orientation"])
+        self.assertEqual(
+            product["size_variants"][0]["sku_id"],
+            "SYNTH-SKU",
+        )
+        self.assertEqual(
+            product["binding_contract"]["matrix_sha256"],
+            applier.ACCEPTED_MATRIX_SHA256,
+        )
+        for expected, actual in zip(binding["variants"], product["size_variants"]):
+            for field in (
+                "seller_article",
+                "wb_article",
+                "barcode",
+                "source_size",
+                "format",
+                "width_cm",
+                "height_cm",
+            ):
+                with self.subTest(field=field):
+                    self.assertEqual(actual[field], expected[field])
+            self.assertIs(actual["release_allowed"], False)
+
+    def test_bound_artwork_identity_matches_catalog_key_without_trimming(self) -> None:
+        matrix = synthetic_matrix()
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        binding = applier._build_bindings(matrix, upload_records, wb_by_article)[900001]
+        selected = binding["variants"][0]["seller_article"]
+        existing = {
+            "artwork_id": "900001",
+            "seller_article": selected,
+            "size_variants": [],
+            "registry_sync": {"sku_verified": False},
+        }
+        product = applier._build_bound_product_record(
+            existing,
+            binding,
+            catalog_key="900001",
+        )
+        self.assertEqual(product["artwork_id"], "900001")
+
+        for catalog_key in (" 900001", "900001 ", "0900001"):
+            with self.subTest(catalog_key_kind="nonexact"):
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._build_bound_product_record(
+                        existing,
+                        binding,
+                        catalog_key=catalog_key,
+                    )
+                self.assertEqual(caught.exception.code, "BOUND_PRODUCT_CATALOG_KEY_MISMATCH")
+        for catalog_key in (900001, True, ""):
+            with self.subTest(catalog_key_kind="invalid-type"):
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._build_bound_product_record(
+                        existing,
+                        binding,
+                        catalog_key=catalog_key,
+                    )
+                self.assertEqual(caught.exception.code, "BOUND_PRODUCT_CATALOG_KEY_INVALID")
+
+    def test_bound_artwork_identity_rejects_bool_and_existing_integer_seams(self) -> None:
+        matrix = synthetic_matrix()
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        binding = applier._build_bindings(matrix, upload_records, wb_by_article)[900001]
+        selected = binding["variants"][0]["seller_article"]
+        for existing_artwork_id in (900001, True):
+            existing = {
+                "artwork_id": existing_artwork_id,
+                "seller_article": selected,
+                "size_variants": [],
+                "registry_sync": {"sku_verified": False},
+            }
+            with self.subTest(existing_kind=type(existing_artwork_id).__name__):
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._build_bound_product_record(existing, binding)
+                self.assertEqual(
+                    caught.exception.code,
+                    "BOUND_PRODUCT_EXISTING_ARTWORK_INVALID",
+                )
+
+        nonexact_existing = {
+            "artwork_id": "900001 ",
+            "seller_article": selected,
+            "size_variants": [],
+            "registry_sync": {"sku_verified": False},
+        }
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._build_bound_product_record(nonexact_existing, binding)
+        self.assertEqual(
+            caught.exception.code,
+            "BOUND_PRODUCT_EXISTING_ARTWORK_MISMATCH",
+        )
+
+        invalid_binding = copy.deepcopy(binding)
+        invalid_binding["artwork_id"] = True
+        existing = {
+            "seller_article": selected,
+            "size_variants": [],
+            "registry_sync": {"sku_verified": False},
+        }
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._build_bound_product_record(existing, invalid_binding)
+        self.assertEqual(caught.exception.code, "BOUND_PRODUCT_ARTWORK_INVALID")
+
+    def test_pure_bound_product_record_requires_integer_physical_dimensions(self) -> None:
+        matrix = synthetic_matrix()
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        binding = applier._build_bindings(matrix, upload_records, wb_by_article)[900001]
+        selected = binding["variants"][0]["seller_article"]
+        existing = {
+            "seller_article": selected,
+            "size_variants": [],
+            "registry_sync": {"sku_verified": False},
+        }
+        binding["variants"][0]["width_cm"] = "10"
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._build_bound_product_record(existing, binding)
+        self.assertEqual(caught.exception.code, "BOUND_PRODUCT_DIMENSION_INVALID")
+
+    def test_pure_bound_product_record_rejects_nonexact_selected_identity(self) -> None:
+        matrix = synthetic_matrix()
+        upload_records, wb_by_article = applier._matrix_authoritative_records(matrix)
+        binding = applier._build_bindings(matrix, upload_records, wb_by_article)[900001]
+        selected = binding["variants"][0]["seller_article"]
+        existing = {
+            "seller_article": selected.replace("\u0445", "x"),
+            "size_variants": [],
+            "registry_sync": {"sku_verified": False},
+        }
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._build_bound_product_record(existing, binding)
+        self.assertEqual(caught.exception.code, "PROFILE_SELECTED_ARTICLE_MISMATCH")
+
+    def test_retired_renderer_override_is_fail_closed_and_side_effect_free(self) -> None:
+        source = applier._renderer_override_source()
+        for forbidden in (
+            "import hero",
+            "import project_generator",
+            "import cv2",
+            "from pathlib",
+            "open(",
+            "read_text",
+            "read_bytes",
+            "mkdir(",
+        ):
+            with self.subTest(forbidden=forbidden):
+                self.assertNotIn(forbidden, source)
+        namespace = {"__name__": "synthetic_override_test"}
+        exec(compile(source, "<synthetic-override>", "exec"), namespace)
+        with self.assertRaises(RuntimeError):
+            namespace["install"](Mock())
 
     def test_case_alias_profile_ids_block_before_profile_reads_or_writes(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -654,10 +917,7 @@ class AllProfilePlannerTests(unittest.TestCase):
             self.assertFalse((first_workspace / "holstory_size_renderer_override.py").exists())
 
     def test_non_regular_new_target_blocks_complete_plan_without_writes(self) -> None:
-        for target_name in (
-            "holstory_size_renderer_override.py",
-            "size_wb_binding_manifest.json",
-        ):
+        for target_name in ("size_wb_binding_manifest.json",):
             with self.subTest(target=target_name), tempfile.TemporaryDirectory() as raw:
                 locators, matrix, bindings = self.build_fixture(Path(raw))
                 first_workspace = (

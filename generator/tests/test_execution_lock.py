@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import types
 import unittest
 from pathlib import Path
 
@@ -50,7 +51,74 @@ class ExecutionLockTests(unittest.TestCase):
     def test_product_loader_invokes_authority_schema(self) -> None:
         source = function_source(PROJECT, "load_product_catalog")
         self.assertIn("data_authority.validate_product_catalog", source)
+        self.assertIn("object_pairs_hook=data_authority.unique_json_object", source)
         self.assertIn("ConfigurationError", source)
+
+    def test_bound_product_plan_precedes_first_output_directory_creation(self) -> None:
+        source = function_source(PROJECT, "main")
+        catalog = source.index("product_catalog =")
+        registry = source.index("registry = registry_records")
+        bound_product = source.index("product_for_artwork(product_catalog, art_path.stem, registry)")
+        planning = source.index("physical_format_plans")
+        output_creation = source.index("output_root.mkdir")
+        self.assertLess(catalog, output_creation)
+        self.assertLess(registry, output_creation)
+        self.assertLess(bound_product, output_creation)
+        self.assertLess(planning, output_creation)
+
+    def test_prevalidated_product_and_plan_reach_every_render_path(self) -> None:
+        main = function_source(PROJECT, "main")
+        worker = function_source(PROJECT, "_fast_render_worker")
+        self.assertIn("prevalidated_products_by_artwork", main)
+        self.assertEqual(main.count("product_for_artwork("), 1)
+        self.assertIn('"product": copy.deepcopy(product)', main)
+        self.assertIn('"physical_format_plan": physical_format_plans[art_path.stem]', main)
+        self.assertNotIn('"product_catalog": product_catalog', main)
+        self.assertNotIn('"registry": registry', main)
+        self.assertIn('job["product"]', worker)
+        self.assertIn('job["physical_format_plan"]', worker)
+
+    def test_process_routes_bound_format_and_keeps_source_shape_as_telemetry(self) -> None:
+        source = function_source(PROJECT, "process_artwork")
+        self.assertIn("data_authority.plan_physical_format", source)
+        self.assertIn("bound_format_profile", source)
+        self.assertNotIn("classify_artwork_format(artwork", source)
+        self.assertIn('composition_profile["source_artwork_format"]', source)
+
+    def test_square_source_cannot_override_vertical_bound_product(self) -> None:
+        source = PROJECT.read_text(encoding="utf-8-sig")
+        tree = ast.parse(source, filename=str(PROJECT))
+        required = {"classify_artwork_format_ratio", "bound_format_profile"}
+        nodes = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name in required
+        ]
+        self.assertEqual({node.name for node in nodes}, required)
+        module = ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[]))
+        namespace = {
+            "data_authority": types.SimpleNamespace(PhysicalFormatPlan=object),
+        }
+        exec(compile(module, str(PROJECT), "exec"), namespace)
+        plan = types.SimpleNamespace(
+            scene_key="vertical",
+            format_code="VERTICAL",
+            orientation="Portrait",
+            status="ACCEPTED_MATRIX_BOUND",
+        )
+        profile = namespace["bound_format_profile"](
+            plan,
+            source_aspect_ratio=1.0,
+        )
+        self.assertEqual(profile["key"], "vertical")
+        self.assertEqual(profile["source_artwork_format"]["key"], "square")
+        self.assertFalse(profile["source_format_matches_binding"])
+
+    def test_nonvertical_format_never_falls_back_to_base_scene(self) -> None:
+        source = function_source(PROJECT, "apply_format_variant")
+        self.assertIn('if format_key != "vertical"', source)
+        self.assertIn("approved format-specific scene is unavailable", source)
+        self.assertNotIn("FORMAT_NOT_APPLICABLE", source)
 
     def test_configuration_entrypoints_use_redacted_cli_wrapper(self) -> None:
         for path in (

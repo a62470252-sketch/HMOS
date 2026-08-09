@@ -44,6 +44,23 @@ registries, data authority, release controls, or legacy source adapters.
 Input and output paths must stay inside the selected runtime root; the runtime
 root itself cannot be the tracked source directory.
 
+## Binding and physical-format contract
+
+Non-empty product data must carry the pinned Phase 4 binding contract produced
+from the accepted upload-Excel/WB matrix. The standard-library authority layer
+validates every bound artwork and builds an immutable physical-format plan with
+the exact Group Profile, format, orientation, six numeric sizes, and selected
+size before runtime output can be created.
+
+The physical scene key comes only from that plan. Source-image aspect ratio is
+composition telemetry and cannot select or override product format. Project
+`artwork_format_overrides` are blocked. A missing exact square or horizontal
+scene variant fails closed instead of falling back to a vertical scene.
+
+This handoff does not unlock Hero geometry. The accepted 1 cm source partition
+from every side (35×44 cm full to 33×42 cm visible), the Approved 1.7 cm product
+depth, corner realism, and visual QA remain separate unresolved gates.
+
 ## Current test boundary
 
 Run the standard-library checks without rendering:
@@ -58,10 +75,11 @@ create files, open windows, or invoke OCR. Retained historical operator/version
 filenames are governed by `runtime/AGENTS.md` and
 `runtime/LEGACY_FILES_QUARANTINE.md`; they are searchable evidence only and
 their commands must not be followed. Byte-exact originals remain in immutable
-rescue evidence. A renderer smoke test remains blocked until the exact accepted
-upload-Excel/WB binding and physical-format adapter are connected, continuous
-source-wrap is proven, and OpenCV is available in a controlled runtime. The
-no-write binding planner and exact SKU `10+1` planner do not unlock rendering or
-package writes.
+rescue evidence. The exact accepted upload-Excel/WB binding-to-format handoff is
+connected only inside the no-write authority boundary. A renderer smoke test
+remains blocked until continuous source-wrap is proven, OpenCV is available in
+a controlled runtime, and a separate execution unlock is reviewed. The no-write
+binding planner and exact SKU `10+1` planner do not unlock rendering or package
+writes.
 
 Publication, Release rendering, WB upload, and mass generation remain blocked.

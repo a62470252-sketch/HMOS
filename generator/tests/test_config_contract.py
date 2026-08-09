@@ -109,15 +109,30 @@ class ConfigContractTests(unittest.TestCase):
             runtime_config.apply_project_overlay(base, {"size_variant_sources": []})
 
     def test_legacy_sources_are_blocked(self) -> None:
-        current = {"production_canvas": [1200, 1600], "size_variant_sources": []}
+        current = {
+            "production_canvas": [1200, 1600],
+            "size_variant_sources": [],
+            "artwork_format_overrides": {},
+        }
         runtime_config.validate_current_authority(current)
         with self.assertRaises(runtime_config.ConfigurationError):
             runtime_config.validate_current_authority(
                 {
                     "production_canvas": [1200, 1600],
                     "size_variant_sources": [{"id": "legacy"}],
+                    "artwork_format_overrides": {},
                 }
             )
+        for overrides in (["SYNTHETIC"], {"SYNTHETIC": "vertical"}):
+            with self.subTest(overrides_type=type(overrides).__name__):
+                with self.assertRaises(runtime_config.ConfigurationError):
+                    runtime_config.validate_current_authority(
+                        {
+                            "production_canvas": [1200, 1600],
+                            "size_variant_sources": [],
+                            "artwork_format_overrides": overrides,
+                        }
+                    )
 
     def test_stabilization_allows_validation_only(self) -> None:
         runtime_config.enforce_stabilization_execution_lock(

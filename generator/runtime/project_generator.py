@@ -67,7 +67,10 @@ def load_product_catalog(path: Path | None) -> dict:
         return {"default": {}, "artworks": {}}
     try:
         with path.open("r", encoding="utf-8-sig") as handle:
-            value = json.load(handle)
+            value = json.load(
+                handle,
+                object_pairs_hook=data_authority.unique_json_object,
+            )
         return data_authority.validate_product_catalog(value)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise runtime_config.ConfigurationError(
@@ -160,6 +163,10 @@ def _normalize_size_variant(value: object, source: str = "product_data") -> dict
         "source_status",
         "barcode",
         "source_records",
+        "format",
+        "source_size",
+        "width_cm",
+        "height_cm",
     ):
         if row.get(field) is not None:
             normalized[field] = copy.deepcopy(row[field])
@@ -340,18 +347,24 @@ def product_for_artwork(catalog: dict, artwork_stem: str, registry: dict[str, li
     product.update(catalog.get("artworks", {}).get(artwork_stem, {}))
     product["artwork_id"] = artwork_stem
     manual_variants = _merge_size_variants(
-        product.get("size_variants", []),
         [{"size": value, "source": "available_sizes"} for value in product.get("available_sizes", []) if value],
+        product.get("size_variants", []),
     )
     if registry is not None:
+        legacy_adapter = registry.get("_size_adapter", {})
+        if not isinstance(legacy_adapter, dict) or any(
+            legacy_adapter.get(field)
+            for field in ("sources", "artworks", "conflicts", "global_errors")
+        ):
+            raise data_authority.DataAuthorityError(
+                "legacy size adapter data is not authorized by the accepted binding contract"
+            )
         overlay = registry_overlay_for_product(registry, product, artwork_stem)
-        adapter_record = dict(registry.get("_size_adapter", {}).get("artworks", {}).get(artwork_stem, {}))
-        adapter_variants = list(adapter_record.get("variants", []))
         product.update(overlay)
-        product["size_variants"] = _merge_size_variants(manual_variants, adapter_variants)
-        product["size_data_conflicts"] = list(adapter_record.get("conflicts", []))
+        product["size_variants"] = manual_variants
+        product["size_data_conflicts"] = []
         product["size_data_sync"] = {
-            "status": "BLOCKED" if product["size_data_conflicts"] else "PASS",
+            "status": "PASS",
             "variant_count": len(product["size_variants"]),
             "published_count": sum(item.get("lifecycle") == "published" for item in product["size_variants"]),
             "future_count": sum(item.get("lifecycle") == "future" for item in product["size_variants"]),
@@ -1486,6 +1499,29 @@ def classify_artwork_format_ratio(
     }
 
 
+def bound_format_profile(
+    plan: data_authority.PhysicalFormatPlan,
+    *,
+    source_aspect_ratio: float,
+    detection_cfg: dict | None = None,
+) -> dict:
+    """Keep source shape as telemetry while routing only accepted bound format."""
+
+    source_profile = classify_artwork_format_ratio(
+        source_aspect_ratio,
+        detection_cfg,
+    )
+    return {
+        "key": plan.scene_key,
+        "format_code": plan.format_code,
+        "orientation": plan.orientation,
+        "source": "accepted_matrix_binding",
+        "binding_status": plan.status,
+        "source_artwork_format": source_profile,
+        "source_format_matches_binding": source_profile["key"] == plan.scene_key,
+    }
+
+
 def classify_artwork_format(
     artwork: np.ndarray,
     project: dict,
@@ -1507,13 +1543,21 @@ def classify_artwork_format(
 def apply_format_variant(slide: dict, format_profile: dict) -> tuple[dict, dict]:
     """Merge a registered physical scene pack for the detected artwork format."""
     format_key = str(format_profile.get("key", "vertical"))
+    if format_key not in {"vertical", "square", "horizontal"}:
+        raise runtime_config.ConfigurationError(
+            "physical-format plan contains an unsupported scene key"
+        )
     variants = slide.get("format_variants", {})
     variant = variants.get(format_key)
     if not variant:
+        if format_key != "vertical":
+            raise runtime_config.ConfigurationError(
+                "approved format-specific scene is unavailable"
+            )
         effective = dict(slide)
         effective["_format_key"] = format_key
         return effective, {
-            "status": "BASE_VERTICAL_SCENE" if format_key == "vertical" else "FORMAT_NOT_APPLICABLE",
+            "status": "BASE_VERTICAL_SCENE",
             "format": format_key,
             "selected_template": slide.get("template"),
         }
@@ -6391,8 +6435,8 @@ def process_artwork(
     visual_cfg: dict,
     selected_ids: set[str] | None,
     debug: bool,
-    product_catalog: dict,
-    registry: dict[str, list[dict]],
+    product: dict,
+    physical_format_plan: data_authority.PhysicalFormatPlan,
     run_meta: dict,
     hmos_check: dict,
     mode: str,
@@ -6400,12 +6444,33 @@ def process_artwork(
     run_ocr: bool,
     finalize_reports: bool = True,
 ) -> int:
+    product = copy.deepcopy(product)
+    try:
+        runtime_format_plan = data_authority.plan_physical_format(
+            product,
+            artwork_id=art_path.stem,
+        )
+    except data_authority.DataAuthorityError:
+        raise runtime_config.ConfigurationError(
+            "product physical-format binding failed the accepted authority contract"
+        ) from None
+    if runtime_format_plan != physical_format_plan:
+        raise runtime_config.ConfigurationError(
+            "runtime product facts diverge from the prevalidated physical-format plan"
+        )
     artwork = hero.load_rgb(art_path)
     composition_profile = analyze_artwork_composition(artwork)
-    format_profile = classify_artwork_format(artwork, project, art_path.stem)
+    height, width = artwork.shape[:2]
+    format_profile = bound_format_profile(
+        physical_format_plan,
+        source_aspect_ratio=width / max(1, height),
+        detection_cfg=project.get("artwork_format_detection", {}),
+    )
     composition_profile["artwork_format"] = format_profile
+    composition_profile["source_artwork_format"] = format_profile[
+        "source_artwork_format"
+    ]
     accent_rgb = hero.extract_artwork_accent(artwork, visual_cfg)
-    product = product_for_artwork(product_catalog, art_path.stem, registry)
     if run_meta.get("brand_verified_manual") or run_meta.get("brand_preflight", {}).get("status") == "PASS":
         product["brand_safe_verified"] = True
     safe_artwork_id = runtime_config.safe_filename_component(
@@ -6644,7 +6709,7 @@ def _inspect_artwork_input(
                     "perceptual_hash": _perceptual_input_hash(source),
                 }
             )
-            entry["artwork_format"] = classify_artwork_format_ratio(
+            entry["source_artwork_format"] = classify_artwork_format_ratio(
                 width / max(1, height)
             )["key"]
             has_transparency = False
@@ -6807,6 +6872,7 @@ def run_batch_preflight(
     output_root: Path,
     project: dict,
     visual_cfg: dict,
+    physical_format_plans: dict[str, data_authority.PhysicalFormatPlan],
 ) -> dict:
     expected_ratio = float(visual_cfg.get("expected_input_ratio", 0.8))
     ratio_tolerance = float(visual_cfg.get("ratio_warning_tolerance", 0.02))
@@ -6816,20 +6882,32 @@ def run_batch_preflight(
         _inspect_artwork_input(path, expected_ratio, ratio_tolerance, minimum_width, minimum_height)
         for path in candidate_files
     ]
-    format_overrides = project.get("artwork_format_overrides", {})
     for entry in entries:
         if not entry.get("supported") or not entry.get("aspect_ratio"):
             continue
-        profile = classify_artwork_format_ratio(
-            float(entry["aspect_ratio"]),
-            project.get("artwork_format_detection", {}),
+        plan = physical_format_plans.get(str(entry.get("artwork_id", "")))
+        if plan is None:
+            _add_input_issue(
+                entry,
+                "BLOCK",
+                "physical_format_binding_missing",
+                "No accepted physical-format binding is available for this artwork.",
+            )
+            _finalize_input_status(entry)
+            continue
+        format_profile = bound_format_profile(
+            plan,
+            source_aspect_ratio=float(entry["aspect_ratio"]),
+            detection_cfg=project.get("artwork_format_detection", {}),
         )
-        override = str(format_overrides.get(str(entry.get("artwork_id", "")), "")).strip().casefold()
-        if override in {"vertical", "square", "horizontal"}:
-            profile["key"] = override
-            profile["source"] = "project_override"
-        entry["artwork_format"] = profile["key"]
-        entry["artwork_format_source"] = profile["source"]
+        source_profile = format_profile["source_artwork_format"]
+        entry["source_artwork_format"] = source_profile["key"]
+        entry["source_artwork_format_source"] = source_profile["source"]
+        entry["source_format_matches_binding"] = format_profile[
+            "source_format_matches_binding"
+        ]
+        entry["artwork_format"] = format_profile["key"]
+        entry["artwork_format_source"] = format_profile["source"]
 
     known_unsupported = {".bmp", ".tif", ".tiff", ".gif", ".heic", ".heif", ".avif"}
     selected_names = {path.name.casefold() for path in candidate_files}
@@ -7038,8 +7116,8 @@ def _fast_render_worker(job: dict) -> dict:
             context["visual_cfg"],
             render_ids,
             bool(context["debug"]),
-            context["product_catalog"],
-            context["registry"],
+            job["product"],
+            job["physical_format_plan"],
             context["run_meta"],
             job["hmos_check"],
             str(context["mode"]),
@@ -7505,8 +7583,11 @@ def main() -> None:
         raise runtime_config.ConfigurationError(
             "visual configuration failed geometry validation"
         ) from None
-    if bundle.product_data.path is not None:
+    product_catalog = (
         load_product_catalog(bundle.product_data.path)
+        if bundle.product_data.path is not None
+        else None
+    )
     if args.validate_config_only:
         print(
             "Configuration validation PASS "
@@ -7546,14 +7627,44 @@ def main() -> None:
     )
     if not input_dir.is_dir():
         raise FileNotFoundError("Configured generator input directory was not found")
-    output_root.mkdir(parents=True, exist_ok=True)
     files = hero.allowed_files(input_dir, visual_cfg["extensions"])
     if args.artworks.strip():
         selected_artworks = {item.strip() for item in args.artworks.split(",") if item.strip()}
         files = [path for path in files if path.stem in selected_artworks]
     if args.limit > 0:
         files = files[: args.limit]
-    batch_preflight = run_batch_preflight(input_dir, files, output_root, project, visual_cfg)
+    if product_catalog is None:
+        raise runtime_config.ConfigurationError(
+            "accepted bound product data is required before generator output"
+        )
+    registry = registry_records(repository, project)
+    prevalidated_products_by_artwork: dict[str, dict] = {}
+    physical_format_plans: dict[str, data_authority.PhysicalFormatPlan] = {}
+    for art_path in files:
+        if art_path.stem in physical_format_plans:
+            raise runtime_config.ConfigurationError(
+                "multiple selected artwork files share one exact identity"
+            )
+        try:
+            product = product_for_artwork(product_catalog, art_path.stem, registry)
+            physical_format_plans[art_path.stem] = data_authority.plan_physical_format(
+                product,
+                artwork_id=art_path.stem,
+            )
+            prevalidated_products_by_artwork[art_path.stem] = copy.deepcopy(product)
+        except data_authority.DataAuthorityError:
+            raise runtime_config.ConfigurationError(
+                "product physical-format binding failed before generator output"
+            ) from None
+    output_root.mkdir(parents=True, exist_ok=True)
+    batch_preflight = run_batch_preflight(
+        input_dir,
+        files,
+        output_root,
+        project,
+        visual_cfg,
+        physical_format_plans,
+    )
     batch_summary = batch_preflight.get("summary", {})
     batch_estimate = batch_preflight.get("estimate", {})
     print(
@@ -7576,7 +7687,6 @@ def main() -> None:
         print("Preflight-only check complete. No slides were rendered.")
         return
 
-    product_catalog = load_product_catalog(bundle.product_data.path)
     run_meta["batch_preflight"] = {
         "status": batch_preflight.get("status"),
         "summary": batch_summary,
@@ -7585,7 +7695,6 @@ def main() -> None:
         "html": str(output_root / BATCH_PREFLIGHT_HTML),
     }
 
-    registry = registry_records(repository, project)
     run_ocr = bool((args.ocr or args.mode == "release") and not args.fast_bulk)
     brand_preflight = None
     if run_ocr:
@@ -7626,7 +7735,7 @@ def main() -> None:
     products_by_artwork: dict[str, dict] = {}
     projects_by_artwork: dict[str, dict] = {}
     for art_path in files:
-        product = product_for_artwork(product_catalog, art_path.stem, registry)
+        product = copy.deepcopy(prevalidated_products_by_artwork[art_path.stem])
         if args.brand_verified or (brand_preflight and brand_preflight.get("status") == "PASS"):
             product["brand_safe_verified"] = True
         products_by_artwork[art_path.stem] = product
@@ -7727,6 +7836,8 @@ def main() -> None:
                     "render_ids": sorted(render_ids),
                     "hmos_check": preflights[art_path.stem],
                     "project": artwork_project,
+                    "product": copy.deepcopy(product),
+                    "physical_format_plan": physical_format_plans[art_path.stem],
                 }
             )
             fast_plans[art_path.stem] = {
@@ -7744,8 +7855,8 @@ def main() -> None:
             visual_cfg,
             render_ids,
             args.debug,
-            product_catalog,
-            registry,
+            product,
+            physical_format_plans[art_path.stem],
             run_meta,
             preflights[art_path.stem],
             args.mode,
@@ -7795,8 +7906,6 @@ def main() -> None:
                 "project": project,
                 "visual_cfg": visual_cfg,
                 "debug": bool(args.debug),
-                "product_catalog": product_catalog,
-                "registry": registry,
                 "run_meta": run_meta,
                 "mode": args.mode,
             }

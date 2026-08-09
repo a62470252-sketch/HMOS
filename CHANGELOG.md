@@ -44,3 +44,15 @@
 - Added a pure no-write exact SKU `10+1` planner with deterministic manifest
   hashing, exact identity/format/profile selection, asset SHA-256/provenance,
   Release blockers, and a first-line package-mutation lock.
+- Added the Phase 4 pinned binding-to-generator contract with immutable
+  physical-format plans, exact Group Profile/format/orientation authority, six
+  numeric physical sizes, and validation before output creation.
+- Removed source-image aspect ratio and project overrides from physical-format
+  authority; source ratio remains composition telemetry only, while missing
+  square/horizontal scenes fail closed.
+- Replaced planned profile runner/renderer activation with technical BLOCKED
+  stubs and kept binding apply, Hero geometry, rendering, OCR, package writes,
+  Release, WB upload, and network push disabled.
+- Recorded that continuous 1 cm source partitioning and factual product depth
+  are separate unresolved geometry inputs; no recovered wrap verifier or
+  legacy mirror/edge/extrapolated mode was activated.
