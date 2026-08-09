@@ -1,0 +1,22 @@
+{
+  "slide": "05_horizontal",
+  "placements": [
+    {
+      "front": "05_horizontal_front_1.png",
+      "object": "05_horizontal_object_1.png"
+    },
+    {
+      "front": "05_horizontal_front_2.png",
+      "object": "05_horizontal_object_2.png"
+    },
+    {
+      "front": "05_horizontal_front_3.png",
+      "object": "05_horizontal_object_3.png"
+    },
+    {
+      "front": "05_horizontal_front_4.png",
+      "object": "05_horizontal_object_4.png"
+    }
+  ],
+  "lightmap": "05_horizontal_lightmap.png"
+}

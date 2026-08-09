@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2026-08-09",
+  "lifecycle_state": "STABILIZATION",
+  "release_state": "BLOCKED",
+  "root_roles": {
+    "mixed_workspace": "evidence, controlled inputs, experiments, and operational outputs; not canonical Git",
+    "HMOS_REPOSITORY": "selected canonical Git target; migrate only through a new clean worktree",
+    "external_herogenerator": "active runtime candidate; original remains untouched"
+  },
+  "git_baseline": {
+    "mixed_workspace": {
+      "tracked": 192,
+      "untracked": 89690,
+      "tracked_changes": 0,
+      "local_main_and_cached_origin_have_common_base": false,
+      "bulk_git_operations_allowed": false
+    },
+    "canonical_target": {
+      "repository": "a62470252-sketch/HMOS",
+      "main_head": "5aab0c9bb31e69c923cc2d108a53574d7f30abff",
+      "cached_origin_main_head": "5aab0c9bb31e69c923cc2d108a53574d7f30abff",
+      "cached_ahead": 0,
+      "cached_behind": 0,
+      "main_worktree_modified": 1,
+      "main_worktree_untracked": 1844,
+      "existing_worktrees_safe_for_bulk_import": false,
+      "stabilization_worktree": {
+        "label": "HMOS_STABILIZATION",
+        "branch": "codex/stabilization-20260809",
+        "base": "5aab0c9bb31e69c923cc2d108a53574d7f30abff",
+        "created_clean": true,
+        "gitignore_hardened": true,
+        "gitattributes_byte_exact_rescue": true,
+        "selective_import_files": 365,
+        "source_target_hash_mismatches": 0,
+        "staged_at_baseline_check": 0,
+        "final_staged_gate": {
+          "result": "PASS",
+          "staged_files": 368,
+          "secret_signature_hits": 0,
+          "forbidden_live_paths": 0,
+          "json_errors": 0,
+          "unexpected_python_ast_errors": 0,
+          "rescue_raw_blob_mismatches": 0,
+          "active_diff_check_errors": 0,
+          "files_over_100_mib": 0
+        },
+        "pushed": false
+      }
+    }
+  },
+  "rescues": {
+    "herogenerator_source": {
+      "status": "INDEPENDENTLY_VERIFIED",
+      "version": "9.2.9-deterministic-srgb-fast-bulk",
+      "files": 250,
+      "bytes": 100316556,
+      "aggregate_sha256": "365d2964471c2325e6bca86b13012e957251f022c097521a8fb8f794b51168fb",
+      "manifest_path": "stabilization/rescue/herogenerator-9.2.9-source/SOURCE_SNAPSHOT_MANIFEST.json",
+      "manifest_sha256": "6cabd8dd0f9b4ef5350f93934446b5aea9f238174ced3f210015444aef47df1c",
+      "secret_scan_findings": 0,
+      "python_ast": "9/9 PASS"
+    },
+    "archived_chat_pipeline_worktree": {
+      "status": "INDEPENDENTLY_VERIFIED_WITH_KNOWN_CODE_DEFECT",
+      "branch": "codex/holstory-production-pipeline-20260809",
+      "head": "11f3ef880acc17b7384bc145e240f3d1e8423bab",
+      "modified": 9,
+      "untracked": 75,
+      "files": 84,
+      "bytes": 7361859,
+      "aggregate_sha256": "9f73bcaf70c9bec8cc20a7b7aeb83f9638ed3a92467691faa46d9b14aeac8f87",
+      "manifest_path": "stabilization/rescue/wt-pipeline-20260809/WORKTREE_STATE_MANIFEST.json",
+      "manifest_sha256": "99dab10636e361fac891823c385343a11eb085fd63a34bceefa7843962a24b24",
+      "secret_scan_findings": 0,
+      "python_ast": "4/5 PASS; one recorded IndentationError"
+    },
+    "recovered_wrap_verifier_source": {
+      "status": "RECOVERED_CANDIDATE_NOT_ACTIVE",
+      "path": "stabilization/rescue/recovered-source/verify_full_face_source_wrap.py",
+      "bytes": 3892,
+      "sha256": "1fd50254725aa84061802a681b7b8824e3e5e9db71c167c5665e6c08d8166a9f",
+      "manifest_path": "stabilization/rescue/recovered-source/RECOVERY_MANIFEST.json",
+      "manifest_sha256": "2bc16ec6be5fe6053b249df67808bbee23e4f6ff21134f4c9f418b0767633cc4",
+      "python_ast": "PASS",
+      "pyc_header_source_size_and_time_match": true
+    }
+  },
+  "authority_rule": {
+    "current_authorities": [
+      "pipeline/profile_media_master_architecture_confirmation_v1.0.json",
+      "pipeline/profile_size_wb_binding_applier_v1.py",
+      "pipeline/selected_15_format_size_wb_matrix_v1.0.json"
+    ],
+    "archived_worktree_versions_match_current": false,
+    "archived_worktree_versions_may_overwrite_current": false
+  },
+  "network_state": {
+    "fetch_performed": false,
+    "github_connector_repository_access": "NOT_AVAILABLE",
+    "remote_facts_are_cached_local_facts": true
+  },
+  "next_gate": "Create safe generator config examples plus an ignored local overlay, then run a synthetic fixture."
+}

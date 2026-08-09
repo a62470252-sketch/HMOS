@@ -1,0 +1,27 @@
+{
+  "document_type": "HOLSTORY_PROFILE_MEDIA_MASTER_ARCHITECTURE_CONFIRMATION",
+  "version": "1.0",
+  "status": "USER_CONFIRMED",
+  "rules": {
+    "finished_card_canvas": "1200x1600 px, 3:4",
+    "separate_set_per_artwork_format": true,
+    "media_master_assets_per_artwork_format": 16,
+    "format_specific_shared_assets": 10,
+    "size_specific_assets": 6,
+    "release_assets_per_sku": 11,
+    "sku_assembly": "10 shared cards from the exact format plus 1 exact size card",
+    "shape_fidelity": "Vertical is vertical, square is square, horizontal is horizontal",
+    "no_aspect_ratio_substitution": true,
+    "size_card": "Show physical size in cm, exact seller article, and exact WB article below it",
+    "missing_wb_article": "Show not assigned in Preview and block final Release",
+    "seller_article_spelling": "Preserve exact source spelling including Cyrillic х"
+  },
+  "source_policy": {
+    "product_format_size_and_seller_article": "PRODUCT_UPLOAD_EXCEL_ONLY",
+    "wb_article_and_barcode": "WB_CABINET_EXPORT_ONLY",
+    "join": "EXACT_FULL_SELLER_ARTICLE_ONLY",
+    "wb_export_is_subset": true
+  },
+  "source_matrix": "pipeline/selected_15_format_size_wb_matrix_v1.0.json",
+  "release_execution_allowed": false
+}

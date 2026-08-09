@@ -1,0 +1,42 @@
+# DATA SOURCES — authority and identity rules
+
+Updated: 2026-08-09<br>
+Status: accepted for the current card-generator scope
+
+## Authority by field
+
+| Data | Authoritative source |
+|---|---|
+| Product existence and upload scope | Excel files of products prepared for WB cabinet upload |
+| Artwork number and seller type | Upload Excel |
+| Format and physical size | Upload Excel |
+| Seller article | Upload Excel, preserved exactly |
+| WB article and barcode | WB cabinet export, after exact full seller-article match |
+| Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
+
+## Mandatory join rule
+
+Join only by the full, exact seller article. Do not trim, normalize, fuzzy-match, reconstruct, or replace characters.
+
+In particular, the Cyrillic `х` (`U+0445`) inside an article such as `35х44` must remain unchanged. Latin `x`, Cyrillic `х`, and the multiplication sign `×` are different identifiers for matching purposes. Changing the article can create a duplicate product in the marketplace cabinet.
+
+Seller article and WB article are different identifiers. Neither may substitute for the other.
+
+## Meaning of an incomplete WB export
+
+The WB export is a subset of prepared products. If an upload-Excel product is absent from the export, the product, format, and size still exist; its WB article may simply not be assigned yet.
+
+Never use the WB export to create, remove, or redefine product formats or sizes. Never invent a missing WB article or barcode.
+
+## Current verified snapshot
+
+The current operational evidence is `pipeline/selected_15_format_size_wb_matrix_v1.0.json`:
+
+- 15 artworks;
+- 90 vertical artwork-size records;
+- 14 exact WB matches;
+- 76 WB articles not yet assigned.
+
+The unexecuted `HOLSTORY_LOCAL_SOURCE_VAULT/2026-08-09/build_source_vault.ps1` is not evidence that a complete vault or 15 WB matches currently exist. Until the vault is actually built and verified, the later matrix above governs this batch.
+
+Legacy Batch 58/60 workbooks are historical evidence. They must not automatically overwrite current upload Excel or WB-export data. Conflicts require explicit reconciliation.

@@ -1,0 +1,25 @@
+{
+  "schema": "HOLSTORY_NON_DESTRUCTIVE_DETAIL_CROP_RECIPE",
+  "version": "1.0",
+  "profile_id": "GP-URBAN-REFLECTIONS-01",
+  "source_policy": "EXACT_APPROVED_SKU_SOURCE_ONLY",
+  "crop_mode": "DETAIL_ONLY",
+  "full_product_slide_required": true,
+  "stretch_allowed": false,
+  "aspect_ratio_substitution_allowed": false,
+  "wrap_edge_substitution_allowed": false,
+  "operations": [
+    {
+      "id": "DETAIL-A",
+      "source_region": "CENTER_WEIGHTED_USER_ARTWORK",
+      "target_slide": "Slide05",
+      "preserve_pixels": true
+    },
+    {
+      "id": "DETAIL-B",
+      "source_region": "SECONDARY_APPROVED_REGION",
+      "target_slide": "Slide05",
+      "preserve_pixels": true
+    }
+  ]
+}

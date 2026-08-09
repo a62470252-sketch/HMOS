@@ -1,0 +1,22 @@
+# Stabilization control files use LF on every platform.
+.gitattributes text eol=lf
+.gitignore text eol=lf
+/AGENTS.md text eol=lf
+/START_HERE.md text eol=lf
+/CURRENT_STATE.md text eol=lf
+/DATA_SOURCES.md text eol=lf
+/CHANGELOG.md text eol=lf
+/decisions/** text eol=lf
+/profiles/** text eol=lf
+/pipeline/** text eol=lf
+/stabilization/** text eol=lf
+
+# Rescue snapshots are byte-exact evidence. Do not normalize line endings,
+# metadata manifests, source files, fonts, or image assets under this path.
+/stabilization/rescue/** -text !eol
+
+# Explicit binary asset handling outside evidence snapshots.
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.ttf -text

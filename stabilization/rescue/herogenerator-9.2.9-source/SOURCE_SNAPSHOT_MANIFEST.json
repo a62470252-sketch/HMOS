@@ -1,0 +1,1278 @@
+{
+    "schema_version":  "1.0",
+    "snapshot_id":  "herogenerator-9.2.9-source-2026-08-09",
+    "created_at_utc":  "2026-08-09T13:14:26.1444532Z",
+    "generator_version":  "9.2.9-deterministic-srgb-fast-bulk",
+    "source_label":  "external local HeroGenerator candidate; absolute path intentionally omitted",
+    "classification":  "SOURCE_ONLY_CANDIDATE_WITH_RUNTIME_TEMPLATES",
+    "publication_status":  "NOT_APPROVED_FOR_PUBLICATION",
+    "file_count":  250,
+    "total_bytes":  100316556,
+    "aggregate_sha256":  "365d2964471c2325e6bca86b13012e957251f022c097521a8fb8f794b51168fb",
+    "aggregate_algorithm":  "sha256(relative_path + TAB + file_sha256, entries in manifest files-array order, LF joined, no trailing LF)",
+    "secret_scan":  {
+                        "result":  "NO_HIGH_CONFIDENCE_FINDINGS",
+                        "values_printed":  false,
+                        "text_files_scanned":  78
+                    },
+    "exclusions":  [
+                       "runtime dependencies and Python caches",
+                       "input artwork and private source data",
+                       "live config, project config, and product data",
+                       "approval state and snapshots",
+                       "debug, smoke, preview, release, and generated outputs",
+                       "render caches and run logs"
+                   ],
+    "files":  [
+                  {
+                      "relative_path":  "layered_templates/masks/09_front_1.png",
+                      "bytes":  3688,
+                      "sha256":  "0504a7510da66f8d1f2fce8e126ba66d16a246fc554afb1d1cf5fa935d5630f9"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_bottom_side_1.png",
+                      "bytes":  1901,
+                      "sha256":  "62c55c0eeba92e4651cef023b493d6e8341860ba3c36f8237aec81ded3ccb3a4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_object_4.png",
+                      "bytes":  2538,
+                      "sha256":  "ade62f486aac56c620033f44edc4ac7fb0b80a9a2269cea2889b6d0a28568a34"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_horizontal_front_1.png",
+                      "bytes":  2960,
+                      "sha256":  "8a534a6ccadb19762dda5ec6c24a0c8a4668586e58870b15ffabf65c142f1151"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_horizontal_object_1.png",
+                      "bytes":  3188,
+                      "sha256":  "682bfff6b083bf58b67ac75d61606b12a8f22fef48728208b61f947cc74d2eb1"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_horizontal_lightmap.png",
+                      "bytes":  112387,
+                      "sha256":  "39973b162380f58cfaa97ddba608ed13641749649dcf337bf6e9ada2f983cca4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_horizontal_layers.json",
+                      "bytes":  313,
+                      "sha256":  "7d19079eb9bf9e717378334b09987a5c1aa7c9d77ddc77836d9c5d00d00a6043"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_object_3.png",
+                      "bytes":  2535,
+                      "sha256":  "b04b1d3dd07bfef3f53ca0567b9a6a43b38b913f4845b288434ccf0294f91588"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_front_4.png",
+                      "bytes":  2538,
+                      "sha256":  "ade62f486aac56c620033f44edc4ac7fb0b80a9a2269cea2889b6d0a28568a34"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_front_3.png",
+                      "bytes":  2535,
+                      "sha256":  "b04b1d3dd07bfef3f53ca0567b9a6a43b38b913f4845b288434ccf0294f91588"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_front_2.png",
+                      "bytes":  2343,
+                      "sha256":  "d55e08fd52de0921cd28cb17bbc796f557279c716b68c7ee39fbd5dc228d99be"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_layers.json",
+                      "bytes":  485,
+                      "sha256":  "4663ffaa2fdcf66de3d73d6a7c08a594c2110f02231daf8a9c8a31b3beb50ba5"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_object_2.png",
+                      "bytes":  2343,
+                      "sha256":  "d55e08fd52de0921cd28cb17bbc796f557279c716b68c7ee39fbd5dc228d99be"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_object_1.png",
+                      "bytes":  3475,
+                      "sha256":  "ace04bb40aa952afbc067458eecc3c737a3c8e54e64007b648ff0ee76c4ea7bc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_lightmap.png",
+                      "bytes":  151802,
+                      "sha256":  "d2ba40cbac9e875caaec6484737b040e712ebee8bee160b21b011cb34b731662"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_horizontal_right_side_1.png",
+                      "bytes":  2581,
+                      "sha256":  "4eac6f2e4f43504baa0585655a8b1d653c16d4a80598170618615aea45325041"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_square_right_side_1.png",
+                      "bytes":  2707,
+                      "sha256":  "40f26017abe46b0a2943075c42f438dc702431218cdc951c3b0fa67c676454c3"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_square_object_1.png",
+                      "bytes":  3143,
+                      "sha256":  "245d3439286d48536de5dd1b53d1693d57dc95743194d8c2f4868a438b3997b3"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_square_lightmap.png",
+                      "bytes":  112361,
+                      "sha256":  "74539bffb7022b2a311c12944ca7fd06b07228b58ad4ce0758068ece0b6ecea8"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_square_top_side_1.png",
+                      "bytes":  2036,
+                      "sha256":  "f330c6286b8d8130441f2d88932184365c1db9bf5a8dd43b094cf39732b479b8"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_horizontal_front_1.png",
+                      "bytes":  3256,
+                      "sha256":  "a53ee35e13da79dbc012e77c61d8ecab3b7af92610b564f1ec2bf3292787ff49"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_front_1.png",
+                      "bytes":  3881,
+                      "sha256":  "cd863eb5ed54a505a01122fb5328f9e5f2126a119058ea6625721bec455602e9"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_top_side_1.png",
+                      "bytes":  2305,
+                      "sha256":  "350e09fc30ff9557961f73df2235a85001c03040a2d814f1268a5e69712c3056"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_square_layers.json",
+                      "bytes":  289,
+                      "sha256":  "b7e2d1eaf98e5bf83a325e9e5600d94916ecd6cec7769b75d5d993c882cbe90f"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_lightmap.png",
+                      "bytes":  111500,
+                      "sha256":  "18660723cdcdc19deb3eb123df7d81526576cd058883584842cbf3abf406d822"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_layers.json",
+                      "bytes":  247,
+                      "sha256":  "8984cba0644fa7afef481e26bff13737ad8b92364003ed3e84bb8d11ca6470d5"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_horizontal_top_side_1.png",
+                      "bytes":  2164,
+                      "sha256":  "ef4a5f799fb777a25126982b78d3798a379d769f68f8d38ff366ec0ffe385a1d"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_object_1.png",
+                      "bytes":  3720,
+                      "sha256":  "736add41c2f08f7051dec88105aaeeb84a05a956e194015f3ffa2a8d127f8496"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_square_front_1.png",
+                      "bytes":  2821,
+                      "sha256":  "daebbb97b4e9542cc02ee68ed6a8633c256194a5b20bb679c419a3ea50bc19cc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_side_1.png",
+                      "bytes":  3084,
+                      "sha256":  "cf2988be1773f7c579a4210b893fea092870f12b1870ce05dd5aaf2125360fde"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/09_right_side_1.png",
+                      "bytes":  3247,
+                      "sha256":  "1a7baf024f9d7f8b513e25b2d20465690bcdbe0da076215a3be365f019238fc7"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_front_1.png",
+                      "bytes":  3475,
+                      "sha256":  "ace04bb40aa952afbc067458eecc3c737a3c8e54e64007b648ff0ee76c4ea7bc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_square_right_side_1.png",
+                      "bytes":  4748,
+                      "sha256":  "418d8b1dbb0da82fa4f108863752b8ca24c5dc25e28542771f54005285859d30"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_square_object_1.png",
+                      "bytes":  5511,
+                      "sha256":  "a05e6a0cdb0600dd9bdf421e8a3faf57a1ed99b28f4b89431b21808f03575fbb"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_front_2.png",
+                      "bytes":  2343,
+                      "sha256":  "d55e08fd52de0921cd28cb17bbc796f557279c716b68c7ee39fbd5dc228d99be"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_front_1.png",
+                      "bytes":  3475,
+                      "sha256":  "ace04bb40aa952afbc067458eecc3c737a3c8e54e64007b648ff0ee76c4ea7bc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_front_4.png",
+                      "bytes":  2538,
+                      "sha256":  "ade62f486aac56c620033f44edc4ac7fb0b80a9a2269cea2889b6d0a28568a34"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_front_3.png",
+                      "bytes":  2535,
+                      "sha256":  "b04b1d3dd07bfef3f53ca0567b9a6a43b38b913f4845b288434ccf0294f91588"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_square_lightmap.png",
+                      "bytes":  114038,
+                      "sha256":  "72237bd78d0c6e7469b7e8e994c0c5ff1c5e5b09cf76f1e7b630be29e7593fd4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_object_1.png",
+                      "bytes":  8724,
+                      "sha256":  "e440c732c2e618446518432c04df2b59cfbc9401c85c18c523120116ca6da39e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_lightmap.png",
+                      "bytes":  117334,
+                      "sha256":  "084d11fd52ef8af77dd3db6a262a75bb56093373b37990291eb87d7696b65563"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_layers.json",
+                      "bytes":  207,
+                      "sha256":  "e341c4565febb5d3a34d986d87e99b0ce8036ce8e977fcc8c7e5dc6ab2e750e3"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_right_side_1.png",
+                      "bytes":  7250,
+                      "sha256":  "8f023d25d9b4d9e7c2ed5e3cd7f993612eb5e3192b6af08dd772a24ea41b25ac"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_square_layers.json",
+                      "bytes":  242,
+                      "sha256":  "49044eb0ecb04bbe33aa78643388e247eb2eb83fcfeea0d1b12ba3f4ee370961"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_square_front_1.png",
+                      "bytes":  5301,
+                      "sha256":  "53c5a320cf15bf9e824a1d33f88605c781a112725d3aa75135ee7f92d33df9e9"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_side_1.png",
+                      "bytes":  3364,
+                      "sha256":  "0c3623f0c84fb29253a7d52b652ae95639a9fecf85c9de9f03abc2bb234a3372"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_front_2.png",
+                      "bytes":  2343,
+                      "sha256":  "d55e08fd52de0921cd28cb17bbc796f557279c716b68c7ee39fbd5dc228d99be"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_object_1.png",
+                      "bytes":  3475,
+                      "sha256":  "ace04bb40aa952afbc067458eecc3c737a3c8e54e64007b648ff0ee76c4ea7bc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_lightmap.png",
+                      "bytes":  151802,
+                      "sha256":  "d2ba40cbac9e875caaec6484737b040e712ebee8bee160b21b011cb34b731662"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_layers.json",
+                      "bytes":  415,
+                      "sha256":  "4de1533d4c0d2b31981b54427d1805dd1c01d154958be46505fe79c187a2604c"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_object_2.png",
+                      "bytes":  2343,
+                      "sha256":  "d55e08fd52de0921cd28cb17bbc796f557279c716b68c7ee39fbd5dc228d99be"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_square_front_1.png",
+                      "bytes":  3475,
+                      "sha256":  "ace04bb40aa952afbc067458eecc3c737a3c8e54e64007b648ff0ee76c4ea7bc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_object_4.png",
+                      "bytes":  2538,
+                      "sha256":  "ade62f486aac56c620033f44edc4ac7fb0b80a9a2269cea2889b6d0a28568a34"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_object_3.png",
+                      "bytes":  2535,
+                      "sha256":  "b04b1d3dd07bfef3f53ca0567b9a6a43b38b913f4845b288434ccf0294f91588"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_object_4.png",
+                      "bytes":  2538,
+                      "sha256":  "ade62f486aac56c620033f44edc4ac7fb0b80a9a2269cea2889b6d0a28568a34"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_layers.json",
+                      "bytes":  525,
+                      "sha256":  "4d2e8130784d10f02956163471ef7f71a945ef8c40f7ab6bf462d7e2918c10c4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_front_4.png",
+                      "bytes":  2538,
+                      "sha256":  "ade62f486aac56c620033f44edc4ac7fb0b80a9a2269cea2889b6d0a28568a34"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_front_3.png",
+                      "bytes":  2535,
+                      "sha256":  "b04b1d3dd07bfef3f53ca0567b9a6a43b38b913f4845b288434ccf0294f91588"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_lightmap.png",
+                      "bytes":  151802,
+                      "sha256":  "d2ba40cbac9e875caaec6484737b040e712ebee8bee160b21b011cb34b731662"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_object_3.png",
+                      "bytes":  2535,
+                      "sha256":  "b04b1d3dd07bfef3f53ca0567b9a6a43b38b913f4845b288434ccf0294f91588"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_object_2.png",
+                      "bytes":  2343,
+                      "sha256":  "d55e08fd52de0921cd28cb17bbc796f557279c716b68c7ee39fbd5dc228d99be"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/05_horizontal_object_1.png",
+                      "bytes":  3475,
+                      "sha256":  "ace04bb40aa952afbc067458eecc3c737a3c8e54e64007b648ff0ee76c4ea7bc"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_horizontal_layers.json",
+                      "bytes":  262,
+                      "sha256":  "c4b02fc2404428aa99ed36d6788dec21c687a76fbdb39e47f8382ddf889b3990"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V9_1_RU.md",
+                      "bytes":  2465,
+                      "sha256":  "c0a55eaf765da441ee137ff3948029ef0186b4b0ed17c6b8e32c5e4de2d3b488"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V9_0_RU.md",
+                      "bytes":  2151,
+                      "sha256":  "615e91489ac94610c078d581ebb649ccc43540d0ee620e2cd6162c9772cf6635"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_9_RU.md",
+                      "bytes":  3469,
+                      "sha256":  "123a97c32e964a3b15a558d1aa7e151a478416ad6bcf3e323a37be7a4547c787"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V9_2_RU.md",
+                      "bytes":  4692,
+                      "sha256":  "f3e9be6c6d7d1d523aeaad41263a9d4534b00bce51fee416106cc7028def9647"
+                  },
+                  {
+                      "relative_path":  "RUN_FAST_BULK_INTERNAL.bat",
+                      "bytes":  2750,
+                      "sha256":  "e1a289022146c749f509c666422ee0b013e0c4702bfb476e614986ce2b36ae60"
+                  },
+                  {
+                      "relative_path":  "RUN_BATCH_PREFLIGHT_INTERNAL.bat",
+                      "bytes":  2524,
+                      "sha256":  "398f500af6d8b604a2bf47d1fc268e9036b51af5737fd6ccfa33b57f987b96e4"
+                  },
+                  {
+                      "relative_path":  "requirements.txt",
+                      "bytes":  36,
+                      "sha256":  "db4ce9bdf6bad263a56eb3797111b9c4e8a3fe041604abe18b634b1ab1e63b96"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_8_RU.md",
+                      "bytes":  3833,
+                      "sha256":  "83e408af758dd17dc6de661c361e8fc71ed5810716c008450916fe2931da849a"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_3_RU.md",
+                      "bytes":  3050,
+                      "sha256":  "4fe2ff17c91a98e676dde94ad224fdf8c44af20b53d82a9bb2bebf0309f345a5"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_2_RU.md",
+                      "bytes":  2728,
+                      "sha256":  "ef20dee250bc0738ed994263967b946076cd5e8e74f0a47b8575919c701caf6f"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_1_RU.md",
+                      "bytes":  3105,
+                      "sha256":  "a8377ce0855bae0e4c2463ddba0131937cbb1effe6fd9afba709877183106799"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_4_RU.md",
+                      "bytes":  2671,
+                      "sha256":  "a79f53aa46dcab1d62712da8ea196f2c9845fb105c4d331379a0400581a04ab8"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_7_RU.md",
+                      "bytes":  2882,
+                      "sha256":  "eabb505ac7a1b91dd491097bbd78f2a8073bb0fe364d104e4c72ceeac6956407"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_6_RU.md",
+                      "bytes":  3118,
+                      "sha256":  "2807d95d4150e0fda5cd434dfc44307192d4da2cf327bd4cd1579a938268ec17"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_5_RU.md",
+                      "bytes":  3075,
+                      "sha256":  "5220df4867b747f698b8dd322ea3dfe92f91c4143a8453be2510b036713c4011"
+                  },
+                  {
+                      "relative_path":  "RUN_HERO_INTERNAL.bat",
+                      "bytes":  3404,
+                      "sha256":  "fb6917dcfea79147994d9ad8a5fc53f829b281e3e4f7ad657ec372fd6d44635b"
+                  },
+                  {
+                      "relative_path":  "tools/verify_deterministic_exports.py",
+                      "bytes":  2922,
+                      "sha256":  "9f4766418781417405b88fae1d3e83e9e5569f745bcf623681f9a4be2c09df44"
+                  },
+                  {
+                      "relative_path":  "tools/normalize_clean_plate.py",
+                      "bytes":  829,
+                      "sha256":  "e302979ae56a66bc698c2bcb37b664028e3bb214c68856f06e48455ecf1f4c95"
+                  },
+                  {
+                      "relative_path":  "tools/make_wrap_closeup_sheet.py",
+                      "bytes":  2316,
+                      "sha256":  "b15624fe2695dd6c1784fb2a1ada5de83b1e0a6be37f07132e0bbe7ef5da566e"
+                  },
+                  {
+                      "relative_path":  "tools/verify_source_bleed_gallery_wrap.py",
+                      "bytes":  5170,
+                      "sha256":  "dbc6e925d659ef40d19eb8ce9de023e65b3d655f286e885d3467306d807230c6"
+                  },
+                  {
+                      "relative_path":  "windows_ocr.ps1",
+                      "bytes":  2364,
+                      "sha256":  "ee68a7581b5d492e7db7714b2642f6e5a624b46b5dca22a094c2a22cacf81672"
+                  },
+                  {
+                      "relative_path":  "VERSION.txt",
+                      "bytes":  35,
+                      "sha256":  "d140706067c619b1041b02d97d2acc12944d5cfd85e87be984208557cfb87469"
+                  },
+                  {
+                      "relative_path":  "VERSION.json",
+                      "bytes":  12379,
+                      "sha256":  "aa42e906918780c8aa9fc7fa0d16fd527802c6a6959992c962397c3c3d484b98"
+                  },
+                  {
+                      "relative_path":  "tools/make_template_contact_sheet.py",
+                      "bytes":  1234,
+                      "sha256":  "15ac2ac5fa989c4583b983c8eea5f7e78d3ee6692e920dbfc61b4185a4d6ed6b"
+                  },
+                  {
+                      "relative_path":  "template/front_mask.png",
+                      "bytes":  4183,
+                      "sha256":  "624f2ed6e755dcedf0aae89cf81e0cdad51e75f3a4bdde2c1e29ea094f5aef54"
+                  },
+                  {
+                      "relative_path":  "template/ChatGPT Image 1 авг. 2026 г., 10_53_45.png",
+                      "bytes":  2397567,
+                      "sha256":  "737981fdbc0a1712da521b749d9896c3ab1241cd78befa500e81d0ce9ecac945"
+                  },
+                  {
+                      "relative_path":  "RUN_PROJECT_INTERNAL.bat",
+                      "bytes":  2685,
+                      "sha256":  "28cc4bf58676da7583ca1477de9a86b1dfe2fc54442af01a668878ac32eab13c"
+                  },
+                  {
+                      "relative_path":  "template/hero_template.png",
+                      "bytes":  2397567,
+                      "sha256":  "737981fdbc0a1712da521b749d9896c3ab1241cd78befa500e81d0ce9ecac945"
+                  },
+                  {
+                      "relative_path":  "template/left_side_mask.png",
+                      "bytes":  3762,
+                      "sha256":  "58262ccc0844c30ce9b00ce9adaa4f755ea321fa36a17edf0e2992aeaba1a42d"
+                  },
+                  {
+                      "relative_path":  "template/hero_template_feature_clean.png",
+                      "bytes":  2254531,
+                      "sha256":  "80eb579345cc5b930d874601e6977fd9aa669e1276d2ec7c6d4257c826e3e982"
+                  },
+                  {
+                      "relative_path":  "template/hero_template_clean.png",
+                      "bytes":  2351646,
+                      "sha256":  "95230e77d276f0cf98537ad5966be989f78d6dd6e69b07d4d71f231aaf5e3422"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_square_lightmap.png",
+                      "bytes":  101469,
+                      "sha256":  "2ace3ae4991481629bf3c68fa7cc79b34b43eedb5e09e81d011d0aaf7b31af87"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_square_layers.json",
+                      "bytes":  242,
+                      "sha256":  "a7373b31bae05b756de692c66c4c80a84348abd982c28d8be043b0c537e32544"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_square_front_1.png",
+                      "bytes":  3242,
+                      "sha256":  "476e40bce3eae806c9d3c0969968a66a30de6d3a3d011ed0cc7b3bfd5a0377e7"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_square_object_1.png",
+                      "bytes":  3435,
+                      "sha256":  "a79ffd7fe6de91ab7b11a6e0f05c6683929952fd791fd3bba9507c675d609d99"
+                  },
+                  {
+                      "relative_path":  "OPEN_HERO_APPROVAL_INTERNAL.bat",
+                      "bytes":  2069,
+                      "sha256":  "c44838776b28b71761f11391700f67c586c3971aa92c89c7d201487410a74060"
+                  },
+                  {
+                      "relative_path":  "OPEN_CARD_APPROVAL_INTERNAL.bat",
+                      "bytes":  1813,
+                      "sha256":  "d9881db2fbc50ef89ecfbaf61821bfff92000677896aa99a4362c78384c82018"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_square_right_side_1.png",
+                      "bytes":  2763,
+                      "sha256":  "f02d95df5a9bec3f5b8eae5926f3c1b12afaf228baeee75fa4afe5f03992d11a"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_side_1.png",
+                      "bytes":  3206,
+                      "sha256":  "4401072a6b26f41c988c78eca6943410fa767a82953b2d5f7905e5db3405483f"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_horizontal_right_side_1.png",
+                      "bytes":  2646,
+                      "sha256":  "76b3508376608ff1054a7aca9404c1f44dd5c435e7c0778635172627da5eac50"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_horizontal_object_1.png",
+                      "bytes":  3400,
+                      "sha256":  "792da13a3bee2b30509eb4ce0d0769124f7b03169fc15ec495f748cce763f309"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_horizontal_lightmap.png",
+                      "bytes":  100905,
+                      "sha256":  "19fe16931fafa574b2d31b850a5ee3c55bd503f62a78805843ae446555958f20"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_layers.json",
+                      "bytes":  207,
+                      "sha256":  "fc69c8c134a457ef33a37ba01ae7e12fef82947b08450ee00edda04899d6dd0e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_right_side_1.png",
+                      "bytes":  3305,
+                      "sha256":  "84355c7178453b2c785204e371cc3175580bbd407d338f22dd7b27449074f01e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_object_1.png",
+                      "bytes":  4038,
+                      "sha256":  "1b9f594eebbbf18c807850a0ff4e49671bd3418f8f7b3b9fe722ec784c0279ec"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/10_lightmap.png",
+                      "bytes":  109299,
+                      "sha256":  "45c936a81dc86bc8cb7ee0b654ca08056eb7f97005600173eaecb3b78cb903da"
+                  },
+                  {
+                      "relative_path":  "project_generator.py",
+                      "bytes":  363118,
+                      "sha256":  "0bcbcf19b905fd97d59016c59cf4dbf52142bc7be900cd21a8b9a5c108923e9a"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_7_RU.md",
+                      "bytes":  2560,
+                      "sha256":  "1d722fb97665097f24417d4e6040d5338010caa4dc171b6772933659e3c48206"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_6_RU.md",
+                      "bytes":  2337,
+                      "sha256":  "0eb173a765ff8945d55c0af871fca57573e080a935cdf51d8886993483f75ed6"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_5_RU.md",
+                      "bytes":  2637,
+                      "sha256":  "dc4e4317b27e7c0ab70d7814e7ddbcec4a424b3bcff4d192ec2aa2f1f7bd54d1"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_8_RU.md",
+                      "bytes":  2323,
+                      "sha256":  "41ba75feba4dec3cfa457e341904c78cfa7d11dbe07a88127f99d43e5332c444"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V8_0_RU.md",
+                      "bytes":  2466,
+                      "sha256":  "509b974201dc30c82f71a5a0eafcb1541b99a037d07624c39f283bd4d20ae771"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V7_0_RU.md",
+                      "bytes":  2594,
+                      "sha256":  "4c2e3dd0fc9b5ebd07b91fd9dd0247350efc6aff074daf2faeb34c2c1cdbb2f3"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_9_RU.md",
+                      "bytes":  2259,
+                      "sha256":  "6da7481a92ee411f6820ef773cbd500a21881bf81a06e33cec24b905a3c09fc1"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_4_RU.md",
+                      "bytes":  1540,
+                      "sha256":  "670a88449037f4bf39fe6672125f54629f58ab4228521b9fdce6513b8440795b"
+                  },
+                  {
+                      "relative_path":  "README.md",
+                      "bytes":  1202,
+                      "sha256":  "3c735274eb77741814743c30d3e79a0ef2961ca6b530f306d4fe8972d4814664"
+                  },
+                  {
+                      "relative_path":  "QUICK_START_RU.txt",
+                      "bytes":  548,
+                      "sha256":  "3b25ea3701b38e17d8bd8016773a54874456ed8ddd0c70ba8d3a97bb698eb450"
+                  },
+                  {
+                      "relative_path":  "PROJECT_LINK_RU.txt",
+                      "bytes":  848,
+                      "sha256":  "f3933981dff9dc6b628f15dfcc9c49d3e31f19104be6b6926aecadb9693a8e0b"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V4_RU.md",
+                      "bytes":  2487,
+                      "sha256":  "873a187bfe6b2ee8a017ccb7216d584945db7d17c3d2b3b7de5fa138a814b5dd"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_3_RU.md",
+                      "bytes":  1260,
+                      "sha256":  "7db47c8f70f856d4b2e9926dcfa11b3c70382f05e59736e0e0828c10c5927102"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V6_2_RU.md",
+                      "bytes":  1544,
+                      "sha256":  "6a2369b6183d8b5a9a98e7f8b7e8887e9ad4df9c55b07f9866182b3aeb5ebae8"
+                  },
+                  {
+                      "relative_path":  "README_HMOS_V5_RU.md",
+                      "bytes":  1902,
+                      "sha256":  "9040ec1a0bbcd4ed6d54bd456c869f0d339f5304f9aa21b132fe5d4052ca729f"
+                  },
+                  {
+                      "relative_path":  "layered_templates/02_Atmosphere_SEMANTIC_CLEAN.png",
+                      "bytes":  2483180,
+                      "sha256":  "33075efb0becf6cf2a69967eacce376dac620dbd0e0fd37d163ff3b2cb0307bd"
+                  },
+                  {
+                      "relative_path":  "layered_templates/02_Atmosphere_PHYSICAL_CLEAN.png",
+                      "bytes":  2475913,
+                      "sha256":  "c0d9a9f96cdc668957682d8b46b1d03dda765ff965a282f3239239679b64fcd0"
+                  },
+                  {
+                      "relative_path":  "layered_templates/02_Atmosphere_CLEAN.png",
+                      "bytes":  2419423,
+                      "sha256":  "59c2afa96e0b71f8ca7f84ab3e423d9c52de55731a73e525d508180dad9cc952"
+                  },
+                  {
+                      "relative_path":  "layered_templates/03_Interior_CLEAN.png",
+                      "bytes":  2113359,
+                      "sha256":  "895820a92e80b293ca3dfea114adda2929daf4131f0e1467e095e8edc56d6677"
+                  },
+                  {
+                      "relative_path":  "layered_templates/04_Palette_CLEAN.png",
+                      "bytes":  2422703,
+                      "sha256":  "48cf26ca95e5f2545264aa21162f3b6bdd61c4abfdbab43ab3ff1b8f8e53d36e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/03_Interior_SEMANTIC_CLEAN.png",
+                      "bytes":  2168134,
+                      "sha256":  "908b783f5cabd36aeb67c998fe191c5d8b6f6ddc629fcf90eb52a00a5c465c06"
+                  },
+                  {
+                      "relative_path":  "layered_templates/03_Interior_PHYSICAL_CLEAN.png",
+                      "bytes":  2127398,
+                      "sha256":  "97d86a7272de0e6ed2578518d7fbc0acb260388288cae7d7595a5c834f7e1fca"
+                  },
+                  {
+                      "relative_path":  "INSTALL_PYTHON_INTERNAL.bat",
+                      "bytes":  992,
+                      "sha256":  "82def71f52ff8cc47b1418ae4e963141025a157f0f828e0c2b5ede58a72ef003"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Square/10_Closing.png",
+                      "bytes":  1907229,
+                      "sha256":  "f01332b790751e04e900a5ec64322ce0cfb30c3abc1bbc65ed1c2c1acf79c97d"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Square/09_Gift.png",
+                      "bytes":  1930820,
+                      "sha256":  "862a2d313f717478717aca42ab6ec6a940b816e1e571f1199fd962874e327580"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Square/04_Palette.png",
+                      "bytes":  2205281,
+                      "sha256":  "7d7a94b2b96ca820875d8ccfff94d9834a62b79344ff73825219c8219444b943"
+                  },
+                  {
+                      "relative_path":  "GEOMETRY_LOCKED.txt",
+                      "bytes":  476,
+                      "sha256":  "c62183c77e0f8221433ff948cccf3824b6bd21e9eff0eaed51df12f46fcb898a"
+                  },
+                  {
+                      "relative_path":  "HeroGenerator.spec",
+                      "bytes":  703,
+                      "sha256":  "6bd48fd511d1f6a95ee5604b79e6fc51c72551ca1a5a07e94d52fce3366a1a43"
+                  },
+                  {
+                      "relative_path":  "hero_approval_editor.py",
+                      "bytes":  26298,
+                      "sha256":  "549f66ec495a87b7a0527c5e1f59c0b6f8c1e223f6796173ffc44c5af44e9861"
+                  },
+                  {
+                      "relative_path":  "hero.py",
+                      "bytes":  48953,
+                      "sha256":  "99acb289a25738f5bc1973c7bf3dd92617cffb6e08979f275f25887721da6a3a"
+                  },
+                  {
+                      "relative_path":  "layered_templates/04_Palette_PHYSICAL_CLEAN.png",
+                      "bytes":  2595595,
+                      "sha256":  "843ae405979156ee9041a7f700775f3801b7cf1eed49b67f7fec8d288b5362e3"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_front_1.png",
+                      "bytes":  3776,
+                      "sha256":  "30bb3c4f4a948aa62e9ad8ab9143cfa8fea1aeab96dfa9c80a02d02dacb2d033"
+                  },
+                  {
+                      "relative_path":  "layered_templates/10_Closing_SEMANTIC_CLEAN.png",
+                      "bytes":  2311819,
+                      "sha256":  "d97eb91c61dda1a4086daa2be8e6e8325b1b6f14f1577746262b03d49ebd824e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/10_Closing_PHYSICAL_CLEAN.png",
+                      "bytes":  2297717,
+                      "sha256":  "58f3de0706b9ef957735e3c138407d8c5d8a263a347ad45d3bd24d6889de1304"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_horizontal_front_1.png",
+                      "bytes":  2797,
+                      "sha256":  "d417d2c2ee5c1287ae5f4f19e1f6ba09ada6ca385b0a5a65cc6614560f12014f"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_horizontal_object_1.png",
+                      "bytes":  2976,
+                      "sha256":  "c37c8cef35a508e3aec849b9bc41601d2fb80076c517f11257dfe5c8a28b0809"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_horizontal_lightmap.png",
+                      "bytes":  130512,
+                      "sha256":  "6745988df71de3f7dcce0be5f6d56a257b7809481bf0e4191ea8443fdb2304f5"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_horizontal_layers.json",
+                      "bytes":  262,
+                      "sha256":  "47a615833a2a497775adcd0e65c3a3883ec4a9d8f63a0098676a049d8822271b"
+                  },
+                  {
+                      "relative_path":  "layered_templates/10_Closing_CLEAN.png",
+                      "bytes":  2256979,
+                      "sha256":  "a137cb24a4247cbc9fc81ea88b616ab4831ab39ded515e70df390d08dc535067"
+                  },
+                  {
+                      "relative_path":  "layered_templates/06_Sizes_CLEAN.png",
+                      "bytes":  1644118,
+                      "sha256":  "192d982e2029ef44fb5ab422fe03318c99c58ba9589301a347d42b8a586dbc3d"
+                  },
+                  {
+                      "relative_path":  "layered_templates/05_Details_SEMANTIC_CLEAN.png",
+                      "bytes":  2610468,
+                      "sha256":  "e178f4cb8dcea793dcb9c75f499a84c0fb73e95fa6e94209db0e5aaeed6ed0e7"
+                  },
+                  {
+                      "relative_path":  "layered_templates/04_Palette_SEMANTIC_CLEAN.png",
+                      "bytes":  2585603,
+                      "sha256":  "142a15a436272622952cf9fd6c3228044538caad43dabb1ac75144c8fa7f0186"
+                  },
+                  {
+                      "relative_path":  "layered_templates/06_Sizes_GEOMETRY_CLEAN.png",
+                      "bytes":  1620406,
+                      "sha256":  "88be2d0d4fa660a2756caf158cc4cf012241ebb4b082fd0b700812edea7ae6f5"
+                  },
+                  {
+                      "relative_path":  "layered_templates/09_Gift_SEMANTIC_CLEAN.png",
+                      "bytes":  2089841,
+                      "sha256":  "736cab792967bb15ae6cbabeea99b8c02f83f0d78b99ae306a6917b53bd4f935"
+                  },
+                  {
+                      "relative_path":  "layered_templates/09_Gift_HMOS_CLEAN.png",
+                      "bytes":  2078973,
+                      "sha256":  "bfeb29eb74edeab542448bf0c382a772d427ef5316ee2770db1990cb92d868ad"
+                  },
+                  {
+                      "relative_path":  "layered_templates/09_Gift_CLEAN.png",
+                      "bytes":  2209741,
+                      "sha256":  "0821cc30898ea026aac9072249cfe935015378a6100c7b34226bfc909acd56a9"
+                  },
+                  {
+                      "relative_path":  "build.bat",
+                      "bytes":  764,
+                      "sha256":  "e46bdbde3336ba5d84270a34b355c71356f53b027e414033962f0a05f940e86c"
+                  },
+                  {
+                      "relative_path":  "9_START_FAST_BULK.bat",
+                      "bytes":  119,
+                      "sha256":  "08887bf892b29aa5776a825de6b54500bd051e893097255ddd614ff31078b34f"
+                  },
+                  {
+                      "relative_path":  "8_OPEN_CARD_APPROVAL.bat",
+                      "bytes":  128,
+                      "sha256":  "d7a4e3708fce266c6d9afee35b3f14b9338744afa35d6709931c8aa7d84f618c"
+                  },
+                  {
+                      "relative_path":  "card_approval_editor.py",
+                      "bytes":  32055,
+                      "sha256":  "6fe346daffaaf10596a1af606ce9d5376a1b3e6cb909f0e57fcd3e5265adfc16"
+                  },
+                  {
+                      "relative_path":  "format_templates/Horizontal/03_Interior.png",
+                      "bytes":  2143443,
+                      "sha256":  "fb0bf32e1f210b474aea736648a92446a9c057c08aae0a4aa685d829a38da932"
+                  },
+                  {
+                      "relative_path":  "format_templates/Horizontal/02_Atmosphere.png",
+                      "bytes":  2429071,
+                      "sha256":  "186a63ceac93952884444e7ceef2dc3b5abd8e5a7f70a8d83bfc6bb6c274c850"
+                  },
+                  {
+                      "relative_path":  "format_templates/Horizontal/01_Hero.png",
+                      "bytes":  2140850,
+                      "sha256":  "24fc51241fba1775ec51b7cd23981304a2921ecaffb0a8ec73729967aff748b5"
+                  },
+                  {
+                      "relative_path":  "7_OPEN_HERO_APPROVAL.bat",
+                      "bytes":  128,
+                      "sha256":  "5abb5a13a974d6348983b79ff3d1d2ac390eb11b0578372477b03fee734cb2b4"
+                  },
+                  {
+                      "relative_path":  "2_START_HERO.bat",
+                      "bytes":  105,
+                      "sha256":  "550fd02d5c7d87e20ef2a337e929767caddd842520e71477c8e1ba6bd9099ba4"
+                  },
+                  {
+                      "relative_path":  "10_CHECK_BATCH.bat",
+                      "bytes":  131,
+                      "sha256":  "ac10d854ea148918fb7104322bb235659cda74fd9b92472cb9314142f48245f6"
+                  },
+                  {
+                      "relative_path":  "1_INSTALL_PYTHON.bat",
+                      "bytes":  132,
+                      "sha256":  "fb3633c10698cfad0468e09df9ebf39fb8adbe9ef9d99b99ed2db03f315168e8"
+                  },
+                  {
+                      "relative_path":  "3_START_PROJECT_SLIDES.bat",
+                      "bytes":  118,
+                      "sha256":  "99749b3ab0b7daa3df6103d64fac27981b7fe75e2d7a2ea9d56e4b91e9033433"
+                  },
+                  {
+                      "relative_path":  "6_OPEN_CATALOG_DIVERSITY.bat",
+                      "bytes":  504,
+                      "sha256":  "4f031749236cfdda97e3726aa5f824fc5781c6cd6997290b1268d38f2e125dc4"
+                  },
+                  {
+                      "relative_path":  "5_OPEN_PRODUCT_READINESS.bat",
+                      "bytes":  500,
+                      "sha256":  "acd6cc1b2e5d63bad9ae90b19d81dc752850c4f7aa30dacbedd936a8fd22a98e"
+                  },
+                  {
+                      "relative_path":  "4_CHECK_RELEASE.bat",
+                      "bytes":  1094,
+                      "sha256":  "d4efcd8072763b5e4b436ca9c52877252857498507d9e5a49386438933812dec"
+                  },
+                  {
+                      "relative_path":  "format_templates/Horizontal/04_Palette.png",
+                      "bytes":  2458452,
+                      "sha256":  "f4d82f7e215015308385a515369bd4e9956cfda1b20918c93ef5000d2d0b2681"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Horizontal/04_Palette.png",
+                      "bytes":  2307127,
+                      "sha256":  "af51c38d65f74bd14108fada7afa29bbd367c7c8138820c5b5448d3e51131ce2"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Horizontal/02_Atmosphere.png",
+                      "bytes":  2124980,
+                      "sha256":  "e4ccc00cef60e8ad7f9ff338098c510218e5e5313177c2f3aec3799c73bb872f"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Horizontal/01_Hero.png",
+                      "bytes":  1831433,
+                      "sha256":  "759bb54d33666bc3f3664d0957309411411e71c51b338f0ecb1fec558045d134"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Horizontal/09_Gift.png",
+                      "bytes":  1924699,
+                      "sha256":  "b1d8f357b6e2a8fc001232f94417aaaac59aa2b0cad6b8c15b56d5c9221d5b19"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Square/02_Atmosphere.png",
+                      "bytes":  2150962,
+                      "sha256":  "44d7d191e2ead1717bc76417aed3f06886ded389f27c348ccb930f882cee50d4"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Square/01_Hero.png",
+                      "bytes":  1834958,
+                      "sha256":  "ee824cc1ab57525fe7fe0c3d28945bf5b11efdaab4665aa381ce2b6e0c1695ba"
+                  },
+                  {
+                      "relative_path":  "format_templates_clean/Horizontal/10_Closing.png",
+                      "bytes":  2048854,
+                      "sha256":  "948a1830a6762bf8c940c07f599a3f4a922b9e9e0e454783d310b375b6beadf7"
+                  },
+                  {
+                      "relative_path":  "format_templates/Square/10_Closing.png",
+                      "bytes":  2251050,
+                      "sha256":  "b035d09403a5db928d5c73c9e79ff03ed33687a5c941e83895a24837c162da9f"
+                  },
+                  {
+                      "relative_path":  "format_templates/Square/01_Hero.png",
+                      "bytes":  2176470,
+                      "sha256":  "98ab1acec65a4939c03d6538d4db7441700bb1fa0f33339ead6cf3fb0ed80931"
+                  },
+                  {
+                      "relative_path":  "format_templates/Horizontal/10_Closing.png",
+                      "bytes":  2264901,
+                      "sha256":  "af38ab09edac0076d6287e28ccd42a52a4efdd9be53e84044c3ef265dac6f2c2"
+                  },
+                  {
+                      "relative_path":  "format_templates/Horizontal/09_Gift.png",
+                      "bytes":  1983358,
+                      "sha256":  "f56dc30f18218fd72ce5ed06bd2024e366ba8ba75389bae1db584878cc22ae6a"
+                  },
+                  {
+                      "relative_path":  "format_templates/Square/02_Atmosphere.png",
+                      "bytes":  2371324,
+                      "sha256":  "a6a94220bc1244bd17fdea850e8683d48b2932d52457b72541497173b66e1109"
+                  },
+                  {
+                      "relative_path":  "format_templates/Square/09_Gift.png",
+                      "bytes":  2062227,
+                      "sha256":  "8683061ec6141b81fa61936a55b3521e64a6c6aed4adf27c680de5617113908e"
+                  },
+                  {
+                      "relative_path":  "format_templates/Square/04_Palette.png",
+                      "bytes":  2538974,
+                      "sha256":  "96495bf745382d23cbafe51bcbfb783ddb2e43358fcc4bfbf70e2df21618c52f"
+                  },
+                  {
+                      "relative_path":  "format_templates/Square/03_Interior.png",
+                      "bytes":  2080555,
+                      "sha256":  "7cdbf843084e1ca9f464369020f23131b2302c1dd5716541f2067586e1f3b6b9"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_horizontal_right_side_1.png",
+                      "bytes":  2702,
+                      "sha256":  "814fed1a479091ef313b1ed64134c471955d4ec6a38bae85367aa4e77b13ef99"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_side_4.png",
+                      "bytes":  2043,
+                      "sha256":  "3f7aee8f933a4e647a468b0dc7bdef3a1f440919065c8a41899d7296b2808b5d"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_side_3.png",
+                      "bytes":  2053,
+                      "sha256":  "4dd1ab71a0a0bdbb649b2beacf309bafb456ecdae6ec9ba29d7775ecc61451bb"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_side_2.png",
+                      "bytes":  2073,
+                      "sha256":  "70cc1845c026f8a76fdac950f2dcf1468e7616e3358ab06f5116223314bbcd8e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_front_1.png",
+                      "bytes":  2056,
+                      "sha256":  "8e89b12c950e66c0fba9ae50ed5913de0f7ffd8da7c096b351fdc0b4eae81ddb"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_front_4.png",
+                      "bytes":  1942,
+                      "sha256":  "3c5f8ff870b65298210679260fea1f24c345f78505136023af98e5d5fd9ad56c"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_front_3.png",
+                      "bytes":  1948,
+                      "sha256":  "53fcb2c1e289cbb35872b09f2913c1fe264f1e9f2dacb04adb0c67418c464cb4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_front_2.png",
+                      "bytes":  1993,
+                      "sha256":  "313b0d253bee0080e33159a11281b44a066c8ec439582b0f4b15901d41268701"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_side_1.png",
+                      "bytes":  2209,
+                      "sha256":  "ddcdbde87906bd7d561189f175bfd7409fc003b6384f939ac6deae372eb9cbc5"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_object_4.png",
+                      "bytes":  2192,
+                      "sha256":  "efd96f79300e8cac348b984734129d3e4a90b2c681af17912e9928f7f03f6f9a"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_object_3.png",
+                      "bytes":  2188,
+                      "sha256":  "ec298685b3ce55af45b88cb5dcf36c56d1f69b31055f6ae3fb5916a9a4a7db00"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_object_2.png",
+                      "bytes":  2324,
+                      "sha256":  "a69babdaba1284e24cd9e5944d96e7af1a1ef08688a05ca131d5499694f63257"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_right_side_1.png",
+                      "bytes":  2272,
+                      "sha256":  "fe2fed552b0f62546483d3f7a146d4c55aea858bb23b8f1ddd79a7847fd0c12a"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_right_side_4.png",
+                      "bytes":  2134,
+                      "sha256":  "8a1171d703dd5bfa2d2c06de5968d91c151a34830e958dc34e2b8143f4fcde9b"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_right_side_3.png",
+                      "bytes":  2127,
+                      "sha256":  "71ca836496a6c63acebd1ce2a2ca5b5207200127d3af45746e582ee1f5c0cffa"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_right_side_2.png",
+                      "bytes":  2160,
+                      "sha256":  "e24d8dec29e49ca14d944b9a2e56a687b0f3c73d73f55f72df963fb96af9c101"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_layers.json",
+                      "bytes":  689,
+                      "sha256":  "b40ee9b130d7242bb0026e8ca11a519d5ec4fa797174ffe70944405f921dbcee"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_horizontal_front_1.png",
+                      "bytes":  4969,
+                      "sha256":  "a1e282656779821b0e1522bc42a93c5143c41366a5c5e9be4db9f553fe5d0e4a"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_front_1.png",
+                      "bytes":  8414,
+                      "sha256":  "c38f41187e729423e48054491a2981764c131763ff67fe2c2ba8d9c29e247295"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_right_side_4.png",
+                      "bytes":  1992,
+                      "sha256":  "bf82ef616495a35d0b7a19e705521c1e5f578fd3171d16d2b12c8469df65811b"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_horizontal_layers.json",
+                      "bytes":  262,
+                      "sha256":  "630809736f4177b6d3c51b4ff822b702170cf8556762723fb34b09ea5adbf451"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_horizontal_right_side_1.png",
+                      "bytes":  4611,
+                      "sha256":  "a5045eadfe0025e59d696dc8427065054e8e12c1a105064f3acbb87919a15539"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_horizontal_object_1.png",
+                      "bytes":  5056,
+                      "sha256":  "68708073d5c8814b398bab3fc37fd489fcc85075e54f9c24586fda0a2594632e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/04_horizontal_lightmap.png",
+                      "bytes":  121823,
+                      "sha256":  "71c211a39bfae202aca3141c57e4f18e02583d03b0bf60421935e442667c5ffb"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_right_side_3.png",
+                      "bytes":  1987,
+                      "sha256":  "47b4ba417abd8d564df1359bcd575c341be99500e257c73d2ba8e2549c7b498e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_object_2.png",
+                      "bytes":  2118,
+                      "sha256":  "d3bb5e704d13a6e4590f5531e664e8d1b3da9f9dc9b6ded9c3d20102a77595c7"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_object_1.png",
+                      "bytes":  2185,
+                      "sha256":  "fe8ed68f3c99cc77e1def7b12f82d03ecc5b358bd89c800454e3a2c5294816f4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_lightmap.png",
+                      "bytes":  157654,
+                      "sha256":  "744f403e132f95fd875ec3f52c7bf436313cffe493899f7418464d4396e81515"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_object_3.png",
+                      "bytes":  2067,
+                      "sha256":  "61709d5f426fba2362e40043286c18ccfc46fbd043522e0700d092edc24e2ca7"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_right_side_2.png",
+                      "bytes":  2049,
+                      "sha256":  "bcf84139eb37249a113d4f77f6eed2a64a1c0133c8900be7e6077c0e877abf6b"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_right_side_1.png",
+                      "bytes":  2110,
+                      "sha256":  "e59f705a624498759338c7fdaedb0393c46927c2fb371164e50a6c9bdf3e3a78"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_square_object_4.png",
+                      "bytes":  2077,
+                      "sha256":  "33be8673fdcf49043608c5e7fc3f4588fad5cf703d9b511ea3a6fdeb7f12f731"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_front_1.png",
+                      "bytes":  2227,
+                      "sha256":  "8c98d6f7f9d52d0d25449541dbacdcb009e66e5a9b5eeefd2cd74051800e2d6c"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_square_right_side_1.png",
+                      "bytes":  2779,
+                      "sha256":  "7c09b21c7ad8b11c31b2f46a77dcaf1da33ac670273d86ac00db3d6ba7db233c"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_square_object_1.png",
+                      "bytes":  3354,
+                      "sha256":  "1a1b84cf0a5b8926688f0b6e883b4fec0aebf2150a5cc18d9657074ae1155446"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_front_2.png",
+                      "bytes":  2191,
+                      "sha256":  "b6760681222bfcaba355813bd76a21925a21acae7612b2a4b2d5481aaa8c61f4"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_front_1.png",
+                      "bytes":  2036,
+                      "sha256":  "9f1ecfd73df0c671a239e44ae35f6fcb48706d01066b5180f03dfbb678c994eb"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_front_4.png",
+                      "bytes":  2069,
+                      "sha256":  "747943ac0166e7dde78dd597b4fe1cb30bc3e11fb7ed6b3336f3adeb0ab6491d"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_front_3.png",
+                      "bytes":  2076,
+                      "sha256":  "d7770ec3275e3ba62986add54b89a84b6b0a6a191df1f7259584134294b28eb6"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_square_lightmap.png",
+                      "bytes":  133113,
+                      "sha256":  "f9aec60c2ecb131993a7da9035418e35f34a578c6e20fc9112571f56f74245ea"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_object_1.png",
+                      "bytes":  3919,
+                      "sha256":  "c07492bef301b8b36ff3b4dbc7d34eda8917376078bd307cc353061d046aca89"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_lightmap.png",
+                      "bytes":  138043,
+                      "sha256":  "412cf41f997ead45bbb559ae1c73b7e31f88caee1e0b13ad9c06cf8cb8eca0ec"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_layers.json",
+                      "bytes":  207,
+                      "sha256":  "3f5493172bb0d626941a087bd696d3d9d522ba827d9c30e9ffc35c9c0ac3d457"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_right_side_1.png",
+                      "bytes":  3249,
+                      "sha256":  "5b798a5815b31273060bbe5acf8f3918663debd3e635eae1f5ed62fad5674c9c"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_square_layers.json",
+                      "bytes":  242,
+                      "sha256":  "0ba952bd6cc9c108fcefde841c2e9408d56e37ba6a43a6f138b89882ed1ea65b"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_square_front_1.png",
+                      "bytes":  3176,
+                      "sha256":  "5321b79b03b9c2ffcceea2fbfd702b3f81d2b7cd4f39f6ab88738147dd73f346"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/02_side_1.png",
+                      "bytes":  3155,
+                      "sha256":  "f19cb60595b6f60b1c859187fabf234f17c6b84cbe38d188affcce1fd97f5968"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_front_2.png",
+                      "bytes":  1939,
+                      "sha256":  "3c582ffc461f5ed6fe10a89d67be37a3e694cbf6dfd644f8a040eb1e1b781057"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_right_side_3.png",
+                      "bytes":  1995,
+                      "sha256":  "9caf2ba76f74496e6930ac25511bd88f44efffc3982e431ec042458bd7c256bb"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_right_side_2.png",
+                      "bytes":  2007,
+                      "sha256":  "eb5660c6034f7596667285c59c03ff9762b3a3d4138245e469f23d8c87beab78"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_right_side_1.png",
+                      "bytes":  2099,
+                      "sha256":  "db4714314786ba214575a5d28bbf09f74c91cccb73ff3c0cbd056ccd40c9d40d"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_right_side_4.png",
+                      "bytes":  1987,
+                      "sha256":  "80e9c284d7c166224d1302a7aef26bf3decd5ca66da04b3f29c912673fce9b3e"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_object_1.png",
+                      "bytes":  2340,
+                      "sha256":  "a18eb0e2ff53710e1462308d9f9a78242b24e9c7a7fce7acf776be007149da02"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_lightmap.png",
+                      "bytes":  155161,
+                      "sha256":  "b6041f9e488ede56135b50f27fb67c4485ca20bcb841f5be87909ed68920ecc9"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_layers.json",
+                      "bytes":  591,
+                      "sha256":  "4309394edc4529c559946cfbc2691535c77fe88cadb4dd84d78aa5f09582da54"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_object_4.png",
+                      "bytes":  2062,
+                      "sha256":  "3b2e73f9e5e40b90185e4de7a90ac6a2e0149272cc001221675130e0c6e9a9e2"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_layers.json",
+                      "bytes":  745,
+                      "sha256":  "ba1ba91f1f63446cc0d79cbd1037af90893accd49dde2ba10b6b7e6ce0d791b8"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_front_4.png",
+                      "bytes":  1962,
+                      "sha256":  "7acf53bfe59432eb572644f821cf7fe59f8f085d3e13921d66b9b44d403fdd42"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_front_3.png",
+                      "bytes":  1933,
+                      "sha256":  "5e5520044d086f40d687b95e8b4120ff9ce25532639c90259442daba296b95e6"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_lightmap.png",
+                      "bytes":  155479,
+                      "sha256":  "3eeda1afef9b68805e5aa7be0075908377dd41bbc14b66135890658678d5c132"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_object_3.png",
+                      "bytes":  2050,
+                      "sha256":  "86139ffb6db2c497b21fe119ff85a71620476f6222c2e07896d3c1ca71540612"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_object_2.png",
+                      "bytes":  2074,
+                      "sha256":  "38bacd0a20cbf15f45d396133cbd0640cefa8613f5331e67d22c09e10509410f"
+                  },
+                  {
+                      "relative_path":  "layered_templates/masks/03_horizontal_object_1.png",
+                      "bytes":  2162,
+                      "sha256":  "d858ddd9f07d0a182ce73b8ac369b67126dd7c29d87762bbd6e0bfe2426e00ad"
+                  }
+              ]
+}

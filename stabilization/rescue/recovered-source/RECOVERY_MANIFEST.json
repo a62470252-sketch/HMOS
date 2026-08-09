@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "recovered_at_utc": "2026-08-09T13:23:15.8931213Z",
+  "status": "RECOVERED_CANDIDATE_NOT_ACTIVE",
+  "source_label": "backup_before_physical_one_side_geometry_20260805/tools",
+  "active_candidate_observation": "source file absent; matching CPython 3.12 bytecode cache present",
+  "file": {
+    "relative_path": "verify_full_face_source_wrap.py",
+    "bytes": 3892,
+    "sha256": "1fd50254725aa84061802a681b7b8824e3e5e9db71c167c5665e6c08d8166a9f",
+    "python_ast_parse": "PASS"
+  },
+  "bytecode_provenance_evidence": {
+    "pyc_header_mode": "timestamp",
+    "pyc_recorded_source_bytes": 3892,
+    "source_bytes_match": true,
+    "pyc_recorded_source_unix_time": 1785876677,
+    "source_modified_unix_time": 1785876677,
+    "source_time_match": true
+  },
+  "security_scan": {
+    "result": "NO_HIGH_CONFIDENCE_FINDINGS",
+    "values_printed": false
+  },
+  "promotion_rule": "Review the recovered source and run its verification test before adding it to the active generator snapshot or canonical repository."
+}

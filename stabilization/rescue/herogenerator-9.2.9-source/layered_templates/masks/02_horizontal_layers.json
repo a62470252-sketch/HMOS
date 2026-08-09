@@ -1,0 +1,11 @@
+{
+  "slide": "02_horizontal",
+  "placements": [
+    {
+      "front": "02_horizontal_front_1.png",
+      "right_side": "02_horizontal_right_side_1.png",
+      "object": "02_horizontal_object_1.png"
+    }
+  ],
+  "lightmap": "02_horizontal_lightmap.png"
+}

@@ -1,0 +1,696 @@
+{
+    "schema_version":  "1.0",
+    "snapshot_id":  "archived-chat-profile-pipeline-worktree-2026-08-09",
+    "created_at_utc":  "2026-08-09T13:19:26.7492396Z",
+    "source_label":  "archived Codex task worktree; absolute path intentionally omitted",
+    "repository":  "a62470252-sketch/HMOS",
+    "branch":  "codex/holstory-production-pipeline-20260809",
+    "head":  "11f3ef880acc17b7384bc145e240f3d1e8423bab",
+    "classification":  "UNCOMMITTED_WORKTREE_STATE_RESCUE",
+    "publication_status":  "NOT_APPROVED_FOR_PUBLICATION",
+    "modified_count":  9,
+    "untracked_count":  75,
+    "file_count":  84,
+    "total_bytes":  7361859,
+    "aggregate_sha256":  "9f73bcaf70c9bec8cc20a7b7aeb83f9638ed3a92467691faa46d9b14aeac8f87",
+    "aggregate_algorithm":  "sha256(git_status + TAB + relative_path + TAB + file_sha256, entries in manifest files-array order, LF joined, no trailing LF)",
+    "secret_scan":  {
+                        "result":  "NO_HIGH_CONFIDENCE_FINDINGS",
+                        "values_printed":  false,
+                        "text_files_scanned":  51
+                    },
+    "files":  [
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "AGENTS.md",
+                      "storage_path":  "files/repository-root/AGENTS.md",
+                      "bytes":  11207,
+                      "sha256":  "c066804e66fa42bfbcc929be88a01322474e72f844546e5fa6032cbbdf6e65b6",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/build_profile_asset_packs_v1.mjs",
+                      "storage_path":  "files/component/pipeline/build_profile_asset_packs_v1.mjs",
+                      "bytes":  22484,
+                      "sha256":  "7c92c2b25ee9da3c15a75f58c4350b09049997fde4b50c12b8c841f61f75f709",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/corporate_registration_confirmation_14_v1.0.json",
+                      "storage_path":  "files/component/pipeline/corporate_registration_confirmation_14_v1.0.json",
+                      "bytes":  4743,
+                      "sha256":  "dac91c3624f3d0632a82806ccf2a71b263050a1cc4db6d8ba73198c6a1aa3e2b",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/corporate_registration_proposal_14_candidate_v0.1.json",
+                      "storage_path":  "files/component/pipeline/corporate_registration_proposal_14_candidate_v0.1.json",
+                      "bytes":  12596,
+                      "sha256":  "de2feefe132fe19520059de89c54f5b4ffae07d9eca9a6a0b00ac1459df62eff",
+                      "base_blob_oid":  "9b50e256c6cddee510d9f1e6b98f0f55c45a5d92"
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_pack_blueprints_candidate_v0.1.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_pack_blueprints_candidate_v0.1.json",
+                      "bytes":  13058,
+                      "sha256":  "8b463579cb6ec3e44e3b002f0c525bb76d6aa483ba9dfca81753d364278bf16f",
+                      "base_blob_oid":  "b1ad5d7d4e06eaad5fa9b9014cb47c28ade56ca0"
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_pack_engine_candidate_v0_1.py",
+                      "storage_path":  "files/component/pipeline/profile_asset_pack_engine_candidate_v0_1.py",
+                      "bytes":  20081,
+                      "sha256":  "73b4d510673a450994f2d99cdf44d20354aedeb0726c1b2b8f1b312e3f90ab1e",
+                      "base_blob_oid":  "cad83c734a64181c7f515c4b02978ffaca69611d"
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_pack_human_qa_confirmation_v1.0.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_pack_human_qa_confirmation_v1.0.json",
+                      "bytes":  1154,
+                      "sha256":  "cea5cb200ea18df736355144dd2152ca2c7da47a09afac82827f230803da08e4",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/ASSET-PACK-CEREMONIAL-FIGURE-01-manifest_candidate_v0.1.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/ASSET-PACK-CEREMONIAL-FIGURE-01-manifest_candidate_v0.1.json",
+                      "bytes":  9037,
+                      "sha256":  "6e578302560845521112f9da4f5d9e5bb428114a2a644c40ac41902dcb623a16",
+                      "base_blob_oid":  "d31303d245f79bbd80da19a6f6191cd52cae3ac0"
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/ASSET-PACK-LIGHT-LARGE-FLORAL-01-manifest_candidate_v0.1.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/ASSET-PACK-LIGHT-LARGE-FLORAL-01-manifest_candidate_v0.1.json",
+                      "bytes":  9041,
+                      "sha256":  "e8f59afb2a46d6aa20727a968ce7f8d884e139e51843ff572b725b0aca8a50a8",
+                      "base_blob_oid":  "a4cf0765326c5ca9575bd3ff7f423e0dc91b13db"
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/ASSET-PACK-URBAN-REFLECTIONS-01-manifest_candidate_v0.1.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/ASSET-PACK-URBAN-REFLECTIONS-01-manifest_candidate_v0.1.json",
+                      "bytes":  9047,
+                      "sha256":  "e07b996f77600bc0de777093873e92b1a9b474245d599999adc040c967ea2318",
+                      "base_blob_oid":  "c634fb0a5797a00f789b7763c96efb58d0078c08"
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/accent-system-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/accent-system-01.svg",
+                      "bytes":  685,
+                      "sha256":  "7022d5ce44117257f8d45b845a145f33769f75db8634a2dfaf49c9f33a4baa91",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/asset-pack-contact-sheet.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/asset-pack-contact-sheet.png",
+                      "bytes":  653366,
+                      "sha256":  "435bd7aebc0c0f5ea5e0a44d84eaeaaacf662b56479bc77f15ec215275a5d5bd",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/asset-pack-provenance.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/asset-pack-provenance.json",
+                      "bytes":  3823,
+                      "sha256":  "ea86cceb813665fe026a05991a32d7aa0bbd2fc25a02a5d6e7737d3abdbe79ef",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/bg-atmosphere-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/bg-atmosphere-01.png",
+                      "bytes":  587609,
+                      "sha256":  "4de77ab35df09c776918a5582882dbc4ab09600b42a8e049f875baed82178db5",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/bg-closing-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/bg-closing-01.png",
+                      "bytes":  454501,
+                      "sha256":  "5764a90f93d17bf017d7123d01f7aad4aedd896ff793d0f966b453dc2d6f82dc",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/bg-hero-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/bg-hero-01.png",
+                      "bytes":  449930,
+                      "sha256":  "d211c5f1943d30279249f29bd16a486dc597764ebe9afc5668c80d4301c3e842",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/licenses/display-license.txt",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/licenses/display-license.txt",
+                      "bytes":  5954,
+                      "sha256":  "3361d054759a2fc686a2c058be82deaf9c2e6fe549be9004d7935a6c1736315d",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/licenses/utility-license.txt",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/licenses/utility-license.txt",
+                      "bytes":  5954,
+                      "sha256":  "3361d054759a2fc686a2c058be82deaf9c2e6fe549be9004d7935a6c1736315d",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/light-primary-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/light-primary-01.png",
+                      "bytes":  248001,
+                      "sha256":  "4f1b97820d55c8e004c931706bd41436901c909dd21c64b08c2c90e713362cfe",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/scene-gift-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/scene-gift-01.png",
+                      "bytes":  443856,
+                      "sha256":  "f4279105459068e3a0112b897adc209e638ee8926e6aa1f71b9a736201784aeb",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/scene-interior-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/scene-interior-01.png",
+                      "bytes":  451975,
+                      "sha256":  "c13b356f96a47084393bb2ebdf4582c8c06e28aa8931b3aa3120bcfa0b1eb344",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/shadow-product-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/shadow-product-01.png",
+                      "bytes":  24231,
+                      "sha256":  "32f02b04e50eb5e1a106e639eef8725e16c931418dcdb96c7ecf03bb93c037cb",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-complete-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-complete-01.svg",
+                      "bytes":  890,
+                      "sha256":  "410fb818c02cbcad8597c2ef955222da78120d9977135488246762e7628c1861",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-detail-01.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-detail-01.json",
+                      "bytes":  693,
+                      "sha256":  "701ee85727e6e8d3b0bd852b7138dfd34ee8e8579c27b7c711cea312677f979e",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-material-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-material-01.svg",
+                      "bytes":  822,
+                      "sha256":  "fb1350405b20cdb6c920c6fa5df6a4bb6b1b5fbd6bef10cf4136ffd3889cb40e",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-palette-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-palette-01.svg",
+                      "bytes":  705,
+                      "sha256":  "dcfc7c93dfca8561748b47cee24b053adaaf09f17e04334968ba90847f2f8de5",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-size-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-size-01.svg",
+                      "bytes":  929,
+                      "sha256":  "4363057822067ab1b8abf8738350ceed562556a16f0315801c05914d1f5ae776",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-support-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/system-support-01.svg",
+                      "bytes":  757,
+                      "sha256":  "a64af1ea43c96990f6fda0b5dc0779b37f62ac98e90146a7c488ac7e33b5dcb4",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/texture-primary-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/texture-primary-01.png",
+                      "bytes":  39886,
+                      "sha256":  "5d8c653d61fab8b9cea750e7efeab4a752c69b3ac0af797565a1a469a94f030d",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/type-display-01.ttf",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/type-display-01.ttf",
+                      "bytes":  58716,
+                      "sha256":  "cc037385e4d55bfde89b13e03091ee93bf40c0c52ddd391ff031ab276f13b8e9",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/type-utility-01.ttf",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01/type-utility-01.ttf",
+                      "bytes":  65932,
+                      "sha256":  "c4c45690b345435b2cba52ecabe275f05e49b389b39fe68ad03afbb551288d3d",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/accent-system-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/accent-system-01.svg",
+                      "bytes":  685,
+                      "sha256":  "9a37575123062ae5e31606658d6e68623838a05a9fb8fddf1618c7dc04fe1c13",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/asset-pack-contact-sheet.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/asset-pack-contact-sheet.png",
+                      "bytes":  186623,
+                      "sha256":  "e8869dec3415aca93de2617191236e2d8712e0190ff6a35220d70dfc11b68f59",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/asset-pack-provenance.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/asset-pack-provenance.json",
+                      "bytes":  3820,
+                      "sha256":  "d19229b93346cbbf6e0a7d99f882e7c3e082abfc51cfa080bc81fc058178af14",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/bg-atmosphere-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/bg-atmosphere-01.png",
+                      "bytes":  215491,
+                      "sha256":  "a3bd439f0bab0c25f102778e8b76e0bfda84805e2ac3a2853f79dfaa39e59987",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/bg-closing-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/bg-closing-01.png",
+                      "bytes":  57924,
+                      "sha256":  "edeea74fd3a71f3857c16dbc9487b55dbd7faeb03c715c267ff34dea35e4147a",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/bg-hero-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/bg-hero-01.png",
+                      "bytes":  53498,
+                      "sha256":  "46616caf2be2035f4bf03ccaa17e50001ffdc8f26440130de959a11573b87e31",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/licenses/display-license.txt",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/licenses/display-license.txt",
+                      "bytes":  5954,
+                      "sha256":  "3361d054759a2fc686a2c058be82deaf9c2e6fe549be9004d7935a6c1736315d",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/licenses/utility-license.txt",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/licenses/utility-license.txt",
+                      "bytes":  4414,
+                      "sha256":  "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/light-primary-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/light-primary-01.png",
+                      "bytes":  267406,
+                      "sha256":  "50b621c9ada50a043433e09232c2307bcccf1669af04c22c65048610a4aba4c1",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/scene-gift-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/scene-gift-01.png",
+                      "bytes":  56953,
+                      "sha256":  "b564d95c26d6e610042f1e20fc357264628c05fc7ef5aeb6503cd9b5ee1efb36",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/scene-interior-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/scene-interior-01.png",
+                      "bytes":  71371,
+                      "sha256":  "03e3a256ed33da1eb2ebd31cef396f59a96d3d7ccdec4a9699035ff89c7933cb",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/shadow-product-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/shadow-product-01.png",
+                      "bytes":  24231,
+                      "sha256":  "32f02b04e50eb5e1a106e639eef8725e16c931418dcdb96c7ecf03bb93c037cb",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-complete-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-complete-01.svg",
+                      "bytes":  890,
+                      "sha256":  "0ddd1a5e47cb018ce92e0cadc86b142cb0353afdfa7d19f27e79e04fc523a788",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-detail-01.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-detail-01.json",
+                      "bytes":  694,
+                      "sha256":  "34da14b21e5b535ede037527c796a47e041067fbafe00499ea946e30c1ec38c8",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-material-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-material-01.svg",
+                      "bytes":  822,
+                      "sha256":  "2a33700df3744c1f0c10142d38dcdc29cfc355e063e928ecf3f7985549e306a4",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-palette-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-palette-01.svg",
+                      "bytes":  705,
+                      "sha256":  "d30bece9272cff0d69d696f144cd9e37234ebc9cb794f4221a56fa14b4327c9f",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-size-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-size-01.svg",
+                      "bytes":  929,
+                      "sha256":  "69b3d59a38834fbb93fe6e7efdb389de942df8ca31220127bed982c39a096a40",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-support-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/system-support-01.svg",
+                      "bytes":  757,
+                      "sha256":  "5f69338fc78628d806adb37610882cf9ba04b78858ae7d33662368aef640f42f",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/texture-primary-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/texture-primary-01.png",
+                      "bytes":  36533,
+                      "sha256":  "8b64be93a533cc8b34e35cbed0b4e5910fcfab40fe73b06fa30d63219481f444",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/type-display-01.ttf",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/type-display-01.ttf",
+                      "bytes":  63684,
+                      "sha256":  "2adc684d518f45232c4ad1f56522f5a82a6904c31940373e1b7030beee20fb3a",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/type-utility-01.ttf",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01/type-utility-01.ttf",
+                      "bytes":  139512,
+                      "sha256":  "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/accent-system-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/accent-system-01.svg",
+                      "bytes":  685,
+                      "sha256":  "d39bb8cb4c1d5d177aa9cea21329747d4bf0131887042a54f98042ca7e59ca14",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/asset-pack-contact-sheet.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/asset-pack-contact-sheet.png",
+                      "bytes":  413077,
+                      "sha256":  "9dba347eaee29d7efd15028580a95fdea1b1c16c8522ddd0d9623908bfcc7456",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/asset-pack-provenance.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/asset-pack-provenance.json",
+                      "bytes":  3816,
+                      "sha256":  "23c320012094bd1999f1d57240b70446e37da74b83580e015b9c92f920fdff6c",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/bg-atmosphere-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/bg-atmosphere-01.png",
+                      "bytes":  366341,
+                      "sha256":  "737b5a58da4a0f0d018646f1ab03a9562d049aff4f80f3459d4523db3093b8ef",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/bg-closing-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/bg-closing-01.png",
+                      "bytes":  240990,
+                      "sha256":  "594856128c80dbd8d90eec70f593ad7d1443020e7bda2c64a6ee6c790a47d5e1",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/bg-hero-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/bg-hero-01.png",
+                      "bytes":  237975,
+                      "sha256":  "4c9a304ce6ba8c199271d49d9aa50670671cdaa78d6107fa49f4dd195425aa3f",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/licenses/display-license.txt",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/licenses/display-license.txt",
+                      "bytes":  4414,
+                      "sha256":  "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/licenses/utility-license.txt",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/licenses/utility-license.txt",
+                      "bytes":  4414,
+                      "sha256":  "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/light-primary-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/light-primary-01.png",
+                      "bytes":  232963,
+                      "sha256":  "28533736dd329e52251db713e8bab101f000a23fd19895f91d29aa5e124d3fb5",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/scene-gift-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/scene-gift-01.png",
+                      "bytes":  235946,
+                      "sha256":  "da6870c5c86d6231e3f34231ad32fbe269e1df8878ac0174fc9cb0fa0d4175a3",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/scene-interior-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/scene-interior-01.png",
+                      "bytes":  240938,
+                      "sha256":  "dc6178fdeee2f74278a3ccef3aa8ed1de5ca4a81342a96d23abb4e0098af13f5",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/shadow-product-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/shadow-product-01.png",
+                      "bytes":  24231,
+                      "sha256":  "32f02b04e50eb5e1a106e639eef8725e16c931418dcdb96c7ecf03bb93c037cb",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-complete-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-complete-01.svg",
+                      "bytes":  890,
+                      "sha256":  "6b6a94070737868728588ea7e1feb967a774b41a8e9d6349a2494f268454e3fa",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-detail-01.json",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-detail-01.json",
+                      "bytes":  693,
+                      "sha256":  "82ea2c9914eaf83efeda94c3d51e1417f7b657070dd94dfaf95e633d429c4afb",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-material-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-material-01.svg",
+                      "bytes":  822,
+                      "sha256":  "1a9582c79853dfe0804c1a5543e3652dba99b7e0e5d37228a86d60405e7ee744",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-palette-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-palette-01.svg",
+                      "bytes":  705,
+                      "sha256":  "f18ff94eefe312ed4f4cdeeaa08a20b9d702219ea37f674bdb28d805ed23eae1",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-size-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-size-01.svg",
+                      "bytes":  929,
+                      "sha256":  "d94d147b7b4aa2f2aeead8d677613b284381697226081d03c9870adcbf8d09c2",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-support-01.svg",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/system-support-01.svg",
+                      "bytes":  757,
+                      "sha256":  "3f03fbb40e307fd70e92a2f77afee157d7a4a2abd7c815eaf5207193c45dc923",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/texture-primary-01.png",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/texture-primary-01.png",
+                      "bytes":  38414,
+                      "sha256":  "a8307b9a93c12612d401cd6150471de2a7ec9cbc286f8d1f2a661dedaf26e98f",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/type-display-01.ttf",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/type-display-01.ttf",
+                      "bytes":  137052,
+                      "sha256":  "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/type-utility-01.ttf",
+                      "storage_path":  "files/component/pipeline/profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01/type-utility-01.ttf",
+                      "bytes":  162036,
+                      "sha256":  "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_asset_template_materializer_v1.mjs",
+                      "storage_path":  "files/component/pipeline/profile_asset_template_materializer_v1.mjs",
+                      "bytes":  5690,
+                      "sha256":  "31343b4633e88530c05459766de9ef986fca0ccf33458ba216aabca516ef6f5c",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_aware_generation_policy_candidate_v0.1.json",
+                      "storage_path":  "files/component/pipeline/profile_aware_generation_policy_candidate_v0.1.json",
+                      "bytes":  8112,
+                      "sha256":  "596498c743cb536bb93c4ea029a0b3c684b90626a27ab9ea20f736b77415481e",
+                      "base_blob_oid":  "031d26bd3fd982df6bc283e0927e3c087b61bf97"
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_aware_herogenerator_bridge_v1.py",
+                      "storage_path":  "files/component/pipeline/profile_aware_herogenerator_bridge_v1.py",
+                      "bytes":  13574,
+                      "sha256":  "e590f694cc55f82f2c1572972537dbe176731015bdfd8a95f59565cc04536467",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_aware_herogenerator_staging_adapter_v1.py",
+                      "storage_path":  "files/component/pipeline/profile_aware_herogenerator_staging_adapter_v1.py",
+                      "bytes":  19722,
+                      "sha256":  "f37c5ba1461f7556045ff21219c0e3bfd78584b7ee2011a1fdfc8f5cfd8e95c6",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_aware_herogenerator_staging_contract_v1.0.json",
+                      "storage_path":  "files/component/pipeline/profile_aware_herogenerator_staging_contract_v1.0.json",
+                      "bytes":  5525,
+                      "sha256":  "3d6feafc4a0673eb7d884c1d0bdd268eeb8b1be7d85bc46b476545a2f49f0cb2",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/pipeline/profile_aware_preflight_engine_candidate_v0_1.py",
+                      "storage_path":  "files/component/pipeline/profile_aware_preflight_engine_candidate_v0_1.py",
+                      "bytes":  28073,
+                      "sha256":  "b658c6613210196ee45fcf7a8092f5e05a5553193cdac8dc04f3c144102914f7",
+                      "base_blob_oid":  "531de36bc8f074daa29fdf5817f1c34e956e7edb"
+                  },
+                  {
+                      "git_status":  " M",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/README.md",
+                      "storage_path":  "files/component/README.md",
+                      "bytes":  9486,
+                      "sha256":  "6d1c36c6a64db8b0d6f3297971b01cb1145110364818de141032a4fd355b4b5b",
+                      "base_blob_oid":  "d60e163c636ecc4457ff83bf603a6d63c22f4c61"
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "development/engineering/holstory-production-pipeline/registry/build_registered_registry_candidate.mjs",
+                      "storage_path":  "files/component/registry/build_registered_registry_candidate.mjs",
+                      "bytes":  32454,
+                      "sha256":  "94458f2e2c8aa1193e202ff45938b76b3db74066b5c9a31786e09c1b3e110136",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "pipeline/profile_media_master_architecture_confirmation_v1.0.json",
+                      "storage_path":  "files/repository-root/pipeline/profile_media_master_architecture_confirmation_v1.0.json",
+                      "bytes":  1254,
+                      "sha256":  "4c2803af2e30ff3e073a25668382af68d73eb5df5a97dc26c909b1d6e7e08b59",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "pipeline/profile_size_wb_binding_applier_v1.py",
+                      "storage_path":  "files/repository-root/pipeline/profile_size_wb_binding_applier_v1.py",
+                      "bytes":  18769,
+                      "sha256":  "27a0dc682afe941075db2425c27379a06c834e163e1d1343684ae6a44a51f6e9",
+                      "base_blob_oid":  null
+                  },
+                  {
+                      "git_status":  "??",
+                      "relative_path":  "pipeline/selected_15_format_size_wb_matrix_v1.0.json",
+                      "storage_path":  "files/repository-root/pipeline/selected_15_format_size_wb_matrix_v1.0.json",
+                      "bytes":  66553,
+                      "sha256":  "de182a195067592de0dc10f4262a97b32216b0a051b05341b683d19a6ee127f0",
+                      "base_blob_oid":  null
+                  }
+              ]
+}

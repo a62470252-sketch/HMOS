@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY_PROFILE_AWARE_HEROGENERATOR_STAGING_CONTRACT",
+  "artifact_status": "IMPLEMENTED_ASSET_QA_APPROVED_NO_RENDER",
+  "purpose": "Bind the exact 15 confirmed products and three confirmed Group Profiles to a read-only HeroGenerator staging flow without creating a third product-data authority.",
+  "source_authority": {
+    "planned_upload_workbook": {
+      "filename": "35х44 обновлённый.xlsx",
+      "sheet": "Товары",
+      "authoritative_for": [
+        "exact seller article",
+        "product type code",
+        "artwork number",
+        "physical size token"
+      ]
+    },
+    "wb_store_export": {
+      "filename": "28.07.2026_12.08_Картины.xlsx",
+      "sheet": "Товары",
+      "authoritative_for": [
+        "exact WB article",
+        "exact barcode"
+      ]
+    },
+    "join_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY",
+    "normalization_allowed": false,
+    "fuzzy_matching_allowed": false,
+    "generated_wb_article_allowed": false,
+    "seller_article_size_token": "35х44",
+    "seller_article_size_separator": {
+      "character": "х",
+      "unicode": "U+0445",
+      "replacement_allowed": false
+    }
+  },
+  "confirmed_profiles": [
+    {
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "artwork_ids": ["518", "510", "525", "512", "966"]
+    },
+    {
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "artwork_ids": ["1101", "2008", "1136", "396", "598"]
+    },
+    {
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "artwork_ids": ["1048", "1042", "1047", "1050", "1043"]
+    }
+  ],
+  "forbidden_artwork_ids": ["965"],
+  "asset_packs": {
+    "GP-CEREMONIAL-FIGURE-01": {
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "relative_root": "profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "pack_sha256": "37F9FA665EB314CEC97F2D270B24C48E925038DE6B4B29AADBCC30DFFE0FA224",
+      "asset_count": 17,
+      "human_visual_qa": true
+    },
+    "GP-LIGHT-LARGE-FLORAL-01": {
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "relative_root": "profile_asset_packs/assets/ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "pack_sha256": "4E910F0776DC8AE35F36FCFC5951A1E2D8B8C28B64B30154DE862303E08F10B0",
+      "asset_count": 17,
+      "human_visual_qa": true
+    },
+    "GP-URBAN-REFLECTIONS-01": {
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "relative_root": "profile_asset_packs/assets/ASSET-PACK-URBAN-REFLECTIONS-01",
+      "pack_sha256": "8A7DAECD5F3963F3CCE009F5B3E9693488502A5C597E75DA10C434FC7CF8D683",
+      "asset_count": 17,
+      "human_visual_qa": true
+    }
+  },
+  "slide_asset_bindings": {
+    "01": ["bg-hero-01.png", "light-primary-01.png", "shadow-product-01.png", "accent-system-01.svg", "type-display-01.ttf", "type-utility-01.ttf"],
+    "02": ["bg-atmosphere-01.png", "light-primary-01.png", "shadow-product-01.png", "type-display-01.ttf", "type-utility-01.ttf"],
+    "03": ["scene-interior-01.png", "light-primary-01.png", "shadow-product-01.png", "type-display-01.ttf", "type-utility-01.ttf"],
+    "04": ["system-palette-01.svg", "accent-system-01.svg", "type-display-01.ttf", "type-utility-01.ttf"],
+    "05": ["system-detail-01.json", "texture-primary-01.png", "type-display-01.ttf", "type-utility-01.ttf"],
+    "06": ["system-size-01.svg", "accent-system-01.svg", "type-display-01.ttf", "type-utility-01.ttf"],
+    "07": ["system-material-01.svg", "accent-system-01.svg", "type-display-01.ttf", "type-utility-01.ttf"],
+    "08": ["system-complete-01.svg", "accent-system-01.svg", "type-display-01.ttf", "type-utility-01.ttf"],
+    "09": ["scene-gift-01.png", "light-primary-01.png", "shadow-product-01.png", "type-display-01.ttf", "type-utility-01.ttf"],
+    "10": ["bg-closing-01.png", "light-primary-01.png", "shadow-product-01.png", "type-display-01.ttf", "type-utility-01.ttf"],
+    "11": ["system-support-01.svg", "accent-system-01.svg", "type-display-01.ttf", "type-utility-01.ttf"]
+  },
+  "card_and_product_geometry": {
+    "finished_card": {
+      "width_px": 1200,
+      "height_px": 1600,
+      "ratio": "3:4",
+      "meaning": "finished marketplace card with all infographic"
+    },
+    "physical_product": {
+      "full_image_width_cm": 35,
+      "full_image_height_cm": 44,
+      "full_image_ratio": "35:44",
+      "gallery_wrap_cm_each_side": 1,
+      "front_visible_width_cm": 33,
+      "front_visible_height_cm": 42,
+      "front_visible_ratio": "11:14",
+      "wrap_mode": "CONTINUOUS_SOURCE_IMAGE"
+    },
+    "stretch_allowed": false,
+    "aspect_ratio_substitution_allowed": false,
+    "mirror_or_generated_wrap_allowed": false
+  },
+  "generator_bridge": {
+    "live_generator_is_read_only": true,
+    "live_files_may_be_overwritten": false,
+    "current_single_category_default_may_be_used": false,
+    "current_single_beige_floral_style_may_be_used_for_all_profiles": false,
+    "staging_output": "local JSON job bundles only",
+    "image_generation_performed_by_adapter": false,
+    "network_or_api_calls_performed_by_adapter": false
+  },
+  "gates": {
+    "exact_source_identity_binding": "CONFIRMED_15_OF_15",
+    "asset_pack_completeness": "COMPLETE_3_PACKS_17_OF_17",
+    "asset_pack_human_visual_qa": "PASSED_USER_CONFIRMED_2026-08-09",
+    "product_sku_release_gate": "PENDING_NOT_BYPASSED",
+    "generator_execution": "PENDING_PROFILE_BRIDGE_IMPLEMENTATION",
+    "technical_card_qa": "PENDING",
+    "human_card_qa": "PENDING",
+    "release_gate": "PENDING",
+    "wb_package_generation": "DISABLED_UNTIL_RELEASE_GATE"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY_PROFILE_ASSET_PACK_HUMAN_QA_CONFIRMATION",
+  "artifact_status": "CONFIRMED",
+  "confirmed_on": "2026-08-09",
+  "confirmation_evidence": "User response 'подходят все' after viewing the three profile asset-pack contact sheets.",
+  "confirmed_packs": [
+    {
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "pack_sha256": "37F9FA665EB314CEC97F2D270B24C48E925038DE6B4B29AADBCC30DFFE0FA224",
+      "human_asset_pack_qa_approved": true
+    },
+    {
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "pack_sha256": "4E910F0776DC8AE35F36FCFC5951A1E2D8B8C28B64B30154DE862303E08F10B0",
+      "human_asset_pack_qa_approved": true
+    },
+    {
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "pack_sha256": "8A7DAECD5F3963F3CCE009F5B3E9693488502A5C597E75DA10C434FC7CF8D683",
+      "human_asset_pack_qa_approved": true
+    }
+  ],
+  "effect": {
+    "controlled_profile_preview_use_allowed": true,
+    "finished_card_technical_qa_implied": false,
+    "finished_card_human_visual_qa_implied": false,
+    "release_gate_implied": false,
+    "wb_upload_allowed": false
+  }
+}

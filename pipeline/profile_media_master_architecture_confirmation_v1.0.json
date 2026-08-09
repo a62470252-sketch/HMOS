@@ -1,0 +1,89 @@
+{
+  "document_type": "HOLSTORY_PROFILE_MEDIA_MASTER_ARCHITECTURE_CONFIRMATION",
+  "version": "1.0",
+  "status": "USER_CONFIRMED",
+  "confirmed_on": "2026-08-09",
+  "source_matrix": "pipeline/selected_15_format_size_wb_matrix_v1.0.json",
+  "decision": {
+    "shared_assets_per_artwork_format": 10,
+    "size_specific_assets_per_artwork_format": 6,
+    "media_master_assets_per_artwork_format": 16,
+    "media_master_assets_per_artwork": "16 assets x the exact number of confirmed formats available for the artwork",
+    "release_assets_per_sku": 11,
+    "assembly_rule": "Each SKU package contains the 10 shared cards generated specifically for its format plus exactly one size-specific card for its exact size and format.",
+    "shared_slide_numbers": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11"
+    ],
+    "size_specific_slide_number": "06"
+  },
+  "confirmed_vertical_sizes_cm": [
+    {
+      "width_cm": 28,
+      "height_cm": 35,
+      "aspect_ratio": "4:5"
+    },
+    {
+      "width_cm": 35,
+      "height_cm": 44,
+      "aspect_ratio": "35:44"
+    },
+    {
+      "width_cm": 44,
+      "height_cm": 55,
+      "aspect_ratio": "4:5"
+    },
+    {
+      "width_cm": 55,
+      "height_cm": 70,
+      "aspect_ratio": "11:14"
+    },
+    {
+      "width_cm": 80,
+      "height_cm": 100,
+      "aspect_ratio": "4:5"
+    },
+    {
+      "width_cm": 100,
+      "height_cm": 120,
+      "aspect_ratio": "5:6"
+    }
+  ],
+  "format_rules": {
+    "vertical": "Generate a separate 16-asset set with the painting shown in its true vertical proportions.",
+    "square": "Generate a separate 16-asset set with the painting shown as a true square, never as a rectangle.",
+    "horizontal": "Generate a separate 16-asset set with the painting shown in its true horizontal proportions.",
+    "separate_generation": "If an artwork exists in multiple formats, generate a separate complete visual set for each format.",
+    "reuse_boundary": "Reuse the 10 shared visual cards only between sizes of the same artwork and the same format; never reuse them across vertical, square, and horizontal formats.",
+    "availability": "Include only exact artwork-size combinations present in the authoritative product Excel sources.",
+    "grouping": "Order size-specific cards in separate vertical, square, and horizontal groups without inventing missing sizes.",
+    "count_rule": "Every confirmed artwork format has 10 format-specific shared cards and 6 size-specific cards, for 16 master cards total."
+  },
+  "immutable_rules": {
+    "finished_card_canvas": "1200x1600 px (3:4)",
+    "product_representation": "The painting inside the 3:4 card preserves the real aspect ratio of its selected physical size without stretching or false representation.",
+    "gallery_wrap": "Physical dimensions include a continuous 1 cm gallery-wrap edge on every side.",
+    "size_source_of_truth": "Use only exact existing sizes from the confirmed product Excel sources; never infer or invent a size.",
+    "product_scope_source": "Use the Excel files of products prepared for cabinet upload as the sole authority for seller article, artwork, type, format, and physical size.",
+    "wb_export_role": "Use the WB cabinet export only to obtain an already assigned WB article and barcode after an exact full seller-article match.",
+    "source_overlap": "For an exact matching seller article, the upload Excel and WB export normally contain identical product facts; the WB export simply covers fewer products.",
+    "wb_subset_meaning": "Absence from the WB export means the prepared product has not yet been uploaded or has not yet received a WB article, not that the product, format, or size is absent.",
+    "wb_export_scope_prohibition": "Never use the WB export to create, remove, or redefine product formats or sizes.",
+    "seller_article_size_token": "Preserve the exact source spelling, including Cyrillic х (U+0445) in 35х44.",
+    "wb_article_on_size_card": "Print the exact WB article directly below the physical size on every size-specific card.",
+    "wb_article_source": "Use only the exact WB article from the authoritative WB export joined by the exact full seller article.",
+    "seller_and_wb_articles": "Seller article and WB article are separate identifiers and must never be substituted for or confused with each other.",
+    "wb_not_assigned_yet": "If WB has not assigned an article yet, do not invent one. The final size-specific release card remains blocked until the exact WB article is assigned; afterward regenerate only that size-specific card.",
+    "aspect_ratio_substitution": "FORBIDDEN",
+    "release_rule": "Never place the full media-master pool into one SKU package; select the 10 shared cards of the SKU format and the one correct size-and-format card.",
+    "wb_release_gate": "WB packages remain blocked until Product/SKU and Release Gates pass."
+  }
+}

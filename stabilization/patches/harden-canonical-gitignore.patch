@@ -1,0 +1,45 @@
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore
++++ b/.gitignore
+@@ -34,3 +34,41 @@ RECOVERY_Проверить_доступ_к_чату/*.log
+ ~$*
+ .DS_Store
+ Thumbs.db
++
++# Secrets and local environment overlays
++.env
++.env.*
++!.env.example
++!.env.*.example
++*.pem
++*.key
++*.p12
++*.pfx
++**/secrets.local.*
++**/credentials.local.*
++
++# Local generator configuration and controlled inputs
++**/config.local.json
++**/project.local.json
++**/product_data.local.json
++generator/config/local.*
++generator/input/
++generator/approval_data/
++generator/debug/
++generator/project_output*/
++generator/**/*cache*.json
++generator/**/*approvals*.json
++generator/**/*selections*.json
++generator/**/run_log.txt
++
++# Controlled data and generated artifacts are outside source Git
++/data/controlled/
++/outputs/
++/release/renders/
++/artifacts/generated/
++
++# Temporary archives and local databases
++*.local.zip
++*.local.7z
++*.sqlite
++*.sqlite3

@@ -1,0 +1,26 @@
+{
+  "slide": "03_square",
+  "placements": [
+    {
+      "front": "03_square_front_1.png",
+      "right_side": "03_square_right_side_1.png",
+      "object": "03_square_object_1.png"
+    },
+    {
+      "front": "03_square_front_2.png",
+      "right_side": "03_square_right_side_2.png",
+      "object": "03_square_object_2.png"
+    },
+    {
+      "front": "03_square_front_3.png",
+      "right_side": "03_square_right_side_3.png",
+      "object": "03_square_object_3.png"
+    },
+    {
+      "front": "03_square_front_4.png",
+      "right_side": "03_square_right_side_4.png",
+      "object": "03_square_object_4.png"
+    }
+  ],
+  "lightmap": "03_square_lightmap.png"
+}

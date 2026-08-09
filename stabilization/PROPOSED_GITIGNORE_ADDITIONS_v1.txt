@@ -1,0 +1,40 @@
+# Proposed additions for HMOS_REPOSITORY.
+# Review and apply in the new clean stabilization worktree before importing files.
+
+# Secrets and local environment overlays
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+**/secrets.local.*
+**/credentials.local.*
+
+# Local generator configuration and controlled inputs
+**/config.local.json
+**/project.local.json
+**/product_data.local.json
+generator/config/local.*
+generator/input/
+generator/approval_data/
+generator/debug/
+generator/project_output*/
+generator/**/*cache*.json
+generator/**/*approvals*.json
+generator/**/*selections*.json
+generator/**/run_log.txt
+
+# Controlled data and generated artifacts are outside source Git
+/data/controlled/
+/outputs/
+/release/renders/
+/artifacts/generated/
+
+# Temporary archives and local databases
+*.local.zip
+*.local.7z
+*.sqlite
+*.sqlite3

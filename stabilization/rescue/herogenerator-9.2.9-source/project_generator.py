@@ -1,0 +1,7765 @@
+from __future__ import annotations
+
+import argparse
+import copy
+import ctypes
+import hashlib
+import json
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import tempfile
+import time
+import traceback
+import zipfile
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from datetime import datetime
+from difflib import SequenceMatcher
+from html import escape
+from itertools import combinations
+from pathlib import Path
+from xml.etree import ElementTree
+
+import cv2
+import numpy as np
+from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+import hero
+import hero_approval_editor
+import card_approval_editor
+
+
+ROOT = Path(__file__).resolve().parent
+GENERATOR_VERSION = "9.2.9-deterministic-srgb-fast-bulk"
+# Scheduling changed in v8.8, but the visual renderer did not. Keeping this
+# stable preserves valid v8.7 fingerprints and avoids a needless cold rebuild.
+RENDER_VERSION = "9.2.9-format-scene-packs-v10-deterministic-srgb"
+SIZE_RENDER_VERSION = "9.1-size-series-source-state"
+SIZE_SOURCE_CACHE_VERSION = "9.1-project-size-adapter-v1"
+_IMAGE_CACHE: dict[str, np.ndarray] = {}
+_SRGB_PROFILE_BYTES: bytes | None = None
+_FAST_WORKER_CONTEXT: dict = {}
+
+
+def load_rgb_cached(path: Path) -> np.ndarray:
+    key = str(path.resolve())
+    if key not in _IMAGE_CACHE:
+        _IMAGE_CACHE[key] = hero.load_rgb(path)
+    return _IMAGE_CACHE[key].copy()
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_product_catalog() -> dict:
+    path = ROOT / "product_data.json"
+    if not path.is_file():
+        return {"default": {}, "artworks": {}}
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _verified_value(value: object) -> bool:
+    normalized = str(value or "").strip().casefold()
+    return normalized in {"pass", "проверен", "проверено", "verified", "approved", "активен"}
+
+
+def _clean_registry_label(value: object) -> str | None:
+    text_value = str(value or "").strip()
+    if not text_value:
+        return None
+    for separator in (" — ", " - "):
+        if separator in text_value:
+            return text_value.split(separator, 1)[1].strip()
+    return text_value
+
+
+def _size_from_registry(value: object) -> str | None:
+    text_value = str(value or "")
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*[×xхXХ]\s*(\d+(?:[.,]\d+)?)", text_value)
+    if not match:
+        return None
+    first = match.group(1).replace(".", ",")
+    second = match.group(2).replace(".", ",")
+    return f"{first}×{second}"
+
+
+def _first_registry_value(row: dict, names: tuple[str, ...]) -> str | None:
+    lookup = {str(key).strip().casefold(): value for key, value in row.items()}
+    for name in names:
+        value = lookup.get(name.casefold())
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return None
+
+
+def _size_sort_key(value: object) -> tuple[float, float, str]:
+    size = _size_from_registry(value) or str(value or "").replace(" ", "")
+    match = re.search(r"(\d+(?:[.,]\d+)?)\D+(\d+(?:[.,]\d+)?)", size)
+    if not match:
+        return (float("inf"), float("inf"), size.casefold())
+    first = float(match.group(1).replace(",", "."))
+    second = float(match.group(2).replace(",", "."))
+    return (first * second, max(first, second), size.casefold())
+
+
+def _normalize_size_variant(value: object, source: str = "product_data") -> dict | None:
+    if isinstance(value, str):
+        row = {"size": value}
+    elif isinstance(value, dict):
+        row = dict(value)
+    else:
+        return None
+    size = _size_from_registry(row.get("size") or row.get("Size"))
+    if not size:
+        return None
+    seller_article = _first_registry_value(
+        row,
+        ("seller_article", "article", "Артикул", "Артикул продавца", "Seller Article", "Vendor Code"),
+    )
+    wb_article = _first_registry_value(row, ("wb_article", "Артикул WB", "WB Article", "nmID"))
+    sku_id = _first_registry_value(row, ("sku_id", "SKU ID"))
+    variant_code = _first_registry_value(row, ("variant_code", "Variant Code"))
+    normalized = {
+        "size": size,
+        "seller_article": seller_article,
+        "wb_article": wb_article,
+        "sku_id": sku_id,
+        "variant_code": variant_code,
+        "verified": bool(row.get("verified") or _verified_value(row.get("Verification State"))),
+        "source": str(row.get("source") or source),
+    }
+    for field in (
+        "lifecycle",
+        "release_allowed",
+        "source_id",
+        "source_path",
+        "source_sha256",
+        "source_sheet",
+        "source_row",
+        "source_status",
+        "barcode",
+        "source_records",
+    ):
+        if row.get(field) is not None:
+            normalized[field] = copy.deepcopy(row[field])
+    return normalized
+
+
+def _merge_size_variants(*groups: object) -> list[dict]:
+    merged: dict[str, dict] = {}
+    for group in groups:
+        values = group if isinstance(group, (list, tuple)) else []
+        for value in values:
+            variant = _normalize_size_variant(value)
+            if not variant:
+                continue
+            key = variant["size"].replace(" ", "").casefold()
+            previous = merged.get(key, {})
+            # Later sources override only populated facts, so an empty registry
+            # article never erases a temporary manual article.
+            merged[key] = {
+                **previous,
+                **{field: item for field, item in variant.items() if item not in (None, "")},
+                "verified": bool(previous.get("verified") or variant.get("verified")),
+            }
+    return sorted(merged.values(), key=lambda item: _size_sort_key(item.get("size")))
+
+
+def _size_slug(value: object) -> str:
+    normalized = (_size_from_registry(value) or str(value or "size")).replace(",", "p")
+    slug = re.sub(r"[^0-9A-Za-zА-Яа-я]+", "x", normalized).strip("x").casefold()
+    return slug or "size"
+
+
+def _slide_output_id(slide: dict) -> str:
+    return str(slide.get("render_id") or slide.get("id", "")).zfill(2)
+
+
+def _slide_selected(slide: dict, selected: set[str] | None) -> bool:
+    if selected is None:
+        return True
+    output_id = _slide_output_id(slide)
+    base_id = str(slide.get("id", "")).zfill(2)
+    return output_id in selected or base_id in selected
+
+
+def expand_project_for_product(project: dict, product: dict) -> dict:
+    """Expand the logical size slide into one stable output per size variant."""
+    expanded = copy.deepcopy(project)
+    slides: list[dict] = []
+    variants = list(product.get("size_variants", []))
+    for slide in expanded.get("slides", []):
+        if str(slide.get("renderer", "")) != "sizes_hmos" or not variants:
+            slides.append(slide)
+            continue
+        base_id = str(slide.get("id", "")).zfill(2)
+        for variant in variants:
+            dynamic = copy.deepcopy(slide)
+            slug = _size_slug(variant.get("size"))
+            dynamic["render_id"] = f"{base_id}-{slug}"
+            dynamic["name"] = "Size"
+            dynamic["current_size_variant"] = copy.deepcopy(variant)
+            dynamic["adaptive_glass_rects"] = []
+            slides.append(dynamic)
+    expanded["slides"] = slides
+    return expanded
+
+
+def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict, artwork_stem: str) -> dict:
+    """Resolve verified facts directly from the approved Product Registry."""
+    requested_product_id = product.get("product_id") or product.get("registry_product_id")
+    requested_sku_id = product.get("sku_id") or product.get("registry_sku_id")
+    skus = registry.get("SKUs", [])
+    products = registry.get("Products", [])
+    passports = registry.get("Product Passports", [])
+
+    selected_sku = next((row for row in skus if str(row.get("SKU ID")) == str(requested_sku_id)), None)
+    if selected_sku and not requested_product_id:
+        requested_product_id = selected_sku.get("Product ID")
+
+    if not requested_product_id and not requested_sku_id:
+        candidates: list[tuple[str, dict]] = []
+        for table_name, rows in (("Products", products), ("SKUs", skus)):
+            for row in rows:
+                searchable = " | ".join(str(value) for value in row.values() if value is not None)
+                if re.search(rf"(?<!\d){re.escape(artwork_stem)}(?!\d)", searchable):
+                    candidates.append((table_name, row))
+        candidate_product_ids = {
+            str(row.get("Product ID"))
+            for _, row in candidates
+            if row.get("Product ID") is not None
+        }
+        if len(candidate_product_ids) == 1:
+            requested_product_id = next(iter(candidate_product_ids))
+            sku_candidates = [row for table_name, row in candidates if table_name == "SKUs"]
+            if len(sku_candidates) == 1:
+                selected_sku = sku_candidates[0]
+                requested_sku_id = selected_sku.get("SKU ID")
+
+    product_row = next((row for row in products if str(row.get("Product ID")) == str(requested_product_id)), None)
+    passport_row = next(
+        (
+            row for row in passports
+            if str(row.get("Product ID")) == str(requested_product_id)
+            and (_verified_value(row.get("Verification Result")) or _verified_value(row.get("Passport Status")))
+        ),
+        None,
+    )
+    product_verified = bool(product_row and _verified_value(product_row.get("Verification State")))
+    sku_verified = bool(selected_sku and _verified_value(selected_sku.get("Verification State")))
+    overlay: dict[str, object] = {
+        "registry_sync": {
+            "matched": bool(product_row or selected_sku or passport_row),
+            "product_id": requested_product_id,
+            "sku_id": requested_sku_id,
+            "product_verified": product_verified,
+            "sku_verified": sku_verified,
+            "passport_verified": bool(passport_row),
+        }
+    }
+    if product_verified:
+        overlay["product_id"] = requested_product_id
+    if sku_verified:
+        overlay["sku_id"] = requested_sku_id
+        selected_size = _size_from_registry(selected_sku.get("Size"))
+        if selected_size:
+            overlay["selected_size"] = selected_size
+
+    product_skus = [row for row in skus if str(row.get("Product ID")) == str(requested_product_id)]
+    registry_variants = []
+    for row in product_skus:
+        variant = _normalize_size_variant(row, source="approved_registry_skus")
+        if variant:
+            registry_variants.append(variant)
+    # Until SKU rows are populated, a verified passport size remains useful for
+    # Preview. It intentionally carries no article and cannot pass Release.
+    if not registry_variants and passport_row:
+        passport_variant = _normalize_size_variant(passport_row, source="approved_registry_passport")
+        if passport_variant:
+            registry_variants.append(passport_variant)
+    if registry_variants:
+        overlay["size_variants"] = _merge_size_variants(registry_variants)
+        overlay["available_sizes"] = [item["size"] for item in overlay["size_variants"]]
+
+    if passport_row:
+        category = _clean_registry_label(passport_row.get("Category"))
+        collection = _clean_registry_label(passport_row.get("Collection"))
+        material = _clean_registry_label(passport_row.get("Material"))
+        contents = _clean_registry_label(passport_row.get("Package Contents"))
+        description = str(passport_row.get("Base Description") or "")
+        if category:
+            overlay["category"] = category
+        if collection:
+            overlay["collection"] = collection
+            overlay["collection_approved"] = True
+        if material:
+            overlay["material"] = material
+            overlay["materials_verified"] = True
+        if contents:
+            overlay["package_contents"] = contents
+            overlay["package_contents_verified"] = True
+        material_text = f"{material or ''} {description}".casefold()
+        contents_text = f"{contents or ''} {description}".casefold()
+        if "холст" in material_text:
+            overlay.update({"canvas_feature": "Холст на подрамнике", "canvas_feature_verified": True})
+        if "галерейн" in material_text:
+            overlay.update({"stretch_feature": "Галерейная натяжка", "stretch_feature_verified": True})
+        if "цифров" in material_text or "печать" in material_text:
+            overlay.update({"print_feature": "Цифровая печать", "print_feature_verified": True})
+        if any(token in contents_text for token in ("креплен", "подвес", "шуруп", "дюбел")):
+            overlay.update({"mounting_feature": "Крепление в комплекте", "mounting_feature_verified": True})
+    return overlay
+
+
+def product_for_artwork(catalog: dict, artwork_stem: str, registry: dict[str, list[dict]] | None = None) -> dict:
+    product = dict(catalog.get("default", {}))
+    product.update(catalog.get("artworks", {}).get(artwork_stem, {}))
+    product["artwork_id"] = artwork_stem
+    manual_variants = _merge_size_variants(
+        product.get("size_variants", []),
+        [{"size": value, "source": "available_sizes"} for value in product.get("available_sizes", []) if value],
+    )
+    if registry is not None:
+        overlay = registry_overlay_for_product(registry, product, artwork_stem)
+        registry_variants = overlay.pop("size_variants", [])
+        adapter_record = dict(registry.get("_size_adapter", {}).get("artworks", {}).get(artwork_stem, {}))
+        adapter_variants = list(adapter_record.get("variants", []))
+        product.update(overlay)
+        product["size_variants"] = _merge_size_variants(manual_variants, registry_variants, adapter_variants)
+        product["size_data_conflicts"] = list(adapter_record.get("conflicts", []))
+        product["size_data_sync"] = {
+            "status": "BLOCKED" if product["size_data_conflicts"] else "PASS",
+            "variant_count": len(product["size_variants"]),
+            "published_count": sum(item.get("lifecycle") == "published" for item in product["size_variants"]),
+            "future_count": sum(item.get("lifecycle") == "future" for item in product["size_variants"]),
+        }
+    else:
+        product["size_variants"] = manual_variants
+    product["available_sizes"] = [item["size"] for item in product.get("size_variants", [])]
+    return product
+
+
+def load_font(size: int, preferred: str = "georgia.ttf") -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        preferred,
+        str(Path("C:/Windows/Fonts") / preferred),
+        "arial.ttf",
+        "C:/Windows/Fonts/arial.ttf",
+    ]
+    for candidate in candidates:
+        try:
+            return ImageFont.truetype(candidate, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def _srgb_luminance(color: np.ndarray | tuple[int, int, int]) -> float:
+    rgb = np.asarray(color, dtype=np.float32) / 255.0
+    linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    return float(np.dot(linear, np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)))
+
+
+def _contrast_ratio(first: np.ndarray | tuple[int, int, int], second: np.ndarray | tuple[int, int, int]) -> float:
+    first_luma = _srgb_luminance(first)
+    second_luma = _srgb_luminance(second)
+    lighter, darker = max(first_luma, second_luma), min(first_luma, second_luma)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def adaptive_text_color(
+    base_color: tuple[int, int, int],
+    background: np.ndarray,
+    min_ratio: float = 4.2,
+) -> tuple[int, int, int]:
+    """Move a text color only as far as necessary to remain readable."""
+    if background.size == 0:
+        return base_color
+    sample = cv2.resize(background, (32, 32), interpolation=cv2.INTER_AREA)
+    background_rgb = np.median(sample.reshape(-1, 3), axis=0)
+    current = np.asarray(base_color, dtype=np.float32)
+    if _contrast_ratio(current, background_rgb) >= min_ratio:
+        return tuple(int(round(value)) for value in current)
+    black = np.zeros(3, dtype=np.float32)
+    white = np.full(3, 255.0, dtype=np.float32)
+    target = black if _contrast_ratio(black, background_rgb) >= _contrast_ratio(white, background_rgb) else white
+    for amount in np.linspace(0.08, 0.58, 11):
+        candidate = current * (1.0 - amount) + target * amount
+        if _contrast_ratio(candidate, background_rgb) >= min_ratio:
+            return tuple(int(round(value)) for value in candidate)
+    candidate = current * 0.42 + target * 0.58
+    return tuple(int(round(value)) for value in candidate)
+
+
+def adapt_glass_card_contrast(
+    image: np.ndarray,
+    slide: dict,
+    accent_rgb: np.ndarray,
+) -> np.ndarray:
+    """Stabilize glass surfaces and their gold/dark details for every artwork palette."""
+    rects = slide.get("adaptive_glass_rects", [])
+    if not rects:
+        return image
+    result = image.astype(np.float32).copy()
+    accent_luma = _srgb_luminance(accent_rgb)
+    target_luma = float(np.clip(0.805 + (0.50 - accent_luma) * 0.075, 0.775, 0.835))
+    max_adjustment = float(slide.get("adaptive_glass_max_adjustment", 0.045))
+    height, width = image.shape[:2]
+    for rect in rects:
+        x0, y0, x1, y1 = [int(value) for value in rect]
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(width, x1), min(height, y1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        region = result[y0:y1, x0:x1]
+        rgb = np.clip(region, 0, 255).astype(np.uint8)
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        luma = np.dot(region / 255.0, np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))
+        shape = Image.new("L", (x1 - x0, y1 - y0), 0)
+        shape_draw = ImageDraw.Draw(shape)
+        inset = max(5, int(round(min(x1 - x0, y1 - y0) * 0.025)))
+        radius = max(18, int(round(min(x1 - x0, y1 - y0) * 0.105)))
+        shape_draw.rounded_rectangle(
+            (inset, inset, x1 - x0 - inset - 1, y1 - y0 - inset - 1),
+            radius=radius,
+            fill=255,
+        )
+        shape_mask = np.asarray(shape, dtype=np.float32) / 255.0
+        shape_mask = cv2.GaussianBlur(shape_mask, (0, 0), sigmaX=2.0, sigmaY=2.0)
+        surface = ((hsv[..., 1] < 80) & (luma > 0.46)).astype(np.float32)
+        smoothing = max(3.0, min(x1 - x0, y1 - y0) * 0.025)
+        surface = cv2.GaussianBlur(surface, (0, 0), sigmaX=smoothing, sigmaY=smoothing)
+        glass_mask = np.clip(shape_mask * surface, 0.0, 1.0)
+        current_luma = float(np.median(luma[glass_mask > 0.25])) if np.any(glass_mask > 0.25) else float(np.median(luma))
+        delta = float(np.clip(target_luma - current_luma, -max_adjustment, max_adjustment))
+        if delta >= 0:
+            amount = min(max_adjustment, delta / max(0.08, 1.0 - current_luma))
+            adjusted = region * (1.0 - amount) + 255.0 * amount
+        else:
+            amount = min(max_adjustment, -delta / max(0.08, current_luma))
+            adjusted = region * (1.0 - amount)
+        region = region * (1.0 - glass_mask[..., None]) + adjusted * glass_mask[..., None]
+
+        # Keep gold dividers/icons legible on the corrected glass, without recolouring the design.
+        rgb = np.clip(region, 0, 255).astype(np.uint8)
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        gold_mask = (
+            (hsv[..., 0] >= 7)
+            & (hsv[..., 0] <= 35)
+            & (hsv[..., 1] >= 45)
+            & (hsv[..., 2] >= 65)
+        ).astype(np.float32)
+        gold_mask = cv2.GaussianBlur(gold_mask, (0, 0), sigmaX=0.45, sigmaY=0.45) * shape_mask
+        gold_target = np.array([151, 105, 48], dtype=np.float32) if target_luma > 0.80 else np.array([205, 157, 78], dtype=np.float32)
+        gold_amount = 0.14
+        gold_adjusted = region * (1.0 - gold_amount) + gold_target[None, None, :] * gold_amount
+        region = region * (1.0 - gold_mask[..., None]) + gold_adjusted * gold_mask[..., None]
+        result[y0:y1, x0:x1] = region
+    return np.clip(result, 0, 255).astype(np.uint8)
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, width: int) -> str:
+    lines: list[str] = []
+    for paragraph in str(text).splitlines() or [str(text)]:
+        words = paragraph.split()
+        current = ""
+        for word in words:
+            candidate = f"{current} {word}".strip()
+            if current and draw.textbbox((0, 0), candidate, font=font)[2] > width:
+                lines.append(current)
+                current = word
+            else:
+                current = candidate
+        lines.append(current)
+    return "\n".join(lines)
+
+
+def balanced_wrap_text(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.ImageFont,
+    width: int,
+    max_lines: int = 4,
+    preferred_lines: int | None = None,
+) -> str:
+    """Choose optical line breaks instead of accepting the first greedy fit."""
+    paragraphs = str(text).splitlines() or [str(text)]
+    balanced_paragraphs: list[str] = []
+    for paragraph in paragraphs:
+        words = paragraph.split()
+        if len(words) <= 1:
+            balanced_paragraphs.append(paragraph)
+            continue
+        full_width = draw.textbbox((0, 0), paragraph, font=font)[2]
+        natural_lines = max(1, int(np.ceil(full_width / max(1, width * 0.86))))
+        target_lines = int(np.clip(preferred_lines or natural_lines, 1, min(max_lines, len(words))))
+        best_lines: list[str] | None = None
+        best_score = float("inf")
+        maximum_lines = min(max_lines, len(words))
+        for line_count in range(1, maximum_lines + 1):
+            for breaks in combinations(range(1, len(words)), line_count - 1):
+                indices = (0, *breaks, len(words))
+                lines = [" ".join(words[indices[i]:indices[i + 1]]) for i in range(line_count)]
+                widths = [draw.textbbox((0, 0), line, font=font)[2] for line in lines]
+                if any(value > width for value in widths):
+                    continue
+                normalized = np.asarray(widths, dtype=np.float32) / max(1.0, float(width))
+                raggedness = float(np.mean((1.0 - normalized) ** 2))
+                imbalance = float(np.var(normalized))
+                orphan = 0.55 if len(words[indices[-2]:indices[-1]]) == 1 and normalized[-1] < 0.34 else 0.0
+                line_penalty = abs(line_count - target_lines) * 0.18
+                final_line_penalty = max(0.0, 0.42 - float(normalized[-1])) * 0.70
+                score = raggedness * 0.62 + imbalance * 0.55 + orphan + line_penalty + final_line_penalty
+                if score < best_score:
+                    best_score = score
+                    best_lines = lines
+        balanced_paragraphs.append("\n".join(best_lines) if best_lines else wrap_text(draw, paragraph, font, width))
+    return "\n".join(balanced_paragraphs)
+
+
+def fit_wrapped_text(
+    draw: ImageDraw.ImageDraw,
+    text_value: str,
+    preferred_font: str,
+    max_size: int,
+    min_size: int,
+    max_width: int,
+    max_height: int,
+    spacing: int,
+) -> tuple[ImageFont.ImageFont, str]:
+    """Fit text inside a fixed layout box without clipping or edge collisions."""
+    for size in range(int(max_size), int(min_size) - 1, -1):
+        font = load_font(size, preferred_font)
+        wrapped = wrap_text(draw, text_value, font, max_width)
+        bbox = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=spacing)
+        if (bbox[2] - bbox[0]) <= max_width and (bbox[3] - bbox[1]) <= max_height:
+            return font, wrapped
+    font = load_font(int(min_size), preferred_font)
+    return font, wrap_text(draw, text_value, font, max_width)
+
+
+def apply_product_text_overlays(image: np.ndarray, slide: dict, product: dict) -> np.ndarray:
+    overlays = slide.get("text_overlays", [])
+    if not overlays:
+        return image
+    result = image.copy()
+    for overlay in overlays:
+        field = overlay.get("field")
+        if not field or field not in product:
+            continue
+        value = str(product[field])
+        if value == str(overlay.get("default_text", value)) and not overlay.get("always_draw", False):
+            continue
+        x0, y0, x1, y1 = [int(value) for value in overlay["rect"]]
+        if not overlay.get("clean_plate", False):
+            region = result[y0:y1, x0:x1]
+            gray = cv2.cvtColor(region, cv2.COLOR_RGB2GRAY)
+            threshold = int(overlay.get("erase_threshold", 155))
+            mask = np.where(gray < threshold, 255, 0).astype(np.uint8)
+            mask = cv2.dilate(mask, np.ones((3, 3), np.uint8), iterations=1)
+            result[y0:y1, x0:x1] = cv2.inpaint(region, mask, 5, cv2.INPAINT_TELEA)
+        pil = Image.fromarray(result)
+        draw = ImageDraw.Draw(pil)
+        spacing = int(overlay.get("line_spacing", 4))
+        font, wrapped = fit_wrapped_text(
+            draw,
+            value,
+            overlay.get("font", "georgia.ttf"),
+            int(overlay.get("font_size", 48)),
+            int(overlay.get("min_font_size", 30)),
+            x1 - x0,
+            y1 - y0,
+            spacing,
+        )
+        base_color = tuple(int(channel) for channel in overlay.get("color", [78, 73, 68]))
+        color = adaptive_text_color(
+            base_color,
+            result[y0:y1, x0:x1],
+            float(overlay.get("min_contrast_ratio", 4.2)),
+        )
+        draw.multiline_text(
+            (x0, y0),
+            wrapped,
+            font=font,
+            fill=color,
+            spacing=spacing,
+        )
+        result = np.asarray(pil, dtype=np.uint8)
+    return result
+
+
+def apply_hero_feature_overlays(image: np.ndarray, slide: dict, product: dict) -> np.ndarray:
+    """Draw only verified Hero benefits; Preview uses a neutral disclosure."""
+    overlays = slide.get("feature_overlays", [])
+    if not overlays:
+        return image
+    pil = Image.fromarray(image)
+    draw = ImageDraw.Draw(pil)
+    verified_states = [
+        bool(product.get(str(overlay.get("verified_field", "")), False))
+        for overlay in overlays
+    ]
+    if not any(verified_states):
+        global_status = str(slide.get("unverified_feature_status", "Характеристики уточняются"))
+        font = load_font(22, "georgia.ttf")
+        bbox = draw.textbbox((0, 0), global_status, font=font)
+        center_x, y = [float(value) for value in slide.get("unverified_feature_status_center", [543, 1136])]
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        pad_x, pad_y = 24, 9
+        left = center_x - text_width / 2 - pad_x
+        right = center_x + text_width / 2 + pad_x
+        bottom = y + text_height + pad_y * 2
+        draw.rounded_rectangle(
+            (left, y, right, bottom),
+            radius=18,
+            fill=(241, 235, 224),
+            outline=(198, 164, 107),
+            width=1,
+        )
+        draw.text(
+            (center_x - text_width / 2, y + pad_y - bbox[1]),
+            global_status,
+            font=font,
+            fill=(99, 91, 84),
+        )
+        return np.asarray(pil, dtype=np.uint8)
+    for overlay in overlays:
+        verified = bool(product.get(str(overlay.get("verified_field", "")), False))
+        field = str(overlay.get("field", ""))
+        label = str(product.get(field, "")).strip() if verified else "Уточняется"
+        if not label:
+            label = "Уточняется"
+            verified = False
+        center_x, y = [float(value) for value in overlay.get("center", [0, 0])]
+        max_width = int(overlay.get("width", 190))
+        preferred = "georgia.ttf" if verified else "arial.ttf"
+        base_color = (82, 77, 72) if verified else (116, 106, 96)
+        region_x0 = max(0, int(center_x - max_width / 2))
+        region_x1 = min(image.shape[1], int(center_x + max_width / 2))
+        region_y0 = max(0, int(y))
+        region_y1 = min(image.shape[0], int(y + 70))
+        color = adaptive_text_color(base_color, image[region_y0:region_y1, region_x0:region_x1], 4.0)
+        font, wrapped = fit_wrapped_text(
+            draw,
+            label,
+            preferred,
+            28 if verified else 24,
+            19,
+            max_width,
+            64,
+            2,
+        )
+        bbox = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=2, align="center")
+        draw.multiline_text(
+            (center_x - (bbox[2] - bbox[0]) / 2, y),
+            wrapped,
+            font=font,
+            fill=color,
+            spacing=2,
+            align="center",
+        )
+    return np.asarray(pil, dtype=np.uint8)
+
+
+def ensure_layer_assets(slide: dict, template: np.ndarray) -> dict:
+    """Persist reusable masks/light map for inspection and future layout edits."""
+    if slide.get("renderer") not in {"artwork_quads", "artwork_crops"}:
+        return {}
+    layer_dir = ROOT / "layered_templates" / "masks"
+    layer_dir.mkdir(parents=True, exist_ok=True)
+    slide_id = str(slide["id"]).zfill(2)
+    format_key = str(slide.get("_format_key", "vertical"))
+    if format_key != "vertical":
+        slide_id = f"{slide_id}_{format_key}"
+    height, width = template.shape[:2]
+    manifest: dict[str, object] = {"slide": slide_id, "placements": []}
+    for index, placement in enumerate(slide.get("placements", []), start=1):
+        front = hero.polygon_mask((width, height), np.asarray(placement["quad"], dtype=np.float32))
+        front_path = layer_dir / f"{slide_id}_front_{index}.png"
+        hero.save_gray(front_path, front)
+        item: dict[str, str] = {"front": front_path.name}
+        object_mask = front
+        for edge_name, edge_key in (
+            ("right_side", "right_side_quad"),
+            ("top_side", "top_side_quad"),
+            ("bottom_side", "bottom_side_quad"),
+        ):
+            if edge_key not in placement:
+                continue
+            side = hero.polygon_mask(
+                (width, height),
+                np.asarray(placement[edge_key], dtype=np.float32),
+            )
+            side_path = layer_dir / f"{slide_id}_{edge_name}_{index}.png"
+            hero.save_gray(side_path, side)
+            item[edge_name] = side_path.name
+            object_mask = np.maximum(object_mask, side)
+        object_path = layer_dir / f"{slide_id}_object_{index}.png"
+        hero.save_gray(object_path, object_mask)
+        item["object"] = object_path.name
+        manifest["placements"].append(item)
+    luma = np.dot(template[..., :3], np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))
+    lightmap = cv2.GaussianBlur(luma, (0, 0), sigmaX=28.0, sigmaY=28.0)
+    lightmap = np.clip(lightmap, 0, 255).astype(np.uint8)
+    lightmap_path = layer_dir / f"{slide_id}_lightmap.png"
+    hero.save_gray(lightmap_path, lightmap)
+    manifest["lightmap"] = lightmap_path.name
+    manifest_path = layer_dir / f"{slide_id}_layers.json"
+    with manifest_path.open("w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, ensure_ascii=False, indent=2)
+    return manifest
+
+
+def robust_luminance(image: np.ndarray) -> float:
+    rgb = image.astype(np.float32) / 255.0
+    luminance = np.dot(rgb[..., :3], np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))
+    low, high = np.percentile(luminance, [8, 92])
+    trimmed = luminance[(luminance >= low) & (luminance <= high)]
+    return float(np.mean(trimmed)) if trimmed.size else float(np.mean(luminance))
+
+
+def extract_quad_reference(
+    image: np.ndarray,
+    quad: np.ndarray,
+    target_size: tuple[int, int] = (240, 320),
+) -> np.ndarray:
+    width, height = target_size
+    destination = np.array(
+        [[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]],
+        dtype=np.float32,
+    )
+    matrix = cv2.getPerspectiveTransform(quad.astype(np.float32), destination)
+    return cv2.warpPerspective(
+        image,
+        matrix,
+        (width, height),
+        flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+
+
+def normalized_feature(feature: np.ndarray) -> np.ndarray:
+    low, high = np.percentile(feature, [5, 95])
+    return np.clip((feature - low) / max(1e-6, high - low), 0.0, 1.0)
+
+
+def load_project_config() -> dict:
+    path = ROOT / "project.json"
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def resolve_path(value: str, base: Path) -> Path:
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else (base / path).resolve()
+
+
+def validate_project(project: dict) -> tuple[Path, Path]:
+    repository = resolve_path(project["repository_root"], ROOT)
+    references = repository / Path(project["approved_reference_directory"])
+    if not repository.is_dir():
+        raise FileNotFoundError(f"HMOS repository not found: {repository}")
+    if not references.is_dir():
+        raise FileNotFoundError(f"Approved reference set not found: {references}")
+    return repository, references
+
+
+def _artwork_key(value: object) -> str | None:
+    text_value = str(value or "").strip()
+    if re.fullmatch(r"\d+(?:\.0+)?", text_value):
+        return str(int(float(text_value)))
+    match = re.fullmatch(r"(?:КИ|KI)?\s*(\d+)", text_value, flags=re.IGNORECASE)
+    return match.group(1) if match else None
+
+
+def _comparable_source_value(value: object) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    text_value = str(value).strip()
+    return text_value or None
+
+
+def _size_variant_conflict_fields(existing: dict, incoming: dict) -> list[str]:
+    return [
+        field
+        for field in ("seller_article", "wb_article", "barcode")
+        if existing.get(field) not in (None, "")
+        and incoming.get(field) not in (None, "")
+        and _comparable_source_value(existing.get(field)) != _comparable_source_value(incoming.get(field))
+    ]
+
+
+def _xlsx_column_index(reference: str) -> int:
+    letters = re.match(r"[A-Za-z]+", reference)
+    if not letters:
+        return 0
+    index = 0
+    for character in letters.group(0).upper():
+        index = index * 26 + ord(character) - 64
+    return max(0, index - 1)
+
+
+def _native_xlsx_rows(path: Path, sheet_name: str, minimum_row: int = 1):
+    """Stream cached XLSX values using only the Python standard library."""
+    spreadsheet_ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    document_rel_ns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    package_rel_ns = "http://schemas.openxmlformats.org/package/2006/relationships"
+    with zipfile.ZipFile(path) as archive:
+        shared_strings: list[str] = []
+        if "xl/sharedStrings.xml" in archive.namelist():
+            shared_root = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
+            for item in shared_root.findall(f"{{{spreadsheet_ns}}}si"):
+                shared_strings.append("".join(node.text or "" for node in item.iter(f"{{{spreadsheet_ns}}}t")))
+        workbook_root = ElementTree.fromstring(archive.read("xl/workbook.xml"))
+        relationship_id = None
+        for sheet in workbook_root.findall(f".//{{{spreadsheet_ns}}}sheet"):
+            if sheet.attrib.get("name") == sheet_name:
+                relationship_id = sheet.attrib.get(f"{{{document_rel_ns}}}id")
+                break
+        if not relationship_id:
+            raise ValueError(f"sheet_not_found:{sheet_name}")
+        relationships_root = ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        target = None
+        for relationship in relationships_root.findall(f"{{{package_rel_ns}}}Relationship"):
+            if relationship.attrib.get("Id") == relationship_id:
+                target = relationship.attrib.get("Target")
+                break
+        if not target:
+            raise ValueError(f"sheet_relationship_missing:{sheet_name}")
+        sheet_path = target.lstrip("/")
+        if not sheet_path.startswith("xl/"):
+            sheet_path = f"xl/{sheet_path}"
+        with archive.open(sheet_path) as stream:
+            for _, element in ElementTree.iterparse(stream, events=("end",)):
+                if element.tag != f"{{{spreadsheet_ns}}}row":
+                    continue
+                row_number = int(element.attrib.get("r", "0") or 0)
+                if row_number >= minimum_row:
+                    cells: dict[int, object] = {}
+                    for cell in element.findall(f"{{{spreadsheet_ns}}}c"):
+                        column = _xlsx_column_index(cell.attrib.get("r", "A1"))
+                        cell_type = cell.attrib.get("t", "n")
+                        if cell_type == "inlineStr":
+                            value: object = "".join(node.text or "" for node in cell.iter(f"{{{spreadsheet_ns}}}t"))
+                        else:
+                            node = cell.find(f"{{{spreadsheet_ns}}}v")
+                            raw = node.text if node is not None else None
+                            if raw is None:
+                                value = None
+                            elif cell_type == "s":
+                                value = shared_strings[int(raw)]
+                            elif cell_type in {"str", "e"}:
+                                value = raw
+                            elif cell_type == "b":
+                                value = raw == "1"
+                            else:
+                                try:
+                                    number = float(raw)
+                                    value = int(number) if number.is_integer() else number
+                                except ValueError:
+                                    value = raw
+                        cells[column] = value
+                    maximum_column = max(cells, default=-1)
+                    yield row_number, [cells.get(index) for index in range(maximum_column + 1)]
+                element.clear()
+
+
+def load_size_variant_sources(repository: Path, project: dict) -> dict:
+    """Read immutable project outputs without changing HMOS_REPOSITORY."""
+    source_specs = list(project.get("size_variant_sources", []))
+    signature_sources = []
+    for spec in source_specs:
+        path = (repository / Path(str(spec.get("path", "")))).resolve()
+        stat = path.stat() if path.is_file() else None
+        signature_sources.append(
+            {
+                "spec": spec,
+                "resolved_path": str(path),
+                "size": stat.st_size if stat else None,
+                "mtime_ns": stat.st_mtime_ns if stat else None,
+            }
+        )
+    signature = hashlib.sha256(
+        json.dumps(signature_sources, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+    cache_path = ROOT / "size_variant_source_cache.json"
+    if cache_path.is_file():
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            if cached.get("version") == SIZE_SOURCE_CACHE_VERSION and cached.get("signature") == signature:
+                adapter = dict(cached.get("adapter", {}))
+                adapter["cache_hit"] = True
+                for source in adapter.get("sources", []):
+                    source["cache_hit"] = True
+                return adapter
+        except (OSError, json.JSONDecodeError):
+            pass
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        load_workbook = None
+
+    adapter: dict = {"status": "PASS", "sources": [], "artworks": {}, "conflicts": [], "global_errors": []}
+    repository_root = repository.resolve()
+    merged: dict[tuple[str, str], dict] = {}
+    for spec in source_specs:
+        source_id = str(spec.get("id") or "unnamed_source")
+        source_path = (repository / Path(str(spec.get("path", "")))).resolve()
+        metadata = {
+            "id": source_id,
+            "lifecycle": str(spec.get("lifecycle") or "unknown"),
+            "configured_path": str(spec.get("path", "")),
+            "path": str(source_path),
+            "sheet": str(spec.get("sheet", "")),
+            "expected_sha256": str(spec.get("expected_sha256") or "").casefold() or None,
+            "sha256": None,
+            "hash_match": False,
+            "data_rows": 0,
+            "matched_rows": 0,
+            "artwork_count": 0,
+            "status": "PASS",
+        }
+        adapter["sources"].append(metadata)
+        if source_path != repository_root and repository_root not in source_path.parents:
+            metadata["status"] = "BLOCKED_PATH_OUTSIDE_REPOSITORY"
+            adapter["global_errors"].append(f"{source_id}:path_outside_repository")
+            continue
+        if not source_path.is_file():
+            metadata["status"] = "BLOCKED_FILE_MISSING"
+            adapter["global_errors"].append(f"{source_id}:file_missing")
+            continue
+        actual_sha256 = file_sha256(source_path).casefold()
+        metadata["sha256"] = actual_sha256
+        metadata["hash_match"] = not metadata["expected_sha256"] or actual_sha256 == metadata["expected_sha256"]
+        if not metadata["hash_match"]:
+            metadata["status"] = "BLOCKED_HASH_MISMATCH"
+            adapter["global_errors"].append(f"{source_id}:sha256_mismatch")
+            continue
+        try:
+            sheet_name = metadata["sheet"]
+            header_row = int(spec.get("header_row", 1))
+            if load_workbook is not None:
+                workbook = load_workbook(source_path, read_only=True, data_only=True)
+                if sheet_name not in workbook.sheetnames:
+                    raise ValueError(f"sheet_not_found:{sheet_name}")
+                sheet = workbook[sheet_name]
+                headers = [str(cell.value).strip() if cell.value is not None else "" for cell in next(sheet.iter_rows(min_row=header_row, max_row=header_row))]
+                row_iterator = (
+                    (excel_row, values)
+                    for excel_row, values in enumerate(sheet.iter_rows(min_row=header_row + 1, values_only=True), start=header_row + 1)
+                )
+            else:
+                native_rows = _native_xlsx_rows(source_path, sheet_name, minimum_row=header_row)
+                _, header_values = next(native_rows)
+                headers = [str(value).strip() if value is not None else "" for value in header_values]
+                row_iterator = native_rows
+            required_fields = [
+                str(spec.get("artwork_field", "Artwork")),
+                str(spec.get("size_field", "Размер")),
+                str(spec.get("seller_article_field", "Артикул продавца")),
+            ]
+            missing_headers = [field for field in required_fields if field not in headers]
+            if missing_headers:
+                raise ValueError(f"missing_headers:{','.join(missing_headers)}")
+            source_artworks: set[str] = set()
+            for excel_row, values in row_iterator:
+                if not any(value is not None for value in values):
+                    continue
+                metadata["data_rows"] += 1
+                row = {header: value for header, value in zip(headers, values) if header}
+                artwork_id = _artwork_key(row.get(str(spec.get("artwork_field", "Artwork"))))
+                size = _size_from_registry(row.get(str(spec.get("size_field", "Размер"))))
+                if not artwork_id or not size:
+                    continue
+                metadata["matched_rows"] += 1
+                source_artworks.add(artwork_id)
+                lifecycle = str(spec.get("lifecycle") or "unknown")
+                release_allowed = lifecycle == "published"
+                required_statuses = dict(spec.get("release_required", {}))
+                if required_statuses:
+                    release_allowed = all(
+                        str(row.get(field) or "").strip().casefold()
+                        in {str(value).strip().casefold() for value in allowed}
+                        for field, allowed in required_statuses.items()
+                    )
+                status_fields = [str(field) for field in spec.get("status_fields", [])]
+                source_status = {field: _comparable_source_value(row.get(field)) for field in status_fields}
+                source_record = {
+                    "source_id": source_id,
+                    "path": str(source_path),
+                    "sha256": actual_sha256,
+                    "sheet": sheet_name,
+                    "row": excel_row,
+                    "lifecycle": lifecycle,
+                }
+                candidate = _normalize_size_variant(
+                    {
+                        "size": size,
+                        "seller_article": row.get(str(spec.get("seller_article_field", "Артикул продавца"))),
+                        "wb_article": row.get(str(spec.get("wb_article_field", "Артикул WB"))),
+                        "barcode": _comparable_source_value(row.get(str(spec.get("barcode_field", "Баркод")))),
+                        "verified": lifecycle == "published",
+                        "source": source_id,
+                        "source_id": source_id,
+                        "source_path": str(source_path),
+                        "source_sha256": actual_sha256,
+                        "source_sheet": sheet_name,
+                        "source_row": excel_row,
+                        "source_status": source_status,
+                        "source_records": [source_record],
+                        "lifecycle": lifecycle,
+                        "release_allowed": release_allowed,
+                    },
+                    source=source_id,
+                )
+                if not candidate:
+                    continue
+                key = (artwork_id, candidate["size"].replace(" ", "").casefold())
+                existing = merged.get(key)
+                if existing:
+                    differences = _size_variant_conflict_fields(existing, candidate)
+                    if differences:
+                        conflict = {
+                            "artwork": artwork_id,
+                            "size": candidate["size"],
+                            "fields": differences,
+                            "existing": {field: existing.get(field) for field in differences},
+                            "incoming": {field: candidate.get(field) for field in differences},
+                            "existing_source": existing.get("source_id"),
+                            "incoming_source": source_id,
+                        }
+                        adapter["conflicts"].append(conflict)
+                        artwork_record = adapter["artworks"].setdefault(artwork_id, {"variants": [], "conflicts": []})
+                        artwork_record["conflicts"].append(conflict)
+                        continue
+                    source_records = list(existing.get("source_records", [])) + list(candidate.get("source_records", []))
+                    if existing.get("lifecycle") == "published" and candidate.get("lifecycle") != "published":
+                        candidate, existing = existing, candidate
+                    merged_candidate = {
+                        **existing,
+                        **{field: value for field, value in candidate.items() if value not in (None, "")},
+                        "verified": bool(existing.get("verified") or candidate.get("verified")),
+                        "release_allowed": bool(existing.get("release_allowed") or candidate.get("release_allowed")),
+                        "source_records": source_records,
+                    }
+                    merged[key] = merged_candidate
+                else:
+                    merged[key] = candidate
+            metadata["artwork_count"] = len(source_artworks)
+            if load_workbook is not None:
+                workbook.close()
+        except Exception as exc:
+            metadata["status"] = "BLOCKED_SCHEMA_OR_READ_ERROR"
+            metadata["error"] = f"{type(exc).__name__}:{exc}"
+            adapter["global_errors"].append(f"{source_id}:{metadata['error']}")
+
+    for (artwork_id, _), variant in merged.items():
+        adapter["artworks"].setdefault(artwork_id, {"variants": [], "conflicts": []})["variants"].append(variant)
+    for record in adapter["artworks"].values():
+        record["variants"] = sorted(record["variants"], key=lambda item: _size_sort_key(item.get("size")))
+    if adapter["global_errors"] or adapter["conflicts"]:
+        adapter["status"] = "BLOCKED" if adapter["global_errors"] else "PARTIAL_CONFLICTS"
+    adapter["cache_hit"] = False
+    for source in adapter.get("sources", []):
+        source["cache_hit"] = False
+    if not adapter["global_errors"]:
+        temporary = cache_path.with_name(f".{cache_path.name}.tmp")
+        temporary.write_text(
+            json.dumps(
+                {"version": SIZE_SOURCE_CACHE_VERSION, "signature": signature, "adapter": adapter},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+            encoding="utf-8",
+        )
+        temporary.replace(cache_path)
+    return adapter
+
+
+def registry_records(repository: Path, project: dict) -> dict:
+    """Read only the approved HMOS Product Registry used by the active manifest."""
+    registry_path = repository / Path(project["product_registry"])
+    output: dict[str, object] = {"Products": [], "Product Passports": [], "SKUs": []}
+    if not registry_path.is_file():
+        output["_error"] = [{"message": f"Registry not found: {registry_path}"}]
+        output["_source"] = []
+        output["_size_adapter"] = load_size_variant_sources(repository, project)
+        return output
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        load_workbook = None
+    if load_workbook is not None:
+        workbook = load_workbook(registry_path, read_only=True, data_only=True)
+        for sheet_name in ("Products", "Product Passports", "SKUs"):
+            sheet = workbook[sheet_name]
+            headers = [cell.value for cell in next(sheet.iter_rows(min_row=4, max_row=4))]
+            rows: list[dict] = []
+            for values in sheet.iter_rows(min_row=5, values_only=True):
+                if not any(value is not None for value in values):
+                    continue
+                rows.append({str(key): value for key, value in zip(headers, values) if key})
+            output[sheet_name] = rows
+        workbook.close()
+    else:
+        output["_error"] = [{"message": "openpyxl is not installed; Approved Registry facts unavailable"}]
+    output["_source"] = [{"path": str(registry_path), "sha256": file_sha256(registry_path)}]
+    output["_size_adapter"] = load_size_variant_sources(repository, project)
+    adapter_errors = output["_size_adapter"].get("global_errors", [])
+    if adapter_errors:
+        raise ValueError(f"Size variant source blocked: {'; '.join(adapter_errors)}")
+    return output
+
+
+def hmos_preflight(product: dict, registry: dict[str, list[dict]], project: dict) -> dict:
+    errors: list[str] = []
+    warnings: list[str] = []
+    product_id = product.get("product_id")
+    sku_id = product.get("sku_id")
+    known_products = {
+        str(row.get("Product ID"))
+        for row in registry.get("Products", [])
+        if _verified_value(row.get("Verification State"))
+    }
+    known_skus = {
+        str(row.get("SKU ID"))
+        for row in registry.get("SKUs", [])
+        if _verified_value(row.get("Verification State"))
+    }
+    if not product_id or str(product_id) not in known_products:
+        errors.append("product_id_not_verified_in_approved_registry")
+    if not sku_id or str(sku_id) not in known_skus:
+        errors.append("sku_id_not_verified_in_approved_registry")
+    if product.get("category") != project.get("category"):
+        errors.append("category_not_approved")
+    if product.get("orientation") != project.get("orientation"):
+        errors.append("orientation_not_approved")
+    if not product.get("collection_approved", False):
+        errors.append("collection_not_approved")
+    if not product.get("available_sizes"):
+        errors.append("sizes_not_verified")
+    if product.get("size_data_conflicts"):
+        errors.append("size_variant_source_conflict")
+    missing_articles = [
+        str(item.get("size"))
+        for item in product.get("size_variants", [])
+        if item.get("size") and not item.get("seller_article")
+    ]
+    if missing_articles:
+        warnings.append(f"size_articles_pending:{','.join(missing_articles)}")
+    future_sizes = [str(item.get("size")) for item in product.get("size_variants", []) if item.get("lifecycle") == "future"]
+    if future_sizes:
+        warnings.append(f"future_sizes_preview_only:{','.join(future_sizes)}")
+    if not product.get("brand_safe_verified", False):
+        errors.append("brand_safety_not_verified")
+    if product.get("preview_current_size"):
+        warnings.append("preview_size_is_not_a_verified_sku_fact")
+    return {
+        "status": "PASS" if not errors else "BLOCKED",
+        "errors": errors,
+        "warnings": warnings,
+        "controls": project.get("active_controls", []),
+        "registry": registry.get("_source", registry.get("_error", [])),
+    }
+
+
+READINESS_FIELD_LABELS = {
+    "registry_sync.product_verified": "Товар подтверждён в Product Registry",
+    "registry_sync.sku_verified": "SKU подтверждён в Product Registry",
+    "category_approved": "Категория соответствует проекту",
+    "orientation_approved": "Ориентация соответствует проекту",
+    "collection_approved": "Коллекция подтверждена",
+    "brand_safe_verified": "Проверка брендов пройдена",
+    "available_sizes": "Размеры подтверждены",
+    "selected_size": "Размер текущего SKU подтверждён",
+    "size_article": "Артикул текущего размера указан",
+    "size_release_allowed": "Размер разрешён для публикации",
+    "materials_verified": "Материал подтверждён",
+    "material": "Материал указан",
+    "package_contents_verified": "Комплектация подтверждена",
+    "package_contents": "Комплектация указана",
+    "canvas_feature_verified": "Основа на подрамнике подтверждена",
+    "stretch_feature_verified": "Галерейная натяжка подтверждена",
+    "print_feature_verified": "Тип печати подтверждён",
+    "mounting_feature_verified": "Крепление в комплекте подтверждено",
+}
+
+
+def _nested_product_value(product: dict, field: str, project: dict) -> object:
+    if field == "category_approved":
+        return bool(product.get("category")) and product.get("category") == project.get("category")
+    if field == "orientation_approved":
+        return bool(product.get("orientation")) and product.get("orientation") == project.get("orientation")
+    value: object = product
+    for part in str(field).split("."):
+        if not isinstance(value, dict):
+            return None
+        value = value.get(part)
+    return value
+
+
+def _readiness_fact_present(value: object) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (list, tuple, set, dict)):
+        return bool(value)
+    if value is None:
+        return False
+    normalized = str(value).strip().casefold()
+    return bool(normalized) and normalized not in {
+        "—",
+        "-",
+        "не подтверждено",
+        "не подтверждён",
+        "уточняется",
+        "none",
+        "null",
+    }
+
+
+def slide_data_readiness(slide: dict, product: dict, project: dict) -> dict:
+    cfg = dict(project.get("release_readiness", {}))
+    slide_id = str(slide.get("id", "")).zfill(2)
+    required = list(cfg.get("global_required_fields", []))
+    required.extend(dict(cfg.get("slide_requirements", {})).get(slide_id, []))
+    readiness_product = product
+    if str(slide.get("renderer", "")) == "sizes_hmos":
+        readiness_product = dict(product)
+        variant = dict(slide.get("current_size_variant", {}))
+        if variant:
+            readiness_product["selected_size"] = variant.get("size")
+            readiness_product["size_article"] = variant.get("seller_article")
+            readiness_product["size_release_allowed"] = bool(variant.get("release_allowed"))
+            required.append("size_article")
+            required.append("size_release_allowed")
+    required = list(dict.fromkeys(str(field) for field in required))
+    missing = []
+    facts = []
+    labels = {**READINESS_FIELD_LABELS, **dict(cfg.get("field_labels", {}))}
+    for field in required:
+        value = _nested_product_value(readiness_product, field, project)
+        present = _readiness_fact_present(value)
+        item = {
+            "field": field,
+            "label": str(labels.get(field, field)),
+            "status": "PASS" if present else "MISSING",
+        }
+        facts.append(item)
+        if not present:
+            missing.append(item)
+    return {
+        "status": "PASS" if not missing else "BLOCKED",
+        "slide": slide_id,
+        "required_fields": required,
+        "facts": facts,
+        "missing_fields": missing,
+        "registry_match": dict(product.get("registry_sync", {})),
+    }
+
+
+def make_artwork_texture(artwork: np.ndarray, visual_cfg: dict) -> np.ndarray:
+    width = int(visual_cfg.get("working_front_width_px", 1400))
+    height = max(1, int(round(width * artwork.shape[0] / artwork.shape[1])))
+    interpolation = cv2.INTER_AREA if width < artwork.shape[1] else cv2.INTER_CUBIC
+    return cv2.resize(artwork, (width, height), interpolation=interpolation)
+
+
+def crop_artwork(artwork: np.ndarray, crop: list[float]) -> np.ndarray:
+    if len(crop) != 4:
+        raise ValueError(f"source_crop must contain 4 values: {crop}")
+    x0, y0, x1, y1 = [float(value) for value in crop]
+    if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
+        raise ValueError(f"source_crop values must be normalized to 0..1: {crop}")
+    height, width = artwork.shape[:2]
+    left = int(round(x0 * (width - 1)))
+    top = int(round(y0 * (height - 1)))
+    right = max(left + 1, int(round(x1 * width)))
+    bottom = max(top + 1, int(round(y1 * height)))
+    return artwork[top:bottom, left:right]
+
+
+def build_saliency_map(artwork: np.ndarray) -> np.ndarray:
+    height = 320
+    width = max(160, int(round(height * artwork.shape[1] / artwork.shape[0])))
+    sample = cv2.resize(artwork, (width, height), interpolation=cv2.INTER_AREA)
+    rgb = sample.astype(np.float32) / 255.0
+    gray = np.dot(rgb[..., :3], np.array([0.299, 0.587, 0.114], dtype=np.float32))
+    local = np.abs(gray - cv2.GaussianBlur(gray, (0, 0), sigmaX=10.0, sigmaY=10.0))
+    grad_x = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    grad_y = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    edges = np.sqrt(np.square(grad_x) + np.square(grad_y))
+    hsv = cv2.cvtColor(sample, cv2.COLOR_RGB2HSV).astype(np.float32)
+    saturation = hsv[..., 1] / 255.0
+    value_detail = np.abs(hsv[..., 2] / 255.0 - 0.58)
+    value_detail = 1.0 - np.clip(value_detail / 0.58, 0.0, 1.0)
+    saliency = (
+        0.40 * normalized_feature(local)
+        + 0.34 * normalized_feature(edges)
+        + 0.18 * normalized_feature(saturation)
+        + 0.08 * value_detail
+    )
+    return cv2.GaussianBlur(saliency.astype(np.float32), (0, 0), sigmaX=2.2, sigmaY=2.2)
+
+
+def build_semantic_feature_maps(artwork: np.ndarray) -> dict[str, np.ndarray]:
+    base = build_saliency_map(artwork)
+    map_h, map_w = base.shape
+    sample = cv2.resize(artwork, (map_w, map_h), interpolation=cv2.INTER_AREA)
+    rgb = sample.astype(np.float32) / 255.0
+    gray = np.dot(rgb[..., :3], np.array([0.299, 0.587, 0.114], dtype=np.float32))
+    blurred = cv2.GaussianBlur(gray, (0, 0), sigmaX=8.0, sigmaY=8.0)
+    local = normalized_feature(np.abs(gray - blurred))
+    grad_x = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    grad_y = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    edges = normalized_feature(np.sqrt(np.square(grad_x) + np.square(grad_y)))
+    hsv = cv2.cvtColor(sample, cv2.COLOR_RGB2HSV).astype(np.float32)
+    hue, saturation, value = hsv[..., 0], hsv[..., 1] / 255.0, hsv[..., 2] / 255.0
+    gold = np.exp(-0.5 * np.square(((hue - 18.0 + 90.0) % 180.0 - 90.0) / 12.0))
+    gold *= np.clip(saturation * 1.6, 0.0, 1.0) * np.clip(value * 1.2, 0.0, 1.0)
+    pale_subject = np.clip((value - 0.55) / 0.45, 0.0, 1.0) * np.clip((0.42 - saturation) / 0.42, 0.0, 1.0)
+    color_field = normalized_feature(saturation + 0.35 * local)
+
+    maps = {
+        "main_subject": 0.58 * base + 0.24 * pale_subject + 0.18 * local,
+        "secondary_subject": 0.48 * base + 0.28 * pale_subject + 0.24 * edges,
+        "metallic_texture": 0.54 * gold + 0.28 * edges + 0.18 * local,
+        "background_texture": 0.42 * color_field + 0.34 * local + 0.24 * edges,
+    }
+    return {
+        role: cv2.GaussianBlur(normalized_feature(feature).astype(np.float32), (0, 0), 1.5)
+        for role, feature in maps.items()
+    }
+
+
+def analyze_artwork_composition(
+    artwork: np.ndarray,
+    semantic_maps: dict[str, np.ndarray] | None = None,
+) -> dict:
+    """Find the protected subject, visual focal point, and balance without modifying Artwork."""
+    maps = semantic_maps or build_semantic_feature_maps(artwork)
+    feature = maps["main_subject"].astype(np.float32)
+    map_h, map_w = feature.shape
+    threshold = float(max(0.56, np.percentile(feature, 82)))
+    mask = (feature >= threshold).astype(np.uint8)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    best_label = 0
+    best_score = -1.0
+    for label in range(1, count):
+        area = int(stats[label, cv2.CC_STAT_AREA])
+        if area < max(12, int(map_h * map_w * 0.0025)):
+            continue
+        component = labels == label
+        score = float(np.sum(feature[component])) * float(np.sqrt(area))
+        if score > best_score:
+            best_score = score
+            best_label = label
+
+    weights = np.power(np.clip(feature - np.percentile(feature, 58), 0.0, 1.0), 1.35)
+    total_weight = float(np.sum(weights))
+    grid_y, grid_x = np.mgrid[0:map_h, 0:map_w]
+    focal_x = float(np.sum(grid_x * weights) / max(1e-6, total_weight) / max(1, map_w - 1))
+    focal_y = float(np.sum(grid_y * weights) / max(1e-6, total_weight) / max(1, map_h - 1))
+
+    if best_label:
+        x, y, width, height, area = [int(value) for value in stats[best_label]]
+        margin_x = max(5, int(round(width * 0.14)))
+        margin_y = max(5, int(round(height * 0.14)))
+        left = max(0, x - margin_x)
+        top = max(0, y - margin_y)
+        right = min(map_w, x + width + margin_x)
+        bottom = min(map_h, y + height + margin_y)
+        component_strength = float(np.mean(feature[labels == best_label]))
+        component_area = float(area / max(1, map_h * map_w))
+    else:
+        half_width, half_height = 0.20, 0.20
+        left = int(max(0.0, focal_x - half_width) * map_w)
+        top = int(max(0.0, focal_y - half_height) * map_h)
+        right = int(min(1.0, focal_x + half_width) * map_w)
+        bottom = int(min(1.0, focal_y + half_height) * map_h)
+        component_strength = float(np.mean(feature))
+        component_area = float((right - left) * (bottom - top) / max(1, map_h * map_w))
+
+    subject_box = [left / map_w, top / map_h, right / map_w, bottom / map_h]
+    hsv = cv2.cvtColor(cv2.resize(artwork, (160, 240), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2HSV)
+    mean_luma = float(np.mean(hsv[..., 2]) / 255.0)
+    mean_saturation = float(np.mean(hsv[..., 1]) / 255.0)
+    horizontal_balance = "left" if focal_x < 0.43 else "right" if focal_x > 0.57 else "center"
+    vertical_balance = "top" if focal_y < 0.42 else "bottom" if focal_y > 0.60 else "center"
+    confidence = float(np.clip((component_strength - float(np.mean(feature))) * 1.7 + component_area * 1.6, 0.0, 1.0))
+    return {
+        "focal_point": [round(focal_x, 4), round(focal_y, 4)],
+        "protected_subject_box": [round(value, 4) for value in subject_box],
+        "subject_confidence": round(confidence, 4),
+        "horizontal_balance": horizontal_balance,
+        "vertical_balance": vertical_balance,
+        "mean_luminance": round(mean_luma, 4),
+        "mean_saturation": round(mean_saturation, 4),
+    }
+
+
+def classify_artwork_format_ratio(
+    aspect_ratio: float,
+    detection_cfg: dict | None = None,
+) -> dict:
+    """Classify source art without resizing or decoding it a second time."""
+    cfg = detection_cfg or {}
+    square_min = float(cfg.get("square_min_ratio", 0.90))
+    square_max = float(cfg.get("square_max_ratio", 1.10))
+    ratio = max(0.001, float(aspect_ratio))
+    if square_min <= ratio <= square_max:
+        key = "square"
+    elif ratio < square_min:
+        key = "vertical"
+    else:
+        key = "horizontal"
+    return {
+        "key": key,
+        "aspect_ratio": round(ratio, 5),
+        "square_range": [round(square_min, 4), round(square_max, 4)],
+        "source": "automatic_aspect_ratio",
+    }
+
+
+def classify_artwork_format(
+    artwork: np.ndarray,
+    project: dict,
+    artwork_id: str,
+) -> dict:
+    height, width = artwork.shape[:2]
+    profile = classify_artwork_format_ratio(
+        width / max(1, height),
+        project.get("artwork_format_detection", {}),
+    )
+    overrides = project.get("artwork_format_overrides", {})
+    override = str(overrides.get(str(artwork_id), "")).strip().casefold()
+    if override in {"vertical", "square", "horizontal"}:
+        profile["key"] = override
+        profile["source"] = "project_override"
+    return profile
+
+
+def apply_format_variant(slide: dict, format_profile: dict) -> tuple[dict, dict]:
+    """Merge a registered physical scene pack for the detected artwork format."""
+    format_key = str(format_profile.get("key", "vertical"))
+    variants = slide.get("format_variants", {})
+    variant = variants.get(format_key)
+    if not variant:
+        effective = dict(slide)
+        effective["_format_key"] = format_key
+        return effective, {
+            "status": "BASE_VERTICAL_SCENE" if format_key == "vertical" else "FORMAT_NOT_APPLICABLE",
+            "format": format_key,
+            "selected_template": slide.get("template"),
+        }
+
+    effective = dict(slide)
+    effective.update({key: value for key, value in variant.items() if key != "placement_overrides"})
+    if "placement_overrides" in variant:
+        placements = [copy.deepcopy(item) for item in slide.get("placements", [])]
+        overrides = list(variant.get("placement_overrides", []))
+        if len(overrides) != len(placements):
+            raise ValueError(
+                f"Slide {slide.get('id')} format {format_key}: placement override count "
+                f"{len(overrides)} != {len(placements)}"
+            )
+        for placement, placement_override in zip(placements, overrides):
+            placement.update(placement_override)
+        effective["placements"] = placements
+    effective["id"] = slide["id"]
+    effective["name"] = slide["name"]
+    effective["_format_key"] = format_key
+    return effective, {
+        "status": "SELECTED_PHYSICAL_FORMAT_SCENE",
+        "format": format_key,
+        "selected_template": effective.get("template"),
+        "source": format_profile.get("source", "automatic_aspect_ratio"),
+    }
+
+
+def resolve_format_edge_profile(visual_cfg: dict, format_key: str) -> dict:
+    """Return the constant-time physical-edge calibration for one artwork format."""
+    profiles = visual_cfg.get("format_edge_profiles", {})
+    profile = profiles.get(str(format_key).strip().casefold(), {})
+    return dict(profile) if isinstance(profile, dict) else {}
+
+
+def calibrate_physical_edge_lighting(placement: dict, profile: dict) -> dict:
+    """Balance return-plane light without changing UV allocation or scene geometry."""
+    if not profile:
+        return placement
+    calibrated = dict(placement)
+    luminance_scale = float(profile.get("side_luminance_scale", 1.0))
+    edge_shadow_scale = float(profile.get("edge_shadow_scale", 1.0))
+    outer_highlight_scale = float(profile.get("outer_highlight_scale", 1.0))
+    ambient_mix_scale = float(profile.get("ambient_mix_scale", 1.0))
+
+    for key in (
+        "side_shading_outer",
+        "side_shading_seam",
+        "top_side_shading_outer",
+        "top_side_shading_seam",
+        "bottom_side_shading_outer",
+        "bottom_side_shading_seam",
+        "wrap_side_seam_luminance",
+        "wrap_horizontal_seam_luminance",
+    ):
+        if key in calibrated:
+            calibrated[key] = float(np.clip(float(calibrated[key]) * luminance_scale, 0.34, 0.96))
+
+    calibrated["side_edge_shadow"] = float(
+        np.clip(float(calibrated.get("side_edge_shadow", 0.16)) * edge_shadow_scale, 0.06, 0.32)
+    )
+    calibrated["side_outer_highlight"] = float(
+        np.clip(float(calibrated.get("side_outer_highlight", 0.10)) * outer_highlight_scale, 0.0, 0.14)
+    )
+    for key in ("side_ambient_mix", "top_side_ambient_mix", "bottom_side_ambient_mix"):
+        if key in calibrated:
+            calibrated[key] = float(
+                np.clip(float(calibrated[key]) * ambient_mix_scale, 0.0, 0.24)
+            )
+    return calibrated
+
+
+def calibrate_hero_edge_lighting(visual_cfg: dict, profile: dict) -> dict:
+    """Apply the same format balance to Hero's shared four-side UV material."""
+    if not profile:
+        return visual_cfg
+    calibrated = dict(visual_cfg)
+    luminance_scale = float(profile.get("side_luminance_scale", 1.0))
+    edge_shadow_scale = float(profile.get("edge_shadow_scale", 1.0))
+    outer_highlight_scale = float(profile.get("outer_highlight_scale", 1.0))
+    for key in (
+        "left_shading_outer",
+        "left_shading_seam",
+        "horizontal_shading_outer",
+        "wrap_side_seam_luminance",
+        "wrap_horizontal_seam_luminance",
+    ):
+        if key in calibrated:
+            calibrated[key] = float(np.clip(float(calibrated[key]) * luminance_scale, 0.34, 0.96))
+    calibrated["edge_shadow_strength"] = float(
+        np.clip(float(calibrated.get("edge_shadow_strength", 0.18)) * edge_shadow_scale, 0.06, 0.32)
+    )
+    calibrated["bevel_highlight_strength"] = float(
+        np.clip(float(calibrated.get("bevel_highlight_strength", 0.075)) * outer_highlight_scale, 0.0, 0.12)
+    )
+    return calibrated
+
+
+def choose_scene_variant(slide: dict, composition: dict) -> tuple[dict, dict]:
+    """Select among explicitly approved variants; never mirror or invent a scene."""
+    variants = slide.get("template_variants", [])
+    if not variants:
+        return dict(slide), {
+            "status": "LOCKED_SINGLE_APPROVED",
+            "candidate_count": 1,
+            "selected_template": slide.get("template"),
+            "reason": "only one approved scene is registered",
+        }
+    candidates = []
+    focal = np.asarray(composition.get("focal_point", [0.5, 0.5]), dtype=np.float32)
+    for index, variant in enumerate(variants):
+        desired = np.asarray(variant.get("desired_focal_point", [0.5, 0.5]), dtype=np.float32)
+        distance = float(np.linalg.norm(focal - desired))
+        desired_luma = float(variant.get("desired_artwork_luminance", 0.5))
+        luma_distance = abs(float(composition.get("mean_luminance", 0.5)) - desired_luma)
+        score = 1.0 - min(1.0, distance / 0.72) - luma_distance * 0.18
+        candidates.append((score, index, variant))
+    score, index, selected = max(candidates, key=lambda item: (item[0], -item[1]))
+    effective = dict(slide)
+    effective.update(selected)
+    effective["id"] = slide["id"]
+    effective["name"] = slide["name"]
+    return effective, {
+        "status": "SELECTED_APPROVED_VARIANT",
+        "candidate_count": len(variants),
+        "selected_index": index,
+        "selected_template": effective.get("template"),
+        "score": round(float(score), 4),
+    }
+
+
+def box_iou(first: list[float], second: list[float]) -> float:
+    x0 = max(first[0], second[0])
+    y0 = max(first[1], second[1])
+    x1 = min(first[2], second[2])
+    y1 = min(first[3], second[3])
+    intersection = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    area_first = max(1e-6, (first[2] - first[0]) * (first[3] - first[1]))
+    area_second = max(1e-6, (second[2] - second[0]) * (second[3] - second[1]))
+    return intersection / max(1e-6, area_first + area_second - intersection)
+
+
+def box_coverage(subject: list[float], crop: list[float]) -> float:
+    intersection_width = max(0.0, min(subject[2], crop[2]) - max(subject[0], crop[0]))
+    intersection_height = max(0.0, min(subject[3], crop[3]) - max(subject[1], crop[1]))
+    subject_area = max(1e-6, (subject[2] - subject[0]) * (subject[3] - subject[1]))
+    return intersection_width * intersection_height / subject_area
+
+
+def crop_descriptor(sample: np.ndarray, box: list[float]) -> np.ndarray:
+    height, width = sample.shape[:2]
+    left = max(0, int(round(box[0] * width)))
+    top = max(0, int(round(box[1] * height)))
+    right = min(width, max(left + 1, int(round(box[2] * width))))
+    bottom = min(height, max(top + 1, int(round(box[3] * height))))
+    patch = sample[top:bottom, left:right]
+    thumb = cv2.resize(patch, (16, 16), interpolation=cv2.INTER_AREA)
+    lab = cv2.cvtColor(thumb, cv2.COLOR_RGB2LAB).astype(np.float32) / 255.0
+    gray = cv2.cvtColor(thumb, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+    edges = normalized_feature(np.abs(cv2.Laplacian(gray, cv2.CV_32F)))
+    descriptor = np.concatenate(
+        [
+            cv2.resize(lab, (4, 4), interpolation=cv2.INTER_AREA).reshape(-1),
+            cv2.resize(edges, (4, 4), interpolation=cv2.INTER_AREA).reshape(-1),
+        ]
+    )
+    return descriptor.astype(np.float32)
+
+
+def descriptor_similarity(first: np.ndarray, second: np.ndarray) -> float:
+    distance = float(np.sqrt(np.mean(np.square(first.astype(np.float32) - second.astype(np.float32)))))
+    return float(np.clip(np.exp(-3.4 * distance), 0.0, 1.0))
+
+
+def choose_smart_crop(
+    artwork: np.ndarray,
+    target_aspect: float,
+    scale: float,
+    saliency: np.ndarray,
+    previous: list[dict],
+    overlap_penalty: float,
+    role: str,
+    composition: dict,
+    diversity_penalty: float,
+) -> dict:
+    art_aspect = artwork.shape[1] / artwork.shape[0]
+    best_box = [0.0, 0.0, 1.0, 1.0]
+    best_score = -1e9
+    best_metrics: dict[str, float | bool | np.ndarray] = {}
+    map_h, map_w = saliency.shape
+    sample = cv2.resize(artwork, (max(160, int(round(240 * art_aspect))), 240), interpolation=cv2.INTER_AREA)
+    subject_box = [float(value) for value in composition.get("protected_subject_box", [0.3, 0.25, 0.7, 0.75])]
+    focal_x, focal_y = [float(value) for value in composition.get("focal_point", [0.5, 0.5])]
+
+    for scale_factor in (0.86, 1.0, 1.14):
+        crop_h = np.clip(scale * scale_factor, 0.24, 0.96)
+        crop_w = crop_h * target_aspect / max(1e-6, art_aspect)
+        if crop_w > 0.96:
+            crop_h *= 0.96 / crop_w
+            crop_w = 0.96
+
+        centers_x = np.linspace(crop_w / 2, 1.0 - crop_w / 2, 11)
+        centers_y = np.linspace(crop_h / 2, 1.0 - crop_h / 2, 13)
+        for center_y in centers_y:
+            for center_x in centers_x:
+                box = [
+                    float(center_x - crop_w / 2),
+                    float(center_y - crop_h / 2),
+                    float(center_x + crop_w / 2),
+                    float(center_y + crop_h / 2),
+                ]
+                left = max(0, int(round(box[0] * map_w)))
+                top = max(0, int(round(box[1] * map_h)))
+                right = min(map_w, max(left + 1, int(round(box[2] * map_w))))
+                bottom = min(map_h, max(top + 1, int(round(box[3] * map_h))))
+                patch = saliency[top:bottom, left:right]
+                score = 0.68 * float(np.mean(patch))
+                score += 0.20 * float(np.percentile(patch, 88))
+                score += 0.12 * float(np.std(patch))
+                subject_coverage = box_coverage(subject_box, box)
+                focal_inside = box[0] <= focal_x <= box[2] and box[1] <= focal_y <= box[3]
+                if role == "main_subject":
+                    score += 0.24 * subject_coverage + (0.11 if focal_inside else -0.20)
+                    score -= max(0.0, 0.72 - subject_coverage) * 0.42
+                elif role == "secondary_subject":
+                    score += 0.08 * min(1.0, subject_coverage / 0.22)
+                    score -= max(0.0, subject_coverage - 0.34) * 0.85
+                elif role == "metallic_texture":
+                    score -= max(0.0, subject_coverage - 0.20) * 0.78
+                elif role == "background_texture":
+                    score -= max(0.0, subject_coverage - 0.38) * 0.22
+                descriptor = crop_descriptor(sample, box)
+                max_iou = 0.0
+                max_similarity = 0.0
+                if previous:
+                    max_iou = max(box_iou(box, old["box"]) for old in previous)
+                    max_similarity = max(descriptor_similarity(descriptor, old["descriptor"]) for old in previous)
+                    score -= overlap_penalty * max_iou
+                    score -= diversity_penalty * max(0.0, max_similarity - 0.82) / 0.18
+                if score > best_score:
+                    best_score = score
+                    best_box = box
+                    best_metrics = {
+                        "subject_coverage": subject_coverage,
+                        "focal_inside": focal_inside,
+                        "max_iou": max_iou,
+                        "max_visual_similarity": max_similarity,
+                        "descriptor": descriptor,
+                        "role_saliency": float(np.mean(patch)),
+                    }
+    clipped_box = [float(np.clip(value, 0.0, 1.0)) for value in best_box]
+    protection = float(best_metrics.get("subject_coverage", 1.0)) if role == "main_subject" else 1.0
+    diversity = 1.0 - max(
+        float(best_metrics.get("max_iou", 0.0)),
+        max(0.0, float(best_metrics.get("max_visual_similarity", 0.0)) - 0.72) / 0.28,
+    )
+    role_quality = float(np.clip((float(best_metrics.get("role_saliency", 0.0)) - 0.18) / 0.55, 0.0, 1.0))
+    quality = float(np.clip(0.42 * role_quality + 0.36 * diversity + 0.22 * protection, 0.0, 1.0))
+    return {
+        "box": clipped_box,
+        "descriptor": best_metrics.get("descriptor", crop_descriptor(sample, clipped_box)),
+        "score": round(float(best_score), 5),
+        "quality_score": round(quality * 100.0, 1),
+        "subject_coverage": round(float(best_metrics.get("subject_coverage", 0.0)), 4),
+        "focal_inside": bool(best_metrics.get("focal_inside", False)),
+        "max_iou": round(float(best_metrics.get("max_iou", 0.0)), 4),
+        "max_visual_similarity": round(float(best_metrics.get("max_visual_similarity", 0.0)), 4),
+    }
+
+
+def make_cropped_texture(
+    artwork: np.ndarray,
+    placement: dict,
+    visual_cfg: dict,
+    crop_override: list[float] | None = None,
+) -> np.ndarray:
+    crop = crop_override or placement.get("source_crop", [0, 0, 1, 1])
+    cropped = crop_artwork(artwork, crop)
+    quad = np.asarray(placement["quad"], dtype=np.float32)
+    top_width = float(np.linalg.norm(quad[1] - quad[0]))
+    bottom_width = float(np.linalg.norm(quad[2] - quad[3]))
+    left_height = float(np.linalg.norm(quad[3] - quad[0]))
+    right_height = float(np.linalg.norm(quad[2] - quad[1]))
+    aspect = max(0.15, ((top_width + bottom_width) * 0.5) / max(1.0, (left_height + right_height) * 0.5))
+    target_width = 1200
+    target_height = max(240, int(round(target_width / aspect)))
+    # Detail cards may show an exact fragment, but never recolour or texture it.
+    interpolation = cv2.INTER_AREA if target_width < cropped.shape[1] else cv2.INTER_CUBIC
+    return cv2.resize(cropped, (target_width, target_height), interpolation=interpolation)
+
+
+def tone_for_placement(
+    texture: np.ndarray,
+    placement: dict,
+    reference_luminance: float | None = None,
+) -> np.ndarray:
+    # HMOS PR-20-015: the visible front Artwork is invariant. Room light is
+    # expressed by the background, cast shadow and shaded physical side only.
+    return texture.copy()
+
+
+def apply_spatial_scene_illumination(
+    texture: np.ndarray,
+    lighting_template: np.ndarray,
+    quad: np.ndarray,
+    placement: dict,
+) -> tuple[np.ndarray, dict]:
+    """Integrate the front face into the room while keeping the Artwork invariant."""
+    strength = float(np.clip(placement.get("scene_luminance_strength", 0.0), 0.0, 0.08))
+    mount_mode = str(placement.get("mount_mode", "none"))
+    if strength <= 0.0 or mount_mode == "none":
+        return texture.copy(), {"status": "NOT_APPLICABLE"}
+    height, width = texture.shape[:2]
+    reference = extract_quad_reference(lighting_template, quad, (width, height))
+    reference_rgb = reference.astype(np.float32) / 255.0
+    luminance_weights = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    reference_luma = np.dot(reference_rgb, luminance_weights)
+    sigma = max(10.0, min(width, height) * 0.085)
+    low_frequency = cv2.GaussianBlur(reference_luma, (0, 0), sigmaX=sigma, sigmaY=sigma)
+    center = float(np.median(low_frequency))
+    relative = low_frequency / max(1e-4, center)
+    relative = cv2.GaussianBlur(relative, (0, 0), sigmaX=sigma * 0.5, sigmaY=sigma * 0.5)
+    gain = np.clip(1.0 + (relative - 1.0) * 0.36, 1.0 - strength, 1.0 + strength)
+
+    original = texture.astype(np.float32)
+    artwork_luma = np.dot(original / 255.0, luminance_weights)
+    gain_delta = gain - 1.0
+    highlight_room = np.clip((0.985 - artwork_luma) / 0.18, 0.0, 1.0)
+    shadow_room = np.clip(artwork_luma / 0.12, 0.0, 1.0)
+    protected_delta = np.where(gain_delta >= 0.0, gain_delta * highlight_room, gain_delta * shadow_room)
+    protected_gain = 1.0 + protected_delta
+    result = original * protected_gain[..., None]
+
+    # A very small ambient chroma contribution makes warm and cool rooms feel coherent.
+    # It is deliberately lower than the luminance effect and cannot recolour the Artwork.
+    spill_mix = float(
+        np.clip(
+            placement.get("scene_color_spill_strength", strength * 0.42),
+            0.0,
+            0.025,
+        )
+    )
+    if spill_mix > 0.0:
+        reference_lab = cv2.cvtColor(reference, cv2.COLOR_RGB2LAB).astype(np.float32)
+        scene_chroma = cv2.GaussianBlur(
+            reference_lab[..., 1:3] - 128.0,
+            (0, 0),
+            sigmaX=sigma,
+            sigmaY=sigma,
+        )
+        chroma_length = np.linalg.norm(scene_chroma, axis=2, keepdims=True)
+        scene_chroma *= np.minimum(1.0, 18.0 / np.maximum(1e-4, chroma_length))
+        result_lab = cv2.cvtColor(np.clip(result, 0, 255).astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32)
+        artwork_chroma = result_lab[..., 1:3] - 128.0
+        result_lab[..., 1:3] = 128.0 + artwork_chroma * (1.0 - spill_mix) + scene_chroma * spill_mix
+        result = cv2.cvtColor(np.clip(result_lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB).astype(np.float32)
+
+    # Perspective resampling already supplies most optical integration. Add only a
+    # fractional focus match for especially soft approved scenes.
+    local_detail = reference_luma - cv2.GaussianBlur(reference_luma, (0, 0), sigmaX=1.2, sigmaY=1.2)
+    reference_detail = float(np.std(local_detail))
+    focus_sigma = float(
+        np.clip(
+            placement.get("scene_focus_sigma", (0.045 - reference_detail) * 5.0),
+            0.0,
+            0.24,
+        )
+    )
+    if focus_sigma >= 0.08:
+        result = cv2.GaussianBlur(result, (0, 0), sigmaX=focus_sigma, sigmaY=focus_sigma)
+
+    # Final fidelity limiter: all scene effects together may move an average channel
+    # by at most 2.4% of its range.
+    requested = np.clip(result, 0, 255)
+    requested_mae = float(np.mean(np.abs(requested - original)) / 255.0)
+    fidelity_limit = float(np.clip(placement.get("scene_fidelity_mae_limit", 0.024), 0.012, 0.030))
+    limiter = 1.0
+    if requested_mae > fidelity_limit:
+        limiter = fidelity_limit / max(1e-6, requested_mae)
+        requested = original + (requested - original) * limiter
+    final = np.clip(requested, 0, 255).astype(np.uint8)
+    final_mae = float(np.mean(np.abs(final.astype(np.float32) - original)) / 255.0)
+    clipped_before = float(np.mean(original >= 252.0))
+    clipped_after = float(np.mean(final >= 252))
+    status = "PASS" if final_mae <= fidelity_limit + 0.0005 and clipped_after <= clipped_before + 0.002 else "WARN"
+    return final, {
+        "status": status,
+        "luminance_strength": round(strength, 4),
+        "gain_min": round(float(np.min(protected_gain)), 4),
+        "gain_max": round(float(np.max(protected_gain)), 4),
+        "color_spill_mix": round(spill_mix, 4),
+        "reference_detail": round(reference_detail, 5),
+        "focus_sigma": round(focus_sigma, 4),
+        "requested_mae": round(requested_mae, 5),
+        "final_mae": round(final_mae, 5),
+        "fidelity_limiter": round(limiter, 4),
+        "highlight_clip_delta": round(clipped_after - clipped_before, 6),
+    }
+
+
+def warp_artwork(
+    texture: np.ndarray,
+    quad: np.ndarray,
+    canvas_size: tuple[int, int],
+    source_quad: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    height, width = texture.shape[:2]
+    source = (
+        np.asarray(source_quad, dtype=np.float32)
+        if source_quad is not None
+        else np.array(
+            [[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]],
+            dtype=np.float32,
+        )
+    )
+    return hero.warp_from_shared_texture(texture, source, quad, canvas_size)
+
+
+def resolve_gallery_wrap_uv(texture: np.ndarray, placement: dict) -> dict[str, np.ndarray | tuple[int, int, int, int]]:
+    """Partition one source image into a fixed four-sided gallery-wrap UV atlas.
+
+    All four returns are reserved even when a scene exposes only one of them.
+    Consequently every physical scene uses exactly the same front crop and the
+    artwork cannot jump, zoom or recenter between slides. Every return contains
+    adjacent source pixels: no mirror, repeated edge or generated continuation.
+    """
+    height, width = texture.shape[:2]
+    max_x = float(width - 1)
+    max_y = float(height - 1)
+    full_front = np.array(
+        [[0.0, 0.0], [max_x, 0.0], [max_x, max_y], [0.0, max_y]],
+        dtype=np.float32,
+    )
+    result: dict[str, np.ndarray | tuple[int, int, int, int]] = {
+        "front_source": full_front,
+        "front_bounds": (0, 0, width - 1, height - 1),
+    }
+    wrap_mode = str(placement.get("wrap_mode", "true_gallery_wrap")).strip().casefold()
+    if wrap_mode not in {"true_gallery_wrap", "source_bleed_gallery_wrap"}:
+        return result
+
+    fraction = float(placement.get("wrap_bleed_fraction", 0.028))
+    fraction = float(np.clip(fraction, 0.002, 0.12))
+
+    # The same normalized fraction on both axes preserves the source aspect
+    # ratio on the front. Bounds are derived from normalized coordinates rather
+    # than whichever return happens to be visible in the current scene.
+    x0_i = max(2, min(width // 4, int(round(max_x * fraction))))
+    x1_i = min(width - 3, max(x0_i + 2, int(round(max_x * (1.0 - fraction)))))
+    y0_i = max(2, min(height // 4, int(round(max_y * fraction))))
+    y1_i = min(height - 3, max(y0_i + 2, int(round(max_y * (1.0 - fraction)))))
+    result["front_bounds"] = (x0_i, y0_i, x1_i, y1_i)
+    result["front_source"] = np.array(
+        [[x0_i, y0_i], [x1_i, y0_i], [x1_i, y1_i], [x0_i, y1_i]],
+        dtype=np.float32,
+    )
+    result["left_source"] = np.array(
+        [[0, y0_i], [x0_i, y0_i], [x0_i, y1_i], [0, y1_i]],
+        dtype=np.float32,
+    )
+    if "right_side_quad" in placement:
+        result["right_source"] = np.array(
+            [[x1_i, y0_i], [width - 1, y0_i], [width - 1, y1_i], [x1_i, y1_i]],
+            dtype=np.float32,
+        )
+    if "top_side_quad" in placement:
+        result["top_source"] = np.array(
+            [[x0_i, 0], [x1_i, 0], [x1_i, y0_i], [x0_i, y0_i]],
+            dtype=np.float32,
+        )
+    if "bottom_side_quad" in placement:
+        result["bottom_source"] = np.array(
+            [[x0_i, y1_i], [x1_i, y1_i], [x1_i, height - 1], [x0_i, height - 1]],
+            dtype=np.float32,
+        )
+    return result
+
+
+def prepare_gallery_wrap_texture(
+    texture: np.ndarray,
+    placement: dict,
+) -> tuple[np.ndarray, dict[str, np.ndarray | tuple[int, int, int, int]]]:
+    """Build a shared face/return atlas for the selected physical wrap mode."""
+    wrap_mode = str(placement.get("wrap_mode", "extrapolated_gallery_wrap")).strip().casefold()
+    if wrap_mode not in {"extrapolated_gallery_wrap", "full_face_source_wrap"}:
+        return texture, resolve_gallery_wrap_uv(texture, placement)
+
+    height, width = texture.shape[:2]
+    has_right = "right_side_quad" in placement
+    has_top = "top_side_quad" in placement
+    has_bottom = "bottom_side_quad" in placement
+    right_pad = (
+        max(3, int(round(width * float(placement.get("side_source_fraction", 0.025)))))
+        if has_right
+        else 0
+    )
+    top_pad = (
+        max(3, int(round(height * float(placement.get("top_source_fraction", 0.028)))))
+        if has_top
+        else 0
+    )
+    bottom_pad = (
+        max(3, int(round(height * float(placement.get("bottom_source_fraction", 0.028)))))
+        if has_bottom
+        else 0
+    )
+    if wrap_mode == "extrapolated_gallery_wrap":
+        extended = hero.extend_artwork_bleed(
+            texture,
+            right=right_pad,
+            top=top_pad,
+            bottom=bottom_pad,
+        )
+    else:
+        # Preserve every source pixel on the face. Visible returns are made
+        # from the source's own narrow boundary zones, kept in source order.
+        # They live in separate atlas regions so lighting never contaminates
+        # the face and no mirror or runtime synthesis is needed.
+        extended = np.empty(
+            (height + top_pad + bottom_pad, width + right_pad, 3),
+            dtype=np.uint8,
+        )
+        extended[top_pad : top_pad + height, :width, :] = texture
+        if right_pad:
+            right_band = texture[:, max(0, width - right_pad) :, :]
+            if right_band.shape[1] != right_pad:
+                right_band = cv2.resize(right_band, (right_pad, height), interpolation=cv2.INTER_AREA)
+            right_band = hero.sharpen_source_return(right_band, placement)
+            right_band[:, 0, :] = texture[:, -1, :]
+            extended[top_pad : top_pad + height, width:, :] = right_band
+        if top_pad:
+            top_band = texture[:top_pad, :, :]
+            if top_band.shape[0] != top_pad:
+                top_band = cv2.resize(top_band, (width, top_pad), interpolation=cv2.INTER_AREA)
+            top_band = hero.sharpen_source_return(top_band, placement)
+            top_band[-1, :, :] = texture[0, :, :]
+            extended[:top_pad, :width, :] = top_band
+        if bottom_pad:
+            bottom_band = texture[max(0, height - bottom_pad) :, :, :]
+            if bottom_band.shape[0] != bottom_pad:
+                bottom_band = cv2.resize(bottom_band, (width, bottom_pad), interpolation=cv2.INTER_AREA)
+            bottom_band = hero.sharpen_source_return(bottom_band, placement)
+            bottom_band[0, :, :] = texture[-1, :, :]
+            extended[top_pad + height :, :width, :] = bottom_band
+        # Corner blocks are outside every intended UV polygon. Fill them with
+        # adjacent return colour to keep perspective interpolation defined.
+        if top_pad and right_pad:
+            extended[:top_pad, width:, :] = extended[:top_pad, width - 1 : width, :]
+        if bottom_pad and right_pad:
+            extended[top_pad + height :, width:, :] = extended[
+                top_pad + height :, width - 1 : width, :
+            ]
+    x0 = 0
+    x1 = width - 1
+    y0 = top_pad
+    y1 = top_pad + height - 1
+    result: dict[str, np.ndarray | tuple[int, int, int, int]] = {
+        "front_bounds": (x0, y0, x1, y1),
+        "front_source": np.array(
+            [[x0, y0], [x1, y0], [x1, y1], [x0, y1]],
+            dtype=np.float32,
+        ),
+    }
+    if has_right:
+        result["right_source"] = np.array(
+            [[x1, y0], [extended.shape[1] - 1, y0], [extended.shape[1] - 1, y1], [x1, y1]],
+            dtype=np.float32,
+        )
+    if has_top:
+        result["top_source"] = np.array(
+            [[x0, 0], [x1, 0], [x1, y0], [x0, y0]],
+            dtype=np.float32,
+        )
+    if has_bottom:
+        result["bottom_source"] = np.array(
+            [[x0, y1], [x1, y1], [x1, extended.shape[0] - 1], [x0, extended.shape[0] - 1]],
+            dtype=np.float32,
+        )
+    return extended, result
+
+
+def warp_right_side(
+    texture: np.ndarray,
+    placement: dict,
+    canvas_size: tuple[int, int],
+    template: np.ndarray,
+    front_reference_luminance: float,
+    wrap_uv: dict[str, np.ndarray | tuple[int, int, int, int]] | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Wrap the artwork continuously around a visible right canvas edge."""
+    side_quad = np.asarray(placement["right_side_quad"], dtype=np.float32)
+    if side_quad.shape != (4, 2):
+        raise ValueError(f"Invalid right_side_quad: {side_quad.tolist()}")
+
+    height, width = texture.shape[:2]
+    wrap_mode = str(placement.get("wrap_mode", "extrapolated_gallery_wrap")).strip().casefold()
+    continuous_image_wrap = wrap_mode in {
+        "true_gallery_wrap",
+        "source_bleed_gallery_wrap",
+        "full_face_source_wrap",
+        "extrapolated_gallery_wrap",
+    }
+    if continuous_image_wrap:
+        if wrap_uv is None or "right_source" not in wrap_uv:
+            raise ValueError(f"{wrap_mode} requires a right-side source allocation")
+        source = np.asarray(wrap_uv["right_source"], dtype=np.float32)
+        strip_start = int(round(source[0, 0]))
+        strip_width = width - strip_start
+    else:
+        fraction = float(placement.get("side_source_fraction", 0.025))
+        strip_width = max(4, min(width - 1, int(round(width * fraction))))
+        strip_start = width - strip_width
+        source = np.array(
+            [
+                [width - 1, 0],
+                [strip_start, 0],
+                [strip_start, height - 1],
+                [width - 1, height - 1],
+            ],
+            dtype=np.float32,
+        )
+
+    shaded = texture.astype(np.float32).copy()
+    if wrap_mode == "edge_extend":
+        shaded[:, strip_start:, :] = np.repeat(texture[:, -1:, :], strip_width, axis=1)
+    elif wrap_mode not in {
+        "mirror",
+        "true_gallery_wrap",
+        "source_bleed_gallery_wrap",
+        "full_face_source_wrap",
+        "extrapolated_gallery_wrap",
+    }:
+        raise ValueError(f"Unsupported wrap_mode: {wrap_mode}")
+    side_reference = extract_quad_reference(template, side_quad, (80, 320))
+    if bool(placement.get("auto_side_shading", True)):
+        side_luminance = robust_luminance(side_reference)
+        edge_luminance = robust_luminance(texture[:, strip_start:, :])
+        scene_ratio = side_luminance / max(1e-4, front_reference_luminance)
+        content_gain = side_luminance / max(1e-4, edge_luminance)
+        auto_max = float(np.clip(placement.get("side_auto_shading_max", 0.84), 0.48, 0.90))
+        base = float(np.clip(0.55 * content_gain + 0.45 * scene_ratio, 0.38, auto_max))
+        outer = base * float(placement.get("side_outer_relative", 0.90))
+        seam = base * float(placement.get("side_seam_relative", 1.10))
+    else:
+        outer = float(placement.get("side_shading_outer", 0.56))
+        seam = float(placement.get("side_shading_seam", 0.72))
+    continuous_seam = bool(placement.get("continuous_wrap_seam", True))
+    if continuous_seam:
+        position = np.linspace(0.0, 1.0, strip_width, dtype=np.float32)
+        gamma = max(1.0, float(placement.get("wrap_side_falloff_gamma", 1.45)))
+        if continuous_image_wrap:
+            # A gallery-wrap return must read as a separate physical plane.
+            # Darken immediately after the exact fold instead of keeping most
+            # of the narrow return almost as bright as the front face.
+            seam_luminance = float(placement.get("wrap_side_seam_luminance", 0.86))
+            factors = outer + (seam_luminance - outer) * np.power(1.0 - position, gamma)
+            factors[0] = seam_luminance
+        else:
+            factors = outer + (1.0 - outer) * np.power(position, gamma)
+            factors[-1] = 1.0
+    else:
+        factors = np.linspace(outer, seam, strip_width, dtype=np.float32)
+    side_strip = shaded[:, strip_start:, :]
+    side_strip *= factors[None, :, None]
+    ambient_rgb = np.asarray(
+        placement.get("side_ambient_rgb", np.percentile(side_reference.reshape(-1, 3), 58, axis=0)),
+        dtype=np.float32,
+    )
+    ambient_mix = float(placement.get("side_ambient_mix", 0.18))
+    if continuous_seam:
+        position = np.linspace(0.0, 1.0, strip_width, dtype=np.float32)
+        if continuous_image_wrap:
+            ambient_profile = ambient_mix * np.power(position, 1.35)
+            ambient_profile[0] = 0.0
+        else:
+            ambient_profile = ambient_mix * np.power(1.0 - position, 1.35)
+            ambient_profile[-1] = 0.0
+    else:
+        ambient_profile = np.full(strip_width, ambient_mix, dtype=np.float32)
+    side_strip[:] = (
+        side_strip * (1.0 - ambient_profile[None, :, None])
+        + ambient_rgb[None, None, :] * ambient_profile[None, :, None]
+    )
+    if continuous_image_wrap:
+        seam_column = side_strip[:, :1, :].copy()
+        sharpen_sigma = max(0.35, float(placement.get("wrap_return_sharpen_sigma", 0.58)))
+        sharpen_strength = max(0.0, float(placement.get("wrap_return_sharpen_strength", 1.05)))
+        blurred_side = cv2.GaussianBlur(
+            side_strip,
+            (0, 0),
+            sigmaX=sharpen_sigma,
+            sigmaY=sharpen_sigma,
+        )
+        side_strip[:] = np.clip(
+            side_strip + sharpen_strength * (side_strip - blurred_side),
+            0,
+            255,
+        )
+        side_strip[:, :1, :] = seam_column
+    shaded = np.clip(shaded, 0, 255).astype(np.uint8)
+
+    warped, mask = hero.warp_from_shared_texture(shaded, source, side_quad, canvas_size)
+    edge_cfg = {
+        "edge_shadow_strength": float(placement.get("side_edge_shadow", 0.16))
+        * (float(placement.get("wrap_seam_shadow_scale", 0.58)) if continuous_seam else 1.0),
+        "edge_shadow_sigma_px": float(placement.get("side_edge_sigma", 0.65)),
+    }
+    warped = hero.apply_fold_edge_shadow(
+        warped,
+        mask,
+        side_quad[0],
+        side_quad[3],
+        edge_cfg,
+    )
+    outer_edge = np.zeros(mask.shape, dtype=np.uint8)
+    points = np.rint(side_quad).astype(np.int32)
+    cv2.line(
+        outer_edge,
+        tuple(points[1]),
+        tuple(points[2]),
+        255,
+        max(1, int(placement.get("side_outer_edge_width", 2))),
+        lineType=cv2.LINE_AA,
+    )
+    edge_alpha = (outer_edge.astype(np.float32) / 255.0) * float(
+        placement.get("side_outer_highlight", 0.10)
+    )
+    edge_color = np.asarray(placement.get("side_outer_highlight_rgb", [232, 210, 177]), dtype=np.float32)
+    warped = np.clip(
+        warped.astype(np.float32) * (1.0 - edge_alpha[..., None])
+        + edge_color[None, None, :] * edge_alpha[..., None],
+        0,
+        255,
+    ).astype(np.uint8)
+    return warped, mask
+
+
+def warp_horizontal_side(
+    texture: np.ndarray,
+    placement: dict,
+    canvas_size: tuple[int, int],
+    template: np.ndarray,
+    edge: str,
+    wrap_uv: dict[str, np.ndarray | tuple[int, int, int, int]] | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Wrap the artwork onto a visible top or bottom physical canvas edge."""
+    if edge not in {"top", "bottom"}:
+        raise ValueError(f"Unsupported horizontal edge: {edge}")
+    quad_key = f"{edge}_side_quad"
+    side_quad = np.asarray(placement[quad_key], dtype=np.float32)
+    if side_quad.shape != (4, 2):
+        raise ValueError(f"Invalid {quad_key}: {side_quad.tolist()}")
+
+    height, width = texture.shape[:2]
+    wrap_mode = str(placement.get("wrap_mode", "extrapolated_gallery_wrap")).strip().casefold()
+    continuous_image_wrap = wrap_mode in {
+        "true_gallery_wrap",
+        "source_bleed_gallery_wrap",
+        "full_face_source_wrap",
+        "extrapolated_gallery_wrap",
+    }
+    if continuous_image_wrap:
+        source_key = f"{edge}_source"
+        if wrap_uv is None or source_key not in wrap_uv:
+            raise ValueError(f"{wrap_mode} requires a {edge}-side source allocation")
+        source = np.asarray(wrap_uv[source_key], dtype=np.float32)
+        if edge == "top":
+            strip_start = 0
+            strip_stop = int(round(source[2, 1])) + 1
+        else:
+            strip_start = int(round(source[0, 1]))
+            strip_stop = height
+        strip_height = max(2, strip_stop - strip_start)
+    else:
+        fraction = float(placement.get(f"{edge}_source_fraction", 0.028))
+        strip_height = max(4, min(height - 1, int(round(height * fraction))))
+        strip_start = 0 if edge == "top" else height - strip_height
+        strip_stop = strip_start + strip_height
+    shaded = texture.astype(np.float32).copy()
+
+    side_reference = extract_quad_reference(template, side_quad, (240, 50))
+    ambient_rgb = np.asarray(
+        placement.get(
+            f"{edge}_side_ambient_rgb",
+            np.percentile(side_reference.reshape(-1, 3), 58, axis=0),
+        ),
+        dtype=np.float32,
+    )
+    ambient_mix = float(placement.get(f"{edge}_side_ambient_mix", 0.16))
+
+    continuous_seam = bool(placement.get("continuous_wrap_seam", True))
+    seam_luminance = float(
+        placement.get(
+            "wrap_horizontal_seam_luminance",
+            placement.get("wrap_side_seam_luminance", 0.86),
+        )
+    )
+    if edge == "top":
+        outer = float(placement.get("top_side_shading_outer", 0.72))
+        seam = float(placement.get("top_side_shading_seam", 0.88))
+        if continuous_seam:
+            position = np.linspace(0.0, 1.0, strip_height, dtype=np.float32)
+            gamma = max(1.0, float(placement.get("wrap_shading_gamma", 2.15)))
+            factors = outer + (seam_luminance - outer) * np.power(position, gamma)
+            ambient_profile = ambient_mix * np.power(1.0 - position, 1.35)
+            factors[-1] = seam_luminance
+            ambient_profile[-1] = 0.0
+        else:
+            factors = np.linspace(outer, seam, strip_height, dtype=np.float32)
+            ambient_profile = np.full(strip_height, ambient_mix, dtype=np.float32)
+        side_slice = slice(strip_start, strip_stop)
+        if not continuous_image_wrap:
+            source = np.array(
+                [[0, 0], [width - 1, 0], [width - 1, strip_height - 1], [0, strip_height - 1]],
+                dtype=np.float32,
+            )
+    else:
+        seam = float(placement.get("bottom_side_shading_seam", 0.66))
+        outer = float(placement.get("bottom_side_shading_outer", 0.52))
+        if continuous_seam:
+            position = np.linspace(0.0, 1.0, strip_height, dtype=np.float32)
+            gamma = max(1.0, float(placement.get("wrap_shading_gamma", 2.15)))
+            factors = seam_luminance - (seam_luminance - outer) * np.power(position, gamma)
+            ambient_profile = ambient_mix * np.power(position, 1.35)
+            factors[0] = seam_luminance
+            ambient_profile[0] = 0.0
+        else:
+            factors = np.linspace(seam, outer, strip_height, dtype=np.float32)
+            ambient_profile = np.full(strip_height, ambient_mix, dtype=np.float32)
+        side_slice = slice(strip_start, strip_stop)
+        if not continuous_image_wrap:
+            source = np.array(
+                [
+                    [0, height - strip_height],
+                    [width - 1, height - strip_height],
+                    [width - 1, height - 1],
+                    [0, height - 1],
+                ],
+                dtype=np.float32,
+            )
+
+    if wrap_mode == "edge_extend":
+        edge_row = texture[:1, :, :] if edge == "top" else texture[-1:, :, :]
+        shaded[side_slice, :, :] = np.repeat(edge_row, strip_height, axis=0)
+    elif wrap_mode not in {
+        "mirror",
+        "true_gallery_wrap",
+        "source_bleed_gallery_wrap",
+        "full_face_source_wrap",
+        "extrapolated_gallery_wrap",
+    }:
+        raise ValueError(f"Unsupported wrap_mode: {wrap_mode}")
+    strip = shaded[side_slice, :, :]
+    strip *= factors[:, None, None]
+    strip[:] = (
+        strip * (1.0 - ambient_profile[:, None, None])
+        + ambient_rgb[None, None, :] * ambient_profile[:, None, None]
+    )
+    if continuous_image_wrap:
+        seam_row = strip[-1:, :, :].copy() if edge == "top" else strip[:1, :, :].copy()
+        sharpen_sigma = max(0.35, float(placement.get("wrap_return_sharpen_sigma", 0.58)))
+        sharpen_strength = max(0.0, float(placement.get("wrap_return_sharpen_strength", 1.05)))
+        blurred_strip = cv2.GaussianBlur(
+            strip,
+            (0, 0),
+            sigmaX=sharpen_sigma,
+            sigmaY=sharpen_sigma,
+        )
+        strip[:] = np.clip(strip + sharpen_strength * (strip - blurred_strip), 0, 255)
+        if edge == "top":
+            strip[-1:, :, :] = seam_row
+        else:
+            strip[:1, :, :] = seam_row
+    shaded[side_slice, :, :] = strip
+    shaded = np.clip(shaded, 0, 255).astype(np.uint8)
+    warped, mask = hero.warp_from_shared_texture(shaded, source, side_quad, canvas_size)
+
+    # The print remains continuous, but the change of physical plane must be
+    # visible. Apply a narrow fold shadow on the return, never on the face.
+    fold_start, fold_end = (
+        (side_quad[3], side_quad[2]) if edge == "top" else (side_quad[0], side_quad[1])
+    )
+    edge_cfg = {
+        "edge_shadow_strength": float(placement.get("side_edge_shadow", 0.22))
+        * (float(placement.get("wrap_seam_shadow_scale", 1.0)) if continuous_seam else 1.0),
+        "edge_shadow_sigma_px": float(placement.get("side_edge_sigma", 0.55)),
+    }
+    warped = hero.apply_fold_edge_shadow(warped, mask, fold_start, fold_end, edge_cfg)
+
+    edge_mask = np.zeros(mask.shape, dtype=np.uint8)
+    points = np.rint(side_quad).astype(np.int32)
+    outer_start, outer_end = (points[0], points[1]) if edge == "top" else (points[3], points[2])
+    cv2.line(edge_mask, tuple(outer_start), tuple(outer_end), 255, 1, lineType=cv2.LINE_AA)
+    edge_alpha = (edge_mask.astype(np.float32) / 255.0) * 0.15
+    edge_color = np.asarray([236, 217, 188], dtype=np.float32)
+    warped = np.clip(
+        warped.astype(np.float32) * (1.0 - edge_alpha[..., None])
+        + edge_color[None, None, :] * edge_alpha[..., None],
+        0,
+        255,
+    ).astype(np.uint8)
+    return warped, mask
+
+
+def rounded_rect_mask(
+    shape: tuple[int, int],
+    rect: list[int],
+    radius: int,
+) -> np.ndarray:
+    height, width = shape
+    x0, y0, x1, y1 = [int(value) for value in rect]
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(width - 1, x1), min(height - 1, y1)
+    radius = max(0, min(int(radius), (x1 - x0) // 2, (y1 - y0) // 2))
+    mask = np.zeros((height, width), dtype=np.uint8)
+    if radius == 0:
+        cv2.rectangle(mask, (x0, y0), (x1, y1), 255, thickness=-1)
+        return mask
+    cv2.rectangle(mask, (x0 + radius, y0), (x1 - radius, y1), 255, thickness=-1)
+    cv2.rectangle(mask, (x0, y0 + radius), (x1, y1 - radius), 255, thickness=-1)
+    for center in (
+        (x0 + radius, y0 + radius),
+        (x1 - radius, y0 + radius),
+        (x1 - radius, y1 - radius),
+        (x0 + radius, y1 - radius),
+    ):
+        cv2.circle(mask, center, radius, 255, thickness=-1, lineType=cv2.LINE_AA)
+    return mask
+
+
+def extract_material_palette(artwork: np.ndarray, count: int = 5) -> list[np.ndarray]:
+    sample = cv2.resize(artwork, (80, 100), interpolation=cv2.INTER_AREA)
+    lab = cv2.cvtColor(sample, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float32)
+    cv2.setRNGSeed(1406)
+    criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 60, 0.25)
+    _, labels, centers = cv2.kmeans(lab, 8, None, criteria, 8, cv2.KMEANS_PP_CENTERS)
+    populations = np.bincount(labels.reshape(-1), minlength=len(centers)).astype(np.float32)
+
+    selected: list[int] = [int(np.argmax(populations))]
+    while len(selected) < min(count, len(centers)):
+        best_index = -1
+        best_score = -1.0
+        for index, center in enumerate(centers):
+            if index in selected:
+                continue
+            distance = min(float(np.linalg.norm(center - centers[chosen])) for chosen in selected)
+            population_score = float(populations[index] / max(1.0, populations.max()))
+            score = 0.68 * min(1.0, distance / 75.0) + 0.32 * population_score
+            if score > best_score:
+                best_score = score
+                best_index = index
+        selected.append(best_index)
+
+    colors = []
+    for index in selected:
+        rgb = cv2.cvtColor(
+            np.clip(centers[index], 0, 255).astype(np.uint8).reshape(1, 1, 3),
+            cv2.COLOR_LAB2RGB,
+        )[0, 0]
+        colors.append(rgb)
+
+    luminance = [float(np.dot(color, [0.2126, 0.7152, 0.0722])) for color in colors]
+    chroma = [
+        float(np.linalg.norm(cv2.cvtColor(color.reshape(1, 1, 3), cv2.COLOR_RGB2LAB)[0, 0, 1:].astype(np.float32) - 128.0))
+        for color in colors
+    ]
+    lightest = int(np.argmax(luminance))
+    darkest = int(np.argmin(luminance))
+    strongest = int(np.argmax(chroma))
+    middle = [i for i in range(len(colors)) if i not in {lightest, darkest, strongest}]
+    middle.sort(key=lambda i: luminance[i], reverse=True)
+    order = [lightest]
+    order.extend(middle[:1])
+    order.append(strongest)
+    order.extend(middle[1:2])
+    order.append(darkest)
+    while len(order) < count:
+        order.append(next(i for i in range(len(colors)) if i not in order))
+    return [colors[index] for index in order[:count]]
+
+
+def adapt_material_swatches(
+    template: np.ndarray,
+    artwork: np.ndarray,
+    swatches: list[dict],
+) -> tuple[np.ndarray, list[np.ndarray]]:
+    result = template.copy()
+    palette = extract_material_palette(artwork, len(swatches))
+    for swatch, color in zip(swatches, palette):
+        x0, y0, x1, y1 = [int(value) for value in swatch["rect"]]
+        region = result[y0:y1, x0:x1]
+        lab = cv2.cvtColor(region, cv2.COLOR_RGB2LAB).astype(np.float32)
+        target = cv2.cvtColor(color.reshape(1, 1, 3), cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
+        strength = float(swatch.get("strength", 0.34))
+        target_chroma = target[1:3] - 128.0
+        max_chroma = float(swatch.get("max_chroma", 32.0))
+        length = float(np.linalg.norm(target_chroma))
+        if length > max_chroma:
+            target_chroma *= max_chroma / length
+        current = lab[..., 1:3] - 128.0
+        lab[..., 1:3] = 128.0 + current * (1.0 - strength) + target_chroma[None, None, :] * strength
+        result[y0:y1, x0:x1] = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+    return result, palette
+
+
+def _unit_vector(value: np.ndarray, fallback: np.ndarray) -> np.ndarray:
+    length = float(np.linalg.norm(value))
+    if length < 1e-6:
+        value = fallback.astype(np.float32)
+        length = float(np.linalg.norm(value))
+    return value.astype(np.float32) / max(1e-6, length)
+
+
+def analyze_scene_lighting(
+    lighting_template: np.ndarray,
+    placement: dict,
+) -> tuple[dict, dict]:
+    """Measure the local light field and safely blend it with approved art direction."""
+    effective = dict(placement)
+    quad = np.asarray(placement.get("quad", []), dtype=np.float32)
+    mount_mode = str(placement.get("mount_mode", "none"))
+    if quad.shape != (4, 2) or mount_mode == "none":
+        return effective, {"status": "NOT_APPLICABLE"}
+    height, width = lighting_template.shape[:2]
+    object_mask = hero.polygon_mask((width, height), quad)
+    object_span = max(
+        1.0,
+        0.5 * (np.linalg.norm(quad[1] - quad[0]) + np.linalg.norm(quad[2] - quad[3])),
+    )
+    distance = cv2.distanceTransform(255 - object_mask, cv2.DIST_L2, 5)
+    ring_width = max(18.0, object_span * 0.18)
+    ring = (distance >= 3.0) & (distance <= ring_width)
+    if int(np.count_nonzero(ring)) < 120:
+        return effective, {"status": "NOT_TESTABLE", "reason": "insufficient_background_ring"}
+
+    rgb = lighting_template.astype(np.float32) / 255.0
+    luma = np.dot(rgb, np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))
+    sigma = max(9.0, object_span * 0.045)
+    low_frequency = cv2.GaussianBlur(luma, (0, 0), sigmaX=sigma, sigmaY=sigma)
+    ring_values = low_frequency[ring]
+    background_luma = float(np.median(ring_values))
+    p10, p90 = [float(value) for value in np.percentile(ring_values, [10, 90])]
+    contrast_span = max(1e-5, p90 - p10)
+    positive = np.clip(low_frequency - background_luma, 0.0, None) * ring.astype(np.float32)
+    center = np.mean(quad, axis=0)
+    grid_y, grid_x = np.mgrid[0:height, 0:width]
+    positive_total = float(np.sum(positive))
+    configured = _unit_vector(
+        np.asarray(placement.get("light_from", [-1.0, -0.30]), dtype=np.float32),
+        np.array([-1.0, -0.30], dtype=np.float32),
+    )
+    if positive_total > 1e-6:
+        bright_x = float(np.sum(grid_x * positive) / positive_total)
+        bright_y = float(np.sum(grid_y * positive) / positive_total)
+        measured = _unit_vector(
+            np.array([bright_x - center[0], bright_y - center[1]], dtype=np.float32),
+            configured,
+        )
+        spatial_evidence = min(1.0, float(np.linalg.norm([bright_x - center[0], bright_y - center[1]])) / max(1.0, ring_width))
+    else:
+        measured = configured.copy()
+        spatial_evidence = 0.0
+    confidence = float(np.clip((contrast_span / 0.32) * spatial_evidence, 0.0, 1.0))
+    maximum_blend = float(placement.get("auto_light_max_blend", 0.22))
+    blend = maximum_blend * confidence
+    resolved = _unit_vector(configured * (1.0 - blend) + measured * blend, configured)
+    effective["light_from"] = [float(resolved[0]), float(resolved[1])]
+
+    high_frequency = luma - cv2.GaussianBlur(luma, (0, 0), sigmaX=max(2.0, sigma * 0.18))
+    detail = float(np.std(high_frequency[ring]))
+    softness = float(np.clip(1.18 - detail * 5.0, 0.84, 1.18))
+    ambient_rgb = np.median(lighting_template[ring], axis=0).astype(np.float32)
+    base_shadow = np.asarray(placement.get("shadow_rgb", [48, 40, 34]), dtype=np.float32)
+    shadow_rgb = np.clip(base_shadow * 0.88 + ambient_rgb * 0.12, 24.0, 78.0)
+    effective["shadow_rgb"] = [int(round(value)) for value in shadow_rgb]
+
+    if mount_mode == "embedded":
+        base_contact = min(float(placement.get("contact_shadow_opacity", 0.13)), 0.13)
+        effective["adaptive_contact_shadow_only"] = True
+        effective["contact_shadow_opacity"] = float(
+            np.clip(base_contact * (0.84 + background_luma * 0.30), 0.075, 0.145)
+        )
+        effective["contact_shadow_sigma"] = float(
+            np.clip(object_span * 0.0036 * softness, 1.20, 2.80)
+        )
+        effective["cast_shadow_opacity"] = 0.0
+    elif mount_mode == "surface":
+        effective["contact_shadow_opacity"] = float(
+            np.clip(float(placement.get("contact_shadow_opacity", 0.32)) * (0.88 + background_luma * 0.20), 0.22, 0.36)
+        )
+        effective["cast_shadow_opacity"] = float(
+            np.clip(float(placement.get("cast_shadow_opacity", 0.17)) * (0.90 + background_luma * 0.18), 0.11, 0.22)
+        )
+        effective["cast_shadow_sigma"] = float(np.clip(object_span * 0.030 * softness, 5.0, 22.0))
+
+    base_highlight = float(placement.get("edge_highlight_opacity", 0.07 if mount_mode == "embedded" else 0.16))
+    base_shade = float(placement.get("edge_shade_opacity", 0.08 if mount_mode == "embedded" else 0.18))
+    effective["edge_highlight_opacity"] = float(np.clip(base_highlight * (0.92 + 0.18 * confidence), 0.045, 0.18))
+    effective["edge_shade_opacity"] = float(np.clip(base_shade * (0.94 + 0.16 * (1.0 - background_luma)), 0.055, 0.20))
+    return effective, {
+        "status": "PASS",
+        "configured_light_from": [round(float(value), 4) for value in configured],
+        "measured_light_from": [round(float(value), 4) for value in measured],
+        "resolved_light_from": [round(float(value), 4) for value in resolved],
+        "measurement_confidence": round(confidence, 4),
+        "background_luminance": round(background_luma, 4),
+        "local_contrast_span": round(contrast_span, 4),
+        "shadow_softness_factor": round(softness, 4),
+        "contact_shadow_opacity": round(float(effective.get("contact_shadow_opacity", 0.0)), 4),
+        "contact_shadow_sigma": round(float(effective.get("contact_shadow_sigma", 0.0)), 4),
+        "shadow_rgb": effective["shadow_rgb"],
+    }
+
+
+def _line_angle(start: np.ndarray, end: np.ndarray) -> float:
+    angle = float(np.degrees(np.arctan2(end[1] - start[1], end[0] - start[0])))
+    while angle <= -90.0:
+        angle += 180.0
+    while angle > 90.0:
+        angle -= 180.0
+    return angle
+
+
+def _angle_distance(first: float, second: float) -> float:
+    delta = abs(first - second) % 180.0
+    return min(delta, 180.0 - delta)
+
+
+def analyze_scene_perspective(lighting_template: np.ndarray, placement: dict) -> dict:
+    """Check canvas edge directions against structural lines in the approved scene."""
+    quad = np.asarray(placement.get("quad", []), dtype=np.float32)
+    mount_mode = str(placement.get("mount_mode", "none"))
+    if quad.shape != (4, 2) or mount_mode in {"none", "held"}:
+        return {"status": "NOT_APPLICABLE"}
+    height, width = lighting_template.shape[:2]
+    object_mask = hero.polygon_mask((width, height), quad)
+    gray = cv2.cvtColor(lighting_template, cv2.COLOR_RGB2GRAY)
+    gray = cv2.GaussianBlur(gray, (0, 0), sigmaX=1.1, sigmaY=1.1)
+    edges = cv2.Canny(gray, 55, 145)
+    expanded = cv2.dilate(object_mask, np.ones((13, 13), np.uint8), iterations=1)
+    edges[expanded > 0] = 0
+    x0 = max(0, int(np.floor(np.min(quad[:, 0]) - width * 0.20)))
+    y0 = max(0, int(np.floor(np.min(quad[:, 1]) - height * 0.16)))
+    x1 = min(width, int(np.ceil(np.max(quad[:, 0]) + width * 0.20)))
+    y1 = min(height, int(np.ceil(np.max(quad[:, 1]) + height * 0.16)))
+    search = np.zeros_like(edges)
+    search[y0:y1, x0:x1] = edges[y0:y1, x0:x1]
+    object_span = max(40.0, float(np.linalg.norm(quad[1] - quad[0])))
+    lines = cv2.HoughLinesP(
+        search,
+        1,
+        np.pi / 180.0,
+        threshold=max(24, int(round(object_span * 0.10))),
+        minLineLength=max(22, int(round(object_span * 0.10))),
+        maxLineGap=max(8, int(round(object_span * 0.035))),
+    )
+    if lines is None:
+        return {"status": "NOT_TESTABLE", "reason": "scene_lines_not_found"}
+    angles = []
+    for line in np.asarray(lines).reshape(-1, 4):
+        start = np.asarray(line[:2], dtype=np.float32)
+        end = np.asarray(line[2:], dtype=np.float32)
+        length = float(np.linalg.norm(end - start))
+        angles.append((_line_angle(start, end), length))
+    horizontal = [angle for angle, length in angles if abs(angle) <= 35.0 and length >= object_span * 0.10]
+    vertical = [angle for angle, length in angles if abs(angle) >= 55.0 and length >= object_span * 0.10]
+    expected_horizontal = _line_angle(quad[0], quad[1])
+    expected_vertical = _line_angle(quad[0], quad[3])
+    horizontal_error = min((_angle_distance(expected_horizontal, angle) for angle in horizontal), default=None)
+    vertical_error = min((_angle_distance(expected_vertical, angle) for angle in vertical), default=None)
+    tested = [value for value in (horizontal_error, vertical_error) if value is not None]
+    if not tested:
+        status = "NOT_TESTABLE"
+    else:
+        status = "PASS" if max(tested) <= 13.0 else "WARN"
+    return {
+        "status": status,
+        "canvas_horizontal_angle": round(expected_horizontal, 3),
+        "canvas_vertical_angle": round(expected_vertical, 3),
+        "nearest_horizontal_error": None if horizontal_error is None else round(horizontal_error, 3),
+        "nearest_vertical_error": None if vertical_error is None else round(vertical_error, 3),
+        "scene_line_count": len(angles),
+    }
+
+
+def analyze_support_contact(
+    scene_template: np.ndarray,
+    placement: dict,
+) -> tuple[dict, dict]:
+    """Classify a canvas as wall-mounted, surface-supported or held."""
+    effective = dict(placement)
+    quad = np.asarray(placement.get("quad", []), dtype=np.float32)
+    mount_mode = str(placement.get("mount_mode", "none"))
+    if quad.shape != (4, 2) or mount_mode == "none":
+        return effective, {"status": "NOT_APPLICABLE"}
+    if mount_mode == "held":
+        effective["support_mode"] = "held"
+        return effective, {
+            "status": "PASS",
+            "classification": "held",
+            "reason": "configured_hand_support",
+            "support_contact_enabled": False,
+        }
+
+    height, width = scene_template.shape[:2]
+    gray = cv2.cvtColor(scene_template, cv2.COLOR_RGB2GRAY)
+    edges = cv2.Canny(cv2.GaussianBlur(gray, (0, 0), sigmaX=0.8, sigmaY=0.8), 45, 130)
+    edges = cv2.dilate(edges, np.ones((3, 3), np.uint8), iterations=1)
+    left, right = quad[3], quad[2]
+    bottom_vector = right - left
+    bottom_length = max(1.0, float(np.linalg.norm(bottom_vector)))
+    tangent = bottom_vector / bottom_length
+    normal = np.array([-tangent[1], tangent[0]], dtype=np.float32)
+    if normal[1] < 0.0:
+        normal *= -1.0
+    extension = max(24.0, bottom_length * 0.16)
+
+    side_results: list[dict] = []
+    for side in (-1, 1):
+        best_score = 0.0
+        best_offset = None
+        for offset in range(2, 31, 2):
+            shift = normal * float(offset)
+            if side < 0:
+                start = left - tangent * extension + shift
+                end = left - tangent * 4.0 + shift
+            else:
+                start = right + tangent * 4.0 + shift
+                end = right + tangent * extension + shift
+            corridor = np.zeros_like(edges)
+            cv2.line(
+                corridor,
+                tuple(np.rint(start).astype(np.int32)),
+                tuple(np.rint(end).astype(np.int32)),
+                255,
+                3,
+                lineType=cv2.LINE_AA,
+            )
+            corridor_pixels = int(np.count_nonzero(corridor))
+            score = float(np.count_nonzero((edges > 0) & (corridor > 0))) / max(1, corridor_pixels)
+            if score > best_score:
+                best_score = score
+                best_offset = offset
+        side_results.append(
+            {
+                "score": round(best_score, 4),
+                "gap_px": best_offset,
+            }
+        )
+
+    bottom_ratio = float(np.mean(quad[[2, 3], 1]) / max(1, height))
+    best_side = max(side_results, key=lambda item: float(item["score"]))
+    explicit_mode = str(placement.get("support_mode", "auto"))
+    if explicit_mode in {"wall", "surface"}:
+        classification = explicit_mode
+        reason = "configured_override"
+    elif mount_mode == "surface":
+        classification = "surface"
+        reason = "configured_surface_mount"
+    elif bottom_ratio >= float(placement.get("support_minimum_vertical_ratio", 0.80)) and float(best_side["score"]) >= float(placement.get("support_minimum_line_score", 0.20)):
+        classification = "surface"
+        reason = "bottom_edge_continues_into_support_plane"
+    else:
+        classification = "wall"
+        reason = "no_nearby_support_plane"
+
+    effective["support_mode"] = classification
+    if classification == "surface":
+        scene_luma = robust_luminance(scene_template)
+        effective["support_contact_enabled"] = True
+        effective["support_contact_opacity"] = float(
+            np.clip(0.115 + (1.0 - scene_luma) * 0.055, 0.115, 0.155)
+        )
+        effective["support_contact_sigma_x"] = float(np.clip(bottom_length * 0.0055, 1.5, 3.2))
+        effective["support_contact_sigma_y"] = float(np.clip(bottom_length * 0.0018, 0.72, 1.15))
+        effective["support_contact_offset"] = float(np.clip(bottom_length * 0.0022, 0.8, 1.6))
+        effective["support_corner_opacity"] = float(
+            np.clip(effective["support_contact_opacity"] * 0.52, 0.055, 0.080)
+        )
+    else:
+        effective["support_contact_enabled"] = False
+
+    vertical_evidence = float(np.clip((bottom_ratio - 0.72) / 0.18, 0.0, 1.0))
+    line_evidence = float(np.clip((float(best_side["score"]) - 0.10) / 0.30, 0.0, 1.0))
+    surface_evidence = vertical_evidence * line_evidence
+    if reason == "configured_override":
+        confidence = 1.0
+    elif classification == "surface":
+        confidence = surface_evidence
+    else:
+        confidence = 1.0 - surface_evidence
+    floating_risk = bool(
+        classification == "surface"
+        and reason != "configured_override"
+        and (
+            best_side["gap_px"] is None
+            or int(best_side["gap_px"]) > int(placement.get("support_maximum_contact_gap", 12))
+        )
+    )
+    status = "WARN" if floating_risk else "PASS"
+    return effective, {
+        "status": status,
+        "classification": classification,
+        "reason": reason,
+        "confidence": round(float(np.clip(confidence, 0.0, 1.0)), 4),
+        "bottom_vertical_ratio": round(bottom_ratio, 4),
+        "left_extension": side_results[0],
+        "right_extension": side_results[1],
+        "floating_risk": floating_risk,
+        "support_contact_enabled": bool(effective["support_contact_enabled"]),
+        "support_contact_opacity": round(float(effective.get("support_contact_opacity", 0.0)), 4),
+    }
+
+
+def apply_dynamic_shadow(
+    image: np.ndarray,
+    placement: dict,
+    canvas_size: tuple[int, int],
+) -> np.ndarray:
+    """Build physical contact and cast shadows without altering the Artwork."""
+    mount_mode = placement.get("mount_mode", "none")
+    if mount_mode in {"none", "held"}:
+        return image
+    contact_only = mount_mode == "embedded" and bool(
+        placement.get("adaptive_contact_shadow_only", False)
+    )
+    width, height = canvas_size
+    quad = np.asarray(placement["quad"], dtype=np.float32)
+    object_mask = hero.polygon_mask(canvas_size, np.asarray(placement["quad"], dtype=np.float32))
+    for edge_key in ("right_side_quad", "top_side_quad", "bottom_side_quad"):
+        if edge_key not in placement:
+            continue
+        side_mask = hero.polygon_mask(
+            canvas_size,
+            np.asarray(placement[edge_key], dtype=np.float32),
+        )
+        object_mask = np.maximum(object_mask, side_mask)
+
+    object_binary = object_mask.astype(np.float32) / 255.0
+    object_span = max(
+        1.0,
+        0.5 * (np.linalg.norm(quad[1] - quad[0]) + np.linalg.norm(quad[2] - quad[3])),
+    )
+    light_from = np.asarray(placement.get("light_from", [-1.0, -0.35]), dtype=np.float32)
+    light_length = max(1e-6, float(np.linalg.norm(light_from)))
+    light_from /= light_length
+
+    contact_sigma = float(placement.get("contact_shadow_sigma", max(1.4, object_span * 0.0058)))
+    contact_opacity = float(placement.get("contact_shadow_opacity", 0.34))
+    contact = cv2.GaussianBlur(object_mask, (0, 0), sigmaX=contact_sigma).astype(np.float32) / 255.0
+    contact = np.clip(contact - object_binary, 0.0, 1.0)
+
+    alpha = contact * contact_opacity
+    if not contact_only:
+        cast_distance = float(placement.get("cast_shadow_distance", max(6.0, object_span * 0.034)))
+        offset_x = -float(light_from[0]) * cast_distance
+        offset_y = -float(light_from[1]) * cast_distance
+        matrix = np.array([[1.0, 0.0, offset_x], [0.0, 1.0, offset_y]], dtype=np.float32)
+        shifted = cv2.warpAffine(object_mask, matrix, (width, height), flags=cv2.INTER_LINEAR)
+        cast_sigma = float(placement.get("cast_shadow_sigma", max(4.5, object_span * 0.030)))
+        cast = cv2.GaussianBlur(shifted, (0, 0), sigmaX=cast_sigma).astype(np.float32) / 255.0
+        cast *= 1.0 - object_binary
+        cast_opacity = float(placement.get("cast_shadow_opacity", 0.19))
+        alpha += cast * cast_opacity
+
+    if bool(placement.get("support_contact_enabled", False)):
+        bottom = np.rint(quad[[3, 2]]).astype(np.int32)
+        bottom_vector = quad[2] - quad[3]
+        bottom_length = max(1e-6, float(np.linalg.norm(bottom_vector)))
+        tangent = bottom_vector / bottom_length
+        normal = np.array([-tangent[1], tangent[0]], dtype=np.float32)
+        if normal[1] < 0.0:
+            normal *= -1.0
+        offset = normal * float(placement.get("support_contact_offset", 1.0))
+        contact_line = np.zeros((height, width), dtype=np.uint8)
+        line_width = max(1, int(round(object_span * 0.0035)))
+        cv2.line(
+            contact_line,
+            tuple(np.rint(bottom[0] + offset).astype(np.int32)),
+            tuple(np.rint(bottom[1] + offset).astype(np.int32)),
+            255,
+            line_width,
+            lineType=cv2.LINE_AA,
+        )
+        support = cv2.GaussianBlur(
+            contact_line,
+            (0, 0),
+            sigmaX=float(placement.get("support_contact_sigma_x", 2.2)),
+            sigmaY=float(placement.get("support_contact_sigma_y", 0.9)),
+        ).astype(np.float32) / 255.0
+        support *= 1.0 - object_binary
+        alpha += support * float(placement.get("support_contact_opacity", 0.13))
+
+        corners = np.zeros((height, width), dtype=np.uint8)
+        corner_radius = max(1, int(round(object_span * 0.0045)))
+        for point in bottom:
+            center = tuple(np.rint(point + offset).astype(np.int32))
+            cv2.circle(corners, center, corner_radius, 255, -1, lineType=cv2.LINE_AA)
+        corners = cv2.GaussianBlur(corners, (0, 0), sigmaX=1.1, sigmaY=0.8).astype(np.float32) / 255.0
+        corners *= 1.0 - object_binary
+        alpha += corners * float(placement.get("support_corner_opacity", 0.065))
+
+    if mount_mode == "surface":
+        # A grounded canvas needs a short dense shadow directly below its base.
+        bottom = np.rint(quad[[3, 2]]).astype(np.int32)
+        ground_mask = np.zeros((height, width), dtype=np.uint8)
+        ground_width = max(2, int(round(object_span * 0.012)))
+        cv2.line(ground_mask, tuple(bottom[0]), tuple(bottom[1]), 255, ground_width, lineType=cv2.LINE_AA)
+        ground_offset = float(placement.get("ground_shadow_distance", max(4.0, object_span * 0.016)))
+        ground_matrix = np.array([[1.0, 0.0, -light_from[0] * ground_offset], [0.0, 1.0, max(2.0, ground_offset * 0.55)]], dtype=np.float32)
+        ground = cv2.warpAffine(ground_mask, ground_matrix, (width, height), flags=cv2.INTER_LINEAR)
+        ground_sigma = float(placement.get("ground_shadow_sigma", max(3.0, object_span * 0.016)))
+        ground = cv2.GaussianBlur(ground, (0, 0), sigmaX=ground_sigma, sigmaY=max(1.2, ground_sigma * 0.45)).astype(np.float32) / 255.0
+        alpha += ground * float(placement.get("ground_shadow_opacity", 0.34))
+
+    alpha = np.clip(alpha, 0.0, 0.38)
+    color = np.asarray(placement.get("shadow_rgb", [48, 40, 34]), dtype=np.float32)
+    result = image.astype(np.float32) * (1.0 - alpha[..., None]) + color[None, None, :] * alpha[..., None]
+    return np.clip(result, 0, 255).astype(np.uint8)
+
+
+def apply_physical_edges(
+    image: np.ndarray,
+    quad: np.ndarray,
+    placement: dict,
+) -> np.ndarray:
+    """Model a restrained canvas lip using only one or two boundary pixels."""
+    if placement.get("mount_mode", "none") == "none":
+        return image
+    height, width = image.shape[:2]
+    light_from = np.asarray(placement.get("light_from", [-1.0, -0.35]), dtype=np.float32)
+    light_from /= max(1e-6, float(np.linalg.norm(light_from)))
+    center = np.mean(quad, axis=0)
+    line_width = max(1, int(placement.get("edge_width", 2)))
+    highlight = np.zeros((height, width), dtype=np.uint8)
+    shade = np.zeros((height, width), dtype=np.uint8)
+    points = np.rint(quad).astype(np.int32)
+    for index in range(4):
+        start = points[index]
+        end = points[(index + 1) % 4]
+        midpoint = (start.astype(np.float32) + end.astype(np.float32)) * 0.5
+        outward = midpoint - center
+        outward /= max(1e-6, float(np.linalg.norm(outward)))
+        target = highlight if float(np.dot(outward, light_from)) >= 0 else shade
+        cv2.line(target, tuple(start), tuple(end), 255, line_width, lineType=cv2.LINE_AA)
+    if bool(placement.get("support_contact_enabled", False)):
+        cv2.line(shade, tuple(points[2]), tuple(points[3]), 255, line_width, lineType=cv2.LINE_AA)
+
+    embedded = placement.get("mount_mode") == "embedded"
+    default_highlight = 0.07 if embedded else 0.16
+    default_shade = 0.08 if embedded else 0.18
+    highlight_alpha = (highlight.astype(np.float32) / 255.0) * float(placement.get("edge_highlight_opacity", default_highlight))
+    shade_alpha = (shade.astype(np.float32) / 255.0) * float(placement.get("edge_shade_opacity", default_shade))
+    result = image.astype(np.float32)
+    highlight_color = np.asarray(placement.get("edge_highlight_rgb", [255, 242, 216]), dtype=np.float32)
+    shade_color = np.asarray(placement.get("edge_shade_rgb", [38, 33, 30]), dtype=np.float32)
+    result = result * (1.0 - highlight_alpha[..., None]) + highlight_color[None, None, :] * highlight_alpha[..., None]
+    result = result * (1.0 - shade_alpha[..., None]) + shade_color[None, None, :] * shade_alpha[..., None]
+    return np.clip(result, 0, 255).astype(np.uint8)
+
+
+def composite_antialiased(base: np.ndarray, overlay: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    alpha = cv2.GaussianBlur(mask, (0, 0), sigmaX=0.42, sigmaY=0.42).astype(np.float32) / 255.0
+    result = base.astype(np.float32) * (1.0 - alpha[..., None]) + overlay.astype(np.float32) * alpha[..., None]
+    return np.clip(result, 0, 255).astype(np.uint8)
+
+
+def restore_foreground_depth_layer(
+    image: np.ndarray,
+    source_template: np.ndarray,
+    quad: np.ndarray,
+    placement: dict,
+) -> tuple[np.ndarray, dict]:
+    """Restore real foreground objects that cross from the scene onto the canvas plane."""
+    cfg = dict(placement.get("foreground_depth", {}))
+    if not bool(cfg.get("enabled", False)):
+        return image, {"status": "NOT_APPLICABLE"}
+    height, width = image.shape[:2]
+    canvas_mask = hero.polygon_mask((width, height), quad)
+    canvas_area = max(1, int(np.count_nonzero(canvas_mask)))
+    inside_distance = cv2.distanceTransform(canvas_mask, cv2.DIST_L2, 5)
+    object_span = max(
+        20.0,
+        0.5 * (np.linalg.norm(quad[1] - quad[0]) + np.linalg.norm(quad[2] - quad[3])),
+    )
+
+    rects = cfg.get("regions") or placement.get("occlusion_restore_rects", [])
+    region_guard = np.zeros((height, width), dtype=np.uint8)
+    for rect in rects:
+        x0, y0, x1, y1 = [int(value) for value in rect]
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(width, x1), min(height, y1)
+        if x1 > x0 and y1 > y0:
+            region_guard[y0:y1, x0:x1] = 255
+    if not np.any(region_guard):
+        band_width = max(18.0, object_span * float(cfg.get("search_band_ratio", 0.12)))
+        region_guard[(inside_distance > 0.0) & (inside_distance <= band_width)] = 255
+    region_guard = cv2.bitwise_and(region_guard, canvas_mask)
+
+    lab = cv2.cvtColor(source_template, cv2.COLOR_RGB2LAB).astype(np.float32)
+    core_depth = max(10.0, object_span * 0.16)
+    core = inside_distance >= core_depth
+    if int(np.count_nonzero(core)) < 120:
+        core = inside_distance >= max(5.0, object_span * 0.08)
+    if int(np.count_nonzero(core)) < 80:
+        return image, {"status": "WARN", "reason": "canvas_plane_not_measurable"}
+    plane_lab = np.median(lab[core], axis=0)
+    color_delta = np.linalg.norm(lab - plane_lab[None, None, :], axis=2)
+    core_delta = color_delta[core]
+    threshold = float(
+        cfg.get(
+            "color_delta_threshold",
+            max(15.0, float(np.percentile(core_delta, 90)) * 1.8),
+        )
+    )
+    candidate = ((color_delta >= threshold) & (region_guard > 0)).astype(np.uint8) * 255
+
+    if bool(cfg.get("include_skin_seed", True)):
+        hsv = cv2.cvtColor(source_template, cv2.COLOR_RGB2HSV)
+        skin = (
+            (hsv[..., 0] <= int(cfg.get("skin_hue_max", 24)))
+            & (hsv[..., 1] >= int(cfg.get("skin_saturation_min", 42)))
+            & (hsv[..., 1] <= int(cfg.get("skin_saturation_max", 205)))
+            & (hsv[..., 2] >= int(cfg.get("skin_value_min", 78)))
+            & (region_guard > 0)
+        ).astype(np.uint8) * 255
+        if bool(cfg.get("skin_only", False)):
+            candidate = skin
+        else:
+            candidate = np.maximum(candidate, skin)
+
+    open_size = int(cfg.get("skin_open_size", 5 if bool(cfg.get("skin_only", False)) else 3))
+    open_size = max(3, open_size | 1)
+    close_size = 3 if bool(cfg.get("skin_only", False)) else 5
+    candidate = cv2.morphologyEx(
+        candidate,
+        cv2.MORPH_OPEN,
+        np.ones((open_size, open_size), np.uint8),
+    )
+    candidate = cv2.morphologyEx(candidate, cv2.MORPH_CLOSE, np.ones((close_size, close_size), np.uint8))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(candidate, 8)
+    foreground_mask = np.zeros_like(candidate)
+    components: list[dict] = []
+    minimum_area = max(16, int(round(object_span * float(cfg.get("minimum_area_ratio", 0.035)))))
+    maximum_area = int(round(canvas_area * float(cfg.get("maximum_area_ratio", 0.025))))
+    maximum_aspect = float(cfg.get("maximum_component_aspect", 7.0))
+    for label in range(1, count):
+        component = labels == label
+        area = int(stats[label, cv2.CC_STAT_AREA])
+        x, y, box_width, box_height = [int(value) for value in stats[label, :4]]
+        min_depth = float(np.min(inside_distance[component]))
+        max_depth = float(np.max(inside_distance[component]))
+        aspect = max(box_width, box_height) / max(1.0, min(box_width, box_height))
+        if area < minimum_area or area > maximum_area:
+            continue
+        if min_depth > float(cfg.get("boundary_contact_depth", 3.5)):
+            continue
+        if max_depth < float(cfg.get("minimum_interior_depth", 4.5)):
+            continue
+        if aspect > maximum_aspect:
+            continue
+        foreground_mask[component] = 255
+        components.append(
+            {
+                "area": area,
+                "bbox": [x, y, box_width, box_height],
+                "interior_depth": round(max_depth, 2),
+            }
+        )
+
+    if bool(cfg.get("dilate", True)) and components:
+        foreground_mask = cv2.dilate(foreground_mask, np.ones((3, 3), np.uint8), iterations=1)
+        foreground_mask = cv2.bitwise_and(foreground_mask, canvas_mask)
+    foreground_pixels = int(np.count_nonzero(foreground_mask))
+    coverage = foreground_pixels / canvas_area
+    if foreground_pixels == 0:
+        return image, {
+            "status": "WARN",
+            "reason": "enabled_foreground_not_found",
+            "color_delta_threshold": round(threshold, 3),
+        }
+    feather_sigma = float(np.clip(cfg.get("feather_sigma", 0.58), 0.25, 1.2))
+    alpha = cv2.GaussianBlur(foreground_mask, (0, 0), sigmaX=feather_sigma, sigmaY=feather_sigma).astype(np.float32) / 255.0
+    if bool(cfg.get("skin_only", False)):
+        # Never let the feather sample the old white carrier next to a hand.
+        # The matte may soften inward, but it must not expand outside skin.
+        alpha *= (foreground_mask > 0).astype(np.float32)
+    result = image.astype(np.float32) * (1.0 - alpha[..., None]) + source_template.astype(np.float32) * alpha[..., None]
+    status = "PASS" if coverage <= float(cfg.get("maximum_area_ratio", 0.025)) else "WARN"
+    return np.clip(result, 0, 255).astype(np.uint8), {
+        "status": status,
+        "layer_order": ["background", "canvas", "foreground"],
+        "component_count": len(components),
+        "foreground_pixels": foreground_pixels,
+        "canvas_coverage_ratio": round(coverage, 5),
+        "color_delta_threshold": round(threshold, 3),
+        "feather_sigma": round(feather_sigma, 3),
+        "components": components,
+    }
+
+
+def render_flat_slide(
+    template: np.ndarray,
+    lighting_template: np.ndarray,
+    artwork: np.ndarray,
+    accent_rgb: np.ndarray,
+    slide: dict,
+    visual_cfg: dict,
+    composition: dict,
+) -> tuple[np.ndarray, dict]:
+    slide_visual_cfg = dict(visual_cfg)
+    slide_visual_cfg["palette_adaptation_strength"] = float(
+        slide.get("palette_strength", visual_cfg.get("palette_adaptation_strength", 0.30))
+    )
+    composed = hero.adapt_template_palette(template, accent_rgb, slide_visual_cfg)
+    if slide.get("palette_swatches"):
+        composed, _ = adapt_material_swatches(
+            composed,
+            artwork,
+            slide["palette_swatches"],
+        )
+    base_texture = make_artwork_texture(artwork, visual_cfg)
+    canvas_h, canvas_w = template.shape[:2]
+
+    resolved_placements: list[dict] = []
+    physical_diagnostics: list[dict] = []
+    for index, original_placement in enumerate(slide["placements"]):
+        effective_placement, lighting_qa = analyze_scene_lighting(
+            lighting_template,
+            original_placement,
+        )
+        effective_placement, support_qa = analyze_support_contact(
+            template,
+            effective_placement,
+        )
+        perspective_qa = analyze_scene_perspective(
+            lighting_template,
+            effective_placement,
+        )
+        resolved_placements.append(effective_placement)
+        physical_diagnostics.append(
+            {
+                "placement": index + 1,
+                "mount_mode": str(effective_placement.get("mount_mode", "none")),
+                "lighting": lighting_qa,
+                "support": support_qa,
+                "perspective": perspective_qa,
+            }
+        )
+
+    smart_boxes: dict[int, list[float]] = {}
+    previous_boxes: list[dict] = []
+    crop_diagnostics: list[dict] = []
+    if any(placement.get("smart_crop", False) for placement in resolved_placements):
+        semantic_maps = build_semantic_feature_maps(artwork)
+        for index, placement in enumerate(resolved_placements):
+            if not placement.get("smart_crop", False):
+                continue
+            quad = np.asarray(placement["quad"], dtype=np.float32)
+            target_width = 0.5 * (np.linalg.norm(quad[1] - quad[0]) + np.linalg.norm(quad[2] - quad[3]))
+            target_height = 0.5 * (np.linalg.norm(quad[3] - quad[0]) + np.linalg.norm(quad[2] - quad[1]))
+            role = str(placement.get("crop_role", "main_subject"))
+            decision = choose_smart_crop(
+                artwork,
+                float(target_width / max(1.0, target_height)),
+                float(placement.get("crop_scale", 0.55)),
+                semantic_maps.get(
+                    role,
+                    semantic_maps["main_subject"],
+                ),
+                previous_boxes,
+                float(placement.get("overlap_penalty", 0.42)),
+                role,
+                composition,
+                float(placement.get("diversity_penalty", 0.24)),
+            )
+            smart_boxes[index] = decision["box"]
+            previous_boxes.append({"box": decision["box"], "descriptor": decision["descriptor"]})
+            crop_diagnostics.append(
+                {
+                    "placement": index + 1,
+                    "role": role,
+                    **{key: value for key, value in decision.items() if key != "descriptor"},
+                }
+            )
+
+    nonvertical_format = str(slide.get("_format_key", "vertical")) in {"square", "horizontal"}
+    format_edge_profile = resolve_format_edge_profile(
+        visual_cfg,
+        str(slide.get("_format_key", "vertical")),
+    )
+    format_side_luminance = float(
+        visual_cfg.get("wrap_nonvertical_side_seam_luminance", 0.80)
+        if nonvertical_format
+        else visual_cfg.get("wrap_side_seam_luminance", 0.86)
+    )
+    format_edge_shadow = float(
+        visual_cfg.get("wrap_nonvertical_edge_shadow_strength", 0.26)
+        if nonvertical_format
+        else visual_cfg.get("edge_shadow_strength", 0.22)
+    )
+
+    for index, placement in enumerate(resolved_placements):
+        # Keep the wrap strategy identical across Hero and every physical scene.
+        # Individual legacy projects may still override it per placement.
+        placement.setdefault(
+            "wrap_mode",
+            str(visual_cfg.get("wrap_mode", "extrapolated_gallery_wrap")),
+        )
+        placement.setdefault(
+            "wrap_bleed_fraction",
+            float(visual_cfg.get("wrap_bleed_fraction", 0.028)),
+        )
+        placement.setdefault(
+            "wrap_seam_shadow_scale",
+            float(visual_cfg.get("wrap_seam_shadow_scale", 1.0)),
+        )
+        placement.setdefault(
+            "wrap_side_seam_luminance",
+            format_side_luminance,
+        )
+        placement.setdefault(
+            "side_edge_shadow",
+            format_edge_shadow,
+        )
+        placement.setdefault(
+            "side_edge_sigma",
+            float(visual_cfg.get("edge_shadow_sigma_px", 0.55)),
+        )
+        if nonvertical_format:
+            placement.setdefault(
+                "side_auto_shading_max",
+                float(visual_cfg.get("wrap_nonvertical_side_auto_shading_max", 0.64)),
+            )
+            ambient_mix = float(
+                visual_cfg.get("wrap_nonvertical_side_ambient_mix", 0.06)
+            )
+            placement.setdefault("side_ambient_mix", ambient_mix)
+            placement.setdefault("top_side_ambient_mix", ambient_mix)
+            placement.setdefault("bottom_side_ambient_mix", ambient_mix)
+            placement.setdefault(
+                "wrap_horizontal_seam_luminance",
+                float(
+                    visual_cfg.get(
+                        "wrap_nonvertical_horizontal_seam_luminance",
+                        0.74,
+                    )
+                ),
+            )
+            placement.setdefault(
+                "top_side_shading_outer",
+                float(visual_cfg.get("wrap_nonvertical_top_shading_outer", 0.58)),
+            )
+            placement.setdefault(
+                "bottom_side_shading_outer",
+                float(visual_cfg.get("wrap_nonvertical_bottom_shading_outer", 0.48)),
+            )
+        placement = calibrate_physical_edge_lighting(placement, format_edge_profile)
+        resolved_placements[index] = placement
+        physical_diagnostics[index]["format_edge_calibration"] = {
+            "format": str(slide.get("_format_key", "vertical")),
+            **format_edge_profile,
+        }
+        quad = np.asarray(placement["quad"], dtype=np.float32)
+        if quad.shape != (4, 2):
+            raise ValueError(f"Invalid quad in slide {slide['id']}: {quad.tolist()}")
+        reference_surface = extract_quad_reference(lighting_template, quad)
+        reference_luminance = robust_luminance(reference_surface)
+        composed = apply_dynamic_shadow(composed, placement, (canvas_w, canvas_h))
+        if slide["renderer"] == "artwork_crops":
+            raw_texture = make_cropped_texture(
+                artwork,
+                placement,
+                visual_cfg,
+                smart_boxes.get(index),
+            )
+        else:
+            raw_texture = base_texture
+        texture = tone_for_placement(raw_texture, placement, reference_luminance)
+        texture, illumination_qa = apply_spatial_scene_illumination(
+            texture,
+            lighting_template,
+            quad,
+            placement,
+        )
+        physical_diagnostics[index]["surface_illumination"] = illumination_qa
+        texture, wrap_uv = prepare_gallery_wrap_texture(texture, placement)
+
+        if "right_side_quad" in placement:
+            side_warp, side_mask = warp_right_side(
+                texture,
+                placement,
+                (canvas_w, canvas_h),
+                lighting_template,
+                reference_luminance,
+                wrap_uv,
+            )
+            if placement.get("mount_mode", "none") != "none":
+                composed = composite_antialiased(composed, side_warp, side_mask)
+            else:
+                composed = hero.composite_hard(composed, side_warp, side_mask)
+
+        for horizontal_edge in ("top", "bottom"):
+            if f"{horizontal_edge}_side_quad" not in placement:
+                continue
+            edge_warp, edge_mask = warp_horizontal_side(
+                texture,
+                placement,
+                (canvas_w, canvas_h),
+                lighting_template,
+                horizontal_edge,
+                wrap_uv,
+            )
+            if placement.get("mount_mode", "none") != "none":
+                composed = composite_antialiased(composed, edge_warp, edge_mask)
+            else:
+                composed = hero.composite_hard(composed, edge_warp, edge_mask)
+
+        warped, mask = warp_artwork(
+            texture,
+            quad,
+            (canvas_w, canvas_h),
+            np.asarray(wrap_uv["front_source"], dtype=np.float32),
+        )
+        if placement.get("mask") == "rounded_rect":
+            mask = rounded_rect_mask(
+                (canvas_h, canvas_w),
+                placement["rect"],
+                int(placement.get("corner_radius", 10)),
+            )
+
+        if placement.get("mount_mode", "none") == "none":
+            bevel_cfg = dict(visual_cfg)
+            bevel_cfg["bevel_highlight_strength"] = float(
+                placement.get("bevel_strength", 0.045)
+            )
+            bevel_cfg["bevel_highlight_width_px"] = int(placement.get("bevel_width", 1))
+            warped = hero.apply_bevel_highlight(warped, mask, quad, bevel_cfg)
+            composed = hero.composite_hard(composed, warped, mask)
+        else:
+            composed = composite_antialiased(composed, warped, mask)
+            composed = apply_physical_edges(composed, quad, placement)
+        composed, depth_qa = restore_foreground_depth_layer(
+            composed,
+            lighting_template,
+            quad,
+            placement,
+        )
+        physical_diagnostics[index]["foreground_depth"] = depth_qa
+    if crop_diagnostics:
+        average_quality = float(np.mean([item["quality_score"] for item in crop_diagnostics]))
+        max_iou = float(max(item["max_iou"] for item in crop_diagnostics))
+        max_similarity = float(max(item["max_visual_similarity"] for item in crop_diagnostics))
+        main_items = [item for item in crop_diagnostics if item["role"] == "main_subject"]
+        minimum_main_coverage = min((item["subject_coverage"] for item in main_items), default=1.0)
+        status = (
+            "PASS"
+            if average_quality >= 54.0
+            and max_iou <= 0.58
+            and max_similarity <= 0.82
+            and minimum_main_coverage >= 0.60
+            else "WARN"
+        )
+    else:
+        average_quality = 100.0
+        max_iou = 0.0
+        max_similarity = 0.0
+        minimum_main_coverage = 1.0
+        status = "NOT_APPLICABLE"
+    physical_states = []
+    for diagnostic in physical_diagnostics:
+        if diagnostic.get("mount_mode") == "none":
+            continue
+        physical_states.append(diagnostic["perspective"].get("status", "NOT_TESTABLE"))
+        physical_states.append(diagnostic.get("support", {}).get("status", "NOT_TESTABLE"))
+        physical_states.append(
+            diagnostic.get("surface_illumination", {}).get("status", "NOT_TESTABLE")
+        )
+        physical_states.append(
+            diagnostic.get("foreground_depth", {}).get("status", "NOT_TESTABLE")
+        )
+    if "WARN" in physical_states:
+        physical_status = "WARN"
+    elif any(state == "PASS" for state in physical_states):
+        physical_status = "PASS"
+    else:
+        physical_status = "NOT_APPLICABLE"
+    return composed, {
+        "status": status,
+        "average_quality_score": round(average_quality, 1),
+        "maximum_crop_iou": round(max_iou, 4),
+        "maximum_visual_similarity": round(max_similarity, 4),
+        "minimum_main_subject_coverage": round(minimum_main_coverage, 4),
+        "crops": crop_diagnostics,
+        "physical_analysis": {
+            "status": physical_status,
+            "placements": physical_diagnostics,
+        },
+    }
+
+
+def _erase_printed_elements(
+    image: np.ndarray,
+    rect: list[int],
+    include_gold: bool = False,
+    erase_all: bool = False,
+    threshold: int = 180,
+    dilate_iterations: int = 1,
+    inpaint_radius: int = 7,
+) -> np.ndarray:
+    x0, y0, x1, y1 = rect
+    result = image.copy()
+    region = result[y0:y1, x0:x1]
+    gray = cv2.cvtColor(region, cv2.COLOR_RGB2GRAY)
+    mask = np.full(gray.shape, 255, dtype=np.uint8) if erase_all else (gray < int(threshold)).astype(np.uint8) * 255
+    if include_gold:
+        hsv = cv2.cvtColor(region, cv2.COLOR_RGB2HSV)
+        gold = ((hsv[..., 0] >= 8) & (hsv[..., 0] <= 35) & (hsv[..., 1] > 45)).astype(np.uint8) * 255
+        mask = np.maximum(mask, gold)
+    mask = cv2.dilate(
+        mask,
+        np.ones((5, 5), np.uint8),
+        iterations=max(1, int(dilate_iterations)),
+    )
+    result[y0:y1, x0:x1] = cv2.inpaint(
+        region,
+        mask,
+        max(1, int(inpaint_radius)),
+        cv2.INPAINT_TELEA,
+    )
+    return result
+
+
+def render_support_hmos(template: np.ndarray) -> np.ndarray:
+    """Rebuild the support slide without the obsolete installation claim."""
+    result = template.copy()
+    text_rects = [
+        [150, 595, 500, 760], [575, 595, 935, 760],
+        [150, 1080, 500, 1270], [575, 1080, 935, 1270],
+    ]
+    for rect in text_rects:
+        result = _erase_printed_elements(result, rect)
+    result = _erase_printed_elements(
+        result,
+        [180, 915, 460, 1110],
+        include_gold=True,
+        threshold=212,
+        dilate_iterations=4,
+        inpaint_radius=11,
+    )
+
+    pil = Image.fromarray(result)
+    draw = ImageDraw.Draw(pil)
+    heading_font = load_font(34, "georgia.ttf")
+    body_font = load_font(21, "arial.ttf")
+    heading_color = (77, 72, 67)
+    body_color = (104, 97, 90)
+    cards = [
+        (150, 610, 500, "Защитная упаковка", "Используем защитную\nтранспортную упаковку"),
+        (575, 610, 935, "Контроль качества", "Внимательно относимся\nк каждой картине"),
+        (150, 1100, 500, "Мы ценим доверие", "Стремимся, чтобы\nпокупка радовала"),
+        (575, 1100, 935, "Возник вопрос?", "Поможем подобрать размер\nи комплектацию"),
+    ]
+    for x0, y0, x1, heading, body in cards:
+        heading_wrapped = wrap_text(draw, heading, heading_font, x1 - x0)
+        bbox = draw.multiline_textbbox((0, 0), heading_wrapped, font=heading_font, spacing=1, align="center")
+        width = bbox[2] - bbox[0]
+        draw.multiline_text(((x0 + x1 - width) / 2, y0), heading_wrapped, fill=heading_color, font=heading_font, spacing=1, align="center")
+        body_bbox = draw.multiline_textbbox((0, 0), body, font=body_font, spacing=3, align="center")
+        body_width = body_bbox[2] - body_bbox[0]
+        draw.multiline_text(((x0 + x1 - body_width) / 2, y0 + 82), body, fill=body_color, font=body_font, spacing=3, align="center")
+
+    # Embossed metallic trust icon, matching the dimensional language of the set.
+    icon = Image.new("RGBA", pil.size, (0, 0, 0, 0))
+    icon_draw = ImageDraw.Draw(icon)
+    shadow = Image.new("RGBA", pil.size, (0, 0, 0, 0))
+    shadow_draw = ImageDraw.Draw(shadow)
+    heart_parts = [
+        ("arc", (245, 952, 310, 1015), 135, 360),
+        ("arc", (305, 952, 370, 1015), 180, 405),
+        ("line", [(250, 987), (307, 1045), (366, 987)]),
+        ("line", [(287, 1002), (302, 1017), (330, 983)]),
+    ]
+    for part in heart_parts:
+        if part[0] == "arc":
+            _, box, start, end = part
+            shadow_draw.arc(box, start, end, fill=(78, 55, 32, 102), width=10)
+        else:
+            shadow_draw.line(part[1], fill=(78, 55, 32, 102), width=10, joint="curve")
+    shadow = shadow.filter(ImageFilter.GaussianBlur(4.5))
+    pil = Image.alpha_composite(pil.convert("RGBA"), shadow)
+
+    for part in heart_parts:
+        if part[0] == "arc":
+            _, box, start, end = part
+            icon_draw.arc(box, start, end, fill=(112, 77, 38, 255), width=8)
+            inset = (box[0] + 1, box[1] - 1, box[2] + 1, box[3] - 1)
+            icon_draw.arc(inset, start, end, fill=(220, 173, 91, 255), width=4)
+        else:
+            icon_draw.line(part[1], fill=(112, 77, 38, 255), width=8, joint="curve")
+            shifted = [(x, y - 1) for x, y in part[1]]
+            icon_draw.line(shifted, fill=(220, 173, 91, 255), width=4, joint="curve")
+    pil = Image.alpha_composite(pil, icon)
+    return np.asarray(pil.convert("RGB"), dtype=np.uint8)
+
+
+def _centered_text(
+    draw: ImageDraw.ImageDraw,
+    text_value: str,
+    center_x: float,
+    y: float,
+    font: ImageFont.ImageFont,
+    fill: tuple[int, int, int],
+) -> None:
+    bbox = draw.textbbox((0, 0), text_value, font=font)
+    draw.text((center_x - (bbox[2] - bbox[0]) / 2, y), text_value, font=font, fill=fill)
+
+
+def _fitted_font(text_value: str, maximum_width: float, start_size: int, minimum_size: int, preferred: str) -> ImageFont.ImageFont:
+    size = max(minimum_size, start_size)
+    while size > minimum_size:
+        font = load_font(size, preferred)
+        bbox = font.getbbox(text_value)
+        if bbox[2] - bbox[0] <= maximum_width:
+            return font
+        size -= 1
+    return load_font(minimum_size, preferred)
+
+
+def render_sizes_hmos(template: np.ndarray, product: dict, slide: dict) -> np.ndarray:
+    """Render the full size range and highlight this slide's current variant."""
+    variants = list(product.get("size_variants", []))
+    current = dict(slide.get("current_size_variant", {}))
+    result = Image.fromarray(template).convert("RGBA")
+    width, height = result.size
+
+    # Remove the old fixed four-card geometry with a softly textured plate
+    # sampled from the template itself. The headline and upper composition stay intact.
+    zone_top, zone_bottom = int(height * 0.47), int(height * 0.88)
+    sample = np.asarray(result.convert("RGB"))[:, max(0, width - 72):max(1, width - 18)]
+    row_colors = np.median(sample, axis=1).astype(np.uint8)
+    plate = np.repeat(row_colors[:, None, :], width, axis=1)
+    plate = cv2.GaussianBlur(plate, (0, 0), sigmaX=13.0, sigmaY=13.0)
+    plate_image = Image.fromarray(plate).convert("RGBA")
+    result.alpha_composite(plate_image.crop((0, zone_top, width, zone_bottom)), (0, zone_top))
+    draw = ImageDraw.Draw(result, "RGBA")
+
+    if not variants:
+        note_font = load_font(27, "arial.ttf")
+        _centered_text(draw, "Размеры уточняются после регистрации SKU", width / 2, int(height * 0.68), note_font, (105, 96, 87))
+        return np.asarray(result.convert("RGB"), dtype=np.uint8)
+
+    count = len(variants)
+    columns = min(4, count)
+    rows = int(np.ceil(count / columns))
+    left, right = 44, width - 44
+    top, bottom = zone_top + 18, zone_bottom - 18
+    gap_x, gap_y = 18, 18
+    card_width = (right - left - gap_x * (columns - 1)) / columns
+    card_height = (bottom - top - gap_y * (rows - 1)) / rows
+    size_font = load_font(max(25, min(46, int(card_height * 0.14))), "georgia.ttf")
+    article_font = load_font(max(17, min(25, int(card_height * 0.075))), "arial.ttf")
+    meta_font = load_font(max(14, min(20, int(card_height * 0.06))), "arial.ttf")
+    badge_font = load_font(max(13, min(18, int(card_height * 0.055))), "arial.ttf")
+    parsed = []
+    for variant in variants:
+        match = re.search(r"(\d+(?:[.,]\d+)?)\D+(\d+(?:[.,]\d+)?)", str(variant.get("size", "")))
+        parsed.append(
+            (float(match.group(1).replace(",", ".")), float(match.group(2).replace(",", "."))) if match else None
+        )
+    max_side = max((max(item) for item in parsed if item), default=1.0)
+    current_size = str(current.get("size") or product.get("selected_size") or "").replace(" ", "")
+
+    for index, (variant, dimensions) in enumerate(zip(variants, parsed)):
+        row, column = divmod(index, columns)
+        row_count = min(columns, count - row * columns)
+        row_width = row_count * card_width + gap_x * (row_count - 1)
+        row_left = (width - row_width) / 2
+        x0 = int(round(row_left + column * (card_width + gap_x)))
+        y0 = int(round(top + row * (card_height + gap_y)))
+        x1 = int(round(x0 + card_width))
+        y1 = int(round(y0 + card_height))
+        selected = str(variant.get("size", "")).replace(" ", "") == current_size
+        shadow = Image.new("RGBA", result.size, (0, 0, 0, 0))
+        shadow_draw = ImageDraw.Draw(shadow, "RGBA")
+        shadow_draw.rounded_rectangle((x0 + 5, y0 + 7, x1 + 6, y1 + 9), radius=24, fill=(70, 52, 35, 52 if selected else 34))
+        result = Image.alpha_composite(result, shadow.filter(ImageFilter.GaussianBlur(8)))
+        draw = ImageDraw.Draw(result, "RGBA")
+        fill = (249, 242, 229, 242) if selected else (247, 241, 231, 214)
+        outline = (190, 139, 57, 255) if selected else (172, 153, 126, 150)
+        draw.rounded_rectangle((x0, y0, x1, y1), radius=24, fill=fill, outline=outline, width=5 if selected else 2)
+        if selected:
+            badge = "ВЫБРАННЫЙ РАЗМЕР"
+            bbox = draw.textbbox((0, 0), badge, font=badge_font)
+            badge_width = bbox[2] - bbox[0] + 24
+            draw.rounded_rectangle((x0 + 12, y0 + 11, x0 + 12 + badge_width, y0 + 42), radius=12, fill=(188, 137, 55, 238))
+            draw.text((x0 + 24, y0 + 16), badge, font=badge_font, fill=(255, 250, 241, 255))
+
+        size_text = str(variant.get("size") or "—")
+        _centered_text(draw, size_text, (x0 + x1) / 2, y0 + card_height * 0.18, size_font, (72, 66, 60))
+        icon_top = y0 + card_height * 0.36
+        icon_bottom = y0 + card_height * 0.69
+        if dimensions:
+            first, second = dimensions
+            icon_scale = min((card_width * 0.42) / max(1.0, first), (icon_bottom - icon_top) / max(1.0, second), 2.7 / max_side * max_side)
+            icon_w = max(24, int(round(first * icon_scale)))
+            icon_h = max(34, int(round(second * icon_scale)))
+            icon_x0 = int(round((x0 + x1 - icon_w) / 2))
+            icon_y1 = int(round(icon_bottom))
+            icon_box = (icon_x0, icon_y1 - icon_h, icon_x0 + icon_w, icon_y1)
+            draw.rectangle(icon_box, fill=(224, 210, 188, 225), outline=(165, 132, 88, 220), width=2)
+            draw.line((icon_box[0] + 2, icon_box[1] + 2, icon_box[2] - 2, icon_box[1] + 2), fill=(255, 248, 235, 225), width=2)
+
+        article = str(variant.get("seller_article") or "").strip()
+        article_text = f"Артикул {article}" if article else "Артикул уточняется"
+        fitted_article_font = _fitted_font(
+            article_text,
+            card_width - 18,
+            int(getattr(article_font, "size", max(17, int(card_height * 0.075)))),
+            12,
+            "arial.ttf",
+        )
+        _centered_text(draw, article_text, (x0 + x1) / 2, y0 + card_height * 0.76, fitted_article_font, (86, 79, 71))
+        meta = str(variant.get("wb_article") or variant.get("sku_id") or variant.get("variant_code") or "").strip()
+        if meta:
+            prefix = "WB " if variant.get("wb_article") else "SKU "
+            _centered_text(draw, f"{prefix}{meta}", (x0 + x1) / 2, y0 + card_height * 0.86, meta_font, (116, 105, 94))
+        elif variant.get("lifecycle") == "future":
+            _centered_text(draw, "Планируется", (x0 + x1) / 2, y0 + card_height * 0.86, meta_font, (159, 116, 48))
+    return np.asarray(result.convert("RGB"), dtype=np.uint8)
+
+
+def render_verified_fact_guard(template: np.ndarray, slide: dict, product: dict) -> np.ndarray:
+    """Hide unverified baked-in claims while keeping a usable preview card."""
+    verification_field = str(slide.get("verification_field", ""))
+    if verification_field and bool(product.get(verification_field, False)):
+        return template.copy()
+    height, width = template.shape[:2]
+    # Build a clean warm plate from a text-free edge sample. This retains the
+    # reference's vertical light gradient without leaving blurred baked claims.
+    strip = template[:, max(0, width - 90):max(1, width - 24)].astype(np.float32)
+    row_color = np.median(strip, axis=1)
+    row_color = cv2.GaussianBlur(
+        row_color.reshape(height, 1, 3),
+        (1, 0),
+        sigmaX=0.0,
+        sigmaY=32.0,
+    )
+    result = np.repeat(row_color, width, axis=1)
+    horizontal = np.linspace(1.018, 0.982, width, dtype=np.float32)[None, :, None]
+    result *= horizontal
+    rng = np.random.default_rng(20260801 + int(str(slide.get("id", "0"))))
+    noise = rng.normal(0.0, 1.0, (height, width)).astype(np.float32)
+    noise = cv2.GaussianBlur(noise, (0, 0), sigmaX=1.4, sigmaY=1.4)
+    result += noise[..., None] * 1.35
+    result = np.clip(result, 0, 255).astype(np.uint8)
+    pil = Image.fromarray(result)
+    draw = ImageDraw.Draw(pil, "RGBA")
+    width, height = pil.size
+    draw.rounded_rectangle(
+        (64, 310, width - 64, height - 150),
+        radius=34,
+        fill=(255, 251, 245, 190),
+        outline=(213, 195, 169, 205),
+        width=2,
+    )
+    heading = str(slide.get("placeholder_title", "Характеристики уточняются"))
+    heading_font = load_font(58, "georgia.ttf")
+    body_font = load_font(27, "arial.ttf")
+    heading_wrapped = wrap_text(draw, heading, heading_font, width - 210)
+    bbox = draw.multiline_textbbox((0, 0), heading_wrapped, font=heading_font, spacing=7, align="center")
+    draw.multiline_text(
+        ((width - (bbox[2] - bbox[0])) / 2, 505),
+        heading_wrapped,
+        font=heading_font,
+        fill=(77, 72, 67, 255),
+        spacing=7,
+        align="center",
+    )
+    divider_y = 690
+    draw.line((width / 2 - 135, divider_y, width / 2 + 135, divider_y), fill=(188, 143, 71, 175), width=2)
+    draw.polygon(
+        [(width / 2, divider_y - 7), (width / 2 + 7, divider_y), (width / 2, divider_y + 7), (width / 2 - 7, divider_y)],
+        fill=(188, 143, 71, 205),
+    )
+    body = "Данные появятся после регистрации\nи проверки карточки товара"
+    body_bbox = draw.multiline_textbbox((0, 0), body, font=body_font, spacing=7, align="center")
+    draw.multiline_text(
+        ((width - (body_bbox[2] - body_bbox[0])) / 2, 740),
+        body,
+        font=body_font,
+        fill=(104, 97, 90, 255),
+        spacing=7,
+        align="center",
+    )
+    return np.asarray(pil.convert("RGB"), dtype=np.uint8)
+
+
+def resize_production(image: np.ndarray, project: dict) -> np.ndarray:
+    width, height = [int(value) for value in project.get("production_canvas", [1200, 1600])]
+    return cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
+
+
+def srgb_profile_bytes() -> bytes | None:
+    global _SRGB_PROFILE_BYTES
+    if _SRGB_PROFILE_BYTES is None:
+        try:
+            profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
+            profile_bytes = bytearray(profile.tobytes())
+            # LittleCMS stamps a fresh creation time into bytes 24..35 of the
+            # ICC header. The colour transform is unchanged, but that timestamp
+            # makes byte-identical renders receive different SHA-256 values on
+            # every process run. Pin only the ICC header date so Fast Bulk,
+            # approval snapshots and external archives remain reproducible.
+            if len(profile_bytes) >= 36:
+                fixed_date = (2000, 1, 1, 0, 0, 0)
+                profile_bytes[24:36] = b"".join(
+                    int(value).to_bytes(2, byteorder="big", signed=False)
+                    for value in fixed_date
+                )
+            _SRGB_PROFILE_BYTES = bytes(profile_bytes)
+        except Exception:
+            return None
+    return _SRGB_PROFILE_BYTES
+
+
+def save_srgb_rgb(path: Path, image: np.ndarray, quality: int = 95) -> None:
+    """Save a production or mobile asset with an explicit sRGB profile."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pil = Image.fromarray(np.clip(image, 0, 255).astype(np.uint8), mode="RGB")
+    profile = srgb_profile_bytes()
+    options = {"icc_profile": profile} if profile is not None else {}
+    if path.suffix.lower() in {".jpg", ".jpeg"}:
+        pil.save(
+            path,
+            quality=int(quality),
+            subsampling=0,
+            optimize=True,
+            **options,
+        )
+    else:
+        pil.save(path, **options)
+
+
+def adaptive_mobile_resize(image: np.ndarray, width: int, cfg: dict) -> np.ndarray:
+    """Downsample and restore restrained luminance acuity without colour halos."""
+    height = max(1, int(round(image.shape[0] * width / max(1, image.shape[1]))))
+    resized = cv2.resize(image, (int(width), height), interpolation=cv2.INTER_AREA)
+    lab = cv2.cvtColor(resized, cv2.COLOR_RGB2LAB).astype(np.float32)
+    luminance = lab[..., 0]
+    blur = cv2.GaussianBlur(luminance, (0, 0), sigmaX=0.68, sigmaY=0.68)
+    detail = luminance - blur
+    threshold = float(cfg.get("sharpen_noise_threshold", 1.6))
+    detail *= np.clip((np.abs(detail) - threshold) / max(1.0, threshold * 2.0), 0.0, 1.0)
+    base_amount = float(cfg.get("sharpen_amount", 0.18))
+    amount = base_amount * float(np.clip(375.0 / max(320.0, width), 0.82, 1.12))
+    lab[..., 0] = np.clip(luminance + np.clip(detail, -9.0, 9.0) * amount, 0.0, 255.0)
+    return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2RGB)
+
+
+def _mobile_reflow_profile(project: dict, slide: dict, width: int | None = None) -> dict:
+    profiles = project.get("mobile_reflow_profiles", {})
+    profile = copy.deepcopy(profiles.get(str(slide.get("id", "")).zfill(2), {}))
+    overrides = dict(profile.pop("width_overrides", {}))
+    if width is None or not overrides:
+        return profile
+    override = copy.deepcopy(overrides.get(str(int(width)), {}))
+    if not override:
+        return profile
+    if override.get("zones") is not None:
+        profile["zones"] = list(override.pop("zones"))
+    zone_rects = list(override.pop("zone_rects", []))
+    role_scales = {
+        str(role): float(value)
+        for role, value in dict(override.pop("role_font_scales", {})).items()
+    }
+    for zone_index, zone in enumerate(profile.get("zones", [])):
+        if zone_index < len(zone_rects) and zone_rects[zone_index]:
+            zone["rect"] = list(zone_rects[zone_index])
+        for block in zone.get("blocks", []):
+            scale = role_scales.get(str(block.get("role", "body")), 1.0)
+            if abs(scale - 1.0) > 1e-6:
+                block["font_size"] = float(block.get("font_size", 11)) * scale
+                block["min_font_size"] = float(block.get("min_font_size", 9)) * scale
+    profile.update(override)
+    return profile
+
+
+def _desktop_semantic_profile(project: dict, slide: dict) -> dict:
+    profiles = project.get("desktop_semantic_profiles", {})
+    return dict(profiles.get(str(slide.get("id", "")).zfill(2), {}))
+
+
+def _semantic_zone_blocks(project: dict, slide: dict, zone: dict) -> list[dict]:
+    source_zone: dict = zone
+    if zone.get("blocks"):
+        blocks = [dict(block) for block in zone.get("blocks", [])]
+    else:
+        if zone.get("source_mobile_zone") is None:
+            return []
+        mobile_zones = _mobile_reflow_profile(project, slide).get("zones", [])
+        source_index = int(zone.get("source_mobile_zone", 0))
+        if not 0 <= source_index < len(mobile_zones):
+            return []
+        source_zone = mobile_zones[source_index]
+        blocks = [dict(block) for block in source_zone.get("blocks", [])]
+    if zone.get("block_indices") is not None:
+        indices = {int(value) for value in zone.get("block_indices", [])}
+        blocks = [block for index, block in enumerate(blocks) if index in indices]
+    if bool(zone.get("suppress_dividers", False)):
+        for block in blocks:
+            block.pop("divider_after", None)
+    label_scale = float(zone.get("label_font_scale", source_zone.get("label_font_scale", 1.0)))
+    if abs(label_scale - 1.0) > 1e-6:
+        for block in blocks:
+            if str(block.get("role", "")) == "label":
+                block["font_size"] = float(block.get("font_size", 11)) * label_scale
+                block["min_font_size"] = float(block.get("min_font_size", 9)) * label_scale
+    return blocks
+
+
+def _erase_semantic_text_region(image: np.ndarray, region_cfg: dict) -> np.ndarray:
+    """Inpaint letter strokes from local contrast without flattening the whole surface."""
+    rect = [int(value) for value in region_cfg.get("rect", [])]
+    if len(rect) != 4:
+        return image.copy()
+    x0, y0, x1, y1 = rect
+    result = image.copy()
+    crop = result[y0:y1, x0:x1]
+    if crop.size == 0:
+        return result
+    gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    sigma = max(2.5, min(crop.shape[:2]) * float(region_cfg.get("background_sigma_ratio", 0.045)))
+    background = cv2.GaussianBlur(gray, (0, 0), sigmaX=sigma, sigmaY=sigma)
+    polarity = str(region_cfg.get("polarity", "dark"))
+    if polarity == "light":
+        detail = gray - background
+    elif polarity == "both":
+        detail = np.abs(gray - background)
+    else:
+        detail = background - gray
+    threshold = float(region_cfg.get("detail_threshold", 8.5))
+    mask = (detail >= threshold).astype(np.uint8) * 255
+    if bool(region_cfg.get("include_gold", False)):
+        hsv = cv2.cvtColor(crop, cv2.COLOR_RGB2HSV)
+        gold = (
+            (hsv[..., 0] >= 7)
+            & (hsv[..., 0] <= 35)
+            & (hsv[..., 1] >= 48)
+            & (hsv[..., 2] >= 70)
+        ).astype(np.uint8) * 255
+        mask = np.maximum(mask, gold)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    filtered = np.zeros_like(mask)
+    maximum_area = max(40, int(mask.size * 0.085))
+    maximum_height = max(12, int(mask.shape[0] * 0.30))
+    for label in range(1, count):
+        area = int(stats[label, cv2.CC_STAT_AREA])
+        component_height = int(stats[label, cv2.CC_STAT_HEIGHT])
+        if 2 <= area <= maximum_area and component_height <= maximum_height:
+            filtered[labels == label] = 255
+    kernel = np.ones((3, 3), np.uint8)
+    filtered = cv2.dilate(filtered, kernel, iterations=max(1, int(region_cfg.get("dilate", 1))))
+    result[y0:y1, x0:x1] = cv2.inpaint(
+        crop,
+        filtered,
+        max(2, int(region_cfg.get("radius", 4))),
+        cv2.INPAINT_TELEA,
+    )
+    return result
+
+
+def _erase_tone_text_region(image: np.ndarray, region_cfg: dict) -> np.ndarray:
+    """Remove dark neutral typography with an explicit tone mask and preserve colored graphics."""
+    rect = [int(value) for value in region_cfg.get("rect", [])]
+    if len(rect) != 4:
+        return image.copy()
+    x0, y0, x1, y1 = rect
+    result = image.copy()
+    crop = result[y0:y1, x0:x1]
+    if crop.size == 0:
+        return result
+    gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)
+    hsv = cv2.cvtColor(crop, cv2.COLOR_RGB2HSV)
+    dark_threshold = int(region_cfg.get("dark_threshold", 170))
+    saturation_maximum = int(region_cfg.get("saturation_maximum", 82))
+    mask = ((gray <= dark_threshold) & (hsv[..., 1] <= saturation_maximum)).astype(np.uint8) * 255
+    if bool(region_cfg.get("include_gold", False)):
+        gold = (
+            (hsv[..., 0] >= 7)
+            & (hsv[..., 0] <= 35)
+            & (hsv[..., 1] >= 42)
+            & (hsv[..., 2] >= 70)
+        ).astype(np.uint8) * 255
+        mask = np.maximum(mask, gold)
+    kernel = np.ones((3, 3), np.uint8)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=1)
+    mask = cv2.dilate(mask, kernel, iterations=max(1, int(region_cfg.get("dilate", 2))))
+    result[y0:y1, x0:x1] = cv2.inpaint(
+        crop,
+        mask,
+        max(2, int(region_cfg.get("radius", 6))),
+        cv2.INPAINT_TELEA,
+    )
+    return result
+
+
+def _reconstruct_semantic_surface(image: np.ndarray, region_cfg: dict) -> np.ndarray:
+    """Build a feathered text-free surface from the region boundary and local microtexture."""
+    rect = [int(value) for value in region_cfg.get("rect", [])]
+    if len(rect) != 4:
+        return image.copy()
+    x0, y0, x1, y1 = rect
+    result = image.copy()
+    crop = result[y0:y1, x0:x1].astype(np.float32)
+    if crop.size == 0:
+        return result
+    height, width = crop.shape[:2]
+    patch = max(3, int(round(min(width, height) * 0.11)))
+    corners = [
+        np.median(crop[:patch, :patch].reshape(-1, 3), axis=0),
+        np.median(crop[:patch, -patch:].reshape(-1, 3), axis=0),
+        np.median(crop[-patch:, :patch].reshape(-1, 3), axis=0),
+        np.median(crop[-patch:, -patch:].reshape(-1, 3), axis=0),
+    ]
+    horizontal = np.linspace(0.0, 1.0, width, dtype=np.float32)[None, :, None]
+    vertical = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None, None]
+    top = corners[0][None, None, :] * (1.0 - horizontal) + corners[1][None, None, :] * horizontal
+    bottom = corners[2][None, None, :] * (1.0 - horizontal) + corners[3][None, None, :] * horizontal
+    surface = top * (1.0 - vertical) + bottom * vertical
+    low_sigma = max(
+        4.0,
+        min(width, height) * float(region_cfg.get("low_frequency_blur_sigma_ratio", 0.16)),
+    )
+    low_frequency = cv2.GaussianBlur(crop, (0, 0), sigmaX=low_sigma, sigmaY=low_sigma)
+    residual = crop - cv2.GaussianBlur(crop, (0, 0), sigmaX=2.2, sigmaY=2.2)
+    texture_scale = np.clip(np.percentile(np.abs(residual), 70, axis=(0, 1)), 0.35, 3.0)
+    seed = 20260802 + x0 * 13 + y0 * 17 + x1 * 19 + y1 * 23
+    rng = np.random.default_rng(seed)
+    noise = rng.normal(0.0, 1.0, (height, width)).astype(np.float32)
+    noise = cv2.GaussianBlur(noise, (0, 0), sigmaX=0.75, sigmaY=0.75)
+    low_weight = float(np.clip(region_cfg.get("low_frequency_weight", 0.08), 0.0, 0.35))
+    surface = surface * (1.0 - low_weight) + low_frequency * low_weight + noise[..., None] * texture_scale[None, None, :] * 0.28
+    feather = max(4, int(round(float(region_cfg.get("feather", 22)))))
+    xs = np.minimum(np.arange(width), np.arange(width)[::-1]).astype(np.float32)
+    ys = np.minimum(np.arange(height), np.arange(height)[::-1]).astype(np.float32)
+    edge_distance = np.minimum(ys[:, None], xs[None, :])
+    alpha = np.clip(edge_distance / max(1.0, feather), 0.0, 1.0)
+    alpha = cv2.GaussianBlur(alpha, (0, 0), sigmaX=max(0.8, feather * 0.10), sigmaY=max(0.8, feather * 0.10))[..., None]
+    result[y0:y1, x0:x1] = np.clip(crop * (1.0 - alpha) + surface * alpha, 0.0, 255.0).astype(np.uint8)
+    return result
+
+
+def build_semantic_clean_plate(image: np.ndarray, slide: dict, project: dict) -> tuple[np.ndarray, dict]:
+    """Remove rendered or baked copy while preserving the scene and non-text graphics."""
+    profile = _desktop_semantic_profile(project, slide)
+    if bool(profile.get("template_clean_plate", False)):
+        return image.copy(), {"status": "PASS", "mode": "template_clean_plate", "regions": [], "issues": []}
+    if bool(profile.get("preserve_rendered", False)):
+        return image.copy(), {"status": "PASS", "mode": "preserve_rendered", "regions": [], "issues": []}
+    clean_regions = list(profile.get("clean_regions", []))
+    if not clean_regions:
+        return image.copy(), {"status": "NOT_APPLICABLE", "regions": [], "issues": []}
+    result = image.copy()
+    diagnostics = []
+    issues = []
+    for index, region_cfg in enumerate(clean_regions, start=1):
+        rect = [int(value) for value in region_cfg.get("rect", [])]
+        if len(rect) != 4:
+            issues.append("semantic_clean_region_missing")
+            continue
+        before = result.copy()
+        method = str(region_cfg.get("method", "tone"))
+        if method == "surface":
+            result = _reconstruct_semantic_surface(result, region_cfg)
+        elif method == "detail":
+            result = _erase_semantic_text_region(result, region_cfg)
+        else:
+            result = _erase_tone_text_region(result, region_cfg)
+        x0, y0, x1, y1 = rect
+        difference = np.mean(np.abs(result[y0:y1, x0:x1].astype(np.float32) - before[y0:y1, x0:x1].astype(np.float32)), axis=2)
+        changed_ratio = float(np.mean(difference > 1.5)) if difference.size else 0.0
+        if changed_ratio < float(region_cfg.get("minimum_changed_ratio", 0.0003)):
+            issues.append("semantic_clean_region_unchanged")
+        diagnostics.append(
+            {
+                "region": index,
+                "rect": rect,
+                "changed_pixel_ratio": round(changed_ratio, 6),
+            }
+        )
+    issues = list(dict.fromkeys(issues))
+    return result, {
+        "status": "PASS" if not issues else "WARN",
+        "issues": issues,
+        "regions": diagnostics,
+    }
+
+
+def apply_desktop_semantic_text_layers(
+    image: np.ndarray,
+    slide: dict,
+    product: dict,
+    project: dict,
+    accent_rgb: np.ndarray | None = None,
+) -> tuple[np.ndarray, dict]:
+    """Render desktop and mobile copy from the same semantic block definitions."""
+    profile = _desktop_semantic_profile(project, slide)
+    if bool(profile.get("preserve_rendered", False)):
+        return image.copy(), {
+            "status": "PASS",
+            "mode": "preserve_rendered",
+            "zones": [],
+            "issues": [],
+            "optical_balance": {"status": "PASS", "mode": "preserve_rendered", "score": 1.0, "issues": []},
+        }
+    if not profile.get("zones"):
+        return image.copy(), {"status": "NOT_APPLICABLE", "zones": [], "issues": []}
+    expanded_zones = []
+    mobile_zones = _mobile_reflow_profile(project, slide).get("zones", [])
+    for zone in profile.get("zones", []):
+        expanded = dict(zone)
+        expanded["blocks"] = _semantic_zone_blocks(project, slide, zone)
+        # The selected source blocks are already materialized above. Keeping
+        # block_indices would filter the shortened list a second time.
+        expanded.pop("block_indices", None)
+        expanded.pop("source_mobile_zone", None)
+        expanded["panel_opacity"] = 0.0
+        source_index = zone.get("source_mobile_zone")
+        if source_index is not None and 0 <= int(source_index) < len(mobile_zones):
+            source_zone = mobile_zones[int(source_index)]
+            for key in ("text_shadow_opacity", "inset"):
+                if key in source_zone and key not in expanded:
+                    expanded[key] = source_zone[key]
+        expanded_zones.append(expanded)
+    slide_id = str(slide.get("id", "")).zfill(2)
+    desktop_project = dict(project)
+    desktop_cfg = dict(project.get("mobile_export", {}))
+    desktop_cfg["reflow_reference_width"] = int(project.get("mobile_export", {}).get("reflow_reference_width", 375))
+    desktop_cfg["minimum_critical_text_px"] = 28
+    desktop_project["mobile_export"] = desktop_cfg
+    desktop_project["mobile_reflow_profiles"] = {slide_id: {"zones": expanded_zones}}
+    rendered, qa = apply_mobile_semantic_reflow(
+        image,
+        slide,
+        product,
+        desktop_project,
+        render=True,
+        clean_base=True,
+        accent_rgb=accent_rgb,
+    )
+    qa["variant"] = "desktop"
+    return rendered, qa
+
+
+def _resolve_mobile_block_text(block: dict, slide: dict, product: dict) -> str:
+    if block.get("field"):
+        return str(product.get(block["field"], block.get("default_text", ""))).strip()
+    if block.get("slide_field"):
+        return str(slide.get(block["slide_field"], block.get("default_text", ""))).strip()
+    if block.get("expected_index") is not None:
+        expected = list(slide.get("qa_expected_texts", []))
+        index = int(block["expected_index"])
+        return str(expected[index]).strip() if 0 <= index < len(expected) else ""
+    return str(block.get("text", "")).strip()
+
+
+def _rounded_mobile_mask(width: int, height: int, radius: int) -> np.ndarray:
+    mask = Image.new("L", (max(1, width), max(1, height)), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (0, 0, max(0, width - 1), max(0, height - 1)),
+        radius=max(1, min(radius, width // 2, height // 2)),
+        fill=255,
+    )
+    return np.asarray(mask, dtype=np.float32) / 255.0
+
+
+def _apply_mobile_reflow_panel(
+    image: np.ndarray,
+    rect: tuple[int, int, int, int],
+    opacity: float,
+    radius: int,
+) -> np.ndarray:
+    x0, y0, x1, y1 = rect
+    if x1 <= x0 or y1 <= y0:
+        return image
+    result = image.copy()
+    crop = result[y0:y1, x0:x1].astype(np.float32)
+    height, width = crop.shape[:2]
+    patch = max(2, int(round(min(width, height) * 0.14)))
+    corner_tl = np.median(crop[:patch, :patch].reshape(-1, 3), axis=0)
+    corner_tr = np.median(crop[:patch, -patch:].reshape(-1, 3), axis=0)
+    corner_bl = np.median(crop[-patch:, :patch].reshape(-1, 3), axis=0)
+    corner_br = np.median(crop[-patch:, -patch:].reshape(-1, 3), axis=0)
+    horizontal = np.linspace(0.0, 1.0, width, dtype=np.float32)[None, :, None]
+    vertical = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None, None]
+    top = corner_tl[None, None, :] * (1.0 - horizontal) + corner_tr[None, None, :] * horizontal
+    bottom = corner_bl[None, None, :] * (1.0 - horizontal) + corner_br[None, None, :] * horizontal
+    surface = top * (1.0 - vertical) + bottom * vertical
+    surface = cv2.GaussianBlur(surface.astype(np.float32), (0, 0), sigmaX=1.1, sigmaY=1.1)
+    mask = _rounded_mobile_mask(width, height, radius)
+    mask = cv2.GaussianBlur(mask, (0, 0), sigmaX=0.65, sigmaY=0.65)
+    requested_opacity = float(np.clip(opacity, 0.0, 1.0))
+    effective_opacity = 0.996 + max(0.0, requested_opacity - 0.80) * 0.015
+    alpha = np.clip(mask * min(0.999, effective_opacity), 0.0, 1.0)[..., None]
+    result[y0:y1, x0:x1] = np.clip(crop * (1.0 - alpha) + surface * alpha, 0.0, 255.0).astype(np.uint8)
+    return result
+
+
+def _mobile_text_layout(
+    draw: ImageDraw.ImageDraw,
+    blocks: list[dict],
+    slide: dict,
+    product: dict,
+    max_width: int,
+    max_height: int,
+    scale: float,
+) -> tuple[list[dict], bool]:
+    resolved = []
+    for block in blocks:
+        text_value = _resolve_mobile_block_text(block, slide, product)
+        if text_value:
+            resolved.append((block, text_value))
+    if not resolved:
+        return [], True
+    chosen: list[dict] = []
+    fits = False
+    for reduction in np.linspace(1.0, 0.70, 13):
+        candidate: list[dict] = []
+        total_height = 0
+        valid = True
+        for block, text_value in resolved:
+            preferred = max(6, int(round(float(block.get("font_size", 12)) * scale * reduction)))
+            minimum = max(6, int(round(float(block.get("min_font_size", 8)) * scale)))
+            font_size = max(minimum, preferred)
+            role = str(block.get("role", "body"))
+            default_font = "georgia.ttf" if role in {"heading", "subheading", "label", "status"} else "arial.ttf"
+            font = load_font(font_size, str(block.get("font", default_font)))
+            default_spacing = 2.4 if role == "heading" else 2.0 if role in {"subheading", "label", "status"} else 3.0
+            spacing = max(1, int(round(float(block.get("line_spacing", default_spacing)) * scale)))
+            max_lines = int(block.get("max_lines", 4 if role == "heading" else 20))
+            if bool(block.get("balanced_wrap", role == "heading")):
+                wrapped = balanced_wrap_text(
+                    draw,
+                    text_value,
+                    font,
+                    max_width,
+                    max_lines=max_lines,
+                    preferred_lines=int(block["preferred_lines"]) if block.get("preferred_lines") is not None else None,
+                )
+            else:
+                wrapped = wrap_text(draw, text_value, font, max_width)
+            bbox = draw.multiline_textbbox((0, 0), wrapped, font=font, spacing=spacing, align="left")
+            text_width = int(bbox[2] - bbox[0])
+            text_height = int(bbox[3] - bbox[1])
+            if len(wrapped.splitlines()) > max_lines or text_width > max_width:
+                valid = False
+            default_gap = 12.0 if role == "heading" else 7.0 if role in {"subheading", "body"} else 4.0
+            gap = max(2, int(round(float(block.get("gap_after", default_gap)) * scale)))
+            candidate.append(
+                {
+                    "block": block,
+                    "text": text_value,
+                    "wrapped": wrapped,
+                    "font": font,
+                    "font_size": font_size,
+                    "spacing": spacing,
+                    "bbox": bbox,
+                    "width": text_width,
+                    "height": text_height,
+                    "gap": gap,
+                    "line_count": len(wrapped.splitlines()),
+                }
+            )
+            total_height += text_height + gap
+        if candidate:
+            total_height -= candidate[-1]["gap"]
+        if valid and total_height <= max_height:
+            chosen = candidate
+            fits = True
+            break
+        chosen = candidate
+    return chosen, fits
+
+
+def _adaptive_semantic_gold(accent_rgb: np.ndarray | None, dark_background: bool) -> tuple[int, int, int]:
+    base = np.array((213, 170, 91) if dark_background else (169, 126, 58), dtype=np.float32)
+    if accent_rgb is None:
+        return tuple(int(round(value)) for value in base)
+    accent = np.asarray(accent_rgb, dtype=np.uint8).reshape(1, 1, 3)
+    hsv = cv2.cvtColor(accent, cv2.COLOR_RGB2HSV)[0, 0]
+    hue = int(hsv[0])
+    saturation = float(hsv[1]) / 255.0
+    cool = 38 <= hue <= 132
+    target = np.array((205, 174, 116) if cool else (183, 126, 48), dtype=np.float32)
+    strength = float(np.clip(0.16 + saturation * 0.16, 0.16, 0.30))
+    adapted = base * (1.0 - strength) + target * strength
+    return tuple(int(round(value)) for value in np.clip(adapted, 0.0, 255.0))
+
+
+def _draw_semantic_text(
+    pil: Image.Image,
+    position: tuple[float, float],
+    value: str,
+    font: ImageFont.ImageFont,
+    fill: tuple[int, int, int],
+    spacing: int,
+    align: str,
+    shadow_opacity: int,
+    scale: float,
+) -> Image.Image:
+    if shadow_opacity <= 0:
+        ImageDraw.Draw(pil).multiline_text(position, value, font=font, fill=fill, spacing=spacing, align=align)
+        return pil
+    rgba = pil.convert("RGBA")
+    shadow = Image.new("RGBA", rgba.size, (0, 0, 0, 0))
+    shadow_draw = ImageDraw.Draw(shadow)
+    shadow_rgb = (250, 246, 238) if _srgb_luminance(fill) < 0.40 else (24, 22, 20)
+    offset = max(1, int(round(0.65 * scale)))
+    shadow_draw.multiline_text(
+        (position[0], position[1] + offset),
+        value,
+        font=font,
+        fill=(*shadow_rgb, int(np.clip(shadow_opacity, 0, 110))),
+        spacing=spacing,
+        align=align,
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=max(0.45, 0.48 * scale)))
+    rgba = Image.alpha_composite(rgba, shadow)
+    ImageDraw.Draw(rgba).multiline_text(position, value, font=font, fill=(*fill, 255), spacing=spacing, align=align)
+    return rgba.convert("RGB")
+
+
+def evaluate_semantic_optical_balance(reflow_qa: dict) -> dict:
+    if reflow_qa.get("mode") == "preserve_rendered":
+        return {"status": "PASS", "mode": "preserve_rendered", "score": 1.0, "issues": []}
+    zones = list(reflow_qa.get("zones", []))
+    if not zones:
+        return {"status": "NOT_APPLICABLE", "score": None, "issues": []}
+    issues: list[str] = []
+    scores: list[float] = []
+    for zone in zones:
+        x0, y0, x1, y1 = [float(value) for value in zone.get("rect", [0, 0, 0, 0])]
+        boxes = list(zone.get("text_boxes", []))
+        zone_width = max(1.0, x1 - x0)
+        zone_height = max(1.0, y1 - y0)
+        if not boxes:
+            issues.append("optical_text_missing")
+            continue
+        occupied_height = sum(max(0.0, float(box[3] - box[1])) for box in boxes) / zone_height
+        maximum_width = max(max(0.0, float(box[2] - box[0])) for box in boxes) / zone_width
+        minimum_margin = min(
+            min(float(box[0]) - x0, x1 - float(box[2]), float(box[1]) - y0, y1 - float(box[3]))
+            for box in boxes
+        )
+        margin_ratio = minimum_margin / max(1.0, min(zone_width, zone_height))
+        if occupied_height > 0.82:
+            issues.append("optical_vertical_overfill")
+        if maximum_width > 0.97:
+            issues.append("optical_horizontal_overfill")
+        if margin_ratio < -0.005:
+            issues.append("optical_edge_collision")
+        if str(zone.get("vertical_align", "start")) == "center":
+            group_center = (min(float(box[1]) for box in boxes) + max(float(box[3]) for box in boxes)) / 2.0
+            if abs(group_center - (y0 + y1) / 2.0) / zone_height > 0.08:
+                issues.append("optical_center_misalignment")
+        score = 1.0
+        score -= max(0.0, occupied_height - 0.66) * 0.8
+        score -= max(0.0, maximum_width - 0.90) * 1.2
+        score -= max(0.0, 0.02 - margin_ratio) * 1.5
+        scores.append(float(np.clip(score, 0.0, 1.0)))
+    issues = list(dict.fromkeys(issues))
+    return {
+        "status": "PASS" if not issues else "WARN",
+        "score": round(min(scores) if scores else 0.0, 4),
+        "issues": issues,
+    }
+
+
+def apply_mobile_semantic_reflow(
+    image: np.ndarray,
+    slide: dict,
+    product: dict,
+    project: dict,
+    render: bool = True,
+    clean_base: bool = False,
+    accent_rgb: np.ndarray | None = None,
+) -> tuple[np.ndarray, dict]:
+    cfg = dict(project.get("mobile_export", {}))
+    height, width = image.shape[:2]
+    profile = _mobile_reflow_profile(project, slide, width=width)
+    if bool(profile.get("preserve_rendered", False)):
+        return image.copy(), {
+            "status": "PASS",
+            "mode": "preserve_rendered",
+            "zones": [],
+            "issues": [],
+            "optical_balance": {"status": "PASS", "mode": "preserve_rendered", "score": 1.0, "issues": []},
+            "minimum_critical_font_size_px": None,
+            "minimum_required_critical_font_size_px": None,
+        }
+    if not bool(cfg.get("reflow_enabled", False)) or not profile.get("zones"):
+        return image, {"status": "NOT_APPLICABLE", "zones": [], "issues": []}
+    production_canvas = tuple(int(value) for value in project.get("production_canvas", [1200, 1600]))
+    reference_width = max(1, int(cfg.get("reflow_reference_width", 375)))
+    scale = width / float(reference_width)
+    result = image.copy()
+    zone_results = []
+    issues: list[str] = []
+    minimum_critical_size: float | None = None
+    semantic_zones: list[dict] = []
+    for configured_zone in profile.get("zones", []):
+        block_rects = list(configured_zone.get("block_rects", []))
+        configured_blocks = list(configured_zone.get("blocks", []))
+        if block_rects and len(block_rects) == len(configured_blocks):
+            block_aligns = list(configured_zone.get("block_aligns", []))
+            for block_index, (block_rect, configured_block) in enumerate(zip(block_rects, configured_blocks)):
+                split_zone = dict(configured_zone)
+                split_block = dict(configured_block)
+                if block_index > 0:
+                    split_block.pop("divider_after", None)
+                split_zone.pop("block_rects", None)
+                split_zone.pop("block_aligns", None)
+                split_zone["rect"] = block_rect
+                split_zone["blocks"] = [split_block]
+                split_zone["vertical_align"] = "center"
+                if block_index < len(block_aligns):
+                    split_zone["align"] = block_aligns[block_index]
+                semantic_zones.append(split_zone)
+        else:
+            semantic_zones.append(dict(configured_zone))
+    for zone_index, zone in enumerate(semantic_zones, start=1):
+        rect = _scale_mobile_rect(zone["rect"], (height, width), production_canvas)
+        x0, y0, x1, y1 = rect
+        if x1 <= x0 or y1 <= y0:
+            issues.append("mobile_reflow_missing")
+            continue
+        inset = max(5, int(round(float(zone.get("inset", 9)) * scale)))
+        available_width = max(1, x1 - x0 - inset * 2)
+        available_height = max(1, y1 - y0 - inset * 2)
+        scratch = ImageDraw.Draw(Image.fromarray(result))
+        layout, fits = _mobile_text_layout(
+            scratch,
+            _semantic_zone_blocks(project, slide, zone),
+            slide,
+            product,
+            available_width,
+            available_height,
+            scale,
+        )
+        if not fits:
+            issues.append("mobile_reflow_overflow")
+        if not layout:
+            issues.append("mobile_reflow_missing")
+            continue
+        if render and not clean_base and float(zone.get("panel_opacity", 0.0)) > 0.0:
+            radius = max(5, int(round(float(zone.get("radius", 16)) * scale)))
+            result = _apply_mobile_reflow_panel(
+                result,
+                rect,
+                float(zone.get("panel_opacity", 0.90)),
+                radius,
+            )
+        panel_crop = result[y0:y1, x0:x1]
+        panel_luminance = robust_luminance(panel_crop)
+        if panel_luminance >= 0.48:
+            heading_color = adaptive_text_color((61, 58, 54), panel_crop, min_ratio=4.35)
+            body_color = adaptive_text_color((82, 77, 71), panel_crop, min_ratio=4.15)
+        else:
+            heading_color = adaptive_text_color((247, 241, 231), panel_crop, min_ratio=4.35)
+            body_color = adaptive_text_color((230, 223, 212), panel_crop, min_ratio=4.15)
+        gold_color = _adaptive_semantic_gold(accent_rgb, dark_background=panel_luminance < 0.48)
+        gray_crop = cv2.cvtColor(panel_crop, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+        luminance_span = float(np.percentile(gray_crop, 88) - np.percentile(gray_crop, 12)) if gray_crop.size else 0.0
+        automatic_shadow = 46 if luminance_span >= 0.24 else 32 if luminance_span >= 0.15 else 0
+        shadow_opacity = int(zone.get("text_shadow_opacity", automatic_shadow))
+        total_height = sum(item["height"] + item["gap"] for item in layout) - layout[-1]["gap"]
+        vertical_align = str(zone.get("vertical_align", "start"))
+        cursor_y = y0 + inset
+        if vertical_align == "center":
+            cursor_y = y0 + max(inset, int(round((y1 - y0 - total_height) / 2)))
+        elif vertical_align == "space_between" and len(layout) > 1:
+            free_height = max(0, available_height - sum(item["height"] for item in layout))
+            distributed_gap = max(2, int(round(free_height / (len(layout) - 1))))
+            for item in layout[:-1]:
+                item["gap"] = distributed_gap
+            layout[-1]["gap"] = 0
+            total_height = sum(item["height"] + item["gap"] for item in layout)
+        align = str(zone.get("align", "left"))
+        text_boxes = []
+        pil = Image.fromarray(result)
+        draw = ImageDraw.Draw(pil)
+        for item in layout:
+            block = item["block"]
+            text_width = item["width"]
+            if align == "center":
+                text_x = x0 + (x1 - x0 - text_width) / 2
+            elif align == "right":
+                text_x = x1 - inset - text_width
+            else:
+                text_x = x0 + inset
+            role = str(block.get("role", "body"))
+            color = heading_color if role in {"heading", "subheading", "label", "status"} else body_color
+            bbox = item["bbox"]
+            draw_y = cursor_y - bbox[1]
+            if render:
+                pil = _draw_semantic_text(
+                    pil,
+                    (text_x, draw_y),
+                    item["wrapped"],
+                    item["font"],
+                    color,
+                    item["spacing"],
+                    align,
+                    shadow_opacity,
+                    scale,
+                )
+                draw = ImageDraw.Draw(pil)
+            box = [
+                int(round(text_x)),
+                int(round(cursor_y)),
+                int(round(text_x + text_width)),
+                int(round(cursor_y + item["height"])),
+            ]
+            text_boxes.append(box)
+            if str(block.get("priority", "secondary")) == "critical":
+                size_value = float(item["font_size"])
+                minimum_critical_size = size_value if minimum_critical_size is None else min(minimum_critical_size, size_value)
+            cursor_y += item["height"]
+            if block.get("divider_after"):
+                divider_y = cursor_y + max(1, item["gap"] // 2)
+                divider_width = min(available_width, max(18, int(round(available_width * 0.42))))
+                if align == "center":
+                    divider_x0 = x0 + (x1 - x0 - divider_width) / 2
+                elif align == "right":
+                    divider_x0 = x1 - inset - divider_width
+                else:
+                    divider_x0 = x0 + inset
+                if render:
+                    draw.line(
+                        (divider_x0, divider_y, divider_x0 + divider_width, divider_y),
+                        fill=gold_color,
+                        width=max(1, int(round(scale))),
+                    )
+                    diamond = max(1, int(round(2.2 * scale)))
+                    center_x = divider_x0 + divider_width / 2
+                    draw.polygon(
+                        [
+                            (center_x, divider_y - diamond),
+                            (center_x + diamond, divider_y),
+                            (center_x, divider_y + diamond),
+                            (center_x - diamond, divider_y),
+                        ],
+                        fill=gold_color,
+                    )
+            cursor_y += item["gap"]
+        if render:
+            result = np.asarray(pil.convert("RGB"), dtype=np.uint8)
+        zone_results.append(
+            {
+                "zone": zone_index,
+                "rect": list(rect),
+                "status": "PASS" if fits else "WARN",
+                "minimum_font_size_px": min(float(item["font_size"]) for item in layout),
+                "critical_font_sizes_px": [
+                    float(item["font_size"])
+                    for item in layout
+                    if str(item["block"].get("priority", "secondary")) == "critical"
+                ],
+                "text_boxes": text_boxes,
+                "roles": [str(item["block"].get("role", "body")) for item in layout],
+                "line_counts": [int(item.get("line_count", 1)) for item in layout],
+                "align": align,
+                "vertical_align": vertical_align,
+                "background_luminance": round(float(panel_luminance), 4),
+                "background_luminance_span": round(luminance_span, 4),
+                "text_shadow_opacity": shadow_opacity,
+                "heading_color": list(heading_color),
+                "body_color": list(body_color),
+                "gold_color": list(gold_color),
+            }
+        )
+    minimum_required = float(cfg.get("minimum_critical_text_px", 12)) * min(1.0, width / 320.0)
+    if minimum_critical_size is not None and minimum_critical_size < minimum_required:
+        issues.append("mobile_reflow_critical_text_too_small")
+    issues = list(dict.fromkeys(issues))
+    qa = {
+        "status": "PASS" if not issues else "WARN",
+        "issues": issues,
+        "zones": zone_results,
+        "minimum_critical_font_size_px": minimum_critical_size,
+        "minimum_required_critical_font_size_px": round(minimum_required, 2),
+    }
+    qa["optical_balance"] = evaluate_semantic_optical_balance(qa)
+    if qa["optical_balance"].get("status") == "WARN":
+        qa["status"] = "WARN"
+        qa["issues"] = list(dict.fromkeys([*qa["issues"], *qa["optical_balance"].get("issues", [])]))
+    return result, qa
+
+
+def _mobile_native_profile(project: dict, slide: dict) -> dict:
+    cfg = dict(project.get("mobile_native_composition", {}))
+    profiles = dict(cfg.get("profiles", {}))
+    slide_key = str(slide.get("id", "")).zfill(2)
+    profile = copy.deepcopy(profiles.get(slide_key, {}))
+    profile.setdefault("enabled", bool(cfg.get("enabled", False)) and slide_key in profiles)
+    profile.setdefault(
+        "minimum_protected_visibility",
+        float(cfg.get("minimum_protected_visibility", 0.995)),
+    )
+    profile.setdefault("protection_margin", float(cfg.get("protection_margin", 10.0)))
+    return profile
+
+
+def _mobile_protected_rects(
+    slide: dict,
+    project: dict,
+    image_shape: tuple[int, int],
+    profile: dict,
+) -> list[list[float]]:
+    height, width = image_shape
+    layout_width, layout_height = [
+        float(value) for value in project.get("layout_canvas", [width, height])
+    ]
+    rects: list[list[float]] = []
+    if bool(profile.get("protect_artwork", True)):
+        for placement in slide.get("placements", []):
+            quad = np.asarray(placement.get("quad", []), dtype=np.float32)
+            if quad.shape != (4, 2):
+                continue
+            rects.append(
+                [
+                    float(np.min(quad[:, 0]) * width / max(1.0, layout_width)),
+                    float(np.min(quad[:, 1]) * height / max(1.0, layout_height)),
+                    float(np.max(quad[:, 0]) * width / max(1.0, layout_width)),
+                    float(np.max(quad[:, 1]) * height / max(1.0, layout_height)),
+                ]
+            )
+    rects.extend([list(map(float, rect)) for rect in profile.get("protected_rects", [])])
+    return rects
+
+
+def apply_native_mobile_composition(
+    image: np.ndarray,
+    slide: dict,
+    project: dict,
+    width: int,
+) -> tuple[np.ndarray, dict]:
+    """Reframe the clean scene before downsampling while retaining complete Artwork."""
+    profile = _mobile_native_profile(project, slide)
+    if not bool(profile.get("enabled", False)):
+        return image.copy(), {
+            "status": "NOT_APPLICABLE",
+            "mode": "proportional_resize",
+            "requested_zoom": 1.0,
+            "effective_zoom": 1.0,
+            "minimum_protected_visibility": None,
+            "protected_regions": [],
+        }
+    height, source_width = image.shape[:2]
+    zoom_map = dict(profile.get("zoom_by_width", {}))
+    requested_zoom = max(1.0, float(zoom_map.get(str(int(width)), profile.get("zoom", 1.0))))
+    anchor = profile.get("anchor", [0.5, 0.5])
+    anchor_x = float(np.clip(float(anchor[0]), 0.0, 1.0))
+    anchor_y = float(np.clip(float(anchor[1]), 0.0, 1.0))
+    aspect = source_width / max(1.0, height)
+    crop_width = source_width / requested_zoom
+    crop_height = crop_width / aspect
+    protected = _mobile_protected_rects(slide, project, (height, source_width), profile)
+    margin = max(0.0, float(profile.get("protection_margin", 10.0)))
+    if protected:
+        union_x0 = min(rect[0] for rect in protected)
+        union_y0 = min(rect[1] for rect in protected)
+        union_x1 = max(rect[2] for rect in protected)
+        union_y1 = max(rect[3] for rect in protected)
+        required_width = max(1.0, union_x1 - union_x0 + margin * 2.0)
+        required_height = max(1.0, union_y1 - union_y0 + margin * 2.0)
+        crop_width = max(crop_width, required_width, required_height * aspect)
+        crop_height = crop_width / aspect
+    crop_width = min(float(source_width), crop_width)
+    crop_height = min(float(height), crop_height)
+    if crop_height >= height - 0.5:
+        crop_height = float(height)
+        crop_width = float(source_width)
+    target_x0 = anchor_x * source_width - crop_width / 2.0
+    target_y0 = anchor_y * height - crop_height / 2.0
+    target_x0 = float(np.clip(target_x0, 0.0, source_width - crop_width))
+    target_y0 = float(np.clip(target_y0, 0.0, height - crop_height))
+    if protected:
+        minimum_x0 = max(0.0, union_x1 + margin - crop_width)
+        maximum_x0 = min(source_width - crop_width, union_x0 - margin)
+        minimum_y0 = max(0.0, union_y1 + margin - crop_height)
+        maximum_y0 = min(height - crop_height, union_y0 - margin)
+        if minimum_x0 <= maximum_x0:
+            target_x0 = float(np.clip(target_x0, minimum_x0, maximum_x0))
+        if minimum_y0 <= maximum_y0:
+            target_y0 = float(np.clip(target_y0, minimum_y0, maximum_y0))
+    x0 = int(round(target_x0))
+    y0 = int(round(target_y0))
+    x1 = min(source_width, max(x0 + 1, int(round(target_x0 + crop_width))))
+    y1 = min(height, max(y0 + 1, int(round(target_y0 + crop_height))))
+    x0 = max(0, x1 - int(round(crop_width)))
+    y0 = max(0, y1 - int(round(crop_height)))
+    crop = image[y0:y1, x0:x1]
+    reframed = cv2.resize(crop, (source_width, height), interpolation=cv2.INTER_LANCZOS4)
+    protected_results = []
+    visibility_values = []
+    for index, rect in enumerate(protected, start=1):
+        rx0, ry0, rx1, ry1 = rect
+        total_area = max(1.0, (rx1 - rx0) * (ry1 - ry0))
+        intersection = max(0.0, min(rx1, x1) - max(rx0, x0)) * max(
+            0.0, min(ry1, y1) - max(ry0, y0)
+        )
+        visibility = float(np.clip(intersection / total_area, 0.0, 1.0))
+        visibility_values.append(visibility)
+        protected_results.append(
+            {
+                "region": index,
+                "source_rect": [round(value, 2) for value in rect],
+                "visible_ratio": round(visibility, 4),
+            }
+        )
+    minimum_visibility = min(visibility_values, default=1.0)
+    required_visibility = float(profile.get("minimum_protected_visibility", 0.995))
+    issues = []
+    if minimum_visibility + 1e-6 < required_visibility:
+        issues.append("mobile_protected_subject_clipped")
+    effective_zoom = source_width / max(1.0, x1 - x0)
+    return reframed, {
+        "status": "PASS" if not issues else "WARN",
+        "mode": "native_scene_reframe" if effective_zoom > 1.005 else "native_safe_fit",
+        "issues": issues,
+        "breakpoint_width": int(width),
+        "requested_zoom": round(requested_zoom, 4),
+        "effective_zoom": round(float(effective_zoom), 4),
+        "anchor": [round(anchor_x, 4), round(anchor_y, 4)],
+        "crop_rect": [x0, y0, x1, y1],
+        "minimum_protected_visibility": round(minimum_visibility, 4),
+        "required_protected_visibility": round(required_visibility, 4),
+        "protected_regions": protected_results,
+    }
+
+
+def create_mobile_exports(
+    image: np.ndarray,
+    art_output: Path,
+    filename: str,
+    project: dict,
+    slide: dict,
+    product: dict,
+    preview_watermark: bool = False,
+    accent_rgb: np.ndarray | None = None,
+) -> list[dict]:
+    cfg = dict(project.get("mobile_export", {}))
+    if not bool(cfg.get("enabled", False)):
+        return []
+    exports: list[dict] = []
+    quality = int(cfg.get("jpeg_quality", 92))
+    for width_value in cfg.get("widths", [320, 375, 430]):
+        width = int(width_value)
+        if width < 240:
+            continue
+        mobile_scene, native_composition = apply_native_mobile_composition(
+            image,
+            slide,
+            project,
+            width,
+        )
+        mobile = adaptive_mobile_resize(mobile_scene, width, cfg)
+        mobile, reflow = apply_mobile_semantic_reflow(
+            mobile,
+            slide,
+            product,
+            project,
+            clean_base=bool(cfg.get("semantic_clean_plate", False)),
+            accent_rgb=accent_rgb,
+        )
+        if preview_watermark:
+            mobile = apply_preview_watermark(mobile)
+        path = art_output / "mobile" / f"{width}px" / filename
+        save_srgb_rgb(path, mobile, quality=quality)
+        exports.append(
+            {
+                "width": width,
+                "height": int(mobile.shape[0]),
+                "path": str(path),
+                "reflow": reflow,
+                "native_composition": native_composition,
+            }
+        )
+    return exports
+
+
+def _scale_mobile_rect(
+    rect: list[int],
+    mobile_shape: tuple[int, int],
+    production_canvas: tuple[int, int],
+) -> tuple[int, int, int, int]:
+    mobile_height, mobile_width = mobile_shape
+    production_width, production_height = production_canvas
+    x0, y0, x1, y1 = [int(value) for value in rect]
+    return (
+        max(0, min(mobile_width, int(round(x0 * mobile_width / max(1, production_width))))),
+        max(0, min(mobile_height, int(round(y0 * mobile_height / max(1, production_height))))),
+        max(0, min(mobile_width, int(round(x1 * mobile_width / max(1, production_width))))),
+        max(0, min(mobile_height, int(round(y1 * mobile_height / max(1, production_height))))),
+    )
+
+
+def mobile_text_metrics(
+    image: np.ndarray,
+    slide: dict,
+    production_canvas: tuple[int, int],
+    cfg: dict,
+    mobile_rects: list[list[int]] | None = None,
+    declared_min_font_size: float | None = None,
+) -> dict:
+    regions = mobile_rects if mobile_rects else slide.get("qa_text_regions", [])
+    if not regions:
+        return {"status": "NOT_APPLICABLE", "issues": []}
+    gray_full = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+    contrasts: list[float] = []
+    feature_heights: list[float] = []
+    positive_margins: list[float] = []
+    mobile_height, mobile_width = image.shape[:2]
+    production_width, production_height = production_canvas
+    for rect in regions:
+        if mobile_rects:
+            x0, y0, x1, y1 = [int(value) for value in rect]
+        else:
+            x0, y0, x1, y1 = _scale_mobile_rect(rect, (mobile_height, mobile_width), production_canvas)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        crop = gray_full[y0:y1, x0:x1]
+        sigma = max(1.2, min(crop.shape) * 0.045)
+        local_background = cv2.GaussianBlur(crop, (0, 0), sigmaX=sigma, sigmaY=sigma)
+        detail = np.abs(crop - local_background)
+        contrasts.append(float(np.percentile(detail, 95)))
+        threshold = max(0.028, float(np.percentile(detail, 82)))
+        candidate = (detail >= threshold).astype(np.uint8) * 255
+        candidate = cv2.morphologyEx(candidate, cv2.MORPH_CLOSE, np.ones((2, 2), np.uint8))
+        count, _, stats, _ = cv2.connectedComponentsWithStats(candidate, 8)
+        heights = []
+        for label in range(1, count):
+            area = int(stats[label, cv2.CC_STAT_AREA])
+            box_width = int(stats[label, cv2.CC_STAT_WIDTH])
+            box_height = int(stats[label, cv2.CC_STAT_HEIGHT])
+            aspect = max(box_width, box_height) / max(1.0, min(box_width, box_height))
+            if area >= 4 and box_height >= 2 and box_height <= max(3, int(crop.shape[0] * 0.34)) and aspect <= 12.0:
+                heights.append(float(box_height))
+        if heights:
+            feature_heights.append(float(np.percentile(heights, 25)))
+        margins = [x0, y0, mobile_width - x1, mobile_height - y1]
+        positive_margins.extend(float(value) for value in margins if value > 0)
+    if not contrasts:
+        return {"status": "WARN", "issues": ["text_regions_not_measurable"]}
+    minimum_contrast = min(contrasts)
+    minimum_feature_height = min(feature_heights) if feature_heights else 0.0
+    safe_margin = min(positive_margins) if positive_margins else 0.0
+    issues = []
+    if minimum_contrast < float(cfg.get("minimum_text_contrast", 0.052)):
+        issues.append("low_mobile_contrast")
+    if mobile_rects and declared_min_font_size is not None:
+        if declared_min_font_size < float(cfg.get("minimum_secondary_text_px", 8.0)):
+            issues.append("text_too_small")
+    elif minimum_feature_height < float(cfg.get("minimum_text_feature_height", 2.5)):
+        issues.append("text_too_small")
+    if safe_margin < float(cfg.get("minimum_safe_margin_px", 4.0)):
+        issues.append("unsafe_margin")
+    return {
+        "status": "PASS" if not issues else "WARN",
+        "issues": issues,
+        "minimum_local_contrast": round(minimum_contrast, 5),
+        "minimum_feature_height_px": round(minimum_feature_height, 3),
+        "declared_minimum_font_size_px": declared_min_font_size,
+        "measurement_mode": "semantic_layout" if mobile_rects else "image_features",
+        "configured_safe_margin_px": round(safe_margin, 3),
+    }
+
+
+def mobile_artwork_attention(
+    image: np.ndarray,
+    slide: dict,
+    project: dict,
+    visual_cfg: dict,
+    native_composition: dict | None = None,
+) -> dict:
+    if slide.get("renderer") not in {"hero_uv", "artwork_quads", "artwork_crops"}:
+        return {"status": "NOT_APPLICABLE", "issues": []}
+    height, width = image.shape[:2]
+    mask = np.zeros((height, width), dtype=np.uint8)
+    layout_width, layout_height = [int(value) for value in project.get("layout_canvas", [1086, 1448])]
+    production_width, production_height = [int(value) for value in project.get("production_canvas", [1200, 1600])]
+    crop_rect = list((native_composition or {}).get("crop_rect", [0, 0, production_width, production_height]))
+    crop_x0, crop_y0, crop_x1, crop_y1 = [float(value) for value in crop_rect]
+    quads = [placement.get("quad") for placement in slide.get("placements", []) if placement.get("quad")]
+    if slide.get("renderer") == "hero_uv" and not quads:
+        quads = [visual_cfg.get("front_quad")]
+    for quad_value in quads:
+        if not quad_value:
+            continue
+        quad = np.asarray(quad_value, dtype=np.float32)
+        if quad.shape != (4, 2):
+            continue
+        quad[:, 0] *= production_width / max(1, layout_width)
+        quad[:, 1] *= production_height / max(1, layout_height)
+        quad[:, 0] = (quad[:, 0] - crop_x0) * width / max(1.0, crop_x1 - crop_x0)
+        quad[:, 1] = (quad[:, 1] - crop_y0) * height / max(1.0, crop_y1 - crop_y0)
+        mask = np.maximum(mask, hero.polygon_mask((width, height), quad))
+    inside = mask > 0
+    if int(np.count_nonzero(inside)) < 40:
+        return {"status": "NOT_TESTABLE", "issues": []}
+    rgb = image.astype(np.float32) / 255.0
+    gray = np.dot(rgb, np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))
+    gradient_x = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    gradient_y = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    gradient = np.sqrt(gradient_x * gradient_x + gradient_y * gradient_y)
+    gradient /= max(1e-5, float(np.percentile(gradient, 96)))
+    hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV).astype(np.float32)
+    saturation = hsv[..., 1] / 255.0
+    saliency = np.clip(gradient, 0.0, 1.0) * 0.68 + saturation * 0.32
+    total = float(np.sum(saliency))
+    attention_share = float(np.sum(saliency[inside]) / max(1e-6, total))
+    area_ratio = float(np.mean(inside))
+    density_ratio = float(np.mean(saliency[inside]) / max(1e-6, np.mean(saliency)))
+    minimum_density = float(project.get("mobile_export", {}).get("minimum_artwork_density_ratio", 0.82))
+    minimum_share = max(0.065, area_ratio * 0.72)
+    issues = []
+    if density_ratio < minimum_density or attention_share < minimum_share:
+        issues.append("artwork_not_dominant")
+    return {
+        "status": "PASS" if not issues else "WARN",
+        "issues": issues,
+        "artwork_area_ratio": round(area_ratio, 5),
+        "attention_share": round(attention_share, 5),
+        "saliency_density_ratio": round(density_ratio, 4),
+        "minimum_attention_share": round(minimum_share, 5),
+    }
+
+
+def mobile_reflow_artwork_overlap(
+    image: np.ndarray,
+    slide: dict,
+    project: dict,
+    visual_cfg: dict,
+    native_composition: dict | None = None,
+) -> dict:
+    height, width = image.shape[:2]
+    profile = _mobile_reflow_profile(project, slide, width=width)
+    if not profile.get("zones") or slide.get("renderer") not in {"hero_uv", "artwork_quads", "artwork_crops"}:
+        return {"status": "NOT_APPLICABLE", "issues": [], "maximum_overlap_ratio": 0.0}
+    layout_width, layout_height = [int(value) for value in project.get("layout_canvas", [1086, 1448])]
+    production_canvas = tuple(int(value) for value in project.get("production_canvas", [1200, 1600]))
+    production_width, production_height = production_canvas
+    crop_rect = list((native_composition or {}).get("crop_rect", [0, 0, production_width, production_height]))
+    crop_x0, crop_y0, crop_x1, crop_y1 = [float(value) for value in crop_rect]
+    artwork_mask = np.zeros((height, width), dtype=np.uint8)
+    quads = [placement.get("quad") for placement in slide.get("placements", []) if placement.get("quad")]
+    if slide.get("renderer") == "hero_uv" and not quads:
+        quads = [visual_cfg.get("front_quad")]
+    for quad_value in quads:
+        if not quad_value:
+            continue
+        quad = np.asarray(quad_value, dtype=np.float32)
+        if quad.shape != (4, 2):
+            continue
+        quad[:, 0] *= production_width / max(1, layout_width)
+        quad[:, 1] *= production_height / max(1, layout_height)
+        quad[:, 0] = (quad[:, 0] - crop_x0) * width / max(1.0, crop_x1 - crop_x0)
+        quad[:, 1] = (quad[:, 1] - crop_y0) * height / max(1.0, crop_y1 - crop_y0)
+        artwork_mask = np.maximum(artwork_mask, hero.polygon_mask((width, height), quad))
+    if not np.any(artwork_mask):
+        return {"status": "NOT_TESTABLE", "issues": [], "maximum_overlap_ratio": 0.0}
+    overlaps = []
+    for zone in profile.get("zones", []):
+        x0, y0, x1, y1 = _scale_mobile_rect(zone["rect"], (height, width), production_canvas)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        region = artwork_mask[y0:y1, x0:x1] > 0
+        overlaps.append(float(np.mean(region)))
+    maximum_overlap = max(overlaps, default=0.0)
+    maximum_allowed = float(project.get("mobile_export", {}).get("maximum_reflow_artwork_overlap", 0.12))
+    issues = ["mobile_reflow_artwork_overlap"] if maximum_overlap > maximum_allowed else []
+    return {
+        "status": "PASS" if not issues else "WARN",
+        "issues": issues,
+        "maximum_overlap_ratio": round(maximum_overlap, 5),
+        "maximum_allowed_overlap_ratio": round(maximum_allowed, 5),
+        "zone_overlap_ratios": [round(value, 5) for value in overlaps],
+    }
+
+
+def analyze_mobile_readiness(
+    art_output: Path,
+    filename: str,
+    slide: dict,
+    product: dict,
+    project: dict,
+    visual_cfg: dict,
+    native_composition_results: dict[str, dict] | None = None,
+) -> dict:
+    cfg = dict(project.get("mobile_export", {}))
+    if not bool(cfg.get("enabled", False)):
+        return {"status": "NOT_APPLICABLE", "widths": []}
+    production_canvas = tuple(int(value) for value in project.get("production_canvas", [1200, 1600]))
+    width_results = []
+    aggregate_issues: set[str] = set()
+    for width_value in cfg.get("widths", [320, 375, 430]):
+        width = int(width_value)
+        native_qa = dict((native_composition_results or {}).get(str(width), {}))
+        path = art_output / "mobile" / f"{width}px" / filename
+        if not path.is_file():
+            width_results.append({"width": width, "status": "WARN", "issues": ["mobile_export_missing"]})
+            aggregate_issues.add("mobile_export_missing")
+            continue
+        image = hero.load_rgb(path)
+        _, reflow_qa = apply_mobile_semantic_reflow(image, slide, product, project, render=False)
+        reflow_text_boxes = [
+            box
+            for zone in reflow_qa.get("zones", [])
+            for box in zone.get("text_boxes", [])
+        ]
+        reflow_font_sizes = [
+            float(zone.get("minimum_font_size_px"))
+            for zone in reflow_qa.get("zones", [])
+            if zone.get("minimum_font_size_px") is not None
+        ]
+        text_qa = mobile_text_metrics(
+            image,
+            slide,
+            production_canvas,
+            cfg,
+            mobile_rects=reflow_text_boxes or None,
+            declared_min_font_size=min(reflow_font_sizes) if reflow_font_sizes else None,
+        )
+        artwork_qa = mobile_artwork_attention(image, slide, project, visual_cfg, native_qa)
+        overlap_qa = mobile_reflow_artwork_overlap(image, slide, project, visual_cfg, native_qa)
+        issues = list(
+            dict.fromkeys(
+                text_qa.get("issues", [])
+                + artwork_qa.get("issues", [])
+                + reflow_qa.get("issues", [])
+                + overlap_qa.get("issues", [])
+                + (native_qa.get("issues", []) if native_qa.get("status") == "WARN" else [])
+            )
+        )
+        aggregate_issues.update(issues)
+        with Image.open(path) as source:
+            has_srgb_profile = bool(source.info.get("icc_profile"))
+            file_size = path.stat().st_size
+        if not has_srgb_profile:
+            issues.append("srgb_profile_missing")
+            aggregate_issues.add("srgb_profile_missing")
+        if file_size > int(cfg.get("maximum_file_size_bytes", 250000)):
+            issues.append("mobile_file_too_large")
+            aggregate_issues.add("mobile_file_too_large")
+        width_results.append(
+            {
+                "width": width,
+                "height": int(image.shape[0]),
+                "status": "PASS" if not issues else "WARN",
+                "issues": issues,
+                "text": text_qa,
+                "artwork": artwork_qa,
+                "scene_luminance": round(float(robust_luminance(image)), 4),
+                "semantic_reflow": reflow_qa,
+                "native_composition": native_qa or {"status": "NOT_RECORDED"},
+                "reflow_artwork_overlap": overlap_qa,
+                "adaptive_sharpening": True,
+                "srgb_profile": has_srgb_profile,
+                "file_size_bytes": file_size,
+                "path": str(path),
+            }
+        )
+    return {
+        "status": "PASS" if not aggregate_issues else "WARN",
+        "issues": sorted(aggregate_issues),
+        "widths": width_results,
+    }
+
+
+def evaluate_mobile_set_rhythm(slide_reports: list[dict]) -> dict:
+    """Check scale and tonal variety across the mobile customer journey."""
+    narrative_ids = {"01", "02", "03", "04", "05", "09", "10"}
+    widths = sorted(
+        {
+            int(width_qa.get("width", 0))
+            for slide_report in slide_reports
+            for width_qa in slide_report.get("mobile_readiness", {}).get("widths", [])
+            if str(slide_report.get("file", ""))[:2] in narrative_ids
+        }
+    )
+    results = []
+    aggregate_issues: set[str] = set()
+    for width in widths:
+        entries = []
+        for slide_report in slide_reports:
+            slide_id = str(slide_report.get("file", ""))[:2]
+            if slide_id not in narrative_ids:
+                continue
+            width_qa = next(
+                (
+                    item
+                    for item in slide_report.get("mobile_readiness", {}).get("widths", [])
+                    if int(item.get("width", 0)) == width
+                ),
+                None,
+            )
+            if not width_qa or width_qa.get("artwork", {}).get("attention_share") is None:
+                continue
+            area_ratio = float(width_qa.get("artwork", {}).get("artwork_area_ratio", 0.0))
+            entries.append(
+                {
+                    "slide": slide_id,
+                    "attention_share": float(width_qa["artwork"]["attention_share"]),
+                    "artwork_area_ratio": area_ratio,
+                    "scene_luminance": float(width_qa.get("scene_luminance", 0.0)),
+                    "shot": "close" if area_ratio >= 0.43 else "medium" if area_ratio >= 0.22 else "wide",
+                }
+            )
+        if len(entries) < 3:
+            results.append({"width": width, "status": "NOT_APPLICABLE", "slides": entries, "issues": []})
+            continue
+        attention = np.asarray([entry["attention_share"] for entry in entries], dtype=np.float32)
+        luminance = np.asarray([entry["scene_luminance"] for entry in entries], dtype=np.float32)
+        near_duplicate_pairs = []
+        for previous, current in zip(entries, entries[1:]):
+            if (
+                abs(previous["attention_share"] - current["attention_share"]) < 0.014
+                and abs(previous["scene_luminance"] - current["scene_luminance"]) < 0.018
+                and previous["shot"] == current["shot"]
+            ):
+                near_duplicate_pairs.append([previous["slide"], current["slide"]])
+        issues = []
+        if float(np.ptp(attention)) < 0.075:
+            issues.append("mobile_scale_rhythm_flat")
+        if float(np.ptp(luminance)) < 0.070:
+            issues.append("mobile_tonal_rhythm_flat")
+        if len(near_duplicate_pairs) > 2:
+            issues.append("mobile_adjacent_compositions_repetitive")
+        aggregate_issues.update(issues)
+        results.append(
+            {
+                "width": width,
+                "status": "PASS" if not issues else "WARN",
+                "issues": issues,
+                "attention_range": round(float(np.ptp(attention)), 4),
+                "attention_standard_deviation": round(float(np.std(attention)), 4),
+                "luminance_range": round(float(np.ptp(luminance)), 4),
+                "near_duplicate_pairs": near_duplicate_pairs,
+                "slides": entries,
+            }
+        )
+    return {
+        "status": "PASS" if not aggregate_issues else "WARN",
+        "issues": sorted(aggregate_issues),
+        "widths": results,
+    }
+
+
+def apply_preview_watermark(image: np.ndarray) -> np.ndarray:
+    pil = Image.fromarray(image).convert("RGBA")
+    overlay = Image.new("RGBA", pil.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    band_h = max(24, int(round(pil.height * 0.021)))
+    draw.rectangle((0, pil.height - band_h, pil.width, pil.height), fill=(64, 56, 50, 138))
+    font = load_font(max(12, int(round(pil.height * 0.011))), "arial.ttf")
+    label = "PREVIEW • ДАННЫЕ НЕ ПОДТВЕРЖДЕНЫ • НЕ ДЛЯ ПУБЛИКАЦИИ"
+    bbox = draw.textbbox((0, 0), label, font=font)
+    text_y = pil.height - band_h + max(3, (band_h - (bbox[3] - bbox[1])) / 2 - 1)
+    draw.text(((pil.width - (bbox[2] - bbox[0])) / 2, text_y), label, fill=(255, 249, 238, 238), font=font)
+    return np.asarray(Image.alpha_composite(pil, overlay).convert("RGB"), dtype=np.uint8)
+
+
+BRAND_KEYWORDS = ["kinfolk", "vogue", "chanel", "dior", "gucci", "ikea", "zara", "nike", "adidas"]
+
+
+def windows_ocr_text(image_path: Path) -> tuple[str | None, str | None]:
+    script = ROOT / "windows_ocr.ps1"
+    if not script.is_file():
+        return None, "windows_ocr_script_missing"
+    command = [
+        "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        str(script),
+        "-ImagePath",
+        str(image_path),
+    ]
+    try:
+        completed = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=45,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, type(exc).__name__
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or "windows_ocr_failed").strip()
+        return None, detail[-500:]
+    return completed.stdout.strip(), None
+
+
+def windows_ocr_region_text(image: np.ndarray, slide: dict) -> tuple[str | None, str | None]:
+    """Retry OCR on configured copy regions using a temporary high-contrast local image."""
+    regions = slide.get("qa_text_regions", [])
+    if not regions:
+        return None, "qa_text_regions_missing"
+    height, width = image.shape[:2]
+    prepared: list[np.ndarray] = []
+    for rect in regions:
+        x0, y0, x1, y1 = [int(value) for value in rect]
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(width, x1), min(height, y1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        crop = image[y0:y1, x0:x1]
+        gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)
+        clahe = cv2.createCLAHE(clipLimit=1.7, tileGridSize=(8, 8)).apply(gray)
+        enhanced = cv2.addWeighted(gray, 0.35, clahe, 0.65, 0)
+        scale = max(1.5, min(2.2, 900.0 / max(1, crop.shape[1])))
+        enhanced = cv2.resize(
+            enhanced,
+            None,
+            fx=scale,
+            fy=scale,
+            interpolation=cv2.INTER_CUBIC,
+        )
+        prepared.append(cv2.cvtColor(enhanced, cv2.COLOR_GRAY2RGB))
+    if not prepared:
+        return None, "qa_text_regions_empty"
+    padding = 28
+    canvas_width = max(item.shape[1] for item in prepared) + padding * 2
+    canvas_height = sum(item.shape[0] for item in prepared) + padding * (len(prepared) + 1)
+    canvas = np.full((canvas_height, canvas_width, 3), 248, dtype=np.uint8)
+    cursor_y = padding
+    for item in prepared:
+        canvas[cursor_y:cursor_y + item.shape[0], padding:padding + item.shape[1]] = item
+        cursor_y += item.shape[0] + padding
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="holstory_text_qa_", suffix=".png", delete=False) as handle:
+            temporary_path = Path(handle.name)
+        hero.save_rgb(temporary_path, canvas)
+        return windows_ocr_text(temporary_path)
+    except OSError as exc:
+        return None, type(exc).__name__
+    finally:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def brand_safety_scan(
+    image: np.ndarray,
+    image_path: Path | None = None,
+    enable_windows_ocr: bool = False,
+) -> dict:
+    try:
+        import pytesseract
+        text = pytesseract.image_to_string(Image.fromarray(image), lang="eng+rus")
+        lowered = text.casefold()
+        hits = sorted({word for word in BRAND_KEYWORDS if word in lowered})
+        return {
+            "status": "PASS" if not hits else "BLOCKED",
+            "method": "tesseract_ocr",
+            "hits": hits,
+            "_recognized_text": text,
+        }
+    except Exception as tesseract_exc:
+        if enable_windows_ocr and image_path is not None:
+            text, error = windows_ocr_text(image_path)
+            if text is not None:
+                lowered = text.casefold()
+                hits = sorted({word for word in BRAND_KEYWORDS if word in lowered})
+                return {
+                    "status": "PASS" if not hits else "BLOCKED",
+                    "method": "windows_media_ocr",
+                    "hits": hits,
+                    "recognized_text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    "_recognized_text": text,
+                }
+            return {"status": "NOT_TESTABLE", "method": "windows_media_ocr", "detail": error}
+        return {"status": "NOT_TESTABLE", "method": "manual_review_required", "detail": type(tesseract_exc).__name__}
+
+
+def expected_slide_texts(slide: dict, product: dict) -> list[str]:
+    """Collect large, publication-relevant phrases that must survive rendering."""
+    expected = [str(value).strip() for value in slide.get("qa_expected_texts", []) if str(value).strip()]
+    for overlay in slide.get("text_overlays", []):
+        field = str(overlay.get("field", ""))
+        if field and product.get(field):
+            expected.append(str(product[field]).strip())
+
+    renderer = str(slide.get("renderer", ""))
+    if renderer == "hero_uv" and slide.get("feature_overlays"):
+        verified = [
+            bool(product.get(str(item.get("verified_field", "")), False))
+            for item in slide["feature_overlays"]
+        ]
+        if not any(verified):
+            expected.append(str(slide.get("unverified_feature_status", "Характеристики уточняются")))
+        else:
+            for item, is_verified in zip(slide["feature_overlays"], verified):
+                if is_verified:
+                    expected.append(str(product.get(str(item.get("field", "")), "")))
+    elif renderer == "sizes_hmos":
+        sizes = [str(value) for value in product.get("available_sizes", []) if value]
+        expected.extend(sizes[:8] if sizes else ["Размеры уточняются после регистрации SKU"])
+    elif renderer == "verified_fact_guard":
+        verification_field = str(slide.get("verification_field", ""))
+        if not bool(product.get(verification_field, False)):
+            expected.extend(
+                [
+                    str(slide.get("placeholder_title", "Характеристики уточняются")),
+                    "Данные появятся после регистрации и проверки карточки товара",
+                ]
+            )
+
+    unique: list[str] = []
+    for phrase in expected:
+        if phrase and phrase not in unique:
+            unique.append(phrase)
+    return unique
+
+
+def _ocr_tokens(value: str) -> list[str]:
+    return [
+        token.replace("ё", "е")
+        for token in re.findall(r"[0-9a-zа-яё]+", str(value).casefold())
+        if len(token) >= 3
+    ]
+
+
+def text_integrity_scan(expected: list[str], recognized_text: str | None) -> dict:
+    """Fuzzy OCR comparison catches missing, clipped, or unexpectedly replaced copy."""
+    if not expected:
+        return {"status": "NOT_APPLICABLE", "phrases": []}
+    if not recognized_text:
+        return {"status": "NOT_TESTABLE", "phrases": [], "reason": "ocr_text_unavailable"}
+    recognized_tokens = _ocr_tokens(recognized_text)
+    phrase_results = []
+    for phrase in expected:
+        expected_tokens = _ocr_tokens(phrase)
+        missing: list[str] = []
+        matched = 0
+        for token in expected_tokens:
+            best = max(
+                (SequenceMatcher(None, token, candidate).ratio() for candidate in recognized_tokens),
+                default=0.0,
+            )
+            if best >= 0.72:
+                matched += 1
+            else:
+                missing.append(token)
+        coverage = matched / max(1, len(expected_tokens))
+        phrase_results.append(
+            {
+                "expected": phrase,
+                "coverage": round(coverage, 3),
+                "missing_tokens": missing,
+                "status": "PASS" if coverage >= 0.65 else "WARN",
+            }
+        )
+    status = "WARN" if any(item["status"] == "WARN" for item in phrase_results) else "PASS"
+    return {"status": status, "phrases": phrase_results}
+
+
+def brand_preflight_scan(paths: list[Path]) -> dict:
+    results: dict[str, dict] = {}
+    for path in paths:
+        if not path.is_file():
+            results[str(path)] = {"status": "NOT_TESTABLE", "detail": "file_missing"}
+            continue
+        image = hero.load_rgb(path)
+        scan = brand_safety_scan(image, path, enable_windows_ocr=True)
+        scan.pop("_recognized_text", None)
+        results[str(path)] = scan
+    states = {item.get("status", "NOT_TESTABLE") for item in results.values()}
+    status = "BLOCKED" if "BLOCKED" in states else "PASS" if states == {"PASS"} else "NOT_TESTABLE"
+    return {"status": status, "files": results}
+
+
+def semantic_clean_plate_preflight_scan(project: dict, references: Path) -> dict:
+    """OCR only the declared copy zones and reject residual legacy publication text."""
+    production_width, production_height = [int(value) for value in project.get("production_canvas", [1200, 1600])]
+    results: dict[str, dict] = {}
+    for slide in project.get("slides", []):
+        slide_id = str(slide.get("id", "")).zfill(2)
+        profile = dict(project.get("desktop_semantic_profiles", {}).get(slide_id, {}))
+        if not bool(profile.get("template_clean_plate", False)):
+            continue
+        if slide.get("template_scope") == "local":
+            template_path = resolve_path(slide["template"], ROOT)
+        else:
+            template_path = references / slide["template"]
+        if not template_path.is_file():
+            results[slide_id] = {"status": "NOT_TESTABLE", "detail": "template_missing"}
+            continue
+        image = hero.load_rgb(template_path)
+        height, width = image.shape[:2]
+        prepared: list[np.ndarray] = []
+        for region in profile.get("clean_regions", []):
+            rect = list(region.get("rect", []))
+            if len(rect) != 4:
+                continue
+            x0, y0, x1, y1 = [int(value) for value in rect]
+            x0 = max(0, min(width, int(round(x0 * width / max(1, production_width)))))
+            x1 = max(0, min(width, int(round(x1 * width / max(1, production_width)))))
+            y0 = max(0, min(height, int(round(y0 * height / max(1, production_height)))))
+            y1 = max(0, min(height, int(round(y1 * height / max(1, production_height)))))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            crop = image[y0:y1, x0:x1]
+            gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)
+            prepared.append(cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB))
+        if not prepared:
+            results[slide_id] = {"status": "NOT_TESTABLE", "detail": "clean_regions_missing"}
+            continue
+        padding = 24
+        canvas_width = max(item.shape[1] for item in prepared) + padding * 2
+        canvas_height = sum(item.shape[0] for item in prepared) + padding * (len(prepared) + 1)
+        canvas = np.full((canvas_height, canvas_width, 3), 248, dtype=np.uint8)
+        cursor = padding
+        for item in prepared:
+            canvas[cursor:cursor + item.shape[0], padding:padding + item.shape[1]] = item
+            cursor += item.shape[0] + padding
+        temporary_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(prefix=f"holstory_clean_{slide_id}_", suffix=".png", delete=False) as handle:
+                temporary_path = Path(handle.name)
+            hero.save_rgb(temporary_path, canvas)
+            recognized, error = windows_ocr_text(temporary_path)
+            if recognized is None:
+                results[slide_id] = {"status": "NOT_TESTABLE", "detail": error}
+            else:
+                tokens = _ocr_tokens(recognized)
+                results[slide_id] = {
+                    "status": "PASS" if not tokens else "WARN",
+                    "residual_tokens": tokens[:20],
+                    "recognized_text_sha256": hashlib.sha256(recognized.encode("utf-8")).hexdigest(),
+                }
+        finally:
+            if temporary_path is not None:
+                try:
+                    temporary_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+    states = {item.get("status", "NOT_TESTABLE") for item in results.values()}
+    status = "WARN" if "WARN" in states else "PASS" if states == {"PASS"} else "NOT_TESTABLE"
+    return {"status": status, "slides": results}
+
+
+def inspect_canvas_sides(image: np.ndarray, slide: dict) -> list[dict]:
+    """Detect blank white wraps and implausibly crushed physical canvas sides."""
+    if not slide.get("placements"):
+        return []
+    image_h, image_w = image.shape[:2]
+    scale_x = image_w / 1086.0
+    scale_y = image_h / 1448.0
+    diagnostics: list[dict] = []
+    hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV).astype(np.float32)
+    for placement_index, placement in enumerate(slide.get("placements", []), start=1):
+        front_quad = np.asarray(placement.get("quad", []), dtype=np.float32)
+        if front_quad.shape != (4, 2):
+            continue
+        scaled_front = front_quad * np.asarray([scale_x, scale_y], dtype=np.float32)
+        front_mask = hero.polygon_mask((image_w, image_h), scaled_front)
+        front_pixels = image[front_mask > 32]
+        front_hsv = hsv[front_mask > 32]
+        if front_pixels.size == 0:
+            continue
+        front_luma = robust_luminance(front_pixels.reshape(-1, 1, 3))
+        front_sat = float(np.median(front_hsv[:, 1]) / 255.0)
+        for edge_name, edge_key in (
+            ("right", "right_side_quad"),
+            ("top", "top_side_quad"),
+            ("bottom", "bottom_side_quad"),
+        ):
+            if edge_key not in placement:
+                continue
+            side_quad = np.asarray(placement[edge_key], dtype=np.float32)
+            scaled_side = side_quad * np.asarray([scale_x, scale_y], dtype=np.float32)
+            side_mask = hero.polygon_mask((image_w, image_h), scaled_side)
+            side_pixels = image[side_mask > 32]
+            side_hsv = hsv[side_mask > 32]
+            if side_pixels.size == 0:
+                diagnostics.append(
+                    {"placement": placement_index, "edge": edge_name, "status": "BLOCKED", "warning": "empty_side_mask"}
+                )
+                continue
+            side_luma = robust_luminance(side_pixels.reshape(-1, 1, 3))
+            side_sat = float(np.median(side_hsv[:, 1]) / 255.0)
+            ratio = side_luma / max(1e-4, front_luma)
+            warning = None
+            if side_luma > 0.74 and side_sat < 0.10 and front_sat > side_sat + 0.10:
+                warning = "blank_white_side_suspected"
+            elif side_luma < 0.16 and ratio < 0.18:
+                warning = "side_too_dark"
+            diagnostics.append(
+                {
+                    "placement": placement_index,
+                    "edge": edge_name,
+                    "status": "WARN" if warning else "PASS",
+                    "side_luminance": round(side_luma, 4),
+                    "front_luminance": round(front_luma, 4),
+                    "luminance_ratio": round(ratio, 4),
+                    "side_saturation": round(side_sat, 4),
+                    "front_saturation": round(front_sat, 4),
+                    "warning": warning,
+                }
+            )
+    return diagnostics
+
+
+def difference_hash(image: np.ndarray, size: int = 16) -> str:
+    gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+    sample = cv2.resize(gray, (size + 1, size), interpolation=cv2.INTER_AREA)
+    bits = (sample[:, 1:] > sample[:, :-1]).reshape(-1)
+    value = 0
+    for bit in bits:
+        value = (value << 1) | int(bool(bit))
+    return f"{value:0{size * size // 4}x}"
+
+
+def hash_distance(first: str, second: str) -> int:
+    try:
+        return (int(first, 16) ^ int(second, 16)).bit_count()
+    except (TypeError, ValueError):
+        return 10_000
+
+
+def visual_fingerprint(image: np.ndarray, slide: dict) -> dict:
+    height, width = image.shape[:2]
+    regions: dict[str, str] = {}
+    for region in slide.get("regression_regions", []):
+        name = str(region.get("name", "region"))
+        x0, y0, x1, y1 = [int(value) for value in region.get("rect", [0, 0, width, height])]
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(width, x1), min(height, y1)
+        if x1 > x0 and y1 > y0:
+            regions[name] = difference_hash(image[y0:y1, x0:x1])
+    return {"whole": difference_hash(image), "regions": regions}
+
+
+def compare_visual_fingerprint(current: dict, baseline: dict, slide: dict) -> dict:
+    whole_distance = hash_distance(current.get("whole"), baseline.get("whole"))
+    region_distances: dict[str, int] = {}
+    for name, current_hash in current.get("regions", {}).items():
+        if name in baseline.get("regions", {}):
+            region_distances[name] = hash_distance(current_hash, baseline["regions"][name])
+    whole_threshold = int(slide.get("regression_whole_threshold", 18))
+    region_threshold = int(slide.get("regression_region_threshold", 12))
+    changed_regions = [name for name, distance in region_distances.items() if distance > region_threshold]
+    changed = whole_distance > whole_threshold or bool(changed_regions)
+    return {
+        "status": "WARN" if changed else "PASS",
+        "whole_distance": whole_distance,
+        "whole_threshold": whole_threshold,
+        "region_distances": region_distances,
+        "region_threshold": region_threshold,
+        "changed_regions": changed_regions,
+    }
+
+
+def _upload_asset_metadata(path: Path) -> dict:
+    if not path.is_file():
+        return {"path": str(path), "status": "MISSING"}
+    with Image.open(path) as source:
+        dimensions = list(source.size)
+        srgb = bool(source.info.get("icc_profile"))
+        image_format = str(source.format or path.suffix.lstrip(".")).upper()
+    return {
+        "path": str(path),
+        "status": "PASS",
+        "format": image_format,
+        "dimensions": dimensions,
+        "file_size_bytes": path.stat().st_size,
+        "srgb_profile": srgb,
+    }
+
+
+def _write_readiness_html(center: dict, destination: Path) -> None:
+    status = str(center.get("status", "BLOCKED"))
+    summary = center.get("summary", {})
+    cards = []
+    for slide in center.get("slides", []):
+        missing = slide.get("missing_data", [])
+        technical = slide.get("technical_issues", [])
+        details = [str(item.get("label", item.get("field", ""))) for item in missing]
+        details.extend(str(item) for item in technical)
+        detail_html = "".join(f"<li>{escape(value)}</li>" for value in details)
+        if not detail_html:
+            detail_html = "<li>Все обязательные данные и технические проверки пройдены</li>"
+        slide_status = str(slide.get("status", "BLOCKED"))
+        cards.append(
+            "<article class='card'>"
+            f"<div><strong>{escape(str(slide.get('slide', '')))} · {escape(str(slide.get('file', '')))}</strong>"
+            f"<span class='badge {escape(slide_status.casefold())}'>{escape(slide_status)}</span></div>"
+            f"<ul>{detail_html}</ul></article>"
+        )
+    product = center.get("product", {})
+    html = f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOLSTORY · Центр готовности {escape(str(center.get('artwork_id', '')))}</title>
+<style>
+body{{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f3efe8;color:#3d3935}}main{{max-width:980px;margin:auto;padding:28px}}
+h1{{font-family:Georgia,serif;font-weight:500;margin:0 0 8px}}.meta{{color:#756c63;margin-bottom:22px}}
+.summary{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}}.metric,.card{{background:#fffdfa;border:1px solid #ded2c2;border-radius:16px;padding:16px}}
+.metric b{{display:block;font-size:26px;color:#a77a36}}.badge{{float:right;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}}
+.ready{{background:#dcebdd;color:#2d6334}}.blocked{{background:#f2d9d4;color:#8a3b30}}.partial{{background:#f3e8c9;color:#785d1c}}
+ul{{margin:10px 0 0;padding-left:20px;color:#6c625a}}.overall{{display:inline-block;padding:7px 12px;border-radius:999px;background:#e8dcc8}}
+@media(max-width:640px){{main{{padding:16px}}.summary{{grid-template-columns:1fr}}}}
+</style></head><body><main>
+<h1>Центр готовности товара</h1><div class="meta">Картина {escape(str(center.get('artwork_id', '')))} · Product ID {escape(str(product.get('product_id') or 'не указан'))} · SKU {escape(str(product.get('sku_id') or 'не указан'))}</div>
+<div class="overall {escape(status.casefold())}">Статус: {escape(status)}</div>
+<section class="summary"><div class="metric"><b>{int(summary.get('ready_slides', 0))}</b>готовых слайдов</div><div class="metric"><b>{int(summary.get('blocked_slides', 0))}</b>заблокированных</div><div class="metric"><b>{int(summary.get('missing_action_count', 0))}</b>недостающих действий</div></section>
+{''.join(cards)}
+</main></body></html>"""
+    destination.write_text(html, encoding="utf-8")
+
+
+def finalize_product_readiness_center(
+    report: dict,
+    brand_results: dict[str, dict],
+    product: dict,
+    project: dict,
+    art_output: Path,
+    mode: str,
+) -> dict:
+    cfg = dict(project.get("release_readiness", {}))
+    required_dimensions = [int(value) for value in cfg.get("required_desktop_dimensions", [1200, 1600])]
+    required_widths = [int(value) for value in cfg.get("required_mobile_widths", [320, 375, 430])]
+    maximum_desktop_bytes = int(cfg.get("maximum_desktop_file_size_bytes", 2_000_000))
+    readiness_slides = []
+    missing_actions: dict[str, dict] = {}
+    ready_files: list[str] = []
+    expected_order = [str(slide.get("file", "")).split("_", 1)[0] for slide in report.get("slides", [])]
+    base_order = [value[:2] for value in expected_order]
+    order_pass = base_order == sorted(base_order) and len(expected_order) == len(set(expected_order))
+    ready_root = art_output.parent / str(cfg.get("ready_directory", "READY_FOR_UPLOAD"))
+    ready_art_output = ready_root / art_output.name
+    if mode == "release":
+        if ready_art_output.is_dir():
+            shutil.rmtree(ready_art_output)
+        ready_art_output.mkdir(parents=True, exist_ok=True)
+    for slide_report in report.get("slides", []):
+        filename = str(slide_report.get("file", ""))
+        slide_id = filename.split("_", 1)[0]
+        data_gate = dict(slide_report.get("composition", {}).get("data_readiness", {}))
+        technical_issues = list(slide_report.get("warnings", []))
+        desktop_path = art_output / filename
+        desktop_asset = _upload_asset_metadata(desktop_path)
+        if desktop_asset.get("status") != "PASS":
+            technical_issues.append("desktop_file_missing")
+        else:
+            if desktop_asset.get("dimensions") != required_dimensions:
+                technical_issues.append("desktop_dimensions_invalid")
+            if not desktop_asset.get("srgb_profile"):
+                technical_issues.append("desktop_srgb_missing")
+            if int(desktop_asset.get("file_size_bytes", 0)) > maximum_desktop_bytes:
+                technical_issues.append("desktop_file_too_large")
+            if desktop_asset.get("format") != "JPEG":
+                technical_issues.append("desktop_format_not_jpeg")
+        mobile_widths = {
+            int(item.get("width", 0)): item
+            for item in slide_report.get("mobile_readiness", {}).get("widths", [])
+        }
+        for width in required_widths:
+            width_qa = mobile_widths.get(width)
+            if not width_qa:
+                technical_issues.append(f"mobile_{width}_missing")
+            elif width_qa.get("status") != "PASS":
+                technical_issues.append(f"mobile_{width}_qa_failed")
+        brand_status = str(brand_results.get(filename, {}).get("status", "NOT_TESTABLE"))
+        if brand_status != "PASS":
+            technical_issues.append("brand_safety_not_passed")
+        if not order_pass:
+            technical_issues.append("slide_order_invalid")
+        technical_issues = list(dict.fromkeys(technical_issues))
+        missing_data = list(data_gate.get("missing_fields", []))
+        for item in missing_data:
+            field = str(item.get("field", "unknown"))
+            action = missing_actions.setdefault(
+                field,
+                {"field": field, "label": str(item.get("label", field)), "slides": []},
+            )
+            action["slides"].append(slide_id)
+        slide_status = "READY" if data_gate.get("status") == "PASS" and not technical_issues else "BLOCKED"
+        assets = {"desktop": desktop_asset, "mobile": []}
+        for width in required_widths:
+            mobile_path = art_output / "mobile" / f"{width}px" / filename
+            assets["mobile"].append(_upload_asset_metadata(mobile_path))
+        if mode == "release" and slide_status == "READY":
+            desktop_destination = ready_art_output / filename
+            shutil.copy2(desktop_path, desktop_destination)
+            ready_files.append(str(desktop_destination))
+            for width in required_widths:
+                mobile_source = art_output / "mobile" / f"{width}px" / filename
+                mobile_destination = ready_art_output / "mobile" / f"{width}px" / filename
+                mobile_destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(mobile_source, mobile_destination)
+                ready_files.append(str(mobile_destination))
+        readiness = {
+            "slide": slide_id,
+            "file": filename,
+            "status": slide_status,
+            "data_status": data_gate.get("status", "BLOCKED"),
+            "missing_data": missing_data,
+            "technical_status": "PASS" if not technical_issues else "BLOCKED",
+            "technical_issues": technical_issues,
+            "brand_status": brand_status,
+            "assets": assets,
+            "exported_to_ready": bool(mode == "release" and slide_status == "READY"),
+        }
+        slide_report["release_readiness"] = readiness
+        readiness_slides.append(readiness)
+    ready_count = sum(item["status"] == "READY" for item in readiness_slides)
+    blocked_count = len(readiness_slides) - ready_count
+    overall_status = "READY" if readiness_slides and blocked_count == 0 else "PARTIAL" if ready_count else "BLOCKED"
+    for action in missing_actions.values():
+        action["slides"] = sorted(set(action["slides"]))
+    center = {
+        "generator_version": GENERATOR_VERSION,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "mode": mode,
+        "artwork_id": art_output.name,
+        "status": overall_status,
+        "product": {
+            "product_id": product.get("product_id"),
+            "sku_id": product.get("sku_id"),
+            "registry_sync": product.get("registry_sync", {}),
+        },
+        "summary": {
+            "total_slides": len(readiness_slides),
+            "ready_slides": ready_count,
+            "blocked_slides": blocked_count,
+            "missing_action_count": len(missing_actions),
+        },
+        "order_qa": {"status": "PASS" if order_pass else "BLOCKED", "slide_order": expected_order},
+        "missing_actions": sorted(missing_actions.values(), key=lambda item: item["field"]),
+        "slides": readiness_slides,
+        "ready_for_upload": {
+            "status": "WRITTEN" if mode == "release" and ready_files else "EMPTY" if mode == "release" else "PREVIEW_ONLY",
+            "directory": str(ready_art_output) if mode == "release" else None,
+            "file_count": len(ready_files),
+            "files": ready_files,
+        },
+    }
+    (art_output / "PRODUCT_READINESS_CENTER.json").write_text(
+        json.dumps(center, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    _write_readiness_html(center, art_output / "PRODUCT_READINESS_CENTER.html")
+    if mode == "release":
+        (ready_art_output / "UPLOAD_MANIFEST.json").write_text(
+            json.dumps(center, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    return center
+
+
+def write_readiness_run_summary(output_root: Path, artwork_names: list[str], mode: str) -> dict:
+    artworks = []
+    for artwork_name in artwork_names:
+        artwork_id = Path(artwork_name).stem
+        center_path = output_root / artwork_id / "PRODUCT_READINESS_CENTER.json"
+        if not center_path.is_file():
+            continue
+        center = json.loads(center_path.read_text(encoding="utf-8"))
+        artworks.append(
+            {
+                "artwork_id": artwork_id,
+                "status": center.get("status", "BLOCKED"),
+                "summary": center.get("summary", {}),
+                "missing_actions": center.get("missing_actions", []),
+                "center_json": str(center_path),
+                "center_html": str(output_root / artwork_id / "PRODUCT_READINESS_CENTER.html"),
+                "ready_for_upload": center.get("ready_for_upload", {}),
+            }
+        )
+    total_ready = sum(int(item.get("summary", {}).get("ready_slides", 0)) for item in artworks)
+    total_blocked = sum(int(item.get("summary", {}).get("blocked_slides", 0)) for item in artworks)
+    status = "READY" if artworks and total_blocked == 0 else "PARTIAL" if total_ready else "BLOCKED"
+    summary = {
+        "generator_version": GENERATOR_VERSION,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "mode": mode,
+        "status": status,
+        "artwork_count": len(artworks),
+        "ready_slide_count": total_ready,
+        "blocked_slide_count": total_blocked,
+        "artworks": artworks,
+    }
+    json_path = output_root / "PRODUCT_READINESS_CENTER.json"
+    json_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    rows = []
+    for item in artworks:
+        counts = item.get("summary", {})
+        rows.append(
+            "<tr>"
+            f"<td><a href='{escape(item['artwork_id'])}/PRODUCT_READINESS_CENTER.html'>{escape(item['artwork_id'])}</a></td>"
+            f"<td>{escape(str(item['status']))}</td>"
+            f"<td>{int(counts.get('ready_slides', 0))}</td>"
+            f"<td>{int(counts.get('blocked_slides', 0))}</td>"
+            "</tr>"
+        )
+    html = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOLSTORY · Центр готовности</title><style>body{{font-family:Segoe UI,Arial,sans-serif;background:#f3efe8;color:#3d3935;margin:0}}main{{max-width:980px;margin:auto;padding:28px}}h1{{font-family:Georgia,serif;font-weight:500}}table{{width:100%;border-collapse:collapse;background:#fffdfa;border-radius:16px;overflow:hidden}}th,td{{padding:14px;border-bottom:1px solid #e5dbce;text-align:left}}a{{color:#9b6f2f}}.metric{{display:inline-block;margin:0 12px 18px 0;padding:12px 16px;background:#fffdfa;border:1px solid #ded2c2;border-radius:14px}}</style></head><body><main>
+<h1>Центр готовности товаров</h1><div class="metric">Статус: {escape(status)}</div><div class="metric">Готово: {total_ready}</div><div class="metric">Заблокировано: {total_blocked}</div>
+<table><thead><tr><th>Картина</th><th>Статус</th><th>Готово</th><th>Заблокировано</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+</main></body></html>"""
+    (output_root / "PRODUCT_READINESS_CENTER.html").write_text(html, encoding="utf-8")
+    return summary
+
+
+def _candidate_slide_definition(project: dict, slide_id: str) -> dict | None:
+    return next(
+        (
+            slide
+            for slide in project.get("slides", [])
+            if str(slide.get("id", "")).zfill(2) == str(slide_id).zfill(2)
+        ),
+        None,
+    )
+
+
+def _catalog_scene_signature(image: np.ndarray, slide: dict, project: dict) -> np.ndarray:
+    """Describe the scene while suppressing the replaceable Artwork surface."""
+    height, width = image.shape[:2]
+    mask = np.ones((height, width), dtype=np.uint8) * 255
+    layout_width, layout_height = [float(value) for value in project.get("layout_canvas", [1086, 1448])]
+    quads = [placement.get("quad") for placement in slide.get("placements", []) if placement.get("quad")]
+    for quad_value in quads:
+        quad = np.asarray(quad_value, dtype=np.float32)
+        if quad.shape != (4, 2):
+            continue
+        quad[:, 0] *= width / max(1.0, layout_width)
+        quad[:, 1] *= height / max(1.0, layout_height)
+        artwork_mask = hero.polygon_mask((width, height), quad)
+        artwork_mask = cv2.dilate(artwork_mask, np.ones((13, 13), np.uint8), iterations=1)
+        mask[artwork_mask > 0] = 0
+    small = cv2.resize(image, (48, 64), interpolation=cv2.INTER_AREA)
+    small_mask = cv2.resize(mask, (48, 64), interpolation=cv2.INTER_NEAREST) > 0
+    hsv = cv2.cvtColor(small, cv2.COLOR_RGB2HSV).astype(np.float32)
+    gray = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+    valid = small_mask
+    if int(np.count_nonzero(valid)) < 100:
+        valid = np.ones_like(valid, dtype=bool)
+    features: list[float] = []
+    for channel, maximum in ((0, 180.0), (1, 256.0), (2, 256.0)):
+        histogram, _ = np.histogram(hsv[..., channel][valid], bins=8, range=(0.0, maximum))
+        histogram = histogram.astype(np.float32)
+        histogram /= max(1.0, float(np.sum(histogram)))
+        features.extend(float(value) for value in histogram)
+    for row in range(8):
+        for column in range(6):
+            y0, y1 = row * 8, (row + 1) * 8
+            x0, x1 = column * 8, (column + 1) * 8
+            cell_mask = valid[y0:y1, x0:x1]
+            cell = gray[y0:y1, x0:x1]
+            features.append(float(np.mean(cell[cell_mask])) if np.any(cell_mask) else 0.5)
+    edges = cv2.Canny((gray * 255.0).astype(np.uint8), 55, 135).astype(np.float32) / 255.0
+    features.extend(
+        [
+            float(np.mean(gray[valid])),
+            float(np.std(gray[valid])),
+            float(np.mean(edges[valid])),
+        ]
+    )
+    return np.asarray(features, dtype=np.float32)
+
+
+def _scene_signature_distance(first: np.ndarray, second: np.ndarray) -> float:
+    if first.size == 0 or second.size == 0 or first.shape != second.shape:
+        return 1.0
+    return float(np.clip(np.linalg.norm(first - second) / max(1.0, np.sqrt(first.size)) * 3.5, 0.0, 1.0))
+
+
+def _hero_candidate_quality(slide_report: dict, priority_bonus: float) -> dict:
+    widths = list(slide_report.get("mobile_readiness", {}).get("widths", []))
+    attention_values = [
+        float(item.get("artwork", {}).get("attention_share", 0.0))
+        for item in widths
+        if item.get("artwork", {}).get("attention_share") is not None
+    ]
+    attention = float(np.mean(attention_values)) if attention_values else 0.0
+    mobile_pass = bool(widths) and all(item.get("status") == "PASS" for item in widths)
+    text_pass = slide_report.get("text_integrity", {}).get("status") == "PASS"
+    visual_pass = not slide_report.get("warnings")
+    composition_pass = slide_report.get("composition", {}).get("status") in {"PASS", "NOT_APPLICABLE"}
+    score = 52.0 + attention * 34.0 + float(priority_bonus)
+    score += 5.0 if mobile_pass else -12.0
+    score += 4.0 if text_pass else -10.0
+    score += 4.0 if visual_pass else -14.0
+    score += 3.0 if composition_pass else -8.0
+    return {
+        "status": "PASS" if mobile_pass and text_pass and visual_pass and composition_pass else "WARN",
+        "score": round(float(np.clip(score, 0.0, 100.0)), 2),
+        "artwork_attention_share": round(attention, 5),
+        "mobile_pass": mobile_pass,
+        "text_pass": text_pass,
+        "visual_pass": visual_pass,
+        "composition_pass": composition_pass,
+    }
+
+
+def _write_hero_variant_contact_sheet(center: dict, output_root: Path, destination: Path) -> None:
+    artworks = list(center.get("artworks", []))
+    if not artworks:
+        return
+    columns = max(1, max(len(item.get("candidates", [])) for item in artworks))
+    thumb_width, thumb_height = 210, 280
+    label_height, header_height = 58, 58
+    sheet = Image.new(
+        "RGB",
+        (columns * (thumb_width + 18) + 18, header_height + len(artworks) * (thumb_height + label_height + 18)),
+        (240, 236, 228),
+    )
+    draw = ImageDraw.Draw(sheet)
+    title_font = load_font(24, "georgia.ttf")
+    label_font = load_font(15, "arial.ttf")
+    draw.text((18, 15), "HOLSTORY · варианты первой карточки", font=title_font, fill=(60, 55, 50))
+    for row, artwork in enumerate(artworks):
+        y = header_height + row * (thumb_height + label_height + 18)
+        recommended = str(artwork.get("recommended_candidate", ""))
+        for column, candidate in enumerate(artwork.get("candidates", [])):
+            x = 18 + column * (thumb_width + 18)
+            candidate_path = Path(str(candidate.get("output_path") or candidate.get("source_path") or ""))
+            if candidate_path.is_file():
+                with Image.open(candidate_path) as source:
+                    thumbnail = ImageOps.fit(source.convert("RGB"), (thumb_width, thumb_height), method=Image.Resampling.LANCZOS)
+                sheet.paste(thumbnail, (x, y))
+            else:
+                draw.rectangle((x, y, x + thumb_width, y + thumb_height), fill=(210, 202, 190))
+            if str(candidate.get("code")) == recommended:
+                draw.rounded_rectangle(
+                    (x - 3, y - 3, x + thumb_width + 3, y + thumb_height + 3),
+                    radius=8,
+                    outline=(181, 135, 62),
+                    width=4,
+                )
+            label = f"{artwork.get('artwork_id')} · {candidate.get('code')} · {candidate.get('quality', {}).get('score', 0):.1f}"
+            draw.text((x, y + thumb_height + 8), label, font=label_font, fill=(69, 63, 58))
+            if str(candidate.get("code")) == recommended:
+                draw.text((x, y + thumb_height + 29), "РЕКОМЕНДОВАН", font=label_font, fill=(151, 105, 37))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    save_srgb_rgb(destination, np.asarray(sheet, dtype=np.uint8), quality=92)
+
+
+def _write_catalog_diversity_html(center: dict, output_root: Path, destination: Path) -> None:
+    sections = []
+    for artwork in center.get("artworks", []):
+        cards = []
+        recommended = str(artwork.get("recommended_candidate", ""))
+        for candidate in artwork.get("candidates", []):
+            path_value = str(candidate.get("output_path") or candidate.get("source_path") or "")
+            try:
+                relative = Path(path_value).relative_to(output_root).as_posix()
+            except (ValueError, OSError):
+                relative = path_value.replace("\\", "/")
+            recommended_class = " recommended" if str(candidate.get("code")) == recommended else ""
+            badge = "<span class='choice'>РЕКОМЕНДОВАН</span>" if recommended_class else ""
+            cards.append(
+                f"<article class='candidate{recommended_class}'><img src='{escape(relative)}' alt='{escape(str(candidate.get('title', '')))}'>"
+                f"<h3>{escape(str(candidate.get('code', '')))}</h3><p>{escape(str(candidate.get('title', '')))}</p>"
+                f"<b>Оценка {float(candidate.get('quality', {}).get('score', 0.0)):.1f}</b>{badge}</article>"
+            )
+        sections.append(
+            f"<section><h2>Картина {escape(str(artwork.get('artwork_id', '')))}</h2><div class='grid'>{''.join(cards)}</div></section>"
+        )
+    summary = center.get("summary", {})
+    html = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOLSTORY · Разнообразие обложек</title><style>body{{margin:0;background:#f2eee7;color:#3e3934;font-family:Segoe UI,Arial,sans-serif}}main{{max-width:1100px;margin:auto;padding:28px}}h1,h2{{font-family:Georgia,serif;font-weight:500}}.meta{{display:flex;gap:12px;flex-wrap:wrap}}.metric{{background:#fffdfa;border:1px solid #dfd3c3;border-radius:14px;padding:12px 16px}}.grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}.candidate{{position:relative;background:#fffdfa;border:1px solid #dfd3c3;border-radius:18px;padding:12px}}.candidate.recommended{{border:3px solid #b58a47;padding:10px}}img{{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:11px}}h3{{margin:10px 0 2px}}p{{margin:0 0 8px;color:#776d64}}.choice{{float:right;background:#e8d5ae;color:#6d4b1b;padding:5px 8px;border-radius:999px;font-size:11px}}@media(max-width:700px){{main{{padding:14px}}.grid{{grid-template-columns:1fr}}}}</style></head><body><main>
+<h1>Контроль разнообразия каталога</h1><div class="meta"><div class="metric">Статус: {escape(str(center.get('status', '')))}</div><div class="metric">Картин: {int(summary.get('artwork_count', 0))}</div><div class="metric">Соседних повторов: {int(summary.get('adjacent_repeat_count', 0))}</div></div>
+{''.join(sections)}
+</main></body></html>"""
+    destination.write_text(html, encoding="utf-8")
+
+
+def build_catalog_diversity_center(output_root: Path, project: dict, artwork_names: list[str], mode: str) -> dict:
+    cfg = dict(project.get("catalog_diversity", {}))
+    if not bool(cfg.get("enabled", False)):
+        return {"status": "NOT_APPLICABLE", "artworks": [], "summary": {}}
+    candidate_specs = list(cfg.get("candidates", []))
+    variant_root = output_root / str(cfg.get("variant_directory", "HERO_VARIANTS"))
+    if variant_root.is_dir():
+        shutil.rmtree(variant_root)
+    variant_root.mkdir(parents=True, exist_ok=True)
+    artwork_results = []
+    internal_signatures: dict[tuple[str, str], np.ndarray] = {}
+    for artwork_name in artwork_names:
+        artwork_id = Path(artwork_name).stem
+        art_output = output_root / artwork_id
+        report_path = art_output / "RASTER_QA_REPORT.json"
+        readiness_path = art_output / "PRODUCT_READINESS_CENTER.json"
+        if not report_path.is_file():
+            continue
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        readiness = json.loads(readiness_path.read_text(encoding="utf-8")) if readiness_path.is_file() else {"slides": []}
+        slide_reports = {str(item.get("file", ""))[:2]: item for item in report.get("slides", [])}
+        ready_by_slide = {str(item.get("slide", "")): item for item in readiness.get("slides", [])}
+        candidates = []
+        for spec in candidate_specs:
+            slide_id = str(spec.get("source_slide", "")).zfill(2)
+            slide = _candidate_slide_definition(project, slide_id)
+            slide_report = slide_reports.get(slide_id)
+            if not slide or not slide_report:
+                continue
+            filename = f"{slide_id}_{slide.get('name')}.jpg"
+            source_path = art_output / filename
+            if not source_path.is_file():
+                continue
+            image = hero.load_rgb(source_path)
+            signature = _catalog_scene_signature(image, slide, project)
+            code = str(spec.get("code", slide_id))
+            internal_signatures[(artwork_id, code)] = signature
+            quality = _hero_candidate_quality(slide_report, float(spec.get("priority_bonus", 0.0)))
+            source_readiness = str(ready_by_slide.get(slide_id, {}).get("status", "BLOCKED"))
+            can_copy = mode == "preview" or source_readiness == "READY"
+            candidate_filename = f"{code}_HERO.jpg"
+            candidate_output = variant_root / artwork_id / candidate_filename
+            copied_mobile = []
+            if can_copy:
+                candidate_output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source_path, candidate_output)
+                for width in project.get("mobile_export", {}).get("widths", [320, 375, 430]):
+                    mobile_source = art_output / "mobile" / f"{int(width)}px" / filename
+                    if not mobile_source.is_file():
+                        continue
+                    mobile_output = variant_root / artwork_id / "mobile" / f"{int(width)}px" / candidate_filename
+                    mobile_output.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(mobile_source, mobile_output)
+                    copied_mobile.append(str(mobile_output))
+            candidates.append(
+                {
+                    "code": code,
+                    "title": str(spec.get("title", code)),
+                    "source_slide": slide_id,
+                    "source_path": str(source_path),
+                    "output_path": str(candidate_output) if can_copy else None,
+                    "mobile_outputs": copied_mobile,
+                    "quality": quality,
+                    "source_readiness": source_readiness,
+                    "export_status": "PREVIEW_WATERMARKED" if mode == "preview" else "READY_COPY" if can_copy else "BLOCKED",
+                    "scene_signature_sha256": hashlib.sha256(np.round(signature * 255.0).astype(np.int16).tobytes()).hexdigest(),
+                }
+            )
+        artwork_results.append({"artwork_id": artwork_id, "candidates": candidates})
+    usage: dict[str, int] = {}
+    previous_code: str | None = None
+    previous_signature: np.ndarray | None = None
+    adjacent_bonus = float(cfg.get("adjacent_variant_bonus", 8.0))
+    distance_bonus = float(cfg.get("scene_distance_bonus", 10.0))
+    usage_penalty = float(cfg.get("usage_penalty", 4.5))
+    for artwork in artwork_results:
+        ranked = []
+        artwork_id = str(artwork.get("artwork_id"))
+        for candidate in artwork.get("candidates", []):
+            code = str(candidate.get("code"))
+            signature = internal_signatures.get((artwork_id, code), np.asarray([], dtype=np.float32))
+            scene_distance = _scene_signature_distance(signature, previous_signature) if previous_signature is not None else 0.0
+            selection_score = float(candidate.get("quality", {}).get("score", 0.0))
+            if previous_code is not None and code != previous_code:
+                selection_score += adjacent_bonus
+            selection_score += scene_distance * distance_bonus
+            selection_score -= usage.get(code, 0) * usage_penalty
+            ranked.append((selection_score, candidate, signature, scene_distance))
+        if not ranked:
+            artwork["recommended_candidate"] = None
+            continue
+        ranked.sort(key=lambda item: item[0], reverse=True)
+        selected_score, selected_candidate, selected_signature, selected_distance = ranked[0]
+        selected_code = str(selected_candidate.get("code"))
+        artwork["recommended_candidate"] = selected_code
+        artwork["selection_score"] = round(float(selected_score), 2)
+        artwork["distance_from_previous"] = round(float(selected_distance), 4)
+        for score, candidate, _, distance in ranked:
+            candidate["selection_score"] = round(float(score), 2)
+            candidate["distance_from_previous"] = round(float(distance), 4)
+            candidate["recommended"] = str(candidate.get("code")) == selected_code
+        selected_output_value = selected_candidate.get("output_path")
+        recommended_mobile = []
+        if selected_output_value and Path(str(selected_output_value)).is_file():
+            recommended_output = variant_root / "RECOMMENDED" / f"{artwork_id}_HERO.jpg"
+            recommended_output.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(Path(str(selected_output_value)), recommended_output)
+            artwork["recommended_output"] = str(recommended_output)
+            for mobile_value in selected_candidate.get("mobile_outputs", []):
+                mobile_source = Path(str(mobile_value))
+                if not mobile_source.is_file():
+                    continue
+                width_name = mobile_source.parent.name
+                mobile_output = variant_root / "RECOMMENDED" / "mobile" / width_name / f"{artwork_id}_HERO.jpg"
+                mobile_output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(mobile_source, mobile_output)
+                recommended_mobile.append(str(mobile_output))
+        else:
+            artwork["recommended_output"] = None
+        artwork["recommended_mobile_outputs"] = recommended_mobile
+        usage[selected_code] = usage.get(selected_code, 0) + 1
+        previous_code = selected_code
+        previous_signature = selected_signature
+    minimum_distance = float(cfg.get("minimum_scene_distance", 0.045))
+    raw_repeat_pairs = []
+    for spec in candidate_specs:
+        code = str(spec.get("code", ""))
+        members = [item for item in artwork_results if (str(item.get("artwork_id")), code) in internal_signatures]
+        for first, second in combinations(members, 2):
+            first_id, second_id = str(first.get("artwork_id")), str(second.get("artwork_id"))
+            distance = _scene_signature_distance(internal_signatures[(first_id, code)], internal_signatures[(second_id, code)])
+            if distance < minimum_distance:
+                raw_repeat_pairs.append({"candidate": code, "artworks": [first_id, second_id], "scene_distance": round(distance, 4)})
+    adjacent_repeats = []
+    for previous, current in zip(artwork_results, artwork_results[1:]):
+        if previous.get("recommended_candidate") == current.get("recommended_candidate"):
+            adjacent_repeats.append([previous.get("artwork_id"), current.get("artwork_id")])
+    unique_recommendations = sorted({str(item.get("recommended_candidate")) for item in artwork_results if item.get("recommended_candidate")})
+    issues = []
+    if len(artwork_results) >= 2 and len(unique_recommendations) < 2:
+        issues.append("catalog_hero_variants_not_diverse")
+    if adjacent_repeats:
+        issues.append("catalog_adjacent_hero_repeat")
+    center = {
+        "generator_version": GENERATOR_VERSION,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "mode": mode,
+        "status": "PASS" if not issues else "WARN",
+        "issues": issues,
+        "summary": {
+            "artwork_count": len(artwork_results),
+            "candidate_count": sum(len(item.get("candidates", [])) for item in artwork_results),
+            "unique_recommended_variants": len(unique_recommendations),
+            "adjacent_repeat_count": len(adjacent_repeats),
+            "raw_scene_repeat_pair_count": len(raw_repeat_pairs),
+        },
+        "recommended_variant_usage": usage,
+        "adjacent_repeats": adjacent_repeats,
+        "raw_scene_repeat_pairs": raw_repeat_pairs,
+        "artworks": artwork_results,
+        "variant_directory": str(variant_root),
+    }
+    json_path = output_root / "CATALOG_DIVERSITY_CENTER.json"
+    json_path.write_text(json.dumps(center, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_catalog_diversity_html(center, output_root, output_root / "CATALOG_DIVERSITY_CENTER.html")
+    contact_sheet = variant_root / "00_HERO_VARIANTS_CONTACT_SHEET.jpg"
+    _write_hero_variant_contact_sheet(center, output_root, contact_sheet)
+    center["contact_sheet"] = str(contact_sheet)
+    json_path.write_text(json.dumps(center, ensure_ascii=False, indent=2), encoding="utf-8")
+    return center
+
+
+def create_contact_sheet_and_report(
+    art_output: Path,
+    slides: list[dict],
+    artwork_name: str,
+    product: dict,
+    run_meta: dict,
+    hmos_check: dict,
+    mode: str,
+    approve_baseline: bool,
+    run_ocr: bool,
+    composition_profile: dict,
+    composition_results: dict[str, dict],
+    project: dict,
+    visual_cfg: dict,
+) -> dict:
+    expected = [slide for slide in slides if slide.get("enabled", False)]
+    columns = 3
+    thumb_width, thumb_height = 260, 347
+    card_width, card_height = 292, 395
+    rows = int(np.ceil(len(expected) / columns))
+    sheet = Image.new("RGB", (columns * card_width, rows * card_height + 54), (238, 234, 226))
+    draw = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("arial.ttf", 18)
+        title_font = ImageFont.truetype("arial.ttf", 24)
+    except OSError:
+        font = ImageFont.load_default()
+        title_font = ImageFont.load_default()
+    draw.text((18, 14), f"HOLSTORY | {artwork_name}", fill=(55, 51, 46), font=title_font)
+
+    report = {
+        "artwork": artwork_name,
+        "product": product,
+        "generator_version": GENERATOR_VERSION,
+        "configuration": run_meta,
+        "mode": mode,
+        "hmos_release_status": hmos_check["status"],
+        "composition_profile": composition_profile,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "expected_slides": len(expected),
+        "missing": [],
+        "warnings": [],
+        "slides": [],
+    }
+    brand_results: dict[str, dict] = {}
+    baseline_dir = ROOT / "qa_baselines"
+    baseline_path = baseline_dir / f"{Path(artwork_name).stem}.json"
+    baseline_data: dict = {}
+    if baseline_path.is_file():
+        try:
+            baseline_data = json.loads(baseline_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            baseline_data = {}
+    current_baseline = {
+        "artwork": artwork_name,
+        "generator_version": GENERATOR_VERSION,
+        "approved_at": datetime.now().isoformat(timespec="seconds"),
+        "slides": {},
+    }
+    for index, slide in enumerate(expected):
+        slide_id = _slide_output_id(slide)
+        qa_slide, _ = apply_format_variant(
+            slide,
+            composition_profile.get("artwork_format", {"key": "vertical"}),
+        )
+        filename = f"{slide_id}_{slide['name']}.jpg"
+        path = art_output / filename
+        row, column = divmod(index, columns)
+        x = column * card_width + 16
+        y = row * card_height + 54
+        if not path.is_file():
+            report["missing"].append(filename)
+            draw.rectangle((x, y, x + thumb_width, y + thumb_height), fill=(212, 202, 190))
+            draw.text((x + 12, y + 12), "MISSING", fill=(130, 40, 40), font=font)
+            continue
+
+        with Image.open(path) as source:
+            rgb = source.convert("RGB")
+            dimensions = list(rgb.size)
+            production_has_srgb_profile = bool(source.info.get("icc_profile"))
+            thumbnail = ImageOps.fit(rgb, (thumb_width, thumb_height), method=Image.Resampling.LANCZOS)
+            sheet.paste(thumbnail, (x, y))
+        image_rgb = hero.load_rgb(path)
+        brand_result = brand_safety_scan(
+            image_rgb,
+            path,
+            enable_windows_ocr=run_ocr,
+        )
+        recognized_text = brand_result.pop("_recognized_text", None)
+        brand_results[filename] = brand_result
+        text_integrity = text_integrity_scan(
+            expected_slide_texts(qa_slide, product),
+            recognized_text,
+        )
+        text_integrity["method"] = brand_result.get("method", "unknown")
+        if run_ocr and text_integrity.get("status") != "PASS" and qa_slide.get("qa_text_regions"):
+            retry_text, retry_error = windows_ocr_region_text(image_rgb, qa_slide)
+            if retry_text:
+                combined_text = " ".join(value for value in (recognized_text, retry_text) if value)
+                text_integrity = text_integrity_scan(
+                    expected_slide_texts(qa_slide, product),
+                    combined_text,
+                )
+                text_integrity["method"] = "windows_media_ocr_targeted_retry"
+                retry_hits = sorted({word for word in BRAND_KEYWORDS if word in retry_text.casefold()})
+                if retry_hits:
+                    brand_result["status"] = "BLOCKED"
+                    brand_result["hits"] = sorted(set(brand_result.get("hits", [])) | set(retry_hits))
+            else:
+                text_integrity["targeted_retry_error"] = retry_error
+        luminance = robust_luminance(image_rgb)
+        normalized = image_rgb.astype(np.float32) / 255.0
+        pixel_luminance = np.dot(
+            normalized[..., :3],
+            np.array([0.2126, 0.7152, 0.0722], dtype=np.float32),
+        )
+        clipped_highlights = float(np.mean(pixel_luminance >= 0.985))
+        crushed_shadows = float(np.mean(pixel_luminance <= 0.025))
+        master_path = art_output / "masters" / f"{slide_id}_{slide['name']}.png"
+        slide_warnings = []
+        expected_dimensions = [
+            int(value) for value in project.get("production_canvas", [1200, 1600])
+        ]
+        if dimensions != expected_dimensions:
+            slide_warnings.append(f"unexpected_dimensions:{dimensions}")
+        if qa_slide.get("renderer") != "static" and not qa_slide.get("qa_tone_exempt", False):
+            if luminance < 0.20:
+                slide_warnings.append("very_dark")
+            elif luminance > 0.88:
+                slide_warnings.append("very_bright")
+            if clipped_highlights > 0.055:
+                slide_warnings.append("highlight_clipping")
+            if crushed_shadows > 0.120:
+                slide_warnings.append("shadow_crushing")
+        if not master_path.is_file():
+            slide_warnings.append("missing_png_master")
+        if not production_has_srgb_profile:
+            slide_warnings.append("srgb_profile_missing")
+        if run_ocr and text_integrity.get("status") == "WARN":
+            slide_warnings.append("text_integrity_low")
+        composition_qa = composition_results.get(
+            filename,
+            {"status": "NOT_APPLICABLE", "scene_selection": {"status": "NOT_RECORDED"}},
+        )
+        if composition_qa.get("status") == "WARN":
+            slide_warnings.append("composition_quality_low")
+        semantic_text_qa = composition_qa.get("semantic_text", {})
+        if semantic_text_qa.get("clean_plate", {}).get("status") == "WARN":
+            slide_warnings.append("semantic_clean_plate_quality_low")
+        if semantic_text_qa.get("desktop", {}).get("status") == "WARN":
+            slide_warnings.append("semantic_desktop_text_layout_low")
+        if semantic_text_qa.get("optical_balance", {}).get("status") == "WARN":
+            slide_warnings.append("semantic_optical_balance_low")
+        physical_qa = composition_qa.get("crop_analysis", {}).get("physical_analysis", {})
+        if physical_qa.get("status") == "WARN":
+            slide_warnings.append("scene_physics_quality_low")
+        side_qa = inspect_canvas_sides(image_rgb, qa_slide)
+        for diagnostic in side_qa:
+            if diagnostic.get("warning"):
+                slide_warnings.append(
+                    f"canvas_side:{diagnostic['placement']}:{diagnostic['edge']}:{diagnostic['warning']}"
+                )
+        mobile_qa = analyze_mobile_readiness(
+            art_output,
+            filename,
+            qa_slide,
+            product,
+            project,
+            visual_cfg,
+            composition_qa.get("mobile_composition", {}),
+        )
+        if mobile_qa.get("status") == "WARN":
+            for issue in mobile_qa.get("issues", []):
+                slide_warnings.append(f"mobile:{issue}")
+        fingerprint = visual_fingerprint(image_rgb, qa_slide)
+        current_baseline["slides"][filename] = fingerprint
+        if approve_baseline:
+            regression = {"status": "APPROVED", "baseline": str(baseline_path)}
+        elif filename in baseline_data.get("slides", {}):
+            regression = compare_visual_fingerprint(
+                fingerprint,
+                baseline_data["slides"][filename],
+                qa_slide,
+            )
+            regression["baseline"] = str(baseline_path)
+            if regression["status"] == "WARN":
+                slide_warnings.append("visual_regression_change")
+        else:
+            regression = {"status": "NO_BASELINE", "baseline": str(baseline_path)}
+        report["warnings"].extend(f"{filename}:{warning}" for warning in slide_warnings)
+        report["slides"].append(
+            {
+                "file": filename,
+                "dimensions": dimensions,
+                "luminance": round(luminance, 4),
+                "clipped_highlight_ratio": round(clipped_highlights, 5),
+                "crushed_shadow_ratio": round(crushed_shadows, 5),
+                "png_master": str(master_path),
+                "srgb_profile": production_has_srgb_profile,
+                "layered_template": bool(qa_slide.get("lighting_template")),
+                "physical_canvas_template": "PHYSICAL_CLEAN" in str(qa_slide.get("template", ""))
+                or slide_id in {"01", "09"},
+                "mount_modes": [
+                    placement.get("mount_mode", "none")
+                    for placement in qa_slide.get("placements", [])
+                ],
+                "artwork_format": composition_profile.get("artwork_format", {}),
+                "canvas_side_qa": side_qa,
+                "mobile_readiness": mobile_qa,
+                "text_integrity": text_integrity,
+                "composition": composition_qa,
+                "semantic_text": semantic_text_qa,
+                "visual_regression": regression,
+                "warnings": slide_warnings,
+            }
+        )
+        draw.text((x, y + thumb_height + 8), f"{slide_id}  {slide['name']}", fill=(55, 51, 46), font=font)
+
+    report["mobile_set_rhythm"] = evaluate_mobile_set_rhythm(report["slides"])
+    if report["mobile_set_rhythm"].get("status") == "WARN":
+        report["warnings"].extend(
+            f"mobile_set:{issue}" for issue in report["mobile_set_rhythm"].get("issues", [])
+        )
+    sheet.save(art_output / "00_CONTACT_SHEET.jpg", quality=92, subsampling=0)
+    if approve_baseline:
+        baseline_dir.mkdir(parents=True, exist_ok=True)
+        baseline_path.write_text(json.dumps(current_baseline, ensure_ascii=False, indent=2), encoding="utf-8")
+    brand_states = {item.get("status", "NOT_TESTABLE") for item in brand_results.values()}
+    aggregate_brand_status = (
+        "BLOCKED" if "BLOCKED" in brand_states
+        else "PASS" if brand_states == {"PASS"}
+        else "NOT_TESTABLE"
+    )
+    if run_meta.get("brand_verified_manual") and aggregate_brand_status != "BLOCKED":
+        aggregate_brand_status = "PASS"
+    final_release_status = (
+        "BLOCKED"
+        if hmos_check["status"] != "PASS" or aggregate_brand_status != "PASS"
+        else "PASS"
+    )
+    report["hmos_release_status"] = final_release_status
+    readiness_center = finalize_product_readiness_center(
+        report,
+        brand_results,
+        product,
+        project,
+        art_output,
+        mode,
+    )
+    final_release_status = str(readiness_center.get("status", "BLOCKED"))
+    report["hmos_release_status"] = final_release_status
+    report["product_readiness"] = {
+        "status": readiness_center.get("status"),
+        "summary": readiness_center.get("summary", {}),
+        "center_json": str(art_output / "PRODUCT_READINESS_CENTER.json"),
+        "center_html": str(art_output / "PRODUCT_READINESS_CENTER.html"),
+        "ready_for_upload": readiness_center.get("ready_for_upload", {}),
+    }
+    hmos_report = {
+        "artwork": artwork_name,
+        "mode": mode,
+        "release_status": final_release_status,
+        "preflight": hmos_check,
+        "artwork_fidelity": "LOCKED",
+        "front_face_transform": "proportional resize + perspective only",
+        "production_canvas": [
+            int(value) for value in project.get("production_canvas", [1200, 1600])
+        ],
+        "color_profile": "sRGB",
+        "preview_watermark": mode == "preview" or int(readiness_center.get("summary", {}).get("blocked_slides", 0)) > 0,
+        "watermark_policy": "all_preview_slides; only blocked_release_slides",
+        "product_readiness": report["product_readiness"],
+        "brand_safety": {
+            "status": aggregate_brand_status,
+            "slides": brand_results,
+            "manual_verification": bool(run_meta.get("brand_verified_manual")),
+            "release_rule": "PASS from OCR or explicit manual verification is required",
+        },
+    }
+    with (art_output / "RASTER_QA_REPORT.json").open("w", encoding="utf-8") as handle:
+        json.dump(report, handle, ensure_ascii=False, indent=2)
+    with (art_output / "HMOS_RELEASE_QA.json").open("w", encoding="utf-8") as handle:
+        json.dump(hmos_report, handle, ensure_ascii=False, indent=2)
+    with (art_output / "QA_REPORT.json").open("w", encoding="utf-8") as handle:
+        json.dump({"raster": report, "hmos_release": hmos_report}, handle, ensure_ascii=False, indent=2)
+    return report
+
+
+def process_artwork(
+    art_path: Path,
+    output_root: Path,
+    references: Path,
+    project: dict,
+    visual_cfg: dict,
+    selected_ids: set[str] | None,
+    debug: bool,
+    product_catalog: dict,
+    registry: dict[str, list[dict]],
+    run_meta: dict,
+    hmos_check: dict,
+    mode: str,
+    approve_baseline: bool,
+    run_ocr: bool,
+    finalize_reports: bool = True,
+) -> int:
+    artwork = hero.load_rgb(art_path)
+    composition_profile = analyze_artwork_composition(artwork)
+    format_profile = classify_artwork_format(artwork, project, art_path.stem)
+    composition_profile["artwork_format"] = format_profile
+    accent_rgb = hero.extract_artwork_accent(artwork, visual_cfg)
+    product = product_for_artwork(product_catalog, art_path.stem, registry)
+    if run_meta.get("brand_verified_manual") or run_meta.get("brand_preflight", {}).get("status") == "PASS":
+        product["brand_safe_verified"] = True
+    art_output = output_root / art_path.stem
+    art_output.mkdir(parents=True, exist_ok=True)
+    masters_dir = art_output / "masters"
+    masters_dir.mkdir(parents=True, exist_ok=True)
+    rendered = 0
+    composition_results: dict[str, dict] = {}
+
+    for slide in project["slides"]:
+        slide_id = _slide_output_id(slide)
+        if not slide.get("enabled", False):
+            continue
+        if selected_ids is not None and slide_id not in selected_ids:
+            continue
+
+        effective_slide, format_selection = apply_format_variant(slide, format_profile)
+        effective_slide, scene_selection = choose_scene_variant(effective_slide, composition_profile)
+        scene_selection["format_selection"] = format_selection
+        data_readiness = slide_data_readiness(effective_slide, product, project)
+
+        if effective_slide.get("template_scope") == "local":
+            template_path = resolve_path(effective_slide["template"], ROOT)
+        else:
+            template_path = references / effective_slide["template"]
+        if not template_path.is_file():
+            raise FileNotFoundError(f"Approved template not found: {template_path}")
+        template = load_rgb_cached(template_path)
+        lighting_template_path = template_path
+        if effective_slide.get("lighting_template"):
+            if effective_slide.get("lighting_template_scope") == "local":
+                lighting_template_path = resolve_path(effective_slide["lighting_template"], ROOT)
+            else:
+                lighting_template_path = references / effective_slide["lighting_template"]
+        if not lighting_template_path.is_file():
+            raise FileNotFoundError(f"Lighting reference not found: {lighting_template_path}")
+        lighting_template = load_rgb_cached(lighting_template_path)
+        output_path = art_output / f"{slide_id}_{slide['name']}.jpg"
+        master_path = masters_dir / f"{slide_id}_{slide['name']}.png"
+        crop_analysis = {"status": "NOT_APPLICABLE", "crops": []}
+
+        if effective_slide["renderer"] == "hero_uv":
+            hero_visual_cfg = dict(visual_cfg)
+            hero_visual_cfg.update(effective_slide.get("visual_config", {}))
+            hero_visual_cfg = calibrate_hero_edge_lighting(
+                hero_visual_cfg,
+                resolve_format_edge_profile(visual_cfg, format_profile.get("key", "vertical")),
+            )
+            hero.process_one(template, art_path, master_path, hero_visual_cfg, debug)
+            result = hero.load_rgb(master_path)
+            result = apply_product_text_overlays(result, effective_slide, product)
+            result = apply_hero_feature_overlays(result, effective_slide, product)
+        elif effective_slide["renderer"] in {"artwork_quads", "artwork_crops"}:
+            ensure_layer_assets(effective_slide, template)
+            result, crop_analysis = render_flat_slide(
+                template,
+                lighting_template,
+                artwork,
+                accent_rgb,
+                effective_slide,
+                visual_cfg,
+                composition_profile,
+            )
+            result = apply_product_text_overlays(result, effective_slide, product)
+        elif effective_slide["renderer"] == "support_hmos":
+            result = render_support_hmos(template)
+        elif effective_slide["renderer"] == "sizes_hmos":
+            result = render_sizes_hmos(template, product, effective_slide)
+        elif effective_slide["renderer"] == "verified_fact_guard":
+            result = render_verified_fact_guard(template, effective_slide, product)
+        elif effective_slide["renderer"] == "static":
+            result = apply_product_text_overlays(template, effective_slide, product)
+        else:
+            raise ValueError(f"Unknown renderer: {effective_slide['renderer']}")
+        result = adapt_glass_card_contrast(result, effective_slide, accent_rgb)
+        result = resize_production(result, project)
+        semantic_base, clean_plate_qa = build_semantic_clean_plate(result, effective_slide, project)
+        result, desktop_semantic_qa = apply_desktop_semantic_text_layers(
+            semantic_base,
+            effective_slide,
+            product,
+            project,
+            accent_rgb=accent_rgb,
+        )
+        requires_watermark = mode == "preview" or data_readiness.get("status") != "PASS"
+        if requires_watermark:
+            result = apply_preview_watermark(result)
+        save_srgb_rgb(master_path, result)
+        save_srgb_rgb(output_path, result, quality=int(visual_cfg.get("jpeg_quality", 96)))
+        mobile_exports = create_mobile_exports(
+            semantic_base,
+            art_output,
+            output_path.name,
+            project,
+            effective_slide,
+            product,
+            preview_watermark=requires_watermark,
+            accent_rgb=accent_rgb,
+        )
+        composition_status = "WARN" if crop_analysis.get("status") == "WARN" else "PASS"
+        composition_results[output_path.name] = {
+            "status": composition_status,
+            "scene_selection": scene_selection,
+            "crop_analysis": crop_analysis,
+            "mobile_composition": {
+                str(item["width"]): item.get("native_composition", {})
+                for item in mobile_exports
+            },
+            "data_readiness": data_readiness,
+            "semantic_text": {
+                "clean_plate": clean_plate_qa,
+                "desktop": desktop_semantic_qa,
+                "optical_balance": desktop_semantic_qa.get("optical_balance", {}),
+            },
+        }
+        print(f"Ready: {art_path.name} -> {output_path.name}")
+        rendered += 1
+
+    if debug:
+        swatch = np.full((120, 360, 3), accent_rgb, dtype=np.uint8)
+        hero.save_rgb(art_output / "_palette_swatch.png", swatch)
+    if finalize_reports:
+        create_contact_sheet_and_report(
+            art_output,
+            project["slides"],
+            art_path.name,
+            product,
+            run_meta,
+            hmos_check,
+            mode,
+            approve_baseline,
+            run_ocr,
+            composition_profile,
+            composition_results,
+            project,
+            visual_cfg,
+        )
+    return rendered
+
+
+FAST_CACHE_NAME = "fast_bulk_cache.json"
+FAST_REPORT_NAME = "FAST_BULK_REPORT.json"
+FAST_PENDING_NAME = "FAST_BULK_PENDING_FULL_QA.json"
+BATCH_PREFLIGHT_JSON = "BATCH_PREFLIGHT_REPORT.json"
+BATCH_PREFLIGHT_HTML = "BATCH_PREFLIGHT_REPORT.html"
+SIZE_SOURCE_REPORT_NAME = "SIZE_VARIANT_SOURCE_REPORT.json"
+
+
+def _add_input_issue(entry: dict, severity: str, code: str, message: str) -> None:
+    issues = entry.setdefault("issues", [])
+    if not any(item.get("code") == code and item.get("message") == message for item in issues):
+        issues.append({"severity": severity, "code": code, "message": message})
+
+
+def _finalize_input_status(entry: dict) -> None:
+    severities = {str(item.get("severity", "INFO")) for item in entry.get("issues", [])}
+    if "BLOCK" in severities:
+        entry["status"] = "BLOCKED"
+    elif "WARN" in severities:
+        entry["status"] = "WARNING"
+    else:
+        entry["status"] = "READY"
+
+
+def _perceptual_input_hash(image: Image.Image) -> str:
+    sample = ImageOps.exif_transpose(image).convert("L").resize((17, 16), Image.Resampling.LANCZOS)
+    pixels = np.asarray(sample, dtype=np.int16)
+    bits = (pixels[:, 1:] >= pixels[:, :-1]).reshape(-1)
+    value = 0
+    for bit in bits:
+        value = (value << 1) | int(bit)
+    return f"{value:064x}"
+
+
+def _inspect_artwork_input(
+    path: Path,
+    expected_ratio: float,
+    ratio_tolerance: float,
+    minimum_width: int,
+    minimum_height: int,
+) -> dict:
+    entry = {
+        "name": path.name,
+        "path": str(path),
+        "artwork_id": path.stem,
+        "extension": path.suffix.lower(),
+        "supported": True,
+        "file_size_bytes": path.stat().st_size if path.is_file() else 0,
+        "issues": [],
+    }
+    if entry["file_size_bytes"] <= 0:
+        _add_input_issue(entry, "BLOCK", "empty_file", "Файл пустой.")
+        _finalize_input_status(entry)
+        return entry
+    try:
+        entry["sha256"] = file_sha256(path)
+        with Image.open(path) as source:
+            source.verify()
+        with Image.open(path) as source:
+            source.load()
+            width, height = source.size
+            entry.update(
+                {
+                    "format": str(source.format or "UNKNOWN"),
+                    "mode": source.mode,
+                    "width": int(width),
+                    "height": int(height),
+                    "aspect_ratio": round(width / max(1, height), 5),
+                    "icc_profile": bool(source.info.get("icc_profile")),
+                    "color_interpretation": "embedded_profile" if source.info.get("icc_profile") else "assumed_srgb",
+                    "exif_orientation": source.getexif().get(274),
+                    "perceptual_hash": _perceptual_input_hash(source),
+                }
+            )
+            entry["artwork_format"] = classify_artwork_format_ratio(
+                width / max(1, height)
+            )["key"]
+            has_transparency = False
+            if "A" in source.getbands():
+                alpha = source.getchannel("A")
+                has_transparency = alpha.getextrema()[0] < 255
+            elif source.mode == "P" and "transparency" in source.info:
+                has_transparency = True
+            entry["has_transparency"] = has_transparency
+    except Exception as exc:
+        entry["read_error"] = f"{type(exc).__name__}: {exc}"
+        _add_input_issue(entry, "BLOCK", "unreadable_image", "Изображение повреждено или не читается.")
+        _finalize_input_status(entry)
+        return entry
+
+    width = int(entry.get("width", 0))
+    height = int(entry.get("height", 0))
+    if width <= 0 or height <= 0:
+        _add_input_issue(entry, "BLOCK", "invalid_dimensions", "Некорректные размеры изображения.")
+    if width < minimum_width or height < minimum_height:
+        _add_input_issue(
+            entry,
+            "WARN",
+            "low_resolution",
+            f"Разрешение ниже рекомендуемого {minimum_width}×{minimum_height} px.",
+        )
+    aspect_ratio = float(entry.get("aspect_ratio", 0.0))
+    if aspect_ratio < 0.45 or aspect_ratio > 2.20:
+        _add_input_issue(
+            entry,
+            "WARN",
+            "extreme_aspect_ratio",
+            "Пропорция выходит за проверенный диапазон 0.45–2.20; проверьте композицию вручную.",
+        )
+    if entry.get("exif_orientation") not in (None, 1):
+        _add_input_issue(
+            entry,
+            "BLOCK",
+            "exif_orientation",
+            "Файл использует EXIF-поворот; сохраните изображение в фактической ориентации.",
+        )
+    if entry.get("has_transparency"):
+        _add_input_issue(
+            entry,
+            "BLOCK",
+            "transparent_pixels",
+            "В изображении есть прозрачные пиксели; перед генерацией нужен непрозрачный фон.",
+        )
+    if str(entry.get("mode", "")).upper() not in {"RGB", "RGBA", "L", "LA", "P"}:
+        _add_input_issue(
+            entry,
+            "WARN",
+            "unusual_color_mode",
+            f"Цветовой режим {entry.get('mode')} будет преобразован в RGB.",
+        )
+    if not re.fullmatch(r"\d+", path.stem):
+        _add_input_issue(entry, "WARN", "non_numeric_id", "Имя файла не является числовым ID картины.")
+
+    expected_formats = {
+        ".jpg": {"JPEG"},
+        ".jpeg": {"JPEG"},
+        ".png": {"PNG"},
+        ".webp": {"WEBP"},
+    }
+    if str(entry.get("format", "")).upper() not in expected_formats.get(path.suffix.lower(), set()):
+        _add_input_issue(
+            entry,
+            "WARN",
+            "extension_format_mismatch",
+            "Расширение файла не соответствует фактическому формату изображения.",
+        )
+    _finalize_input_status(entry)
+    return entry
+
+
+def _existing_output_size_estimate(output_root: Path) -> int:
+    samples = []
+    if output_root.is_dir():
+        for directory in output_root.iterdir():
+            if not directory.is_dir() or not (directory / "masters").is_dir():
+                continue
+            size = sum(
+                path.stat().st_size
+                for path in directory.rglob("*")
+                if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png"}
+            )
+            if size > 0:
+                samples.append(size)
+            if len(samples) >= 50:
+                break
+    return int(statistics.median(samples)) if samples else 24 * 1024 * 1024
+
+
+def _historical_seconds_per_artwork(output_root: Path, slides_per_artwork: int) -> tuple[float, str]:
+    path = output_root / FAST_REPORT_NAME
+    if path.is_file():
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+            rendered_slides = int(report.get("slides_rendered", 0))
+            duration = float(report.get("duration_seconds", 0.0))
+            if rendered_slides > 0 and duration > 0:
+                normalized = duration / rendered_slides * max(1, slides_per_artwork)
+                return max(1.0, normalized), "latest_fast_bulk_normalized_to_full_set"
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            pass
+    return 40.0, "safe_default"
+
+
+def _human_duration(seconds: float) -> str:
+    total = max(0, int(round(seconds)))
+    hours, remainder = divmod(total, 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours:
+        return f"{hours} ч {minutes} мин"
+    if minutes:
+        return f"{minutes} мин {secs} сек"
+    return f"{secs} сек"
+
+
+def _write_batch_preflight_html(path: Path, report: dict) -> None:
+    status_labels = {"READY": "Готово", "WARNING": "Предупреждение", "BLOCKED": "Заблокировано"}
+    rows = []
+    for item in report.get("files", []):
+        messages = "<br>".join(escape(str(issue.get("message", ""))) for issue in item.get("issues", [])) or "—"
+        dimensions = (
+            f"{int(item.get('width', 0))}×{int(item.get('height', 0))}"
+            if item.get("width") and item.get("height")
+            else "—"
+        )
+        status = str(item.get("status", "BLOCKED"))
+        rows.append(
+            f"<tr><td><b>{escape(str(item.get('name', '')))}</b></td>"
+            f"<td>{dimensions}</td><td>{escape(str(item.get('artwork_format', '—')))}</td>"
+            f"<td>{escape(str(item.get('mode', '—')))}</td>"
+            f"<td><span class='badge {status.lower()}'>{status_labels.get(status, status)}</span></td>"
+            f"<td>{messages}</td></tr>"
+        )
+    summary = report.get("summary", {})
+    estimate = report.get("estimate", {})
+    html = f"""<!doctype html><html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>HOLSTORY · Проверка партии</title><style>
+body{{margin:0;background:#f3efe9;color:#3e3934;font-family:Segoe UI,Arial,sans-serif}}main{{max-width:1180px;margin:auto;padding:28px}}
+h1{{font-family:Georgia,serif;font-weight:500;margin:0 0 8px}}.meta{{color:#786f66;margin-bottom:20px}}.cards{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}}
+.card{{min-width:0;background:#fffdfa;border:1px solid #dfd5c7;border-radius:14px;padding:14px;overflow-wrap:anywhere}}.number{{font-size:27px;font-family:Georgia,serif}}table{{width:100%;table-layout:fixed;border-collapse:collapse;background:#fffdfa;border-radius:14px;overflow:hidden}}
+th,td{{padding:11px;border-bottom:1px solid #eee5da;text-align:left;vertical-align:top;overflow-wrap:anywhere}}th{{background:#e9dfd1}}th:nth-child(1){{width:18%}}th:nth-child(2){{width:12%}}th:nth-child(3){{width:10%}}th:nth-child(4){{width:14%}}.badge{{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px}}
+.ready{{background:#dcebdd;color:#315d37}}.warning{{background:#f6e7bd;color:#72530c}}.blocked{{background:#f2d4d0;color:#7c2921}}
+@media(max-width:760px){{main{{padding:14px}}.cards{{grid-template-columns:1fr 1fr}}table{{font-size:12px}}th,td{{padding:7px}}}}
+</style></head><body><main><h1>Проверка партии HOLSTORY</h1><div class='meta'>Версия {escape(str(report.get('generator_version', '')))} · {escape(str(report.get('generated_at', '')))}</div>
+<div class='cards'><div class='card'><div class='number'>{int(summary.get('ready', 0))}</div>готово</div><div class='card'><div class='number'>{int(summary.get('warnings', 0))}</div>с предупреждениями</div>
+<div class='card'><div class='number'>{int(summary.get('blocked', 0))}</div>заблокировано</div><div class='card'><div class='number'>{escape(str(estimate.get('cold_render_time_human', '—')))}</div>оценка времени</div></div>
+<p><b>Оценка места:</b> {float(estimate.get('required_gb', 0.0)):.2f} ГБ · <b>Свободно:</b> {float(estimate.get('free_disk_gb', 0.0)):.2f} ГБ. Заблокированные файлы пропускаются; готовые продолжают обработку.</p>
+<table><thead><tr><th>Файл</th><th>Размер</th><th>Формат</th><th>Цвет</th><th>Статус</th><th>Проверка</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+</main></body></html>"""
+    path.write_text(html, encoding="utf-8")
+
+
+def run_batch_preflight(
+    input_dir: Path,
+    candidate_files: list[Path],
+    output_root: Path,
+    project: dict,
+    visual_cfg: dict,
+) -> dict:
+    expected_ratio = float(visual_cfg.get("expected_input_ratio", 0.8))
+    ratio_tolerance = float(visual_cfg.get("ratio_warning_tolerance", 0.02))
+    minimum_source = project.get("recommended_minimum_source_dimensions", [900, 900])
+    minimum_width, minimum_height = [int(value) for value in minimum_source]
+    entries = [
+        _inspect_artwork_input(path, expected_ratio, ratio_tolerance, minimum_width, minimum_height)
+        for path in candidate_files
+    ]
+    format_overrides = project.get("artwork_format_overrides", {})
+    for entry in entries:
+        if not entry.get("supported") or not entry.get("aspect_ratio"):
+            continue
+        profile = classify_artwork_format_ratio(
+            float(entry["aspect_ratio"]),
+            project.get("artwork_format_detection", {}),
+        )
+        override = str(format_overrides.get(str(entry.get("artwork_id", "")), "")).strip().casefold()
+        if override in {"vertical", "square", "horizontal"}:
+            profile["key"] = override
+            profile["source"] = "project_override"
+        entry["artwork_format"] = profile["key"]
+        entry["artwork_format_source"] = profile["source"]
+
+    known_unsupported = {".bmp", ".tif", ".tiff", ".gif", ".heic", ".heif", ".avif"}
+    selected_names = {path.name.casefold() for path in candidate_files}
+    for path in sorted(input_dir.iterdir()):
+        if not path.is_file() or path.name.casefold() in selected_names or path.suffix.lower() not in known_unsupported:
+            continue
+        entry = {
+            "name": path.name,
+            "path": str(path),
+            "artwork_id": path.stem,
+            "extension": path.suffix.lower(),
+            "supported": False,
+            "file_size_bytes": path.stat().st_size,
+            "issues": [],
+        }
+        _add_input_issue(entry, "BLOCK", "unsupported_extension", "Формат файла не поддерживается генератором.")
+        _finalize_input_status(entry)
+        entries.append(entry)
+
+    stems: dict[str, list[dict]] = {}
+    for entry in entries:
+        if entry.get("supported"):
+            stems.setdefault(str(entry.get("artwork_id", "")).casefold(), []).append(entry)
+    for artwork_id, group in stems.items():
+        if artwork_id and len(group) > 1:
+            names = ", ".join(sorted(str(item.get("name", "")) for item in group))
+            for entry in group:
+                _add_input_issue(entry, "BLOCK", "duplicate_artwork_id", f"Одинаковый ID у файлов: {names}.")
+
+    hashes: dict[str, list[dict]] = {}
+    for entry in entries:
+        if entry.get("sha256"):
+            hashes.setdefault(str(entry["sha256"]), []).append(entry)
+    for group in hashes.values():
+        if len(group) > 1:
+            names = ", ".join(sorted(str(item.get("name", "")) for item in group))
+            for entry in group:
+                _add_input_issue(entry, "WARN", "exact_content_duplicate", f"Идентичное изображение: {names}.")
+
+    comparable = [entry for entry in entries if entry.get("perceptual_hash") and entry.get("sha256")]
+    for index, first in enumerate(comparable):
+        for second in comparable[index + 1 :]:
+            if first.get("sha256") == second.get("sha256"):
+                continue
+            if abs(float(first.get("aspect_ratio", 0.0)) - float(second.get("aspect_ratio", 0.0))) > 0.01:
+                continue
+            distance = (int(str(first["perceptual_hash"]), 16) ^ int(str(second["perceptual_hash"]), 16)).bit_count()
+            if distance <= 4:
+                _add_input_issue(
+                    first,
+                    "WARN",
+                    "visual_duplicate",
+                    f"Визуально совпадает с {second.get('name')} (расстояние {distance}).",
+                )
+                _add_input_issue(
+                    second,
+                    "WARN",
+                    "visual_duplicate",
+                    f"Визуально совпадает с {first.get('name')} (расстояние {distance}).",
+                )
+
+    for entry in entries:
+        _finalize_input_status(entry)
+    ready_entries = [entry for entry in entries if entry.get("supported") and entry.get("status") != "BLOCKED"]
+    blocked_entries = [entry for entry in entries if entry.get("status") == "BLOCKED"]
+    warning_entries = [entry for entry in entries if entry.get("status") == "WARNING"]
+    bytes_per_artwork = _existing_output_size_estimate(output_root)
+    required_bytes = bytes_per_artwork * len(ready_entries)
+    disk = shutil.disk_usage(output_root)
+    disk_ok = disk.free >= required_bytes + 512 * 1024 * 1024
+    slides_per_artwork = len(_fast_slide_ids(project, None))
+    seconds_per_artwork, time_basis = _historical_seconds_per_artwork(output_root, slides_per_artwork)
+    estimated_seconds = seconds_per_artwork * len(ready_entries)
+    status = "READY"
+    if not ready_entries or not disk_ok:
+        status = "BLOCKED"
+    elif blocked_entries or warning_entries:
+        status = "PARTIAL"
+    report = {
+        "project": project.get("project_name", "HOLSTORY"),
+        "generator_version": GENERATOR_VERSION,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "status": status,
+        "can_render": bool(ready_entries) and disk_ok,
+        "requirements": {
+            "supported_extensions": list(visual_cfg.get("extensions", [])),
+            "expected_aspect_ratio": expected_ratio,
+            "aspect_ratio_warning_tolerance": ratio_tolerance,
+            "recommended_minimum_dimensions": [minimum_width, minimum_height],
+            "transparent_pixels_allowed": False,
+            "exif_orientation_allowed": [None, 1],
+        },
+        "summary": {
+            "scanned": len(entries),
+            "ready": sum(1 for entry in entries if entry.get("status") == "READY"),
+            "warnings": len(warning_entries),
+            "blocked": len(blocked_entries),
+            "renderable": len(ready_entries),
+        },
+        "estimate": {
+            "basis": "cold_render_all_renderable_artworks",
+            "time_basis": time_basis,
+            "seconds_per_artwork": round(seconds_per_artwork, 2),
+            "cold_render_seconds": round(estimated_seconds, 1),
+            "cold_render_time_human": _human_duration(estimated_seconds),
+            "bytes_per_artwork": bytes_per_artwork,
+            "required_bytes": required_bytes,
+            "required_gb": round(required_bytes / (1024**3), 3),
+            "free_disk_bytes": disk.free,
+            "free_disk_gb": round(disk.free / (1024**3), 3),
+            "disk_space_ok": disk_ok,
+        },
+        "ready_files": [entry["name"] for entry in ready_entries],
+        "blocked_files": [entry["name"] for entry in blocked_entries],
+        "files": entries,
+        "json_path": str(output_root / BATCH_PREFLIGHT_JSON),
+        "html_path": str(output_root / BATCH_PREFLIGHT_HTML),
+    }
+    _write_json_atomic(output_root / BATCH_PREFLIGHT_JSON, report)
+    _write_batch_preflight_html(output_root / BATCH_PREFLIGHT_HTML, report)
+    return report
+
+
+def _windows_memory_snapshot_gb() -> dict[str, float | None]:
+    """Return a conservative Windows memory snapshot without extra dependencies."""
+    if os.name != "nt":
+        return {"total_gb": None, "available_gb": None}
+
+    class MemoryStatusEx(ctypes.Structure):
+        _fields_ = [
+            ("length", ctypes.c_ulong),
+            ("memory_load", ctypes.c_ulong),
+            ("total_physical", ctypes.c_ulonglong),
+            ("available_physical", ctypes.c_ulonglong),
+            ("total_page_file", ctypes.c_ulonglong),
+            ("available_page_file", ctypes.c_ulonglong),
+            ("total_virtual", ctypes.c_ulonglong),
+            ("available_virtual", ctypes.c_ulonglong),
+            ("available_extended_virtual", ctypes.c_ulonglong),
+        ]
+
+    status = MemoryStatusEx()
+    status.length = ctypes.sizeof(MemoryStatusEx)
+    try:
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return {"total_gb": None, "available_gb": None}
+    except (AttributeError, OSError):
+        return {"total_gb": None, "available_gb": None}
+    gibibyte = 1024**3
+    return {
+        "total_gb": round(status.total_physical / gibibyte, 2),
+        "available_gb": round(status.available_physical / gibibyte, 2),
+    }
+
+
+def _smart_parallel_workers(job_count: int, requested: int = 0) -> tuple[int, dict]:
+    cpu_count = max(1, os.cpu_count() or 1)
+    memory = _windows_memory_snapshot_gb()
+    total_gb = memory.get("total_gb")
+    available_gb = memory.get("available_gb")
+    maximum = min(2, max(1, job_count), cpu_count)
+    reason = "two_worker_safe_default"
+
+    if requested > 0:
+        workers = min(maximum, requested)
+        reason = "explicit_limit"
+    elif maximum < 2:
+        workers = 1
+        reason = "single_job_or_cpu"
+    elif (total_gb is not None and total_gb < 7.0) or (available_gb is not None and available_gb < 1.5):
+        workers = 1
+        reason = "memory_safety_throttle"
+    else:
+        workers = 2
+
+    return workers, {
+        "mode": "SMART_PARALLEL" if workers > 1 else "SAFE_SEQUENTIAL",
+        "workers": workers,
+        "requested_workers": requested or "auto",
+        "worker_cap": 2,
+        "logical_processors": cpu_count,
+        "memory": memory,
+        "selection_reason": reason,
+    }
+
+
+def _init_fast_worker(context: dict) -> None:
+    global _FAST_WORKER_CONTEXT
+    _FAST_WORKER_CONTEXT = context
+    _IMAGE_CACHE.clear()
+
+
+def _fast_render_worker(job: dict) -> dict:
+    """Render one artwork in isolation; the parent remains the only cache writer."""
+    started = time.perf_counter()
+    artwork_name = str(job["artwork_name"])
+    render_ids = {str(slide_id).zfill(2) for slide_id in job["render_ids"]}
+    context = _FAST_WORKER_CONTEXT
+    try:
+        rendered = process_artwork(
+            Path(job["art_path"]),
+            Path(context["output_root"]),
+            Path(context["references"]),
+            job.get("project", context["project"]),
+            context["visual_cfg"],
+            render_ids,
+            bool(context["debug"]),
+            context["product_catalog"],
+            context["registry"],
+            context["run_meta"],
+            job["hmos_check"],
+            str(context["mode"]),
+            False,
+            False,
+            finalize_reports=False,
+        )
+        if rendered != len(render_ids):
+            raise RuntimeError(f"Rendered {rendered} of {len(render_ids)} requested slides")
+        return {
+            "ok": True,
+            "artwork": artwork_name,
+            "artwork_id": str(job["artwork_id"]),
+            "rendered": rendered,
+            "render_ids": sorted(render_ids),
+            "duration_seconds": round(time.perf_counter() - started, 3),
+            "worker_pid": os.getpid(),
+        }
+    except Exception as exc:  # Keep the remaining artwork jobs alive.
+        return {
+            "ok": False,
+            "artwork": artwork_name,
+            "artwork_id": str(job["artwork_id"]),
+            "rendered": 0,
+            "render_ids": sorted(render_ids),
+            "duration_seconds": round(time.perf_counter() - started, 3),
+            "worker_pid": os.getpid(),
+            "error": f"{type(exc).__name__}: {exc}",
+            "traceback": traceback.format_exc(limit=12),
+        }
+
+
+def _load_fast_cache() -> dict:
+    path = ROOT / FAST_CACHE_NAME
+    if not path.is_file():
+        return {"version": 1, "dependencies": {}, "artworks": {}}
+    try:
+        cache = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"version": 1, "dependencies": {}, "artworks": {}}
+    cache.setdefault("version", 1)
+    cache.setdefault("dependencies", {})
+    cache.setdefault("artworks", {})
+    return cache
+
+
+def _write_json_atomic(path: Path, payload: dict) -> None:
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
+def write_size_variant_source_report(
+    output_root: Path,
+    adapter: dict,
+    products_by_artwork: dict[str, dict],
+    artwork_files: list[Path],
+) -> dict:
+    selected_ids = [path.stem for path in artwork_files]
+    selected_row_counts: dict[str, int] = {}
+    artwork_reports: dict[str, dict] = {}
+    for artwork_id in selected_ids:
+        product = products_by_artwork.get(artwork_id, {})
+        variants = list(product.get("size_variants", []))
+        conflicts = list(product.get("size_data_conflicts", []))
+        for variant in variants:
+            for source_record in variant.get("source_records", []):
+                source_id = str(source_record.get("source_id", "unknown"))
+                selected_row_counts[source_id] = selected_row_counts.get(source_id, 0) + 1
+        artwork_reports[artwork_id] = {
+            "status": "BLOCKED_CONFLICT" if conflicts else "PASS",
+            "variant_count": len(variants),
+            "published_count": sum(item.get("lifecycle") == "published" for item in variants),
+            "future_count": sum(item.get("lifecycle") == "future" for item in variants),
+            "sizes": [
+                {
+                    "size": item.get("size"),
+                    "seller_article": item.get("seller_article"),
+                    "wb_article": item.get("wb_article"),
+                    "barcode": item.get("barcode"),
+                    "lifecycle": item.get("lifecycle"),
+                    "release_allowed": bool(item.get("release_allowed")),
+                    "source_records": list(item.get("source_records", [])),
+                }
+                for item in variants
+            ],
+            "conflicts": conflicts,
+        }
+    sources = []
+    for item in adapter.get("sources", []):
+        source = copy.deepcopy(item)
+        source["selected_artwork_rows"] = selected_row_counts.get(str(source.get("id")), 0)
+        sources.append(source)
+    report = {
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "generator_version": GENERATOR_VERSION,
+        "status": "BLOCKED" if adapter.get("global_errors") else "PARTIAL_CONFLICTS" if any(item["conflicts"] for item in artwork_reports.values()) else "PASS",
+        "summary": {
+            "selected_artworks": len(selected_ids),
+            "artworks_with_variants": sum(bool(item["variant_count"]) for item in artwork_reports.values()),
+            "blocked_artworks": sum(bool(item["conflicts"]) for item in artwork_reports.values()),
+            "total_variants": sum(item["variant_count"] for item in artwork_reports.values()),
+            "published_variants": sum(item["published_count"] for item in artwork_reports.values()),
+            "future_variants": sum(item["future_count"] for item in artwork_reports.values()),
+        },
+        "sources": sources,
+        "global_errors": list(adapter.get("global_errors", [])),
+        "artworks": artwork_reports,
+    }
+    _write_json_atomic(output_root / SIZE_SOURCE_REPORT_NAME, report)
+    return report
+
+
+def _cached_dependency_sha256(path: Path, cache: dict) -> str:
+    resolved = path.resolve()
+    stat = resolved.stat()
+    key = str(resolved)
+    dependencies = cache.setdefault("dependencies", {})
+    previous = dependencies.get(key, {})
+    if previous.get("size") == stat.st_size and previous.get("mtime_ns") == stat.st_mtime_ns:
+        digest = str(previous.get("sha256", ""))
+        if digest:
+            return digest
+    digest = file_sha256(resolved)
+    dependencies[key] = {
+        "size": stat.st_size,
+        "mtime_ns": stat.st_mtime_ns,
+        "sha256": digest,
+    }
+    return digest
+
+
+def _fast_slide_ids(project: dict, selected: set[str] | None) -> list[str]:
+    return [
+        _slide_output_id(slide)
+        for slide in project.get("slides", [])
+        if slide.get("enabled", False) and _slide_selected(slide, selected)
+    ]
+
+
+def _fast_slide_definition(project: dict, slide_id: str) -> dict:
+    for slide in project.get("slides", []):
+        if _slide_output_id(slide) == str(slide_id).zfill(2):
+            return slide
+    raise ValueError(f"Unknown slide ID: {slide_id}")
+
+
+def _fast_slide_dependencies(slide: dict, references: Path) -> list[Path]:
+    paths = []
+    definitions = [slide]
+    definitions.extend(
+        variant
+        for variant in slide.get("format_variants", {}).values()
+        if isinstance(variant, dict)
+    )
+    for definition in definitions:
+        template = definition.get("template")
+        if template:
+            if definition.get("template_scope") == "local":
+                paths.append(resolve_path(str(template), ROOT))
+            else:
+                paths.append(references / str(template))
+        lighting = definition.get("lighting_template")
+        if lighting:
+            if definition.get("lighting_template_scope") == "local":
+                paths.append(resolve_path(str(lighting), ROOT))
+            else:
+                paths.append(references / str(lighting))
+    return list(dict.fromkeys(paths))
+
+
+def _fast_expected_outputs(output_root: Path, artwork_id: str, slide: dict, project: dict) -> list[Path]:
+    slide_id = _slide_output_id(slide)
+    filename = f"{slide_id}_{slide.get('name')}.jpg"
+    art_output = output_root / artwork_id
+    paths = [
+        art_output / filename,
+        art_output / "masters" / f"{slide_id}_{slide.get('name')}.png",
+    ]
+    for width in project.get("mobile_export", {}).get("widths", [320, 375, 430]):
+        paths.append(art_output / "mobile" / f"{int(width)}px" / filename)
+    return paths
+
+
+def _cleanup_obsolete_size_outputs(
+    output_root: Path,
+    artwork_id: str,
+    expanded_project: dict,
+    selected: set[str] | None,
+    cached_slides: dict | None = None,
+) -> None:
+    size_slides = [slide for slide in expanded_project.get("slides", []) if slide.get("renderer") == "sizes_hmos"]
+    if not size_slides or not any(_slide_selected(slide, selected) for slide in size_slides):
+        return
+    expected_ids = {_slide_output_id(slide) for slide in size_slides}
+    expected_names = {f"{_slide_output_id(slide)}_{slide.get('name')}.jpg" for slide in size_slides}
+    art_output = (output_root / artwork_id).resolve()
+    if art_output.is_dir() and art_output.parent == output_root.resolve():
+        directories = [art_output, art_output / "masters"]
+        directories.extend((art_output / "mobile").glob("*px"))
+        for directory in directories:
+            if not directory.is_dir():
+                continue
+            for path in directory.iterdir():
+                if not path.is_file() or not (path.name.startswith("06_") or path.name.startswith("06-")):
+                    continue
+                comparable = path.name if path.suffix.lower() == ".jpg" else f"{path.stem}.jpg"
+                if comparable not in expected_names:
+                    path.unlink(missing_ok=True)
+    if cached_slides is not None:
+        for slide_id in list(cached_slides):
+            if (slide_id == "06" or slide_id.startswith("06-")) and slide_id not in expected_ids:
+                cached_slides.pop(slide_id, None)
+
+
+def _fast_slide_fingerprint(
+    art_path: Path,
+    slide: dict,
+    product: dict,
+    hmos_check: dict,
+    project: dict,
+    run_meta: dict,
+    references: Path,
+    cache: dict,
+    artwork_sha256: str,
+) -> str:
+    dependency_hashes = []
+    for path in _fast_slide_dependencies(slide, references):
+        if not path.is_file():
+            raise FileNotFoundError(f"Fast Bulk dependency not found: {path}")
+        dependency_hashes.append({"path": str(path.resolve()), "sha256": _cached_dependency_sha256(path, cache)})
+    fingerprint_product = copy.deepcopy(product)
+    if slide.get("renderer") != "sizes_hmos":
+        for field in ("size_variants", "available_sizes", "selected_size", "preview_current_size"):
+            fingerprint_product.pop(field, None)
+    payload = {
+        "render_version": RENDER_VERSION,
+        "artwork": art_path.name,
+        "artwork_sha256": artwork_sha256,
+        "slide_id": _slide_output_id(slide),
+        "size_render_version": SIZE_RENDER_VERSION if slide.get("renderer") == "sizes_hmos" else None,
+        "project_sha256": run_meta.get("project_config_sha256"),
+        "visual_config_sha256": run_meta.get("visual_config_sha256"),
+        "product": fingerprint_product,
+        "production_size": project.get("production_size"),
+        "mobile_widths": project.get("mobile_export", {}).get("widths", [320, 375, 430]),
+        "dependencies": dependency_hashes,
+    }
+    serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def _fast_cache_hit(entry: dict | None, fingerprint: str, outputs: list[Path]) -> bool:
+    return bool(entry and entry.get("fingerprint") == fingerprint and all(path.is_file() and path.stat().st_size > 0 for path in outputs))
+
+
+def _update_fast_cache_entry(
+    cache: dict,
+    artwork_id: str,
+    slide_id: str,
+    fingerprint: str,
+    outputs: list[Path],
+    output_root: Path,
+) -> None:
+    artwork_cache = cache.setdefault("artworks", {}).setdefault(artwork_id, {"slides": {}})
+    artwork_cache.setdefault("slides", {})[slide_id] = {
+        "fingerprint": fingerprint,
+        "completed_at": datetime.now().isoformat(timespec="seconds"),
+        "generator_version": GENERATOR_VERSION,
+        "outputs": [str(path.relative_to(output_root)) for path in outputs],
+    }
+
+
+def _write_fast_bulk_report(output_root: Path, report: dict) -> None:
+    _write_json_atomic(output_root / FAST_REPORT_NAME, report)
+    if report.get("slides_rendered", 0):
+        pending_path = output_root / FAST_PENDING_NAME
+        pending_by_artwork: dict[str, set[str]] = {}
+        if pending_path.is_file():
+            try:
+                previous = json.loads(pending_path.read_text(encoding="utf-8"))
+                for item in previous.get("affected", []):
+                    pending_by_artwork.setdefault(str(item.get("artwork", "")), set()).update(
+                        str(slide_id).zfill(2) for slide_id in item.get("slides", [])
+                    )
+            except (OSError, json.JSONDecodeError):
+                pending_by_artwork = {}
+        for item in report.get("affected", []):
+            pending_by_artwork.setdefault(str(item.get("artwork", "")), set()).update(
+                str(slide_id).zfill(2) for slide_id in item.get("slides", [])
+            )
+        _write_json_atomic(
+            pending_path,
+            {
+                "generated_at": report.get("finished_at"),
+                "generator_version": GENERATOR_VERSION,
+                "status": "FULL_QA_REQUIRED",
+                "affected": [
+                    {"artwork": artwork, "slides": sorted(slides)}
+                    for artwork, slides in sorted(pending_by_artwork.items())
+                    if artwork and slides
+                ],
+                "message": "Fast Bulk changed production files. Run FULL QA before Release.",
+            },
+        )
+
+
+def _clear_fast_pending_after_full_qa(
+    output_root: Path,
+    processed_artworks: list[str],
+    verified_slide_ids_by_artwork: dict[str, list[str]],
+    run_ocr: bool,
+) -> None:
+    pending_path = output_root / FAST_PENDING_NAME
+    if not run_ocr or not pending_path.is_file():
+        return
+    try:
+        pending = json.loads(pending_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    processed = set(processed_artworks)
+    remaining = []
+    for item in pending.get("affected", []):
+        artwork = str(item.get("artwork", ""))
+        slides = {str(slide_id).zfill(2) for slide_id in item.get("slides", [])}
+        if artwork in processed:
+            artwork_id = Path(artwork).stem
+            verified = set(verified_slide_ids_by_artwork.get(artwork_id, []))
+            if any(slide_id.startswith("06-") for slide_id in verified):
+                verified.add("06")
+            slides -= verified
+        if slides:
+            remaining.append({"artwork": artwork, "slides": sorted(slides)})
+    if remaining:
+        pending["affected"] = remaining
+        pending["status"] = "FULL_QA_REQUIRED"
+        _write_json_atomic(pending_path, pending)
+    else:
+        pending_path.unlink(missing_ok=True)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="HOLSTORY project slide generator")
+    parser.add_argument("--mode", choices=("preview", "release"), default="preview")
+    parser.add_argument("--slides", default="", help="Comma-separated slide IDs, e.g. 01,02,03")
+    parser.add_argument("--artworks", default="", help="Comma-separated artwork file stems, e.g. 1082,1084")
+    parser.add_argument("--limit", type=int, default=0, help="Process only first N artworks")
+    parser.add_argument("--debug", action="store_true", help="Save diagnostic palette swatch")
+    parser.add_argument("--brand-verified", action="store_true", help="Manual confirmation that all scene text/brands were checked")
+    parser.add_argument("--ocr", action="store_true", help="Run local Windows OCR brand scan in Preview mode")
+    parser.add_argument("--approve-baseline", action="store_true", help="Approve current renders as visual QA baselines")
+    parser.add_argument(
+        "--fast-bulk",
+        action="store_true",
+        help="Incremental Preview render: skip unchanged slides and defer OCR, full QA and approval refresh",
+    )
+    parser.add_argument("--fast-force", action="store_true", help="With --fast-bulk, regenerate selected slides even on cache hit")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=0,
+        help="FAST BULK worker limit: 0=automatic, 1=sequential, 2=parallel",
+    )
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Check the input batch, write JSON/HTML reports and exit without rendering",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    started_at = datetime.now().isoformat(timespec="seconds")
+    started_timer = time.perf_counter()
+    if args.fast_bulk and args.mode != "preview":
+        raise ValueError("FAST BULK is Preview-only. Use FULL QA for Release.")
+    if args.fast_force and not args.fast_bulk:
+        raise ValueError("--fast-force requires --fast-bulk")
+    if args.workers < 0 or args.workers > 2:
+        raise ValueError("--workers must be 0, 1 or 2")
+    if args.workers and not args.fast_bulk:
+        raise ValueError("--workers is available only with --fast-bulk")
+    if args.fast_bulk and (args.ocr or args.approve_baseline):
+        raise ValueError("FAST BULK cannot run OCR or approve QA baselines. Use FULL QA instead.")
+    project = load_project_config()
+    repository, references = validate_project(project)
+    visual_cfg = hero.load_config()
+    hero.validate_geometry(visual_cfg)
+    run_meta = {
+        "project_config_sha256": file_sha256(ROOT / "project.json"),
+        "visual_config_sha256": file_sha256(ROOT / "config.json"),
+        "product_data_sha256": file_sha256(ROOT / "product_data.json")
+        if (ROOT / "product_data.json").is_file()
+        else None,
+        "brand_verified_manual": bool(args.brand_verified),
+        "ocr_enabled": bool((args.ocr or args.mode == "release") and not args.fast_bulk),
+        "fast_bulk": bool(args.fast_bulk),
+    }
+
+    output_key = "output_directory_preview" if args.mode == "preview" else "output_directory_release"
+    output_root = resolve_path(project.get(output_key, f"project_output_{args.mode}"), ROOT)
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    input_dir = resolve_path(project.get("input_directory", "input"), ROOT)
+    files = hero.allowed_files(input_dir, visual_cfg["extensions"])
+    if args.artworks.strip():
+        selected_artworks = {item.strip() for item in args.artworks.split(",") if item.strip()}
+        files = [path for path in files if path.stem in selected_artworks]
+    if args.limit > 0:
+        files = files[: args.limit]
+    batch_preflight = run_batch_preflight(input_dir, files, output_root, project, visual_cfg)
+    batch_summary = batch_preflight.get("summary", {})
+    batch_estimate = batch_preflight.get("estimate", {})
+    print(
+        "Batch Preflight: "
+        f"{batch_summary.get('renderable', 0)} renderable, "
+        f"{batch_summary.get('blocked', 0)} blocked, "
+        f"{batch_summary.get('warnings', 0)} warning(s). "
+        f"Cold estimate {batch_estimate.get('cold_render_time_human', 'unknown')}, "
+        f"{batch_estimate.get('required_gb', 0.0):.2f} GB."
+    )
+    print(f"Preflight report: {output_root / BATCH_PREFLIGHT_HTML}")
+    if not batch_preflight.get("can_render"):
+        print("Batch Preflight blocked rendering. Fix the reported files or free disk space.")
+        raise SystemExit(2)
+    ready_names = {str(name).casefold() for name in batch_preflight.get("ready_files", [])}
+    files = [path for path in files if path.name.casefold() in ready_names]
+    if batch_summary.get("blocked", 0):
+        print("Blocked files will be skipped; the remaining artwork batch will continue.")
+    if args.preflight_only:
+        print("Preflight-only check complete. No slides were rendered.")
+        return
+
+    product_catalog = load_product_catalog()
+    run_meta["batch_preflight"] = {
+        "status": batch_preflight.get("status"),
+        "summary": batch_summary,
+        "estimate": batch_estimate,
+        "json": str(output_root / BATCH_PREFLIGHT_JSON),
+        "html": str(output_root / BATCH_PREFLIGHT_HTML),
+    }
+
+    registry = registry_records(repository, project)
+    run_ocr = bool((args.ocr or args.mode == "release") and not args.fast_bulk)
+    brand_preflight = None
+    if run_ocr:
+        scan_paths = list(files)
+        seen_paths = {str(path.resolve()).casefold() for path in scan_paths}
+        for slide in project.get("slides", []):
+            if not slide.get("enabled", False):
+                continue
+            for path in _fast_slide_dependencies(slide, references):
+                key = str(path.resolve()).casefold()
+                if key not in seen_paths:
+                    scan_paths.append(path)
+                    seen_paths.add(key)
+        brand_preflight = brand_preflight_scan(scan_paths)
+        run_meta["brand_preflight"] = brand_preflight
+        run_meta["semantic_clean_plate_preflight"] = semantic_clean_plate_preflight_scan(project, references)
+    elif args.fast_bulk:
+        cached_output_root = resolve_path(project.get("output_directory_preview", "project_output_preview"), ROOT)
+        cached_brand_states = []
+        for art_path in files:
+            report_path = cached_output_root / art_path.stem / "HMOS_RELEASE_QA.json"
+            if not report_path.is_file():
+                cached_brand_states.append("MISSING")
+                continue
+            try:
+                cached_report = json.loads(report_path.read_text(encoding="utf-8"))
+                cached_brand_states.append(str(cached_report.get("brand_safety", {}).get("status", "MISSING")))
+            except (OSError, json.JSONDecodeError):
+                cached_brand_states.append("MISSING")
+        if cached_brand_states and all(status == "PASS" for status in cached_brand_states):
+            brand_preflight = {"status": "PASS", "method": "cached_full_qa"}
+            run_meta["brand_preflight"] = brand_preflight
+    preflights: dict[str, dict] = {}
+    products_by_artwork: dict[str, dict] = {}
+    projects_by_artwork: dict[str, dict] = {}
+    for art_path in files:
+        product = product_for_artwork(product_catalog, art_path.stem, registry)
+        if args.brand_verified or (brand_preflight and brand_preflight.get("status") == "PASS"):
+            product["brand_safe_verified"] = True
+        products_by_artwork[art_path.stem] = product
+        projects_by_artwork[art_path.stem] = expand_project_for_product(project, product)
+        preflights[art_path.stem] = hmos_preflight(product, registry, project)
+    size_source_report = write_size_variant_source_report(
+        output_root,
+        dict(registry.get("_size_adapter", {})),
+        products_by_artwork,
+        files,
+    )
+    blocked_size_artworks = {
+        artwork_id
+        for artwork_id, item in size_source_report.get("artworks", {}).items()
+        if item.get("status") == "BLOCKED_CONFLICT"
+    }
+    run_meta["size_variant_adapter"] = {
+        "status": size_source_report.get("status"),
+        "summary": size_source_report.get("summary", {}),
+        "sources": size_source_report.get("sources", []),
+        "blocked_artworks": sorted(blocked_size_artworks),
+        "report": str(output_root / SIZE_SOURCE_REPORT_NAME),
+    }
+    if blocked_size_artworks:
+        for artwork_id in sorted(blocked_size_artworks):
+            print(f"Blocked size data: {artwork_id} -> conflicting Artwork + size records")
+        files = [path for path in files if path.stem not in blocked_size_artworks]
+        if not files:
+            print(f"All selected artworks are blocked. See: {output_root / SIZE_SOURCE_REPORT_NAME}")
+            raise SystemExit(2)
+    run_meta["global_preflight_status"] = (
+        "PASS" if all(check["status"] == "PASS" for check in preflights.values()) else "PARTIAL_REVIEW"
+    )
+
+    selected = None
+    if args.slides.strip():
+        selected = {item.strip().zfill(2) for item in args.slides.split(",") if item.strip()}
+
+    requested_slide_ids_by_artwork = {
+        art_path.stem: _fast_slide_ids(projects_by_artwork[art_path.stem], selected)
+        for art_path in files
+    }
+    if not any(requested_slide_ids_by_artwork.values()):
+        raise ValueError("No enabled slide IDs selected")
+    fast_cache = _load_fast_cache()
+    total = 0
+    processed_artworks = []
+    rendered_artworks = []
+    skipped_slides = 0
+    affected = []
+    fast_jobs: list[dict] = []
+    fast_plans: dict[str, dict] = {}
+    failed_artworks: list[dict] = []
+    for art_path in files:
+        product = products_by_artwork[art_path.stem]
+        artwork_project = projects_by_artwork[art_path.stem]
+        requested_slide_ids = requested_slide_ids_by_artwork[art_path.stem]
+        if not requested_slide_ids:
+            continue
+        artwork_sha256 = _cached_dependency_sha256(art_path, fast_cache)
+        artwork_cache = fast_cache.setdefault("artworks", {}).setdefault(art_path.stem, {"slides": {}})
+        cached_slides = artwork_cache.setdefault("slides", {})
+        _cleanup_obsolete_size_outputs(output_root, art_path.stem, artwork_project, selected, cached_slides)
+        fingerprints: dict[str, str] = {}
+        output_paths: dict[str, list[Path]] = {}
+        changed_ids: set[str] = set()
+        for slide_id in requested_slide_ids:
+            slide = _fast_slide_definition(artwork_project, slide_id)
+            outputs = _fast_expected_outputs(output_root, art_path.stem, slide, artwork_project)
+            fingerprint = _fast_slide_fingerprint(
+                art_path,
+                slide,
+                product,
+                preflights[art_path.stem],
+                artwork_project,
+                run_meta,
+                references,
+                fast_cache,
+                artwork_sha256,
+            )
+            fingerprints[slide_id] = fingerprint
+            output_paths[slide_id] = outputs
+            if args.fast_bulk and not args.fast_force and _fast_cache_hit(cached_slides.get(slide_id), fingerprint, outputs):
+                skipped_slides += 1
+            else:
+                changed_ids.add(slide_id)
+        render_ids = changed_ids if args.fast_bulk else set(requested_slide_ids)
+        if not render_ids:
+            print(f"Cached: {art_path.name} -> {len(requested_slide_ids)} slides skipped")
+            processed_artworks.append(art_path.name)
+            continue
+        if args.fast_bulk:
+            fast_jobs.append(
+                {
+                    "art_path": str(art_path),
+                    "artwork_name": art_path.name,
+                    "artwork_id": art_path.stem,
+                    "render_ids": sorted(render_ids),
+                    "hmos_check": preflights[art_path.stem],
+                    "project": artwork_project,
+                }
+            )
+            fast_plans[art_path.stem] = {
+                "artwork_name": art_path.name,
+                "render_ids": sorted(render_ids),
+                "fingerprints": fingerprints,
+                "output_paths": output_paths,
+            }
+            continue
+        rendered_count = process_artwork(
+            art_path,
+            output_root,
+            references,
+            artwork_project,
+            visual_cfg,
+            render_ids,
+            args.debug,
+            product_catalog,
+            registry,
+            run_meta,
+            preflights[art_path.stem],
+            args.mode,
+            bool(args.approve_baseline),
+            run_ocr,
+            finalize_reports=not args.fast_bulk,
+        )
+        total += rendered_count
+        if rendered_count != len(render_ids):
+            raise RuntimeError(f"Rendered {rendered_count} of {len(render_ids)} requested slides for {art_path.name}")
+        for slide_id in render_ids:
+            _update_fast_cache_entry(
+                fast_cache,
+                art_path.stem,
+                slide_id,
+                fingerprints[slide_id],
+                output_paths[slide_id],
+                output_root,
+            )
+        fast_cache["updated_at"] = datetime.now().isoformat(timespec="seconds")
+        fast_cache["generator_version"] = GENERATOR_VERSION
+        _write_json_atomic(ROOT / FAST_CACHE_NAME, fast_cache)
+        rendered_artworks.append(art_path.name)
+        affected.append({"artwork": art_path.name, "slides": sorted(render_ids)})
+        processed_artworks.append(art_path.name)
+    if args.fast_bulk:
+        parallel_info: dict = {
+            "mode": "CACHE_ONLY",
+            "workers": 0,
+            "requested_workers": args.workers or "auto",
+            "worker_cap": 2,
+            "logical_processors": max(1, os.cpu_count() or 1),
+            "memory": _windows_memory_snapshot_gb(),
+            "selection_reason": "no_render_jobs",
+        }
+        if fast_jobs:
+            workers, parallel_info = _smart_parallel_workers(len(fast_jobs), args.workers)
+            print(
+                f"Smart Parallel: {workers} worker(s), {len(fast_jobs)} artwork job(s), "
+                f"memory available {parallel_info['memory'].get('available_gb') or 'unknown'} GB.",
+                flush=True,
+            )
+            worker_context = {
+                "output_root": str(output_root),
+                "references": str(references),
+                "project": project,
+                "visual_cfg": visual_cfg,
+                "debug": bool(args.debug),
+                "product_catalog": product_catalog,
+                "registry": registry,
+                "run_meta": run_meta,
+                "mode": args.mode,
+            }
+            parallel_started = time.perf_counter()
+            completed_jobs = 0
+
+            def record_fast_result(result: dict) -> None:
+                nonlocal total, completed_jobs
+                artwork_id = str(result.get("artwork_id", ""))
+                plan = fast_plans.get(artwork_id, {})
+                render_ids = [str(slide_id).zfill(2) for slide_id in result.get("render_ids", [])]
+                if result.get("ok"):
+                    missing_outputs = [
+                        str(path)
+                        for slide_id in render_ids
+                        for path in plan.get("output_paths", {}).get(slide_id, [])
+                        if not path.is_file() or path.stat().st_size <= 0
+                    ]
+                    if missing_outputs:
+                        result = {
+                            **result,
+                            "ok": False,
+                            "error": f"Missing or empty outputs after render: {len(missing_outputs)}",
+                            "missing_outputs": missing_outputs,
+                        }
+                if result.get("ok"):
+                    rendered_count = int(result.get("rendered", 0))
+                    total += rendered_count
+                    for slide_id in render_ids:
+                        _update_fast_cache_entry(
+                            fast_cache,
+                            artwork_id,
+                            slide_id,
+                            plan["fingerprints"][slide_id],
+                            plan["output_paths"][slide_id],
+                            output_root,
+                        )
+                    fast_cache["updated_at"] = datetime.now().isoformat(timespec="seconds")
+                    fast_cache["generator_version"] = GENERATOR_VERSION
+                    _write_json_atomic(ROOT / FAST_CACHE_NAME, fast_cache)
+                    artwork_name = str(result.get("artwork", plan.get("artwork_name", artwork_id)))
+                    rendered_artworks.append(artwork_name)
+                    affected.append({"artwork": artwork_name, "slides": sorted(render_ids)})
+                    processed_artworks.append(artwork_name)
+                    outcome = f"OK {artwork_name}: {rendered_count} slide(s)"
+                else:
+                    failed = {
+                        "artwork": str(result.get("artwork", plan.get("artwork_name", artwork_id))),
+                        "slides": sorted(render_ids),
+                        "error": str(result.get("error", "Unknown worker failure")),
+                        "duration_seconds": result.get("duration_seconds"),
+                        "worker_pid": result.get("worker_pid"),
+                    }
+                    if result.get("missing_outputs"):
+                        failed["missing_outputs"] = result["missing_outputs"]
+                    failed_artworks.append(failed)
+                    outcome = f"ERROR {failed['artwork']}: {failed['error']}"
+                completed_jobs += 1
+                elapsed = max(0.001, time.perf_counter() - parallel_started)
+                eta = elapsed / completed_jobs * (len(fast_jobs) - completed_jobs)
+                print(f"[{completed_jobs}/{len(fast_jobs)}] {outcome}. ETA {eta:.0f}s", flush=True)
+
+            if workers <= 1:
+                _init_fast_worker(worker_context)
+                for job in fast_jobs:
+                    record_fast_result(_fast_render_worker(job))
+            else:
+                with ProcessPoolExecutor(
+                    max_workers=workers,
+                    initializer=_init_fast_worker,
+                    initargs=(worker_context,),
+                ) as executor:
+                    futures = {executor.submit(_fast_render_worker, job): job for job in fast_jobs}
+                    for future in as_completed(futures):
+                        job = futures[future]
+                        try:
+                            result = future.result()
+                        except Exception as exc:
+                            result = {
+                                "ok": False,
+                                "artwork": job["artwork_name"],
+                                "artwork_id": job["artwork_id"],
+                                "render_ids": job["render_ids"],
+                                "error": f"WorkerProcessError: {type(exc).__name__}: {exc}",
+                            }
+                        record_fast_result(result)
+
+        duration = round(time.perf_counter() - started_timer, 3)
+        requested_count = sum(len(values) for values in requested_slide_ids_by_artwork.values())
+        report = {
+            "project": project.get("project_name", "HOLSTORY"),
+            "generator_version": GENERATOR_VERSION,
+            "mode": "FAST_BULK_PREVIEW",
+            "status": "COMPLETED_WITH_ERRORS" if failed_artworks else "PASS_WITH_BLOCKED_ARTWORKS" if blocked_size_artworks else "PASS",
+            "started_at": started_at,
+            "finished_at": datetime.now().isoformat(timespec="seconds"),
+            "duration_seconds": duration,
+            "artworks_scanned": len(files),
+            "artworks_rendered": len(rendered_artworks),
+            "artworks_fully_cached": len(files) - len(fast_jobs),
+            "artworks_failed": len(failed_artworks),
+            "slides_requested": requested_count,
+            "slides_rendered": total,
+            "slides_skipped": skipped_slides,
+            "cache_hit_rate": round(skipped_slides / max(1, requested_count), 4),
+            "affected": affected,
+            "errors": failed_artworks,
+            "parallel": parallel_info,
+            "batch_preflight": run_meta.get("batch_preflight", {}),
+            "size_variant_adapter": run_meta.get("size_variant_adapter", {}),
+            "ocr": "DEFERRED",
+            "full_qa": "REQUIRED" if total else "NOT_REQUIRED_NO_CHANGES",
+            "approval_refresh": "DEFERRED_UNTIL_EDITOR_OR_FULL_QA" if total else "NOT_REQUIRED",
+            "output_root": str(output_root),
+            "cache_path": str(ROOT / FAST_CACHE_NAME),
+        }
+        _write_fast_bulk_report(output_root, report)
+        print(
+            f"FAST BULK complete in {duration:.2f}s. "
+            f"Rendered {total}, skipped {skipped_slides} of {requested_count} slides."
+        )
+        if total:
+            print("Run FULL QA before Release.")
+        if failed_artworks:
+            print(f"FAST BULK completed with {len(failed_artworks)} artwork error(s). Re-run to retry only unfinished work.")
+            raise SystemExit(1)
+        return
+    readiness_summary = write_readiness_run_summary(output_root, processed_artworks, args.mode)
+    diversity_center = build_catalog_diversity_center(output_root, project, processed_artworks, args.mode)
+    approval_summary = hero_approval_editor.refresh_approval_outputs(ROOT, output_root, GENERATOR_VERSION)
+    card_approval_summary = card_approval_editor.refresh_card_approval_outputs(ROOT, output_root, GENERATOR_VERSION)
+    run_report = {
+        "project": project.get("project_name", "HOLSTORY"),
+        "generator_version": GENERATOR_VERSION,
+        "mode": args.mode,
+        "release_status": readiness_summary.get("status", "BLOCKED"),
+        "preflight": preflights,
+        "configuration": run_meta,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "artworks": processed_artworks,
+        "artwork_count": len(processed_artworks),
+        "slide_files_written": total,
+        "selected_slides": sorted(selected) if selected is not None else "all",
+        "batch_preflight": run_meta.get("batch_preflight", {}),
+        "size_variant_adapter": run_meta.get("size_variant_adapter", {}),
+        "product_readiness": {
+            "summary": readiness_summary,
+            "center_json": str(output_root / "PRODUCT_READINESS_CENTER.json"),
+            "center_html": str(output_root / "PRODUCT_READINESS_CENTER.html"),
+            "ready_for_upload": str(output_root / str(project.get("release_readiness", {}).get("ready_directory", "READY_FOR_UPLOAD")))
+            if args.mode == "release"
+            else None,
+        },
+        "catalog_diversity": {
+            "status": diversity_center.get("status", "NOT_APPLICABLE"),
+            "summary": diversity_center.get("summary", {}),
+            "center_json": str(output_root / "CATALOG_DIVERSITY_CENTER.json"),
+            "center_html": str(output_root / "CATALOG_DIVERSITY_CENTER.html"),
+            "hero_variants": diversity_center.get("variant_directory"),
+            "contact_sheet": diversity_center.get("contact_sheet"),
+        },
+        "hero_approval": approval_summary,
+        "card_approval": card_approval_summary,
+    }
+    with (output_root / "generation_report.json").open("w", encoding="utf-8") as handle:
+        json.dump(run_report, handle, ensure_ascii=False, indent=2)
+    _clear_fast_pending_after_full_qa(output_root, processed_artworks, requested_slide_ids_by_artwork, run_ocr)
+    print(f"Done. Generated {total} slides in: {output_root}")
+
+
+if __name__ == "__main__":
+    main()

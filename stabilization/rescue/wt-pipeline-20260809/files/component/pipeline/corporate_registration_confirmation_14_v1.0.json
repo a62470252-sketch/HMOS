@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY_CORPORATE_REGISTRATION_CONFIRMATION",
+  "artifact_status": "CONFIRMED_FOR_ISOLATED_CANDIDATE_BUILD",
+  "confirmed_on": "2026-08-09",
+  "confirmed_by": "USER_IN_ACTIVE_THREAD",
+  "scope": {
+    "existing_confirmed_artwork_id": 525,
+    "registration_artwork_ids": [
+      518,
+      510,
+      512,
+      966,
+      1101,
+      2008,
+      1136,
+      396,
+      598,
+      1048,
+      1042,
+      1047,
+      1050,
+      1043
+    ],
+    "exact_all_artwork_ids": [
+      518,
+      510,
+      525,
+      512,
+      966,
+      1101,
+      2008,
+      1136,
+      396,
+      598,
+      1048,
+      1042,
+      1047,
+      1050,
+      1043
+    ],
+    "artwork_id_966_required": true,
+    "artwork_id_965_forbidden": true
+  },
+  "confirmed_identifier_model": {
+    "business_product_code": "<existing artwork type prefix><artwork number>",
+    "business_sku_article": "<business product code>(<full width>×<full height>)",
+    "current_batch_evidence_prefix": "КИ",
+    "allowed_type_prefixes": [
+      "КИ",
+      "КТ",
+      "КИД"
+    ],
+    "corporate_product_passport_sku_ids": "HIDDEN_RELATIONAL_KEYS_NOT_CUSTOMER_ARTICLES",
+    "variant_code_scope": "PER_PRODUCT",
+    "first_variant_for_every_new_product": "VAR-0001",
+    "global_variant_sequence_forbidden": true,
+    "holstory_art_alias_rejected": true,
+    "marketplace_title_is_product_identity": false
+  },
+  "confirmed_product_model": {
+    "one_artwork_one_product": true,
+    "one_existing_confirmed_size_one_sku": true,
+    "initial_registered_size_cm": "35×44",
+    "other_sizes": "REGISTER_ONLY_AFTER_EXISTENCE_AND_EXACT_ASSETS_ARE_CONFIRMED"
+  },
+  "confirmed_shared_physical_facts": {
+    "material": "MAT-0001 — Холст синтетический",
+    "construction": "Синтетический холст на деревянном подрамнике, галерейная натяжка",
+    "full_image_width_cm": 35,
+    "full_image_height_cm": 44,
+    "wrap_edge_cm_each_side": 1,
+    "wrap_mode": "CONTINUOUS_IMAGE",
+    "front_visible_width_cm": 33,
+    "front_visible_height_cm": 42,
+    "package_width_cm": 36,
+    "package_length_cm": 45,
+    "package_height_cm": 2,
+    "default_weight_kg": 0.7,
+    "artwork_2008_weight_kg": 0.8
+  },
+  "authorization": {
+    "fresh_id_control_check_required": true,
+    "expected_next_product_id": "PROD-000002",
+    "expected_next_passport_id": "PASS-000002",
+    "expected_next_sku_id": "SKU-000002",
+    "sequential_allocation_if_still_free": true,
+    "build_separate_candidate": true,
+    "overwrite_root_registry": false,
+    "overwrite_generator_copy": false,
+    "promote_candidate_without_owner_hash_acceptance": false,
+    "release_or_wb_permission_granted": false
+  },
+  "next_gate": "BUILD_AND_QA_ISOLATED_REGISTRATION_CANDIDATE_THEN_REQUEST_OWNER_HASH_ACCEPTANCE",
+  "source_authority_evidence": {
+    "status": "HASH_PINNED_LOCAL_ONLY_DO_NOT_COMMIT_SOURCE",
+    "artwork_store_identity_sha256": "C84C75C0C0BFE51FCAACA30230232A808E557107D562C68CE4C94998D9FBF7B6",
+    "source_manifest_sha256": "D5766AD3702048B901C0B89CBC3687E35000FE55948F76C2A5A60FDAC5578F00",
+    "exact_join_rule": "Exact full seller_article only; no normalization, fuzzy matching, artwork-number-only matching, fallback, or generated WB article.",
+    "exact_seller_article_size_token": "35х44",
+    "seller_article_multiplication_character": "CYRILLIC_SMALL_LETTER_HA_U+0445",
+    "selected_artwork_count": 15,
+    "exact_store_matches": 15
+  },
+  "registry_authority": {
+    "confirmed_on": "2026-08-09",
+    "canonical_root_registry_sha256": "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+    "stale_generator_copy_sha256": "1674501347DF754746D3B54EA1450FE265B6DD5BA2BF1DCC99EED4FFB286D9CA",
+    "confirmed_existing_chain": "525 -> PROD-000001 -> PASS-000001 -> SKU-000001 / VAR-0001",
+    "confirmed_new_registration_scope": 14,
+    "release_permission": false,
+    "wb_upload_permission": false
+  },
+  "seller_article_identity_rule": {
+    "rule": "COPY_EXACT_SELLER_ARTICLE_FROM_SOURCE",
+    "current_exact_pattern": "КИ<artwork_id>(35х44)",
+    "required_character": "CYRILLIC_SMALL_LETTER_HA_U+0445",
+    "forbidden_substitutions": [
+      "LATIN_SMALL_X_U+0078",
+      "MULTIPLICATION_SIGN_U+00D7"
+    ],
+    "consequence": "A substitution can create a duplicate product in the marketplace account."
+  },
+  "confirmed_geometry": {
+    "finished_card_canvas_px": "1200x1600",
+    "finished_card_canvas_ratio": "3:4",
+    "current_full_product_size_cm": "35 x 44",
+    "gallery_wrap_edge_cm_each_side": 1,
+    "visible_front_size_cm": "33 x 42",
+    "visible_front_ratio": "11:14",
+    "seller_article_size_token_exact": "35х44"
+  }
+}

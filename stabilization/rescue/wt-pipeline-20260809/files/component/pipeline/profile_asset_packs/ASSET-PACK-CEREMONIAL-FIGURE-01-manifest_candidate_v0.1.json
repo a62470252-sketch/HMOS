@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0-candidate",
+  "artifact_type": "HOLSTORY_PROFILE_ASSET_PACK_MANIFEST",
+  "artifact_status": "ASSETS_COMPLETE_HUMAN_QA_APPROVED",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "governance": {
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "blueprint": {
+    "path": "profile_asset_pack_blueprints_candidate_v0.1.json",
+    "sha256": "8B463579CB6EC3E44E3B002F0C525BB76D6AA483BA9DFCA81753D364278BF16F"
+  },
+  "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+  "profile_id": "GP-CEREMONIAL-FIGURE-01",
+  "artwork_ids": [
+    518,
+    510,
+    525,
+    512,
+    966
+  ],
+  "visual_direction_confirmation": {
+    "status": "OWNER_CONFIRMED",
+    "confirmed_on": "2026-08-09",
+    "primary": "RESTRAINED_MUSEUM_HERO_AND_CLOSING",
+    "secondary": "WARM_RESIDENTIAL_INTERIOR_AND_GIFT",
+    "technical": "PARCHMENT_INK_BRASS"
+  },
+  "asset_root": "profile_asset_packs/assets/ASSET-PACK-CEREMONIAL-FIGURE-01",
+  "pack_sha256": "37F9FA665EB314CEC97F2D270B24C48E925038DE6B4B29AADBCC30DFFE0FA224",
+  "required_slot_count": 17,
+  "slots": [
+    {
+      "slot_id": "BG-HERO-01",
+      "local_path": "bg-hero-01.png",
+      "sha256": "D211C5F1943D30279249F29BD16A486DC597764EBE9AFC5668C80D4301C3E842",
+      "provenance_record": "asset-pack-provenance.json#BG-HERO-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "BG-ATMOSPHERE-01",
+      "local_path": "bg-atmosphere-01.png",
+      "sha256": "4DE77AB35DF09C776918A5582882DBC4AB09600B42A8E049F875BAED82178DB5",
+      "provenance_record": "asset-pack-provenance.json#BG-ATMOSPHERE-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SCENE-INTERIOR-01",
+      "local_path": "scene-interior-01.png",
+      "sha256": "C13B356F96A47084393BB2EBDF4582C8C06E28AA8931B3AA3120BCFA0B1EB344",
+      "provenance_record": "asset-pack-provenance.json#SCENE-INTERIOR-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SYSTEM-PALETTE-01",
+      "local_path": "system-palette-01.svg",
+      "sha256": "DCFC7C93DFCA8561748B47CEE24B053ADAAF09F17E04334968BA90847F2F8DE5",
+      "provenance_record": "asset-pack-provenance.json#SYSTEM-PALETTE-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SYSTEM-DETAIL-01",
+      "local_path": "system-detail-01.json",
+      "sha256": "701EE85727E6E8D3B0BD852B7138DFD34EE8E8579C27B7C711CEA312677F979E",
+      "provenance_record": "asset-pack-provenance.json#SYSTEM-DETAIL-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SYSTEM-SIZE-01",
+      "local_path": "system-size-01.svg",
+      "sha256": "4363057822067AB1B8ABF8738350CEED562556A16F0315801C05914D1F5AE776",
+      "provenance_record": "asset-pack-provenance.json#SYSTEM-SIZE-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SYSTEM-MATERIAL-01",
+      "local_path": "system-material-01.svg",
+      "sha256": "FB1350405B20CDB6C920C6FA5DF6A4BB6B1B5FBD6BEF10CF4136FFD3889CB40E",
+      "provenance_record": "asset-pack-provenance.json#SYSTEM-MATERIAL-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SYSTEM-COMPLETE-01",
+      "local_path": "system-complete-01.svg",
+      "sha256": "410FB818C02CBCAD8597C2EF955222DA78120D9977135488246762E7628C1861",
+      "provenance_record": "asset-pack-provenance.json#SYSTEM-COMPLETE-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SCENE-GIFT-01",
+      "local_path": "scene-gift-01.png",
+      "sha256": "F4279105459068E3A0112B897ADC209E638EE8926E6AA1F71B9A736201784AEB",
+      "provenance_record": "asset-pack-provenance.json#SCENE-GIFT-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "BG-CLOSING-01",
+      "local_path": "bg-closing-01.png",
+      "sha256": "5764A90F93D17BF017D7123D01F7AAD4AEDD896FF793D0F966B453DC2D6F82DC",
+      "provenance_record": "asset-pack-provenance.json#BG-CLOSING-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SYSTEM-SUPPORT-01",
+      "local_path": "system-support-01.svg",
+      "sha256": "A64AF1EA43C96990F6FDA0B5DC0779B37F62AC98E90146A7C488AC7E33B5DCB4",
+      "provenance_record": "asset-pack-provenance.json#SYSTEM-SUPPORT-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "TEXTURE-PRIMARY-01",
+      "local_path": "texture-primary-01.png",
+      "sha256": "5D8C653D61FAB8B9CEA750E7EFEAB4A752C69B3AC0AF797565A1A469A94F030D",
+      "provenance_record": "asset-pack-provenance.json#TEXTURE-PRIMARY-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "LIGHT-PRIMARY-01",
+      "local_path": "light-primary-01.png",
+      "sha256": "4F1B97820D55C8E004C931706BD41436901C909DD21C64B08C2C90E713362CFE",
+      "provenance_record": "asset-pack-provenance.json#LIGHT-PRIMARY-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "SHADOW-PRODUCT-01",
+      "local_path": "shadow-product-01.png",
+      "sha256": "32F02B04E50EB5E1A106E639EEF8725E16C931418DCDB96C7ECF03BB93C037CB",
+      "provenance_record": "asset-pack-provenance.json#SHADOW-PRODUCT-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "ACCENT-SYSTEM-01",
+      "local_path": "accent-system-01.svg",
+      "sha256": "7022D5CE44117257F8D45B845A145F33769F75DB8634A2DFAF49C9F33A4BAA91",
+      "provenance_record": "asset-pack-provenance.json#ACCENT-SYSTEM-01",
+      "license_record": "PROJECT_OWNED_PROCEDURAL_ASSET",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "TYPE-DISPLAY-01",
+      "local_path": "type-display-01.ttf",
+      "sha256": "CC037385E4D55BFDE89B13E03091EE93BF40C0C52DDD391FF031AB276F13B8E9",
+      "provenance_record": "asset-pack-provenance.json#TYPE-DISPLAY-01",
+      "license_record": "licenses/display-license.txt",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    },
+    {
+      "slot_id": "TYPE-UTILITY-01",
+      "local_path": "type-utility-01.ttf",
+      "sha256": "C4C45690B345435B2CBA52ECABE275F05E49B389B39FE68AD03AFBB551288D3D",
+      "provenance_record": "asset-pack-provenance.json#TYPE-UTILITY-01",
+      "license_record": "licenses/utility-license.txt",
+      "cross_profile_reuse_approved": false,
+      "reuse_approval_reference": null,
+      "status": "READY"
+    }
+  ],
+  "runtime_policy": {
+    "local_only": true,
+    "no_remote_urls": true,
+    "no_embedded_secrets": true,
+    "missing_slot_behavior": "BLOCK_GENERATION",
+    "wrong_profile_behavior": "BLOCK_GENERATION",
+    "generic_fallback_allowed": false,
+    "product_wrap_content_source_policy": "EXACT_SKU_SOURCE_ONLY",
+    "profile_asset_may_replace_product_wrap_content": false,
+    "image_generation_performed": false,
+    "available_memory_is_gate": false,
+    "memory_observation_only": true
+  },
+  "readiness": {
+    "present_slot_count": 17,
+    "missing_slot_count": 0,
+    "visual_direction_decision_status": "OWNER_CONFIRMED",
+    "human_visual_direction_approved": true,
+    "human_asset_pack_qa_approved": true,
+    "generation_allowed": true
+  }
+}
