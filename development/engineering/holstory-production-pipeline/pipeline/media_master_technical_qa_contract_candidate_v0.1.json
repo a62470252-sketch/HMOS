@@ -1,0 +1,206 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_MEDIA_MASTER_TECHNICAL_QA_CONTRACT",
+  "artifact_status": "CANDIDATE_NOT_EXECUTED",
+  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "scope": {
+    "artwork_ids": [
+      518,
+      510,
+      525,
+      512,
+      966,
+      1101,
+      2008,
+      1136,
+      396,
+      598,
+      1048,
+      1042,
+      1047,
+      1050,
+      1043
+    ],
+    "artwork_count": 15,
+    "required_assets_per_artwork": 11,
+    "total_required_assets": 165,
+    "output_kind": "INTERNAL_MEDIA_MASTER",
+    "wb_platform_compliance_claimed": false,
+    "wb_current_rules_status": "MUST_BE_VERIFIED_AT_RELEASE_TIME"
+  },
+  "immutable_geometry": {
+    "card_canvas_px": [
+      1200,
+      1600
+    ],
+    "card_canvas_ratio": "3:4",
+    "card_canvas_meaning": "Finished marketplace card with all infographic",
+    "physical_product_ratio_source": "Exact approved SKU dimensions",
+    "universal_35_to_44_assumption_allowed": false,
+    "artwork_stretch_allowed": false,
+    "aspect_ratio_substitution_allowed": false,
+    "full_product_visibility_required": [
+      "Slide01",
+      "Slide02",
+      "Slide03",
+      "Slide06",
+      "Slide10"
+    ],
+    "detail_crop_allowed_only_on": [
+      "Slide05"
+    ],
+    "detail_crop_must_be_labelled": true
+  },
+  "severity_model": {
+    "BLOCKER": "Product truth, identity, geometry, data authority, missing asset, unsafe secret, or release violation",
+    "MAJOR": "Readability, hierarchy, profile routing, duplication, composition, or technical-quality failure",
+    "MINOR": "Non-blocking polish issue that does not alter product truth or comprehension",
+    "release_threshold": {
+      "BLOCKER": 0,
+      "MAJOR": 0,
+      "MINOR": "EXPLICITLY_ACCEPTED_OR_FIXED"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "TQ-001",
+      "name": "Exact scope",
+      "severity": "BLOCKER",
+      "rule": "Exactly the confirmed 15 artwork IDs are present; 966 is required and 965 is forbidden."
+    },
+    {
+      "check_id": "TQ-002",
+      "name": "Exact set size",
+      "severity": "BLOCKER",
+      "rule": "Each artwork has exactly Slide01 through Slide11 with no gaps, extras, or filename collisions."
+    },
+    {
+      "check_id": "TQ-003",
+      "name": "Canvas dimensions",
+      "severity": "BLOCKER",
+      "rule": "Every Media Master is exactly 1200 x 1600 px and reports a 3:4 card canvas."
+    },
+    {
+      "check_id": "TQ-004",
+      "name": "Artwork identity",
+      "severity": "BLOCKER",
+      "rule": "Rendered artwork source SHA-256 equals the approved source mapping for the exact artwork ID."
+    },
+    {
+      "check_id": "TQ-005",
+      "name": "Physical geometry",
+      "severity": "BLOCKER",
+      "rule": "Product geometry comes from the exact approved SKU; contain fit is used without stretching or false 3:4 product representation."
+    },
+    {
+      "check_id": "TQ-006",
+      "name": "Profile and pack binding",
+      "severity": "BLOCKER",
+      "rule": "Confirmed Group Profile and hash-pinned profile asset pack match; missing or wrong pack blocks generation."
+    },
+    {
+      "check_id": "TQ-007",
+      "name": "Corporate data provenance",
+      "severity": "BLOCKER",
+      "rule": "Every Product, Passport, SKU, size, material, completeness, support, barcode, seller article, and nmID claim has an approved source coordinate and source hash."
+    },
+    {
+      "check_id": "TQ-008",
+      "name": "No unapproved claims",
+      "severity": "BLOCKER",
+      "rule": "No handmade, museum, historical, religious, ecological, gift-ready, mounting, frame, warranty, origin, or package claim appears without approved evidence."
+    },
+    {
+      "check_id": "TQ-009",
+      "name": "No fallback or placeholder",
+      "severity": "BLOCKER",
+      "rule": "Release assets contain no generic background fallback, invented data, placeholder text, unresolved token, or default beige/floral substitution."
+    },
+    {
+      "check_id": "TQ-010",
+      "name": "Secret and network safety",
+      "severity": "BLOCKER",
+      "rule": "Outputs and metadata contain no API key, access token, private path disclosure intended for public upload, remote endpoint, or provider job payload."
+    },
+    {
+      "check_id": "TQ-011",
+      "name": "Text correctness",
+      "severity": "MAJOR",
+      "rule": "Russian spelling, punctuation, units, multiplication signs, identifiers, and line breaks match approved copy and contain no mojibake."
+    },
+    {
+      "check_id": "TQ-012",
+      "name": "Mobile readability",
+      "severity": "MAJOR",
+      "rule": "Required text remains legible at representative mobile marketplace thumbnail and full-screen views."
+    },
+    {
+      "check_id": "TQ-013",
+      "name": "Safe composition area",
+      "severity": "MAJOR",
+      "rule": "Critical artwork, title, size, and required facts remain inside the approved safe-area overlay and are not clipped."
+    },
+    {
+      "check_id": "TQ-014",
+      "name": "Color handling",
+      "severity": "MAJOR",
+      "rule": "Internal masters use the approved color space; profile grading does not materially change artwork colors."
+    },
+    {
+      "check_id": "TQ-015",
+      "name": "Interior scale",
+      "severity": "BLOCKER",
+      "rule": "Interior and atmosphere scenes use the exact SKU dimensions and documented perspective; furniture scale cannot imply a different product size."
+    },
+    {
+      "check_id": "TQ-016",
+      "name": "Completeness truth",
+      "severity": "BLOCKER",
+      "rule": "Only verified included components are shown as part of the product; decorative props are visually distinct and never implied as included."
+    },
+    {
+      "check_id": "TQ-017",
+      "name": "Intra-set non-duplication",
+      "severity": "MAJOR",
+      "rule": "Slides do not repeat the same composition, crop, background, headline, or buyer argument unless the contract explicitly requires continuity."
+    },
+    {
+      "check_id": "TQ-018",
+      "name": "Cross-artwork repetition cap",
+      "severity": "MAJOR",
+      "rule": "Within each Group Profile, repeated scene templates and layouts remain within the confirmed repetition cap."
+    },
+    {
+      "check_id": "TQ-019",
+      "name": "File integrity",
+      "severity": "BLOCKER",
+      "rule": "Every final file opens successfully, has a unique deterministic name, a SHA-256, and no zero-byte or truncated payload."
+    },
+    {
+      "check_id": "TQ-020",
+      "name": "Audit evidence",
+      "severity": "BLOCKER",
+      "rule": "QA report records input hashes, RenderPlan hash, asset-pack hash, renderer version, check results, reviewer state, and output hashes."
+    }
+  ],
+  "required_report_per_asset": [
+    "artwork_id",
+    "profile_id",
+    "product_id",
+    "sku_id",
+    "slide_id",
+    "source_image_sha256",
+    "render_plan_sha256",
+    "asset_pack_sha256",
+    "output_sha256",
+    "pixel_dimensions",
+    "physical_size_used",
+    "check_results",
+    "technical_qa_status"
+  ],
+  "current_execution": {
+    "generated_assets_available": false,
+    "qa_executed": false,
+    "pass_claimed": false
+  }
+}

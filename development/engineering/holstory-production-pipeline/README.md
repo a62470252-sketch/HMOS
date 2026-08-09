@@ -1,0 +1,81 @@
+# HOLSTORY Production Pipeline
+
+Status: engineering candidate. This directory is not an approved release package
+and does not change the active Product Master Registry or generator binding.
+
+## Permanent objective
+
+Deliver three confirmed Group Profiles, exactly fifteen artworks, eleven release
+assets per artwork, technical and human visual QA, and Wildberries upload packages
+only after Product/SKU and Release Gates pass.
+
+## Confirmed scope
+
+- GP-CEREMONIAL-FIGURE-01: 518, 510, 525, 512, 966.
+- GP-LIGHT-LARGE-FLORAL-01: 1101, 2008, 1136, 396, 598.
+- GP-URBAN-REFLECTIONS-01: 1048, 1042, 1047, 1050, 1043.
+- Artwork 966 is required; 965 is forbidden.
+- A finished marketplace card is 1200 x 1600 pixels (3:4).
+- Product geometry is independent of card geometry. A 35:44 painting stays 35:44
+  inside the 3:4 card without crop, stretch, or aspect-ratio substitution.
+- Other physical sizes require their own confirmed size-specific corporate SKU.
+- No invented data, implicit fallback, default beige/floral substitution, or
+  marketplace identifier promotion is allowed.
+
+## Registry authority
+
+- Corporate data source:
+  registry/HMOS_Product_Master_Registry_v1.1.xlsx
+  (9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9).
+- Control-logic donor:
+  HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx
+  (1674501347DF754746D3B54EA1450FE265B6DD5BA2BF1DCC99EED4FFB286D9CA).
+- Reconciled candidate:
+  outputs/019fe1e1-b856-7020-89d0-4b8a1c1ca56f/registry_reconciliation/HMOS_Product_Master_Registry_reconciled_candidate_v1.2.xlsx
+  (5B9697E9FA10B6D405B670CAC718925230FDB646705D80A014BDA24E0A41A425).
+- The reconciled workbook is a candidate pending explicit promotion. This change
+  deliberately does not overwrite either current registry copy.
+
+## Product and release gates
+
+- Confirmed chain:
+  525 -> PROD-000001 -> PASS-000001 -> SKU-000001 / VAR-0001, size 35x44.
+- The other fourteen artworks do not yet have confirmed corporate Product,
+  Passport, SKU, and Variant chains.
+- Marketplace seller articles, WB articles, barcodes, source workbook rows, and
+  image matches are evidence only. None is a corporate SKU or Product Gate pass.
+- All fifteen release packages remain blocked.
+- Three profile asset packs are still missing and must be completed before render.
+
+## Contents
+
+- pipeline/: deterministic profile selector, binding engine, RenderPlan engine,
+  confirmed profile inputs, 11-slide contract, QA contracts, and release gates.
+- registry/: reproducible registry reconciliation builder with hash-pinned input
+  authority and repository-relative paths.
+- MIGRATION_MANIFEST_2026-08-09.json: exact committed file inventory and hashes.
+
+Temporary chat audit, canonical transcript snapshot, exploratory previews, raw
+marketplace workbooks, and artifacts marked Do Not Commit are intentionally
+excluded.
+
+## Checks
+
+Run from development/engineering/holstory-production-pipeline/pipeline:
+
+~~~powershell
+python -m unittest -v test_group_profile_engine_v1.py test_group_profile_binding_engine_v1.py test_render_plan_engine_candidate_v0_1.py
+~~~
+
+Expected: selector 17/17, binding 8/8, RenderPlan 13/13, total 38/38.
+The local-only marketplace evidence audit is 24/24 PASS but is excluded because
+its governing metadata says Do Not Commit.
+
+## Safety
+
+- Local-only by default; no network call or image generation is performed here.
+- API use is allowed only through an approved secret store or process environment.
+  Keys, tokens, provider payloads, and private data must never enter source,
+  RenderPlans, outputs, logs, or Git.
+- Do not run image generation or other heavy processes below 1 GB available RAM.
+- Wildberries upload files are prohibited until Product/SKU and Release Gates pass.

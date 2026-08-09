@@ -1,0 +1,158 @@
+{
+    "schema_version":  "1.0",
+    "artifact_type":  "HOLSTORY_RECONCILED_REGISTRY_QA",
+    "artifact_status":  "CANDIDATE_QA_PASS_PENDING_USER_APPROVAL",
+    "output":  {
+                   "path":  "outputs/019fe1e1-b856-7020-89d0-4b8a1c1ca56f/registry_reconciliation/HMOS_Product_Master_Registry_reconciled_candidate_v1.2.xlsx",
+                   "sha256":  "5B9697E9FA10B6D405B670CAC718925230FDB646705D80A014BDA24E0A41A425",
+                   "size_bytes":  186169
+               },
+    "sources":  [
+                    {
+                        "path":  "registry/HMOS_Product_Master_Registry_v1.1.xlsx",
+                        "sha256":  "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+                        "unchanged_by_build":  true
+                    },
+                    {
+                        "path":  "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+                        "sha256":  "1674501347DF754746D3B54EA1450FE265B6DD5BA2BF1DCC99EED4FFB286D9CA",
+                        "unchanged_by_build":  true
+                    }
+                ],
+    "reconciliation":  {
+                           "corporate_data_from_root":  true,
+                           "variant_code_control_added_from_reviewed_donor_scope":  true,
+                           "additional_validation_checks_added":  4,
+                           "full_validation_check_count":  14,
+                           "artwork_525_mapping_added":  false,
+                           "generator_binding_changed":  false,
+                           "source_workbooks_overwritten":  false
+                       },
+    "acceptance":  {
+                       "product_id":  "PROD-000001",
+                       "passport_id":  "PASS-000001",
+                       "passport_status":  "Утверждён",
+                       "passport_version":  "v1.2",
+                       "sku_id":  "SKU-000001",
+                       "variant_code":  "VAR-0001",
+                       "sku_size":  "SIZE-0004 — 35 × 44 см",
+                       "next_identifiers":  [
+                                                "PROD-000002",
+                                                "PASS-000002",
+                                                "SKU-000002"
+                                            ],
+                       "validation_results":  [
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS",
+                                                  "PASS"
+                                              ],
+                       "validation_overall":  "PASS",
+                       "variant_code_control_status":  "PASS",
+                       "formula_error_scan":  "PASS"
+                   },
+    "render_evidence":  [
+                            {
+                                "sheet":  "README",
+                                "range":  "A1:F32",
+                                "path":  "_qa/final_01_README.png",
+                                "size_bytes":  136435,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "Products",
+                                "range":  "A1:J8",
+                                "path":  "_qa/final_02_Products.png",
+                                "size_bytes":  28670,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "Product Passports",
+                                "range":  "A1:W8",
+                                "path":  "_qa/final_03_Product_Passports.png",
+                                "size_bytes":  52348,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "SKUs",
+                                "range":  "A1:P8",
+                                "path":  "_qa/final_04_SKUs.png",
+                                "size_bytes":  28524,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "ID Ledger",
+                                "range":  "A1:I12",
+                                "path":  "_qa/final_05_ID_Ledger.png",
+                                "size_bytes":  44450,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "ID Control",
+                                "range":  "A1:E7",
+                                "path":  "_qa/final_06_ID_Control.png",
+                                "size_bytes":  28515,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "Change History",
+                                "range":  "A1:N12",
+                                "path":  "_qa/final_07_Change_History.png",
+                                "size_bytes":  54482,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "Row Validation",
+                                "range":  "A1:I20",
+                                "path":  "_qa/final_08_Row_Validation.png",
+                                "size_bytes":  40227,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "Validation",
+                                "range":  "A1:D24",
+                                "path":  "_qa/final_09_Validation.png",
+                                "size_bytes":  117757,
+                                "repository_included":  false
+                            },
+                            {
+                                "sheet":  "Variant Code Control",
+                                "range":  "A1:F15",
+                                "path":  "_qa/final_10_Variant_Code_Control.png",
+                                "size_bytes":  32805,
+                                "repository_included":  false
+                            }
+                        ],
+    "source_render_evidence":  [
+                                   {
+                                       "sheet":  "Validation",
+                                       "range":  "A1:D20",
+                                       "path":  "_qa/source_root_validation.png",
+                                       "size_bytes":  93616,
+                                       "repository_included":  false
+                                   },
+                                   {
+                                       "sheet":  "Variant Code Control",
+                                       "range":  "A1:F15",
+                                       "path":  "_qa/source_donor_variant_code_control.png",
+                                       "size_bytes":  29441,
+                                       "repository_included":  false
+                                   }
+                               ],
+    "user_approval_required_before_canonical_status":  true,
+    "repository_packaging":  {
+                                 "paths_normalized":  true,
+                                 "visual_render_files":  "local-only, not committed",
+                                 "workbook_hash_unchanged":  true
+                             }
+}

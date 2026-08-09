@@ -1,0 +1,115 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_RELEASE_GATE_STATE_MACHINE",
+  "artifact_status": "CANDIDATE_NOT_ACTIVE",
+  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "states": [
+    "S00_SCOPE_CONFIRMED",
+    "S10_REGISTRY_AUTHORITY_APPROVED",
+    "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
+    "S30_EXACT_SKU_VARIANT_APPROVED",
+    "S40_PROFILE_ASSET_PACK_READY",
+    "S50_RENDER_PLAN_READY",
+    "S60_PROFILE_PILOT_APPROVED",
+    "S70_MEDIA_MASTER_SET_COMPLETE",
+    "S80_TECHNICAL_QA_PASS",
+    "S90_HUMAN_VISUAL_QA_PASS",
+    "S100_RELEASE_APPROVED",
+    "S110_WB_PACKAGE_READY"
+  ],
+  "transitions": [
+    {
+      "from": "S00_SCOPE_CONFIRMED",
+      "to": "S10_REGISTRY_AUTHORITY_APPROVED",
+      "requires": [
+        "Approved registry authority manifest and pinned hash"
+      ]
+    },
+    {
+      "from": "S10_REGISTRY_AUTHORITY_APPROVED",
+      "to": "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
+      "requires": [
+        "Explicit artwork-to-Product/Passport/SKU mapping approval"
+      ]
+    },
+    {
+      "from": "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
+      "to": "S30_EXACT_SKU_VARIANT_APPROVED",
+      "requires": [
+        "Exact physical size, SKU, source image, and channel identifiers"
+      ]
+    },
+    {
+      "from": "S30_EXACT_SKU_VARIANT_APPROVED",
+      "to": "S40_PROFILE_ASSET_PACK_READY",
+      "requires": [
+        "Complete local profile pack, provenance, licenses, SHA-256, human direction approval"
+      ]
+    },
+    {
+      "from": "S40_PROFILE_ASSET_PACK_READY",
+      "to": "S50_RENDER_PLAN_READY",
+      "requires": [
+        "Deterministic 11-slide RenderPlan with no blockers"
+      ]
+    },
+    {
+      "from": "S50_RENDER_PLAN_READY",
+      "to": "S60_PROFILE_PILOT_APPROVED",
+      "requires": [
+        "One complete technical and human-approved pilot per profile"
+      ]
+    },
+    {
+      "from": "S60_PROFILE_PILOT_APPROVED",
+      "to": "S70_MEDIA_MASTER_SET_COMPLETE",
+      "requires": [
+        "All confirmed artwork-level 11-slide Media Masters"
+      ]
+    },
+    {
+      "from": "S70_MEDIA_MASTER_SET_COMPLETE",
+      "to": "S80_TECHNICAL_QA_PASS",
+      "requires": [
+        "Technical QA contract PASS with evidence"
+      ]
+    },
+    {
+      "from": "S80_TECHNICAL_QA_PASS",
+      "to": "S90_HUMAN_VISUAL_QA_PASS",
+      "requires": [
+        "Human visual rubric approval"
+      ]
+    },
+    {
+      "from": "S90_HUMAN_VISUAL_QA_PASS",
+      "to": "S100_RELEASE_APPROVED",
+      "requires": [
+        "Explicit release approval and owner permission"
+      ]
+    },
+    {
+      "from": "S100_RELEASE_APPROVED",
+      "to": "S110_WB_PACKAGE_READY",
+      "requires": [
+        "Current WB rules verified and exact 11-asset package assembled"
+      ]
+    }
+  ],
+  "forbidden_transitions": [
+    "No transition may be skipped",
+    "No average QA score may override a blocker",
+    "No Media Master implies SKU compatibility",
+    "No WB package may be created from Preview placeholders",
+    "No generator may upload directly",
+    "No automatic fallback may satisfy a missing prerequisite"
+  ],
+  "current_state": {
+    "project_scope": "S00_SCOPE_CONFIRMED",
+    "registry_authority": "PENDING_USER_DECISION",
+    "artwork_525": "BLOCKED_BEFORE_S20",
+    "other_14_artworks": "BLOCKED_BEFORE_S20",
+    "profile_asset_packs": "MISSING",
+    "wb_package_ready_count": 0
+  }
+}

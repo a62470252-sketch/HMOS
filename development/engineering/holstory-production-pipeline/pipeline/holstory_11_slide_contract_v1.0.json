@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY 11-Slide Card Contract — Pilot",
+  "artifact_status": "CANDIDATE_PREPARED_AWAITING_CONFIRMATION",
+  "scope": "Shared semantic and QA contract for the three confirmed pilot Visual Collection Clusters. It does not authorize generator modification or production generation.",
+  "source_state": {
+    "confirmed_vcc_registry": "visual_collection_clusters_confirmed_v1.0.json",
+    "confirmed_vcc_count": 3,
+    "confirmed_pilot_artwork_count": 15,
+    "generator_version_inspected": "9.2.9-deterministic-srgb-fast-bulk",
+    "repository_modified": false,
+    "generator_modified": false
+  },
+  "set_contract": {
+    "logical_slide_count": 11,
+    "release_assets_per_sku": 11,
+    "size_slide_behavior": "Preview may prepare one Slide 06 candidate per registered size; an SKU release package contains exactly the Slide 06 candidate matching the current SKU.",
+    "desktop_canvas": [1200, 1600],
+    "mobile_widths": [320, 375, 430],
+    "language": "ru",
+    "network_required": false,
+    "external_api_required": false,
+    "secrets_allowed_in_profile_or_output": false
+  },
+  "slides": [
+    {
+      "id": "01",
+      "generator_role": "Hero",
+      "buyer_question": "Что это за товар и как он выглядит?",
+      "required": [
+        "product_type_title_from_approved_set",
+        "approved_artwork_name",
+        "verified_current_size_badge",
+        "verified_gallery_wrap_badge",
+        "verified_stretcher_badge",
+        "verified_digital_print_badge",
+        "subtle_background_harmonized_glow"
+      ],
+      "composition": "Close three-quarter canvas view. One physical side is visible. It must not read as a book, poster or framed print.",
+      "forbidden": [
+        "seo_description",
+        "unverified_badge",
+        "product_name_rewrite",
+        "gift_packaging_claim"
+      ]
+    },
+    {
+      "id": "02",
+      "generator_role": "Atmosphere",
+      "buyer_question": "Каков масштаб и визуальный характер картины?",
+      "required": [
+        "verified_current_size_once",
+        "opposite_canvas_side_from_slide_01",
+        "short_observable_character_text",
+        "more_interior_context_than_slide_01"
+      ],
+      "composition": "Closer than a wide interior, but visibly farther than Hero; different side, distance and camera angle.",
+      "forbidden": [
+        "slide_01_angle_repeat",
+        "feature_badge_repeat",
+        "technical_material_list"
+      ]
+    },
+    {
+      "id": "03",
+      "generator_role": "Interior",
+      "buyer_question": "Как картина работает в интерьере?",
+      "required": [
+        "wide_interior_context",
+        "credible_physical_scale",
+        "different_scene_distance_and_angle"
+      ],
+      "composition": "Wide contextual view; artwork smaller than on Slides 01 and 02.",
+      "forbidden": [
+        "technical_facts",
+        "slide_02_scene_clone",
+        "unsupported_room_claim"
+      ]
+    },
+    {
+      "id": "04",
+      "generator_role": "Palette",
+      "buyer_question": "С какими цветами стен сочетается картина?",
+      "required": [
+        "three_compatible_wall_colors",
+        "small_contextual_artwork_view"
+      ],
+      "composition": "Wall compatibility presentation; swatches are wall colors, not a transcription of artwork colors.",
+      "forbidden": [
+        "copy_marketplace_main_colors",
+        "present_artwork_palette_as_wall_palette",
+        "large_hero_repeat"
+      ]
+    },
+    {
+      "id": "05",
+      "generator_role": "Details",
+      "buyer_question": "Какие детали изображения стоит рассмотреть ближе?",
+      "required": [
+        "three_or_four_non_overlapping_source_crops",
+        "protected_subject_preservation",
+        "crop_diversity"
+      ],
+      "composition": "Source-faithful mosaic only; no complete frontal artwork.",
+      "forbidden": [
+        "invented_texture",
+        "source_repainting",
+        "material_claim",
+        "full_front_artwork"
+      ]
+    },
+    {
+      "id": "06",
+      "generator_role": "Sizes",
+      "buyer_question": "Какие размеры существуют и какой размер выбран?",
+      "required": [
+        "authoritative_registered_size_range",
+        "current_sku_highlight",
+        "one_release_variant_matching_current_sku"
+      ],
+      "composition": "Technical grid using the profile's technical sub-system.",
+      "forbidden": [
+        "unregistered_size",
+        "future_size_presented_as_available",
+        "aspect_ratio_substitution"
+      ]
+    },
+    {
+      "id": "07",
+      "generator_role": "Materials",
+      "buyer_question": "Из чего изготовлена картина?",
+      "required": [
+        "verified_canvas_material",
+        "verified_stretcher_material",
+        "verified_gallery_wrap_or_construction_fact",
+        "approved_technical_references"
+      ],
+      "composition": "Technical sub-system with consistent typography, spacing, lines, icons and colors.",
+      "forbidden": [
+        "unverified_material",
+        "quality_superlative",
+        "decorative_reference_substitution"
+      ]
+    },
+    {
+      "id": "08",
+      "generator_role": "Completeness",
+      "buyer_question": "Что входит в комплект и как товар защищён при доставке?",
+      "required": [
+        "verified_package_contents",
+        "verified_component_references",
+        "transport_packaging_only_if_verified"
+      ],
+      "composition": "Technical sub-system; component scale must remain physically credible.",
+      "forbidden": [
+        "gift_packaging_promise",
+        "unverified_component",
+        "oversized_mounting_hardware",
+        "incorrect_packaging_geometry"
+      ]
+    },
+    {
+      "id": "09",
+      "generator_role": "Gift",
+      "buyer_question": "Для какого подтверждённого подарочного сценария подходит картина?",
+      "required": [
+        "artwork_visible",
+        "approved_recipient_or_occasion_only"
+      ],
+      "composition": "Gift context may contain decorative packaging, but the packaging is never described as included.",
+      "forbidden": [
+        "gift_packaging_promise",
+        "unsupported_occasion",
+        "unsupported_recipient",
+        "hero_composition_repeat"
+      ]
+    },
+    {
+      "id": "10",
+      "generator_role": "Closing",
+      "buyer_question": "Какое финальное интерьерное впечатление создаёт картина?",
+      "required": [
+        "third_non_repeating_interior_view",
+        "one_short_observable_emotional_line"
+      ],
+      "composition": "Wide alternative interior; different from Slides 02 and 03.",
+      "forbidden": [
+        "hero_angle_repeat",
+        "unsupported_product_benefit",
+        "technical_fact_repeat"
+      ]
+    },
+    {
+      "id": "11",
+      "generator_role": "Support",
+      "buyer_question": "Что делать покупателю в подтверждённых сервисных ситуациях?",
+      "required": [
+        "approved_support_semantics_only",
+        "profile_technical_visual_tokens"
+      ],
+      "composition": "Technical sub-system; structure and service semantics do not vary by artwork.",
+      "forbidden": [
+        "new_customer_service_policy",
+        "changed_support_promise",
+        "unverified_quality_or_packaging_claim"
+      ]
+    }
+  ],
+  "technical_subsystem": {
+    "slide_ids": ["06", "07", "08", "11"],
+    "fixed_within_profile": [
+      "font_pair",
+      "type_scale",
+      "grid",
+      "panel_geometry",
+      "line_weight",
+      "icon_family",
+      "vertical_spacing",
+      "three_color_roles"
+    ],
+    "variable_by_sku": [
+      "verified_size_data",
+      "verified_material_data",
+      "verified_package_contents"
+    ],
+    "preview_placeholder_allowed": true,
+    "release_placeholder_allowed": false
+  },
+  "content_ownership": {
+    "product_and_sku_facts": "Confirmed Product/SKU Data",
+    "artwork_name": "Approved Product Passport or Registry",
+    "visual_character": "Observable source-image analysis",
+    "wall_palette": "Compatibility analysis independent from marketplace Main Colors",
+    "marketplace_characteristics": "Confirmed facts plus marketplace field dictionary",
+    "seo": "Approved query analytics plus buyer intent and use context"
+  },
+  "non_duplication": [
+    "The four Hero badges own the compact purchase facts and are not repeated verbatim in emotional copy.",
+    "Marketplace characteristics own filter values; SEO adds search intent and usage context instead of copying field values.",
+    "Slide 04 owns compatible wall colors and never copies the marketplace Main Colors field.",
+    "Slide 07 owns material explanation; other slides do not repeat the full material list.",
+    "Every slide answers one primary buyer question and must not restate another slide's complete answer."
+  ],
+  "artwork_frequency": {
+    "maximum_large_artwork_slides": 4,
+    "maximum_large_frontal_slides": 1,
+    "maximum_any_frontal_slides": 2,
+    "consecutive_same_angle_allowed": false,
+    "same_source_crop_reuse_allowed": false,
+    "slides_01_and_02_use_opposite_sides": true,
+    "slides_03_and_10_are_distinct_wide_interiors": true,
+    "slide_05_is_detail_only": true
+  },
+  "release_gates": [
+    "exact_profile_selected_from_confirmed_vcc",
+    "approved_product_name_available",
+    "all_slide_specific_facts_traceable",
+    "current_sku_size_authoritative",
+    "materials_verified_for_slide_07",
+    "package_contents_verified_for_slide_08",
+    "no_placeholder_or_unverified_watermark",
+    "desktop_and_mobile_qa_pass",
+    "human_visual_approval_complete"
+  ]
+}

@@ -1,0 +1,501 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_ARTWORK_PRODUCT_SKU_MAPPING_CONTRACT",
+  "artifact_status": "AWAITING_USER_CONFIRMATION",
+  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "immutable_scope": {
+    "profile_count": 3,
+    "artwork_count": 15,
+    "exact_artwork_ids": [
+      518,
+      510,
+      525,
+      512,
+      966,
+      1101,
+      2008,
+      1136,
+      396,
+      598,
+      1048,
+      1042,
+      1047,
+      1050,
+      1043
+    ],
+    "artwork_id_966_required": true,
+    "artwork_id_965_forbidden": true,
+    "logical_cards_per_set": 11,
+    "release_assets_per_exact_sku": 11
+  },
+  "authority_rules": {
+    "null_means_unknown_not_empty": true,
+    "evidence_chain_is_not_approved_mapping": true,
+    "no_automatic_fallback": true,
+    "no_inference_from_filename_or_visual_similarity": true,
+    "no_inference_from_operational_seller_article_or_wb_nmid": true,
+    "approval_requires_hash_pinned_registry_and_mapping_record": true
+  },
+  "geometry_contract": {
+    "finished_card_canvas": {
+      "width_px": 1200,
+      "height_px": 1600,
+      "ratio": "3:4",
+      "meaning": "Complete marketplace card with infographic"
+    },
+    "physical_artwork": {
+      "ratio_source": "Exact approved SKU dimensions",
+      "size_35x44_status": "One operational variant candidate, not a universal artwork ratio",
+      "fit_policy": "CONTAIN_WITHOUT_STRETCH_OR_FALSE_3_TO_4_PRODUCT_REPRESENTATION",
+      "other_sizes_supported": true,
+      "aspect_ratio_substitution_allowed": false
+    }
+  },
+  "release_unit_contract": {
+    "unit": "ONE_EXACT_PHYSICAL_SKU_VARIANT",
+    "not_a_release_unit": [
+      "Artwork ID without Product/Passport/SKU mapping",
+      "Group Profile",
+      "Generic 3:4 card canvas",
+      "Unverified operational row"
+    ],
+    "required_fields": [
+      "artwork_id",
+      "profile_id",
+      "product_id",
+      "passport_id",
+      "sku_id",
+      "exact_physical_size",
+      "source_image_sha256",
+      "seller_article",
+      "wb_nmid_if_existing",
+      "barcode_if_existing",
+      "approved_registry_sha256",
+      "mapping_approval_id",
+      "release_approval_id"
+    ],
+    "reuse_policy": "No slide reuse or derivation across SKU sizes without an explicit compatibility decision",
+    "upload_policy": "Create WB upload package only after Product/SKU Gate and Release Gate"
+  },
+  "gate_order": [
+    "REGISTRY_AUTHORITY_GATE",
+    "ARTWORK_TO_PRODUCT_MAPPING_GATE",
+    "EXACT_SKU_VARIANT_GATE",
+    "MEDIA_MASTER_TECHNICAL_QA",
+    "HUMAN_VISUAL_QA",
+    "RELEASE_GATE",
+    "WB_UPLOAD_PACKAGE_GATE"
+  ],
+  "mapping_rows": [
+    {
+      "artwork_id": 518,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 510,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 525,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "evidence_chain": {
+        "product_id": "PROD-000001",
+        "passport_id": "PASS-000001",
+        "sku_id": "SKU-000001",
+        "evidence_status": "CORPORATE_CHAIN_PRESENT_BUT_ARTWORK_LINK_UNPROVEN"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "AWAITING_EXPLICIT_ARTWORK_TO_PRODUCT_APPROVAL",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "ARTWORK_TO_PRODUCT_MAPPING_NOT_APPROVED",
+        "EXACT_PILOT_SKU_SIZE_NOT_SELECTED",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 512,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 966,
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1101,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 2008,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1136,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 396,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 598,
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1048,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1042,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1047,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1050,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "artwork_id": 1043,
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "evidence_chain": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "evidence_status": "NO_CORPORATE_CHAIN_AVAILABLE"
+      },
+      "approved_mapping": {
+        "product_id": null,
+        "passport_id": null,
+        "sku_id": null,
+        "physical_size": null,
+        "mapping_approval_id": null,
+        "authority_manifest_sha256": null
+      },
+      "mapping_status": "BLOCKED_MISSING_PRODUCT_PASSPORT_SKU",
+      "release_status": "BLOCKED",
+      "blockers": [
+        "REGISTRY_AUTHORITY_NOT_APPROVED",
+        "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+        "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+        "CORPORATE_SKU_LINK_NOT_AVAILABLE",
+        "RELEASE_GATE_NOT_PASSED"
+      ]
+    }
+  ],
+  "summary": {
+    "authoritative_mapping_count": 0,
+    "evidence_chain_present_count": 1,
+    "missing_corporate_chain_count": 14,
+    "release_allowed_count": 0
+  }
+}

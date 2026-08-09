@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY_ARTWORK_PRODUCT_SKU_MAPPING_CONFIRMATION",
+  "artifact_status": "CONFIRMED",
+  "confirmed_on": "2026-08-09",
+  "confirmed_by": "USER_IN_ACTIVE_THREAD",
+  "mapping_id": "MAP-ART-525-PROD-000001-SKU-000001",
+  "mapping": {
+    "artwork_id": 525,
+    "profile_id": "GP-CEREMONIAL-FIGURE-01",
+    "product_id": "PROD-000001",
+    "passport_id": "PASS-000001",
+    "sku_id": "SKU-000001"
+  },
+  "authority_evidence": {
+    "corporate_data_snapshot_sha256": "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+    "product_name": "«Египетская кошка»",
+    "passport_status": "Утверждён",
+    "passport_version": "v1.2",
+    "sku_variant_code": "VAR-0001",
+    "sku_physical_size": "35 × 44 см",
+    "evidence_note": "Physical size is inherited from the confirmed SKU record; it is not a universal ratio for artwork 525."
+  },
+  "confirmation_effect": {
+    "artwork_product_mapping_gate_for_525": "PASS",
+    "corporate_chain_present": true,
+    "exact_sku_record_identified": true,
+    "pilot_selection_confirmed": false,
+    "other_size_skus_confirmed": false,
+    "other_14_artwork_mappings_confirmed": false,
+    "media_generation_allowed": false,
+    "release_allowed": false,
+    "wb_upload_allowed": false
+  },
+  "remaining_blockers": [
+    "Reconciled registry candidate has not passed acceptance",
+    "Profile asset pack is incomplete",
+    "Exact pilot decision is not recorded",
+    "Technical QA and human visual QA are not passed",
+    "Release approval is not recorded"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY Group Profile Confirmation Record — Pilot",
+  "artifact_status": "CONFIRMED",
+  "confirmed_on": "2026-08-08",
+  "confirmation_evidence": "User statement in active task: «подтверждаю» in direct response to the request to confirm all three Group Profiles and the shared 11-slide contract.",
+  "confirmed_definition_artifacts": [
+    {
+      "path": "group_profiles_candidate_v1.0.json",
+      "sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
+      "adopted_status": "CONFIRMED_PILOT"
+    },
+    {
+      "path": "holstory_11_slide_contract_v1.0.json",
+      "sha256": "45cd20c81213f9100defa2b72615202fc0316de93354db189fe816ef3e26ee43",
+      "adopted_status": "CONFIRMED_PILOT"
+    }
+  ],
+  "confirmed_profiles": [
+    {
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
+      "artwork_ids": ["518", "510", "525", "512", "966"]
+    },
+    {
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
+      "artwork_ids": ["1101", "2008", "1136", "396", "598"]
+    },
+    {
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
+      "artwork_ids": ["1048", "1042", "1047", "1050", "1043"]
+    }
+  ],
+  "lifecycle_controls": {
+    "profile_selection_implementation_allowed": true,
+    "controlled_variation_implementation_allowed": true,
+    "implementation_may_change_confirmed_profile_meaning": false,
+    "pilot_generation_allowed_before_implementation_tests_pass": false,
+    "ready_for_upload_allowed_before_product_data_and_full_qa_pass": false,
+    "automatic_extension_to_unlisted_artworks_allowed": false,
+    "profile_or_contract_change_requires_reconfirmation": true
+  }
+}

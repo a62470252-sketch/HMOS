@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY Group Profiles — Confirmed Pilot VCCs",
+  "artifact_status": "CANDIDATE_PREPARED_AWAITING_CONFIRMATION",
+  "scope": "Three candidate Group Profiles designed only for the exact members of the three confirmed pilot Visual Collection Clusters.",
+  "shared_slide_contract": "holstory_11_slide_contract_v1.0.json",
+  "source_vcc_registry": "visual_collection_clusters_confirmed_v1.0.json",
+  "selection_contract": {
+    "authoritative_input": "visual_collection_cluster_id",
+    "mapping": "exact_one_to_one",
+    "unknown_or_unconfirmed_vcc": "BLOCK_PROFILE_SELECTION",
+    "automatic_membership_extension": false,
+    "image_analysis_uses": [
+      "select_values_inside_approved_color_role_ranges",
+      "select_layout_by_observed_free_space",
+      "select_non_overlapping_detail_crops",
+      "select_approved_scene_variant",
+      "direct_existing_local_lighting_parameters"
+    ],
+    "image_analysis_forbidden_uses": [
+      "invent_product_name",
+      "infer_material",
+      "infer_package_contents",
+      "infer_culture_or_geography",
+      "create_unapproved_scene_or_claim"
+    ],
+    "network_or_external_api_required": false
+  },
+  "variation_contract": {
+    "seed": "sha256(profile_id|profile_version|artwork_id|sku_id)",
+    "selection_method": "deterministic_approved_variant_selection",
+    "same_group_pairwise_minimum_different_axes": 3,
+    "maximum_same_hero_layout_in_five_card_pilot": 2,
+    "maximum_same_interior_scene_in_five_card_pilot": 2,
+    "maximum_full_frontal_artwork_slides_per_set": 2,
+    "consecutive_angle_repeat_allowed": false,
+    "fixed_within_group": [
+      "11_slide_roles_and_order",
+      "typography_pair",
+      "grid_family",
+      "icon_family",
+      "three_color_role_names",
+      "technical_subsystem",
+      "truth_and_release_gates"
+    ],
+    "variable_by_artwork": [
+      "exact_values_inside_three_color_roles",
+      "hero_layout",
+      "angle_route",
+      "approved_interior_scene_route",
+      "background_role_distribution",
+      "detail_mosaic",
+      "approved_short_text_variant",
+      "artwork_scale_inside_slide_limits"
+    ],
+    "pilot_recipes": [
+      {"slot": 1, "axes": ["H1", "A1", "S1", "B1", "D1", "T1"]},
+      {"slot": 2, "axes": ["H2", "A2", "S2", "B2", "D2", "T2"]},
+      {"slot": 3, "axes": ["H3", "A3", "S3", "B3", "D3", "T3"]},
+      {"slot": 4, "axes": ["H1", "A2", "S3", "B2", "D1", "T3"]},
+      {"slot": 5, "axes": ["H2", "A3", "S1", "B3", "D2", "T1"]}
+    ]
+  },
+  "profiles": [
+    {
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "profile_version": "1.0-candidate",
+      "status": "CANDIDATE_PREPARED_AWAITING_CONFIRMATION",
+      "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
+      "pilot_artwork_ids": ["518", "510", "525", "512", "966"],
+      "working_name": "Монументальный церемониальный образ",
+      "identity": "Один доминирующий персонаж, тёмная визуальная масса, статуарная подача и сдержанный металлический акцент без добавления чужой символики.",
+      "color_system": {
+        "decorative_color_role_count": 3,
+        "representative_values": ["#191A1D", "#E8DDC7", "#A88748"],
+        "roles": [
+          {"id": "shadow_base", "meaning": "deep graphite or restrained dark neutral", "use": "dark background state"},
+          {"id": "light_neutral", "meaning": "warm stone or parchment neutral", "use": "light and technical background state"},
+          {"id": "metal_accent", "meaning": "muted gold, bronze or brass derived from the artwork", "use": "lines, icons and accents, maximum 12 percent of interface area"}
+        ],
+        "accessibility_ink": "Derived black or white text is functional ink and is not an additional decorative color.",
+        "wall_colors_are_separate": true
+      },
+      "typography": {
+        "display": "Georgia",
+        "body": "Arial",
+        "maximum_font_families": 2,
+        "h1_px": [78, 88],
+        "body_px": [29, 34]
+      },
+      "geometry": {
+        "grid": "clean_modular_with_asymmetric_editorial_hero",
+        "panel_radius_px": [26, 30],
+        "line_weight_px": 2,
+        "icon_family": "single_weight_linear",
+        "minimum_safe_margin_px": 72
+      },
+      "approved_hero_layouts": ["art_left_text_right", "art_right_text_left", "art_center_upper_information_lower"],
+      "approved_scene_families": ["dark_contemporary_gallery", "warm_stone_interior", "restrained_study"],
+      "text_tone": ["монументальный", "церемониальный", "графичный", "выразительный", "сдержанный"],
+      "conditional_terms": ["египетский", "африканский", "римский", "мистический"],
+      "conditional_terms_rule": "Allowed only when supported by the approved product name or description.",
+      "forbidden": ["invented_cultural_label", "pseudo_historic_ornament", "gold_gradient_text", "premium_claim", "book_mockup", "gift_packaging_claim"],
+      "technical_subsystem": "light_neutral surfaces, metal_accent lines and icons, identical grid on Slides 06, 07, 08 and 11"
+    },
+    {
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "profile_version": "1.0-candidate",
+      "status": "CANDIDATE_PREPARED_AWAITING_CONFIRMATION",
+      "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
+      "pilot_artwork_ids": ["1101", "2008", "1136", "396", "598"],
+      "working_name": "Светлая крупноцветковая ботаника",
+      "identity": "Воздушная крупноцветковая композиция, мягкий свет, спокойный романтичный характер и современная просторная подача без декоративной приторности.",
+      "color_system": {
+        "decorative_color_role_count": 3,
+        "representative_values": ["#F4EEE6", "#B7CFD0", "#DFA5A9"],
+        "roles": [
+          {"id": "light_base", "meaning": "warm milk, ivory or very light neutral", "use": "primary and technical background state"},
+          {"id": "botanical_mist", "meaning": "muted sage, blue-grey or teal-grey derived from the artwork", "use": "secondary background state"},
+          {"id": "bloom_accent", "meaning": "soft pink, peach or coral derived from the flowers", "use": "small accents and restrained tinted surfaces"}
+        ],
+        "accessibility_ink": "Derived dark or white text is functional ink and is not an additional decorative color.",
+        "wall_colors_are_separate": true
+      },
+      "typography": {
+        "display": "Georgia",
+        "body": "Segoe UI",
+        "maximum_font_families": 2,
+        "h1_px": [76, 86],
+        "body_px": [29, 34]
+      },
+      "geometry": {
+        "grid": "spacious_asymmetric",
+        "panel_radius_px": [30, 36],
+        "line_weight_px": 2,
+        "icon_family": "single_weight_soft_linear",
+        "minimum_safe_margin_px": 76
+      },
+      "approved_hero_layouts": ["art_left_text_right", "art_right_text_left", "art_center_lower_air_above"],
+      "approved_scene_families": ["light_living_room", "calm_bedroom", "quiet_reading_corner"],
+      "text_tone": ["воздушный", "мягкий", "светлый", "спокойный", "нежный"],
+      "conditional_terms": ["романтичный", "весенний"],
+      "conditional_terms_rule": "Use only as an observable visual description, never as an occasion, season or buyer identity claim.",
+      "forbidden": ["black_gold_luxury", "dense_dark_background", "added_flower_ornament_over_artwork", "wedding_claim", "gift_packaging_claim", "sweetness_superlative"],
+      "technical_subsystem": "light_base surfaces, botanical_mist structure and bloom_accent markers, identical grid on Slides 06, 07, 08 and 11"
+    },
+    {
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "profile_version": "1.0-candidate",
+      "status": "CANDIDATE_PREPARED_AWAITING_CONFIRMATION",
+      "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
+      "pilot_artwork_ids": ["1048", "1042", "1047", "1050", "1043"],
+      "working_name": "Городской ритм и отражения",
+      "identity": "Современная городская перспектива, архитектурный ритм, мокрые отражения и контраст холодной среды с локальным тёплым светом.",
+      "color_system": {
+        "decorative_color_role_count": 3,
+        "representative_values": ["#18232D", "#759AA8", "#D98B2B"],
+        "roles": [
+          {"id": "urban_ink", "meaning": "graphite, ink or deep blue-grey", "use": "primary dark background state"},
+          {"id": "atmospheric_steel", "meaning": "steel, smoky blue or restrained cyan", "use": "secondary and technical surface state"},
+          {"id": "signal_amber", "meaning": "amber, yellow-orange or red-orange derived from local lights", "use": "small high-contrast accents"}
+        ],
+        "accessibility_ink": "Derived black or white text is functional ink and is not an additional decorative color.",
+        "wall_colors_are_separate": true
+      },
+      "typography": {
+        "display": "Bahnschrift",
+        "body": "Segoe UI",
+        "maximum_font_families": 2,
+        "h1_px": [72, 84],
+        "body_px": [28, 34]
+      },
+      "geometry": {
+        "grid": "strict_architectural_modular",
+        "panel_radius_px": [8, 16],
+        "line_weight_px": 2,
+        "icon_family": "single_weight_geometric_linear",
+        "minimum_safe_margin_px": 72
+      },
+      "approved_hero_layouts": ["art_left_text_right", "art_right_text_left", "art_center_offset_architectural_axis"],
+      "approved_scene_families": ["modern_living_room", "minimal_home_office", "urban_loft"],
+      "text_tone": ["динамичный", "архитектурный", "атмосферный", "ритмичный", "контрастный"],
+      "conditional_terms": ["Москва", "Нью-Йорк", "Лондон", "Париж", "ночной город"],
+      "conditional_terms_rule": "A location or time-of-day term is allowed only when supported by the approved product name or description.",
+      "forbidden": ["unsupported_city_name", "classic_gold_decoration", "flower_ornament", "soft_romantic_geometry", "premium_claim", "gift_packaging_claim"],
+      "technical_subsystem": "atmospheric_steel surfaces, urban_ink typography and signal_amber markers, identical grid on Slides 06, 07, 08 and 11"
+    }
+  ],
+  "qa_contract": {
+    "mapping": [
+      "all_3_confirmed_vcc_ids_map_to_exactly_1_profile",
+      "all_15_pilot_artworks_are_unique_and_preserved",
+      "boundary_members_966_396_1043_are_preserved",
+      "no_unlisted_artwork_is_assigned"
+    ],
+    "set": [
+      "exactly_11_release_assets_per_sku",
+      "all_shared_slide_roles_present",
+      "same_group_pairwise_variant_distance_at_least_3_axes",
+      "one_typography_pair_per_profile",
+      "three_decorative_color_roles_per_profile",
+      "technical_slides_06_07_08_11_are_visually_harmonized",
+      "no_more_than_2_frontal_artwork_views",
+      "no_consecutive_angle_repeat"
+    ],
+    "truth": [
+      "all_product_facts_traceable",
+      "unknown_facts_omitted_and_flagged",
+      "characteristics_and_seo_are_complementary",
+      "wall_palette_is_not_marketplace_main_colors",
+      "no_gift_packaging_promise",
+      "no_inferred_culture_geography_or_material"
+    ],
+    "technical": [
+      "desktop_1200x1600_srgb_jpeg",
+      "mobile_320_375_430",
+      "ocr_expected_text_pass",
+      "safe_margins_pass",
+      "body_contrast_at_least_4_5_to_1",
+      "large_text_and_icon_contrast_at_least_3_to_1",
+      "source_artwork_fidelity_pass",
+      "gallery_wrap_geometry_pass",
+      "human_visual_approval_required"
+    ]
+  },
+  "authorization_state": {
+    "vcc_memberships": "CONFIRMED",
+    "group_profiles": "CANDIDATE_PREPARED_AWAITING_CONFIRMATION",
+    "generator_implementation": "NOT_AUTHORIZED_NOT_STARTED",
+    "pilot_generation": "NOT_AUTHORIZED_NOT_STARTED",
+    "repository_change": "NOT_AUTHORIZED_NOT_STARTED"
+  }
+}

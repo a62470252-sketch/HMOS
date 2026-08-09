@@ -1,0 +1,94 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_REGISTRY_RECONCILIATION_BUILD_SPEC",
+  "artifact_status": "BLOCKED_PENDING_REG_RECON_002",
+  "project_knowledge_status": "TEMPORARY_NOT_APPROVED_DO_NOT_COMMIT",
+  "output_policy": {
+    "target_workbook_path": null,
+    "target_workbook_sha256": null,
+    "overwrite_source_workbooks": false,
+    "write_into_dirty_repository": false,
+    "connect_generator_automatically": false
+  },
+  "source_contract": {
+    "corporate_data_source_sha256": "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+    "control_logic_donor_sha256": "1674501347DF754746D3B54EA1450FE265B6DD5BA2BF1DCC99EED4FFB286D9CA",
+    "hash_mismatch_behavior": "BLOCK_BUILD"
+  },
+  "reconciliation_phases": [
+    {
+      "phase": 1,
+      "name": "Freeze source evidence",
+      "actions": [
+        "Verify both source hashes",
+        "Record sheet inventory and used ranges",
+        "Record all populated corporate rows and their source coordinates"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Create isolated target from corporate-data candidate",
+      "actions": [
+        "Create a new file outside the dirty repository",
+        "Preserve PROD-000001, PASS-000001 Approved v1.2, SKU-000001, VAR-0001, and SIZE-0004",
+        "Preserve matching ID Ledger, ID Control, and Change History evidence"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Review control logic individually",
+      "actions": [
+        "Review the Variant Code Control sheet as a design donor",
+        "Review each additional validation formula and its dependencies",
+        "Rebase stale SKU-000001 next-candidate assumptions to the populated SKU state",
+        "Reject formulas that conflict with approved corporate rows or current identifiers"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Integrate accepted controls",
+      "actions": [
+        "Add only reviewed controls",
+        "Preserve formula transparency and source traceability",
+        "Do not introduce artwork mapping into the Product Master Registry"
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Validate and approve",
+      "actions": [
+        "Recalculate the workbook",
+        "Run structural, identifier, relationship, authority, history, and Variant Code checks",
+        "Perform row-level comparison against both source hashes",
+        "Render every sheet for human visual QA",
+        "Generate a new SHA-256",
+        "Require explicit user approval before generator binding"
+      ]
+    }
+  ],
+  "acceptance_requirements": [
+    "Exactly one populated Product row: PROD-000001",
+    "Exactly one populated Passport row: PASS-000001 linked to PROD-000001",
+    "Passport status remains Approved/Утверждён and version remains v1.2",
+    "Exactly one populated SKU row: SKU-000001 linked to PROD-000001 and PASS-000001",
+    "SKU retains VAR-0001 and SIZE-0004 35 x 44 cm",
+    "ID Ledger assignments match the three populated corporate objects",
+    "Next candidates are PROD-000002, PASS-000002, and SKU-000002 and remain unreserved",
+    "Change History contains the SKU creation and Passport v1.2 approval events",
+    "All accepted validation checks calculate PASS",
+    "No formula references missing or stale control ranges",
+    "No external links, remote paths, secrets, API keys, or macros are introduced",
+    "No artwork ID 525 mapping is claimed by the reconciled registry",
+    "Existing source workbooks remain byte-identical"
+  ],
+  "separate_mapping_requirement": {
+    "artifact": "HOLSTORY_ARTWORK_PRODUCT_SKU_MAPPING",
+    "artwork_525_candidate_chain": [
+      "PROD-000001",
+      "PASS-000001",
+      "SKU-000001"
+    ],
+    "current_status": "UNAPPROVED_EXPLICIT_LINK_MISSING",
+    "release_effect": "BLOCKED"
+  }
+}

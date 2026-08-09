@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "Visual Collection Cluster Registry — Pilot",
+  "artifact_status": "CONFIRMED_PILOT",
+  "scope": "Three user-confirmed pilot Visual Collection Clusters with five source artworks each. Confirmation authorizes Group Profile design, but does not by itself create a Group Profile or authorize production generation.",
+  "formation_rules": {
+    "membership_basis": "observable visual properties of the source artwork",
+    "not_membership_basis": [
+      "marketplace category",
+      "SEO keyword",
+      "assumed culture or geography",
+      "shared color alone",
+      "generator style preference"
+    ],
+    "pilot_format": "vertical",
+    "confirmation_required_before_profile_design": true,
+    "automatic_extension_to_other_artworks_allowed": false,
+    "confirmation_satisfied": true
+  },
+  "confirmation": {
+    "status": "CONFIRMED",
+    "confirmed_on": "2026-08-08",
+    "confirmation_evidence": "User statement in active task: «кандидаты утверждены».",
+    "confirmed_scope": "All three proposed memberships, including boundary artworks 966, 396 and 1043."
+  },
+  "lifecycle_controls": {
+    "group_profile_design_allowed": true,
+    "group_profile_exists": true,
+    "group_profile_candidate_prepared": true,
+    "group_profile_candidate_artifact": "group_profiles_candidate_v1.0.json",
+    "group_profile_confirmation_required": false,
+    "group_profile_confirmation_record": "group_profiles_confirmation_v1.0.json",
+    "group_profile_implementation_allowed": true,
+    "production_generation_allowed": false,
+    "automatic_extension_to_other_artworks_allowed": false,
+    "boundary_change_requires_reconfirmation": true
+  },
+  "visual_collection_clusters": [
+    {
+      "status": "CONFIRMED_PILOT",
+      "neutral_name": "Центральный церемониальный образ с металлическим декором",
+      "required_observable_features": [
+        "vertical composition",
+        "one dominant character or anthropomorphic image",
+        "portrait, bust or waist-up scale occupying most of the frame",
+        "frontal or formal profile presentation with action secondary",
+        "structurally important metallic decoration on the character",
+        "warm metallic tone as a major visual accent",
+        "serious, statuary or ceremonial character",
+        "background subordinate to the character"
+      ],
+      "allowed_variation": [
+        "human, animal or anthropomorphic character",
+        "frontal view or formal profile",
+        "black, dark blue, earthy or restrained architectural background",
+        "gold, bronze or brass accent",
+        "realistic, photorealistic or sculptural-digital treatment"
+      ],
+      "explicit_exclusions": [
+        "ordinary portrait without ceremonial decoration",
+        "dynamic battle or action scene",
+        "multiple equal characters",
+        "landscape or architecture with a small figure",
+        "flat graphic or cartoon treatment",
+        "membership based only on black and gold",
+        "membership based only on Egyptian, African, animal or fantasy subject matter"
+      ],
+      "pilot_artworks": [
+        {
+          "artwork_id": "518",
+          "membership": "CORE",
+          "reason": "Formal profile of one dark character; metallic ceremonial decoration dominates the image."
+        },
+        {
+          "artwork_id": "510",
+          "membership": "CORE",
+          "reason": "Single central portrait; jewellery and ceremonial head decoration structure the image."
+        },
+        {
+          "artwork_id": "525",
+          "membership": "CORE",
+          "reason": "Central frontal figure in extensive regalia; blue is secondary to the dark and metallic structure."
+        },
+        {
+          "artwork_id": "512",
+          "membership": "CORE",
+          "reason": "Single sculptural figure on a dark background; metallic crown and decoration are structural."
+        },
+        {
+          "artwork_id": "966",
+          "membership": "BOUNDARY",
+          "reason": "Formal waist-up character with major metallic armour, but the lighter architectural background and heroic-fantasy treatment test the candidate boundary."
+        }
+      ],
+      "boundary_risks": [
+        "Artwork 966 may broaden the group from ceremonial portrait to general heroic fantasy.",
+        "Two cat images must not turn animal species into a membership rule.",
+        "Cultural or historical labels must not be inferred from appearance or decoration."
+      ],
+      "vcc_id": "VCC-CEREMONIAL-FIGURE-01",
+      "membership_scope": "EXACTLY_LISTED_PILOT_ARTWORKS",
+      "group_profile_status": "CONFIRMED_PILOT",
+      "group_profile_id": "GP-CEREMONIAL-FIGURE-01"
+    },
+    {
+      "status": "CONFIRMED_PILOT",
+      "neutral_name": "Светлая крупноцветковая ботаника",
+      "required_observable_features": [
+        "vertical composition",
+        "botanical subject without people, animals or architecture",
+        "several large flowers or a branched large-flower composition",
+        "light pink, white or cream petals dominate",
+        "light neutral or cool blue-grey background",
+        "low or moderate overall saturation",
+        "soft contrast without dominant black contours",
+        "close composition filling the image without a vase or prominent object setting"
+      ],
+      "allowed_variation": [
+        "different flower species",
+        "pink, white, cream or peach petals",
+        "warm milk to muted blue or teal-grey background",
+        "different amounts of green or olive foliage",
+        "airier or denser composition",
+        "smooth botanical detail or visibly textured painterly treatment"
+      ],
+      "explicit_exclusions": [
+        "flowers on a dramatically dark background",
+        "bright red, neon or strongly high-contrast florals",
+        "bouquet in a vase or object still life",
+        "single isolated flower on an empty background",
+        "small field-flower pattern",
+        "tropical foliage without dominant large light flowers",
+        "literal bouquet photography"
+      ],
+      "pilot_artworks": [
+        {
+          "artwork_id": "1101",
+          "membership": "CORE",
+          "reason": "Large pink flowers, cool light background, soft painterly texture and dense field coverage."
+        },
+        {
+          "artwork_id": "2008",
+          "membership": "CORE",
+          "reason": "Large white-pink flowers, light blue-grey background and low contrast."
+        },
+        {
+          "artwork_id": "1136",
+          "membership": "CORE",
+          "reason": "Large pink flowers on a blue background with foliage; slightly more saturated but within the boundary."
+        },
+        {
+          "artwork_id": "396",
+          "membership": "BOUNDARY",
+          "reason": "Light pink large flowers and soft contrast fit, while the more realistic detailed treatment tests the technique boundary."
+        },
+        {
+          "artwork_id": "598",
+          "membership": "CORE",
+          "reason": "Large pink flowers on a cool blue background with close framing and visible texture."
+        }
+      ],
+      "boundary_risks": [
+        "Artwork 396 may broaden the group from painterly florals to detailed botanical illustration.",
+        "The classifier must not treat every pink floral image as a member.",
+        "The group must not be generalized to all flower subjects."
+      ],
+      "vcc_id": "VCC-LIGHT-LARGE-FLORAL-01",
+      "membership_scope": "EXACTLY_LISTED_PILOT_ARTWORKS",
+      "group_profile_status": "CONFIRMED_PILOT",
+      "group_profile_id": "GP-LIGHT-LARGE-FLORAL-01"
+    },
+    {
+      "status": "CONFIRMED_PILOT",
+      "neutral_name": "Живописная городская перспектива с отражениями",
+      "required_observable_features": [
+        "vertical composition",
+        "dense modern city with tall buildings",
+        "street-level viewpoint and strong depth perspective",
+        "painterly or illustrative rather than documentary treatment",
+        "vehicles and/or people indicating street scale",
+        "visible reflections or wet-surface effect",
+        "contrast between cool architectural mass and local warm lights or vehicles"
+      ],
+      "allowed_variation": [
+        "detailed texture or more graphic abstraction",
+        "bright daytime or dark rainy atmosphere",
+        "different ratios of blue, steel, graphite, yellow, orange and red",
+        "single architectural focus or distributed skyline",
+        "different traffic and pedestrian density",
+        "recognizable or generic architecture without requiring a named city"
+      ],
+      "explicit_exclusions": [
+        "documentary city photography",
+        "historic European street as the main subject",
+        "isolated building without a street perspective",
+        "quiet cityscape without movement or reflections",
+        "minimal skyline or architectural drawing",
+        "surreal or impossible architecture",
+        "human figure as the primary subject",
+        "membership based only on blue-orange color"
+      ],
+      "pilot_artworks": [
+        {
+          "artwork_id": "1048",
+          "membership": "CORE",
+          "reason": "Tall-building street canyon, transport, depth, wet road and cool-warm reflections."
+        },
+        {
+          "artwork_id": "1042",
+          "membership": "CORE",
+          "reason": "Dense modern city, deep street perspective, vehicles, figures and reflective surface."
+        },
+        {
+          "artwork_id": "1047",
+          "membership": "CORE",
+          "reason": "Axial city perspective, intense traffic, wet surface and painterly blue-ochre contrast."
+        },
+        {
+          "artwork_id": "1050",
+          "membership": "CORE",
+          "reason": "Rainy high-rise street with vehicles, pedestrians, reflections and warm light in a cool setting."
+        },
+        {
+          "artwork_id": "1043",
+          "membership": "BOUNDARY",
+          "reason": "Central architectural focus and reflective foreground fit; warmer decorative and seasonal treatment tests the boundary."
+        }
+      ],
+      "boundary_risks": [
+        "Artwork 1042 may overlap a future graphic modern-city group.",
+        "Artwork 1043 may overlap a future warm decorative architecture group.",
+        "The broad automatic cluster contains unrelated subjects and must not be approved as a whole."
+      ],
+      "vcc_id": "VCC-URBAN-REFLECTIONS-01",
+      "membership_scope": "EXACTLY_LISTED_PILOT_ARTWORKS",
+      "group_profile_status": "CONFIRMED_PILOT",
+      "group_profile_id": "GP-URBAN-REFLECTIONS-01"
+    }
+  ]
+}
