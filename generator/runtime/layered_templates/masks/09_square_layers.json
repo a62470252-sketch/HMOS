@@ -1,0 +1,12 @@
+{
+  "slide": "09_square",
+  "placements": [
+    {
+      "front": "09_square_front_1.png",
+      "right_side": "09_square_right_side_1.png",
+      "top_side": "09_square_top_side_1.png",
+      "object": "09_square_object_1.png"
+    }
+  ],
+  "lightmap": "09_square_lightmap.png"
+}

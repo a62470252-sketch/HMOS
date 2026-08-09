@@ -1,0 +1,13 @@
+{
+  "_purpose": "SYNTHETIC_SCHEMA_EXAMPLE_WITHOUT_REAL_IDENTIFIERS",
+  "default": {
+    "product_id": null,
+    "seller_article": null,
+    "wb_article": null,
+    "barcode": null,
+    "sizes": [],
+    "size_variants": [],
+    "verified": false
+  },
+  "artworks": {}
+}

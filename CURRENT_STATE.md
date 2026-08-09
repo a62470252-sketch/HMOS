@@ -29,29 +29,42 @@ Machine-readable authorities:
 - The only discovered HeroGenerator source has been preserved as a 250-file source-only snapshot with per-file SHA-256 hashes and no high-confidence secret findings.
 - The archived chat's dirty profile-pipeline worktree has been preserved as an 84-file state snapshot; no old authority file was promoted over the current `pipeline/` records.
 - `HMOS_REPOSITORY` is the selected canonical Git target because its `main` shares history with cached `origin/main` and is at cached ahead/behind `0/0`.
-- A clean local worktree `HMOS_STABILIZATION` now exists on `codex/stabilization-20260809` at base commit `5aab0c9`; no network push was performed.
+- A dedicated local worktree `HMOS_STABILIZATION` now exists on `codex/stabilization-20260809`, descended from canonical commit `5aab0c9`; stabilization commits remain local and no network push was performed.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
+- A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
+- Generator execution is fail-closed during stabilization. Only no-write configuration validation is permitted; Preview, Release, OCR, upload, preflight output, and mass generation are blocked before local configuration is read or directories are created.
+- The generator config loader is standard-library-only and fail-closed: CLI overrides named environment variables, examples are never selected automatically, local overlays can change only operational paths, destructive/runtime paths and filenames are contained, repository artifacts cannot escape `repository_root`, and non-empty legacy `size_variant_sources` are blocked.
+- Corporate Registry data is limited to Product/Passport/SKU linkage and verification; it cannot supply or override size or seller-article authority. Same-size conflicting exact identities fail closed.
+- Standalone approval editors route state through an ignored runtime root and reject absolute or traversing output paths; all editor mutation, refresh, cleanup, and server entry points are locked during stabilization.
+- Synthetic tests cover config precedence, redacted CLI errors/metadata, product schema, exact identity, containment, approval state routing, current-authority enforcement, source syntax, and byte-exact rescue preservation without rendering or real product data.
+- Exact seller-article identity in `pipeline/profile_size_wb_binding_applier_v1.py` now preserves leading/trailing characters and keeps Cyrillic `х`, Latin `x`, and `×` distinct. Regression tests use synthetic identifiers only.
+- The archived profile preflight syntax and retired 1 GB gate were repaired only in a clearly quarantined `legacy-15x11` development copy. Low/unavailable memory is telemetry, not a blocker; the copy remains incompatible with current `240 / 10+1 / six-size` authority.
 
 ## What is not production-ready
 
-- The active generator runtime remains outside Git. Its source is now rescued, but the snapshot has not yet been imported and tested in the canonical repository.
+- The active generator source is in Git, but reviewed `config.base.json` and `project.base.json` do not yet exist. Synthetic examples are intentionally non-production and cannot be selected automatically.
+- The controlled bundled Python lacks OpenCV, so renderer import/smoke remains explicitly `SKIPPED_MISSING_CV2`; no dependency installation was authorized or attempted.
 - No confirmed `project_output_release` exists. Product Readiness in the inspected preview is blocked.
 - The final gated per-SKU assembler proving the exact `10 shared + 1 correct size` composition is missing.
 - The profile/WB binding adapter has not produced active `generator_profiles` in this workspace.
-- The adapter and generator configuration contain external absolute paths; one path uses `HMOS_RAW HMOS SORTED` instead of the actual `HMOS_RAW HMOS_SORTED`.
-- The generator runtime still references older Batch 58/60 size sources in places. They must not override the accepted upload-Excel authority.
+- The external binding adapter and the old live generator configuration still contain machine-specific paths; one old path uses `HMOS_RAW HMOS SORTED` instead of the actual `HMOS_RAW HMOS_SORTED`.
+- The binding applier still contains machine-specific registry/generator paths. Workspace mutation is now locked; only `--validate-only` may build and report a no-write plan until local locators, all-profile prevalidation, and transactional writes exist.
+- Legacy Batch 58/60 adapter code remains historical implementation material, but current configuration must keep `size_variant_sources: []` and cannot activate it.
 - Square and horizontal rules exist, but the current 15-artwork matrix contains no square or horizontal records, so those batch paths are not yet proven.
 - Source-vault execution is not proven. The current vault folder contains the builder script, not a verified completed vault.
 - The current workspace and remote Git histories are not safe to reconcile with bulk pull/reset/add/clean operations.
 - Existing `HMOS_REPOSITORY` worktrees contain local modifications and untracked files, so stabilization must use a new clean worktree rather than either existing working directory.
 - `tools/verify_full_face_source_wrap.py` is absent from the active external candidate, but an exact source candidate was recovered from an older backup: its size and timestamp match the active Python 3.12 bytecode header. It remains non-active until review and test.
+- All three rescued profile asset packs remain quarantined: validation found stale pack hashes/statuses and one cross-profile asset reuse without explicit approval.
 
 ## Immediate stabilization priority
 
-1. Make generator paths configurable and reproducible through safe examples plus an ignored local overlay.
-2. Repair the preflight candidate syntax in active development code, leaving the evidence snapshot immutable, and add a regression test.
-3. Implement and test the per-SKU `10+1` assembler and manifest.
-4. Prove the sequence on one artwork, then five, then all fifteen.
+1. Review and promote complete deterministic `config.base.json` and `project.base.json` with relative paths and `size_variant_sources: []`; do not copy live configs wholesale.
+2. Remove binding-applier machine paths through explicit local source/generator locators, then add all-profile prevalidation and transactional apply before unlocking writes.
+3. Connect exact upload-Excel/WB binding and route physical format from that accepted binding, never from source-image aspect ratio.
+4. Prove continuous source-bleed/full-face wrapping and block legacy invented, mirrored, stretched, extrapolated, or flat edge modes.
+5. Implement and test the per-SKU `10+1` assembler and manifest.
+6. After those authorities are accepted and a controlled OpenCV runtime exists, unlock one synthetic no-render fixture first, then prove one artwork, five, and all fifteen in separate reviewed steps.
 
 No publication, Git push, mass regeneration, WB upload, deletion, or archive-folder cleanup is authorized by this document.

@@ -1,0 +1,25 @@
+{
+  "_purpose": "SYNTHETIC_SCHEMA_EXAMPLE_NOT_FOR_PRODUCTION",
+  "extensions": [
+    ".png"
+  ],
+  "template_path": "template/hero_template.png",
+  "front_quad": [
+    [300, 200],
+    [900, 200],
+    [900, 1400],
+    [300, 1400]
+  ],
+  "left_quad": [
+    [240, 230],
+    [300, 200],
+    [300, 1400],
+    [240, 1370]
+  ],
+  "physical_front_width": 30,
+  "physical_front_height": 40,
+  "working_front_width_px": 1200,
+  "working_front_height_px": 1600,
+  "wrap_thickness": 1,
+  "output_suffix": "_synthetic"
+}

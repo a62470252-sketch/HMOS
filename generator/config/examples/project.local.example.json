@@ -1,0 +1,6 @@
+{
+  "repository_root": "local/repository",
+  "input_directory": "input",
+  "output_directory_preview": "output_preview",
+  "output_directory_release": "output_release"
+}

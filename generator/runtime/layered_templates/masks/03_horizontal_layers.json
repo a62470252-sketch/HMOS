@@ -1,0 +1,26 @@
+{
+  "slide": "03_horizontal",
+  "placements": [
+    {
+      "front": "03_horizontal_front_1.png",
+      "right_side": "03_horizontal_right_side_1.png",
+      "object": "03_horizontal_object_1.png"
+    },
+    {
+      "front": "03_horizontal_front_2.png",
+      "right_side": "03_horizontal_right_side_2.png",
+      "object": "03_horizontal_object_2.png"
+    },
+    {
+      "front": "03_horizontal_front_3.png",
+      "right_side": "03_horizontal_right_side_3.png",
+      "object": "03_horizontal_object_3.png"
+    },
+    {
+      "front": "03_horizontal_front_4.png",
+      "right_side": "03_horizontal_right_side_4.png",
+      "object": "03_horizontal_object_4.png"
+    }
+  ],
+  "lightmap": "03_horizontal_lightmap.png"
+}

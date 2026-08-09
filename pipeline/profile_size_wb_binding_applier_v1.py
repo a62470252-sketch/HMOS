@@ -32,6 +32,17 @@ CANONICAL_REGISTRY = (
     "HMOS_Product_Master_Registry_v1.1.xlsx"
 )
 CANONICAL_REGISTRY_SHA256 = "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9"
+BINDING_APPLY_LIFECYCLE = "BLOCKED_PENDING_TRANSACTIONAL_APPLIER"
+
+
+def _enforce_apply_lock(*, validate_only: bool) -> None:
+    """Allow read-only validation while blocking partial workspace writes."""
+
+    if not validate_only:
+        raise RuntimeError(
+            "binding apply is blocked until local locators, all-profile prevalidation, "
+            "and transactional writes are implemented and independently verified"
+        )
 
 
 def _scalar(value: object) -> str | None:
@@ -42,8 +53,20 @@ def _scalar(value: object) -> str | None:
     return str(value).strip()
 
 
+def _seller_article_identity(value: object) -> str | None:
+    """Preserve the exact seller-article identity without normalization."""
+
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value if value != "" else None
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
 def _parse_article(value: object, target_ids: set[int]) -> dict | None:
-    article = _scalar(value)
+    article = _seller_article_identity(value)
     if not article:
         return None
     id_match = ARTICLE_RE.match(article)
@@ -178,6 +201,27 @@ def _size_sort_key(record: dict) -> tuple[int, int]:
     return int(record["width_cm"]), int(record["height_cm"])
 
 
+def _index_existing_variants(product: dict) -> dict[str, dict]:
+    result: dict[str, dict] = {}
+    for item in product.get("size_variants", []):
+        identity = _seller_article_identity(item.get("seller_article"))
+        if identity is not None:
+            result[identity] = item
+    return result
+
+
+def _select_existing_variant(product: dict, variants: list[dict]) -> dict:
+    selected_article = _seller_article_identity(product.get("seller_article"))
+    if selected_article is None:
+        return variants[0]
+    for item in variants:
+        if _seller_article_identity(item.get("seller_article")) == selected_article:
+            return item
+    raise ValueError(
+        "Existing selected seller article has no exact match in current variants"
+    )
+
+
 def _build_bindings(matrix: dict, upload_records: list[dict], wb_by_article: dict[str, dict]) -> dict[int, dict]:
     profile_by_artwork = {int(item["artwork_id"]): item["group_profile_id"] for item in matrix["artworks"]}
     grouped: dict[int, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
@@ -306,6 +350,7 @@ project_generator.main()
 
 
 def _apply_to_profile_workspaces(staging_root: Path, bindings: dict[int, dict]) -> dict:
+    _enforce_apply_lock(validate_only=False)
     bindings_by_profile: dict[str, list[dict]] = defaultdict(list)
     for binding in bindings.values():
         bindings_by_profile[binding["profile_id"]].append(binding)
@@ -327,12 +372,11 @@ def _apply_to_profile_workspaces(staging_root: Path, bindings: dict[int, dict]) 
             if artwork_key not in artworks:
                 raise KeyError(f"Artwork {artwork_key} missing from {product_path}")
             product = copy.deepcopy(artworks[artwork_key])
-            existing_variants = {
-                str(item.get("seller_article")): item for item in product.get("size_variants", [])
-            }
+            existing_variants = _index_existing_variants(product)
             variants = copy.deepcopy(binding["variants"])
             for variant in variants:
-                previous = existing_variants.get(variant["seller_article"], {})
+                identity = _seller_article_identity(variant.get("seller_article"))
+                previous = existing_variants.get(identity, {})
                 if (
                     previous.get("sku_id")
                     and product.get("registry_sync", {}).get("sku_verified")
@@ -344,11 +388,7 @@ def _apply_to_profile_workspaces(staging_root: Path, bindings: dict[int, dict]) 
             product["artwork_format"] = binding["format"]
             product["available_sizes"] = [item["size"] for item in variants]
             product["size_variants"] = variants
-            selected_article = str(product.get("seller_article") or "")
-            selected_variant = next(
-                (item for item in variants if item["seller_article"] == selected_article),
-                variants[0],
-            )
+            selected_variant = _select_existing_variant(product, variants)
             product["selected_size"] = selected_variant["size"]
             product["seller_article"] = selected_variant["seller_article"]
             product["wb_article"] = selected_variant.get("wb_article")
@@ -426,11 +466,35 @@ def main() -> None:
         default=Path(__file__).with_name("selected_15_format_size_wb_matrix_v1.0.json"),
     )
     parser.add_argument("--staging-root", type=Path, required=True)
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        help="Validate authoritative joins and print counts without changing workspaces",
+    )
     args = parser.parse_args()
+
+    _enforce_apply_lock(validate_only=args.validate_only)
 
     matrix, upload_records, wb_by_article = _read_authoritative_sources(args.matrix.resolve())
     bindings = _build_bindings(matrix, upload_records, wb_by_article)
-    summary = _apply_to_profile_workspaces(args.staging_root.resolve(), bindings)
+    summary = {
+        "status": "VALIDATED_NO_WRITE",
+        "apply_lifecycle": BINDING_APPLY_LIFECYCLE,
+        "profile_count": len({item["profile_id"] for item in bindings.values()}),
+        "artwork_count": len(bindings),
+        "size_variant_count": sum(len(item["variants"]) for item in bindings.values()),
+        "wb_assigned_count": sum(
+            bool(variant.get("wb_article"))
+            for item in bindings.values()
+            for variant in item["variants"]
+        ),
+        "wb_not_assigned_count": sum(
+            not variant.get("wb_article")
+            for item in bindings.values()
+            for variant in item["variants"]
+        ),
+        "values_printed": False,
+    }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

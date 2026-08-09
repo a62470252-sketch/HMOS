@@ -25,10 +25,18 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
 - Stabilization control and current decisions: this workspace, especially `pipeline/`, `decisions/`, `stabilization/`, and these root memory files.
 - Selected canonical Git target and broader HMOS knowledge: `C:\Users\anna-\OneDrive\Документы\HMOS_REPOSITORY`. Existing worktrees are not clean; use a new reviewed worktree for migration.
 - Clean reviewed migration worktree: `C:\Users\anna-\OneDrive\Документы\HMOS_STABILIZATION`, branch `codex/stabilization-20260809`; local only until explicit review and push approval.
-- Active generator candidate: `C:\Users\anna-\Documents\Codex\2026-08-04\herogenerator-v0-6-1\work\HeroGenerator_v0.6.1_candidate`.
-- Protected source-only generator copy: `stabilization/rescue/herogenerator-9.2.9-source/`.
+- Canonical active-development generator source: `generator/`. Execution is
+  fail-closed and limited to no-write configuration validation until the exact
+  upload-Excel/WB binding, physical-format authority, and continuous source-wrap
+  rules are connected and independently verified.
+- The former external `HeroGenerator_v0.6.1_candidate` path is superseded local
+  evidence only. New tasks must not execute, edit, or treat it as authority.
+- Protected immutable source-only generator evidence:
+  `stabilization/rescue/herogenerator-9.2.9-source/`.
 - Protected archived-chat pipeline state: `stabilization/rescue/wt-pipeline-20260809/`.
-- Generator internal version authority: its `VERSION.json`, currently `9.2.9-deterministic-srgb-fast-bulk`; do not infer version from the directory name.
+- Generator provenance version is recorded in source and rescue manifests. Old
+  `VERSION.json` and version launch notes remain evidence only and are not an
+  execution or release authority.
 - Raw/private inputs and WB exports: local sources governed by `DATA_SOURCES.md`; never publish or commit them automatically.
 
 ## Start-of-task rule

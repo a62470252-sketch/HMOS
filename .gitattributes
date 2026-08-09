@@ -9,6 +9,10 @@
 /decisions/** text eol=lf
 /profiles/** text eol=lf
 /pipeline/** text eol=lf
+/development/engineering/holstory-production-pipeline/legacy-15x11/** text eol=lf
+/generator/** text eol=lf
+/generator/**/*.bat text eol=crlf
+/generator/**/*.ps1 text eol=crlf
 /stabilization/** text eol=lf
 
 # Rescue snapshots are byte-exact evidence. Do not normalize line endings,

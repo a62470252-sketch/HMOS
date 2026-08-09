@@ -1,0 +1,16 @@
+{
+  "_purpose": "SYNTHETIC_SCHEMA_EXAMPLE_NOT_FOR_PRODUCTION",
+  "project_name": "HOLSTORY_SYNTHETIC",
+  "repository_root": ".",
+  "approved_reference_directory": "approved",
+  "product_registry": "registry/synthetic.xlsx",
+  "input_directory": "input",
+  "output_directory_preview": "output_preview",
+  "output_directory_release": "output_release",
+  "category": "synthetic",
+  "orientation": "vertical",
+  "layout_canvas": [1086, 1448],
+  "production_canvas": [1200, 1600],
+  "size_variant_sources": [],
+  "slides": []
+}

@@ -18,4 +18,19 @@
 - Added `.gitattributes` so rescue evidence is never line-ending-normalized and its recorded hashes remain reproducible across future checkouts.
 - Passed the reproducible staged security gate: 368 files, zero secret signatures, zero live-config paths, zero JSON errors, zero rescue-blob mismatches, zero active diff-check errors, and no file over 100 MiB; captured the baseline in a local commit without push.
 - Removed two incomplete rescue directories created by Windows path-length failures; both contained only task-created copies without manifests, and all source files remained untouched.
-- No generator run, WB upload, Git stage/commit/push, source-data modification, or destructive cleanup was performed.
+- No generator run, WB upload, network push, source-data modification, or destructive cleanup was performed.
+- Promoted the rescued HeroGenerator into a separate active source candidate while leaving the immutable rescue snapshot byte-exact.
+- Added a fail-closed, standard-library config contract with explicit CLI/named-environment precedence, ignored runtime state, operational-only overlays, repository containment checks, safe hash-only provenance, and a hard block on legacy size adapters.
+- Added synthetic config/source tests; no renderer, OCR, network, real product data, or dependency installer was invoked. Renderer smoke remains skipped because the controlled Python runtime has no OpenCV.
+- Corrected seller-article identity handling in the accepted binding applier so no whitespace, case, Unicode code point, or separator is normalized before exact upload/WB matching; added synthetic regression tests.
+- Repaired the archived preflight syntax and retired memory gate only in a quarantined `legacy-15x11` development copy. It remains non-authoritative and incompatible with the current 240-master architecture.
+- Revalidated the rescued profile asset packs and kept all of them quarantined due to stale pack hashes/statuses and unapproved shared-asset reuse.
+- Kept all Phase 2 work on the local stabilization branch; nothing was pushed or published.
+- Made `generator/` the single canonical active-development source and marked the former external generator path as superseded evidence in `START_HERE.md`.
+- Added an unconditional stabilization execution lock: only no-write configuration validation is permitted; Preview, Release, OCR, upload, and mass generation fail before local config reads or output creation.
+- Retained historical launch/version/operator files without rewriting them, but placed their entire filename set under a nested mandatory `EVIDENCE_ONLY` quarantine rule and map; mutation-capable `.bat` launchers remain excluded and byte-exact originals remain in immutable rescue evidence.
+- Contained runtime input/output, readiness/diversity cleanup targets, generated masks, approved/local templates, slide filenames, catalog codes, and worker runtime state; standalone approval editors use the same ignored runtime-root contract and all of their mutation/cleanup/server entry points are locked.
+- Added a pure exact data-authority layer: seller articles preserve all characters, same-size conflicts fail closed, and the corporate Registry cannot supply or override size/seller-article facts.
+- Locked binding workspace mutation while retaining a read-only `--validate-only` plan; transactional multi-profile apply and machine-local locators remain required before unlock.
+- Strengthened the staged safety gate for ignored runtime/controlled paths, JSON-style credential assignments, and additional text configuration formats; added self-tests without printing matched values.
+- Added technical stabilization locks to every retained mutating/render verification utility and to the Windows OCR script; none can emit files, render geometry, or invoke OCR while validation-only mode is active.
