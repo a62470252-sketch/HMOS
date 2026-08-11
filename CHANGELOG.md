@@ -2,6 +2,18 @@
 
 ## 2026-08-11
 
+- Recorded the user's direct confirmation that Artwork `1042` may be used in
+  HOLSTORY cards. The new decision supersedes only the prior
+  `SOURCE_PROVENANCE_UNAPPROVED` / rights-pending state for this exact Artwork;
+  content review and visual QA remain unapproved.
+- Recorded authorization for one isolated local
+  `opencv-python-headless==4.14.0.94` install outside the repository from the
+  official PyPI index, followed only by import/API and synthetic in-memory
+  no-render smoke. The official Windows x64 wheel matched its published
+  size/SHA-256; isolated OpenCV `4.14.0` imported and four synthetic API checks
+  passed. The base Python remained `cv2`-absent and NumPy `2.3.5` was unchanged.
+  No GUI, project/source file I/O, real-image decode, render, OCR, WB,
+  publication, push, or Release action occurred.
 - Integrated the exact one-SKU pilot selector, final singular-`record` private
   locator contract, and aggregate-only source preflight in the 12-file local
   commit `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9`, parent
@@ -13,11 +25,11 @@
   and aggregate WB state was zero assigned / one unassigned. No private path,
   digest, source filename, seller/WB identity, barcode, or source bytes enter
   durable memory.
-- The accepted six-size contract is unchanged. Source content review,
-  provenance, visual QA, OpenCV, rendering, package emission, WB activity,
-  publication, push, and Release remain false, blocked, or separately
-  approval-bound. OpenCV is not installed and no installation request has yet
-  been authorized.
+- The accepted six-size contract is unchanged. Usage rights are confirmed only
+  for Artwork `1042`; source content review, visual QA, rendering, package
+  emission, WB activity, publication, push, and Release remain false or
+  blocked. OpenCV exists only in the versioned isolated target; it is not
+  installed in or persistently exposed to the base Python or generator.
 - Recorded the direct user correction that factual HOLSTORY product depth is
   exactly `1 cm` and that `1.7 cm` does not exist in the current project
   scope. The new user-confirmed decision supersedes only the old numerical

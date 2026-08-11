@@ -17,6 +17,14 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
 - The user-confirmed first pilot is exactly Artwork `1042` at `28 x 35 cm`.
   One size is selected and the other five accepted sizes remain
   `BLOCKED_NOT_SELECTED_FOR_PILOT`; the six-size contract is unchanged.
+- The user directly confirms the right to use Artwork `1042` in HOLSTORY
+  cards. This removes only the rights/provenance-pending blocker for that exact
+  Artwork; content review and visual QA remain unapproved.
+- An isolated local install of `opencv-python-headless==4.14.0.94` from the
+  official PyPI index, followed only by import/API and synthetic no-render
+  smoke, passed in a versioned target outside the repository and OneDrive.
+  Isolated OpenCV reports `4.14.0`; the base Python remains `cv2`-absent with
+  NumPy `2.3.5` unchanged.
 
 Machine-readable authorities:
 
@@ -46,6 +54,13 @@ Machine-readable authorities:
   `efdd5b24fecf438b5b854a9608356391ce059800`. The staged safety gate passed,
   and the full suites passed `272` generator + `77` pipeline + `19`
   stabilization = `368/368`. No push was performed.
+- The separately authorized isolated
+  `opencv-python-headless==4.14.0.94` installation passed wheel
+  size/SHA-256 verification against official PyPI metadata. Isolated `cv2`
+  imported as `4.14.0`, and synthetic `cvtColor`, `resize`,
+  `warpPerspective`, and `GaussianBlur` checks passed `4/4` without GUI,
+  project/source file I/O, real-image decode, render, or OCR. The base Python
+  and its NumPy `2.3.5` remained unchanged.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
@@ -174,7 +189,11 @@ Machine-readable authorities:
 
 - The reviewed base configs are validation-ready but have not been render-tested;
   their inherited tuning and fixed physical-front defaults are not all-SKU authority.
-- The controlled bundled Python lacks OpenCV, so renderer import/smoke remains explicitly `SKIPPED_MISSING_CV2`; no dependency installation was authorized or attempted.
+- The controlled base Python still lacks OpenCV, so the renderer remains on its
+  existing locked path. OpenCV `4.14.0` is available only in the separately
+  versioned isolated target whose synthetic API smoke passed. No persistent
+  path or environment change exposes that target to the generator, and the
+  smoke does not authorize renderer import, real-image decode, or render.
 - No confirmed `project_output_release` exists. Product Readiness in the inspected preview is blocked.
 - The exact per-SKU `10+1` planner is proven on synthetic files, but package
   copying, emitted manifests, and Release integration remain locked.
@@ -208,9 +227,10 @@ Machine-readable authorities:
   locator; no source transformation may silently fill this gap.
 - The six-size source locator remains unchanged and disconnected from the
   render generator. The separate one-SKU private locator has been validated in
-  no-write mode, but source content review, provenance, and visual QA remain
-  false. Rendering, package emission, WB action, publication, push, and Release
-  remain blocked. Phase 11 intentionally supports only hydrated PNG sources.
+  no-write mode. Usage rights for Artwork `1042` are user-confirmed, while
+  source content review and visual QA remain false. Rendering, package
+  emission, WB action, publication, push, and Release remain blocked. Phase 11
+  intentionally supports only hydrated PNG sources.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
   complete. This closes the pending code-transfer risk only; the v2r1 package
   and the historical Phase 17 package grant no production, render, profile-apply,
@@ -244,12 +264,13 @@ Machine-readable authorities:
 2. Preserve the completed local integration commit and do not push it without
    explicit user approval; never repeat it through recursive copy or
    `git add .`.
-3. Obtain traceable source-content and provenance approval for the selected
-   one-SKU pilot; passed integrity and geometry do not prove ownership or
-   production suitability.
-4. Request separate user authorization before installing OpenCV in a controlled
-   environment. It is not installed, no installation request has yet been
-   authorized, and installation alone would not unlock rendering.
+3. Retain the direct user-confirmed usage-rights authority for Artwork `1042`
+   and perform a separate source-content review and visual QA; integrity,
+   geometry, and usage rights do not prove production suitability.
+4. Preserve the passing isolated OpenCV evidence without adding it to the base
+   Python or generator path. Any real-image decoder or renderer connection
+   requires a later reviewed boundary and explicit unlock; the synthetic smoke
+   is not that unlock.
 5. Create and separately review geometry-neutral redesigns for
    `01/02/03/04/07/08/09/10`. `05/vertical` and `11/vertical` remain complete
    only for physical-geometry independence; all nonvertical forms remain

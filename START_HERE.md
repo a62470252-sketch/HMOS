@@ -113,7 +113,8 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   without push. The actual private-locator run returned `PASS_NO_RENDER`: one
   selected size, five blocked sizes, source integrity and exact geometry passed,
   and WB counts were zero assigned / one unassigned. The locator uses the final
-  singular `record` schema. Content review, provenance, visual QA, rendering,
+  singular `record` schema. A later direct user confirmation establishes usage
+  rights for this exact Artwork only. Content review, visual QA, rendering,
   package emission, WB action, publication, push, and Release remain false or
   blocked.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
@@ -183,9 +184,15 @@ no-write preflight are `INTEGRATED_LOCAL_NO_PUSH`; the actual private-locator
 run is `PASS_NO_RENDER`. The locator was migrated to the final singular
 `record` schema and validated exactly one selected source while keeping the
 other five sizes blocked. This does not shorten or replace the six-size locator
-contract. Content review, provenance, visual QA, OpenCV, rendering, package
-emission, WB activity, publication, push, and Release remain unapproved or
-blocked.
+contract. The later
+`decisions/2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`
+supersedes only the rights-pending state for Artwork `1042` and authorizes a
+strictly isolated `opencv-python-headless==4.14.0.94` install plus import/API
+and synthetic no-render smoke. That exact operation passed in a versioned
+isolated local target: OpenCV `4.14.0` imported and four synthetic API checks
+passed, while the base Python remained `cv2`-absent. Content review, visual QA,
+real-image decode, rendering, package emission, WB activity, publication,
+push, and Release remain unapproved or blocked.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves

@@ -42,9 +42,10 @@ Updated: 2026-08-11
    mirror, extrapolation, edge repetition, or invented completion cannot
    substitute for exact source geometry.
 9. The actual private one-SKU preflight is `PASS_NO_RENDER`: source integrity
-   and exact geometry passed, with one selected and five blocked sizes. Source
-   content review, provenance, and visual QA remain false. Compatibility cannot
-   be mislabeled as ownership, production approval, or renderer permission.
+   and exact geometry passed, with one selected and five blocked sizes. Usage
+   rights for Artwork `1042` are user-confirmed, while source content review
+   and visual QA remain false. Compatibility and usage rights cannot be
+   mislabeled as production approval or renderer permission.
 10. Phase 10 binds slide findings to contained template and lighting-template
     hashes. Phase 12 pins only `05/vertical` and `11/vertical` as neutral.
     Phase 15 separately pins the exact current `07/vertical` and `08/vertical`
@@ -69,10 +70,12 @@ Updated: 2026-08-11
     redesigned configs/assets or their future neutral pins exists yet. The
     planner therefore closes no renderer, content, source, visual-QA, or
     Release blocker by itself.
-14. OpenCV is not installed in the controlled environment and no installation
-    request has yet been authorized. A later approved installation would not by
-    itself unlock rendering, package emission, WB activity, publication, push,
-    or Release.
+14. OpenCV `4.14.0` is available only in the versioned isolated target after
+    the exact `opencv-python-headless==4.14.0.94` wheel and four synthetic API
+    checks passed. The base Python remains `cv2`-absent, and no persistent path
+    exposes the isolated target to the generator. Real-image decoder and
+    renderer connection remain unreviewed and blocked, as do package emission,
+    WB activity, publication, push, and Release.
 
 ## Закрыто 2026-08-11 без разблокировки production
 
@@ -90,9 +93,13 @@ Updated: 2026-08-11
 - The Phase 22 exact selector and no-write source preflight passed the staged
   gate and full `368/368` suites and were integrated in the 12-file local commit
   `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9` without push. The actual private
-  run passed integrity and geometry only; it did not approve content,
-  provenance, visual QA, render, packaging, WB activity, publication, push, or
-  Release.
+  run passed integrity and geometry only. A later direct user confirmation
+  establishes usage rights for Artwork `1042`; it does not approve content,
+  visual QA, render, packaging, WB activity, publication, push, or Release.
+- The Phase 23 official-wheel verification, isolated import, and four synthetic
+  OpenCV API checks passed without GUI, project/source file I/O, real-image
+  decode, render, or OCR. This closes only the isolated dependency-smoke item;
+  the base runtime and every execution/Release gate remain unchanged.
 - These closed stabilization items do not resolve the blocking items
   above and grant no data/source use, profile apply, rendering, OCR, WB action,
   publication, push, or Release permission.

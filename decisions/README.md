@@ -21,6 +21,7 @@ Read these records before changing the related area:
 - `2026-08-11-vertical-shared-slide-neutral-redesign-treatment.md`
 - `2026-08-11-product-depth-one-cm-correction.md`
 - `2026-08-11-one-exact-sku-pilot.md`
+- `2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -43,6 +44,14 @@ for the current project scope. It does not unlock rendering or Release.
 
 The direct one-exact-SKU pilot decision records the user's delegated selection
 of Artwork `1042` at `28 x 35 cm`. It leaves the six-size locator contract and
-the other five sizes unchanged, records the selected source as a technically
-validated content candidate with unapproved provenance, and grants no OpenCV,
-render, OCR, WB, push, publication, or Release permission.
+the other five sizes unchanged and records the selected source as a technically
+validated content candidate.
+
+The later Artwork-rights and OpenCV-smoke decision supersedes only the prior
+rights/provenance-pending state for exact Artwork `1042` and the statement that
+no OpenCV installation had been authorized. It authorizes only an isolated
+local `opencv-python-headless==4.14.0.94` install outside the repository from
+official PyPI plus import/API and synthetic no-render smoke. The exact isolated
+install and four synthetic API checks passed; the base Python remained
+unchanged and `cv2`-absent. Content review, visual QA, real-image decode,
+render, OCR, WB, push, publication, and Release remain blocked.

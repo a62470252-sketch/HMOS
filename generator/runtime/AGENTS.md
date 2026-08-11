@@ -19,17 +19,24 @@ subdirectory under `generator/runtime/`.
   copy, create, or write any project or source file. The user-confirmed
   Artwork/size, `WB_NOT_ASSIGNED` state, and `900 x 1125` source extent are
   exact pins; the public API may not override its repository root.
-- Do not render, run Preview or Release, invoke OCR, upload to WB, install
-  dependencies, open approval servers, or start mass generation until
-  `CURRENT_STATE.md` records a later accepted unlock decision.
+- Do not render, run Preview or Release, invoke OCR, upload to WB, install or
+  upgrade dependencies, open approval servers, or start mass generation until
+  `CURRENT_STATE.md` records a later accepted unlock decision. The sole
+  completed dependency exception is the exact isolated
+  `opencv-python-headless==4.14.0.94` install and synthetic no-render smoke
+  recorded by the later user-confirmed decision; do not repeat, extend, or
+  persistently attach that target to the generator.
 - Never edit or execute the immutable copy under `stabilization/rescue/`.
 - Do not run the locator preflight against real project data unless the user has
   selected or approved the local files for that validation task. A passing
   result proves identity/hash/geometry compatibility only, never content,
-  provenance, visual QA, render, or Release approval.
-- The single-SKU pilot authorization does not authorize OpenCV/Pillow
-  installation, OCR, Hero, Preview, package emission, WB action, network use,
-  push, publication, or Release. Its successful summary is counts-only; five
+  provenance, visual QA, render, or Release approval. A later direct user
+  confirmation separately establishes usage rights for exact Artwork `1042`
+  and does not change the historical preflight counters.
+- The later OpenCV decision authorizes no Pillow or other dependency, real
+  source decode, OCR, Hero, Preview, package emission, WB action, further
+  network use, push, publication, or Release. Its completed isolated smoke
+  proves only OpenCV import/API availability; five
   non-selected sizes and every execution flag remain blocked. An assigned WB
   identity or any other source extent fails closed.
 

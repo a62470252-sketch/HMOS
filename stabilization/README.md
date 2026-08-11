@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_22_ONE_EXACT_SKU_PILOT / RELEASE_BLOCKED`<br>
+Статус: `PHASE_23_ARTWORK_RIGHTS_AND_ISOLATED_OPENCV_SMOKE / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -79,6 +79,12 @@
     state. The six-size contract is unchanged and every execution/Release gate
     remains closed.
 
+20. Phase 23 records user-confirmed usage rights for exact Artwork `1042` and
+    the passing isolated `opencv-python-headless==4.14.0.94` install/API smoke.
+    Isolated OpenCV `4.14.0` passed four synthetic in-memory checks; the base
+    Python remained unchanged and `cv2`-absent. No real-image, renderer, OCR,
+    WB, publication, push, or Release gate is opened.
+
 ## Артефакты
 
 - `PHASE_1_BASELINE_2026-08-09.md` — факты, границы и блокеры.
@@ -127,6 +133,9 @@
 - `PHASE_22_ONE_EXACT_SKU_PILOT_2026-08-11.md` — integrated local exact-SKU
   selector and no-write source preflight, actual `PASS_NO_RENDER` result, and
   retained content/provenance/visual/execution/Release locks.
+- `PHASE_23_ARTWORK_RIGHTS_AND_ISOLATED_OPENCV_SMOKE_2026-08-11.md` — exact
+  Artwork usage-rights authority, verified isolated headless OpenCV install,
+  four-check synthetic no-render smoke, and retained execution/Release locks.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -141,8 +150,9 @@
 
 Следующий этап не разблокирует renderer автоматически: требуется создание и
 отдельная проверка восьми geometry-neutral redesigns, reviewed real
-selected-SKU/per-size source set с content/provenance review, projection на
-фактическую глубину и отдельная visual-QA boundary.
+selected-SKU/per-size source set с content and visual review, projection на
+фактическую глубину и отдельная visual-QA boundary. Usage rights are confirmed
+only for Artwork `1042`.
 
 Выбранный контур: `HMOS_REPOSITORY`; рабочая ветка: `HMOS_STABILIZATION` /
 `codex/stabilization-20260809`. Исходный reviewed baseline и rescue evidence
@@ -156,6 +166,8 @@ selected-SKU/per-size source set с content/provenance review, projection на
 Phase 22 implementation is `INTEGRATED_LOCAL_NO_PUSH` at the 12-file local
 commit `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9`. Its staged gate and
 `368/368` full suites passed. The actual one-SKU preflight is
-`PASS_NO_RENDER`. OpenCV is not installed and no installation request has yet
-been authorized; source content review, provenance, visual QA, rendering,
+`PASS_NO_RENDER`. Usage rights for Artwork `1042` are user-confirmed. The exact
+isolated headless-package install passed, and OpenCV `4.14.0` completed four
+synthetic API checks without GUI or project/source file I/O. The base Python is
+unchanged and remains `cv2`-absent. Source content review, visual QA, rendering,
 package emission, WB activity, publication, push, and Release remain blocked.
