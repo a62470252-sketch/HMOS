@@ -36,25 +36,27 @@ Updated: 2026-08-11
 7. Two narrow shared-slide certificates now exist, but they do not make the
    full project pass. A candidate digest, caller-supplied hash, changed asset,
    or changed config cannot extend or preserve those certificates.
-8. The current input model provides one artwork source while the six accepted
-   sizes have different exact ratios. Renderer unlock requires a reviewed
-   selected-SKU or six-size source locator; crop, stretch, padding, mirror,
-   extrapolation, edge repetition, or invented completion cannot substitute.
-9. The path-free Phase 9 contract and isolated Phase 11 locator can prove six
-   local raster/geometry/hash pairings, but no real ignored locator or source set
-   has been reviewed. Compatibility must not be mislabeled as content or
-   provenance approval.
+8. The one-SKU pilot validates only Artwork `1042` at `28 x 35 cm`. Its exact
+   source cannot be reused for the other five accepted sizes, which remain
+   blocked. The six-size locator contract is unchanged; crop, stretch, padding,
+   mirror, extrapolation, edge repetition, or invented completion cannot
+   substitute for exact source geometry.
+9. The actual private one-SKU preflight is `PASS_NO_RENDER`: source integrity
+   and exact geometry passed, with one selected and five blocked sizes. Source
+   content review, provenance, and visual QA remain false. Compatibility cannot
+   be mislabeled as ownership, production approval, or renderer permission.
 10. Phase 10 binds slide findings to contained template and lighting-template
     hashes. Phase 12 pins only `05/vertical` and `11/vertical` as neutral.
     Phase 15 separately pins the exact current `07/vertical` and `08/vertical`
     bytes as negative geometry-bearing conflicts; changed forms return to
     unproven. Phase 13 rechecks the same asset bytes at point of use, but its
     decoder remains technically locked and grants no content or visual approval.
-11. The integrated Phase 16 implementation adds the exact ignore rule and an
-    aggregate-only no-write preflight, while the render generator remains
-    disconnected. No real locator/source set has been selected or
-    content-reviewed. Hydrated PNG is the only supported input; JPEG/WebP and
-    reparse/cloud-placeholder sources remain blocked pending a reviewed reader.
+11. The integrated Phase 16 six-size implementation remains unchanged and
+    disconnected from rendering. The separate Phase 22 one-SKU selector and
+    preflight are `INTEGRATED_LOCAL_NO_PUSH`, and the private locator uses the
+    final singular `record` schema. Hydrated PNG is still the only supported
+    input; JPEG/WebP and reparse/cloud-placeholder sources remain blocked
+    pending a reviewed reader.
 12. The selected-SKU-for-all-sizes defect is closed for logical slide `06`: six
     expanded outputs now require six independent exact plans and exact product
     variants. This does not solve source allocation, Hero projection, visual QA,
@@ -67,6 +69,10 @@ Updated: 2026-08-11
     redesigned configs/assets or their future neutral pins exists yet. The
     planner therefore closes no renderer, content, source, visual-QA, or
     Release blocker by itself.
+14. OpenCV is not installed in the controlled environment and no installation
+    request has yet been authorized. A later approved installation would not by
+    itself unlock rendering, package emission, WB activity, publication, push,
+    or Release.
 
 ## Закрыто 2026-08-11 без разблокировки production
 
@@ -81,7 +87,13 @@ Updated: 2026-08-11
   integration, and its post-payload run. It can detect index/state drift; it
   still cannot decide a disputed business fact or repair documents
   automatically.
-- These closed stabilization items do not resolve the twelve Release blockers
+- The Phase 22 exact selector and no-write source preflight passed the staged
+  gate and full `368/368` suites and were integrated in the 12-file local commit
+  `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9` without push. The actual private
+  run passed integrity and geometry only; it did not approve content,
+  provenance, visual QA, render, packaging, WB activity, publication, push, or
+  Release.
+- These closed stabilization items do not resolve the blocking items
   above and grant no data/source use, profile apply, rendering, OCR, WB action,
   publication, push, or Release permission.
 

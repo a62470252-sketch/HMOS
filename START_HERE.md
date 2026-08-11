@@ -106,6 +106,16 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   aggregate-only, no-write CLI that exact-selects the bound product record. It
   is not imported by the render generator and grants no content, QA, render, or
   Release approval.
+- User-confirmed one-exact-SKU pilot:
+  `decisions/2026-08-11-one-exact-sku-pilot.md`. The exact Artwork `1042` / `28
+  x 35 cm` selector and dedicated standard-library source preflight are
+  integrated locally at commit `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9`
+  without push. The actual private-locator run returned `PASS_NO_RENDER`: one
+  selected size, five blocked sizes, source integrity and exact geometry passed,
+  and WB counts were zero assigned / one unassigned. The locator uses the final
+  singular `record` schema. Content review, provenance, visual QA, rendering,
+  package emission, WB action, publication, push, and Release remain false or
+  blocked.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
   `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
   review passed, and its exact 68-file Phase 5–18 payload was integrated in the
@@ -166,6 +176,16 @@ The exact ignore rule and separate no-write operational preflight are recorded
 in `decisions/2026-08-10-no-write-source-locator-preflight.md`. The Phase 16
 integration used no real locator or source files and remains disconnected from
 rendering.
+
+The later one-exact-SKU pilot is governed by
+`decisions/2026-08-11-one-exact-sku-pilot.md`. Its exact selector and separate
+no-write preflight are `INTEGRATED_LOCAL_NO_PUSH`; the actual private-locator
+run is `PASS_NO_RENDER`. The locator was migrated to the final singular
+`record` schema and validated exactly one selected source while keeping the
+other five sizes blocked. This does not shorten or replace the six-size locator
+contract. Content review, provenance, visual QA, OpenCV, rendering, package
+emission, WB activity, publication, push, and Release remain unapproved or
+blocked.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves

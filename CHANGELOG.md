@@ -2,6 +2,22 @@
 
 ## 2026-08-11
 
+- Integrated the exact one-SKU pilot selector, final singular-`record` private
+  locator contract, and aggregate-only source preflight in the 12-file local
+  commit `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9`, parent
+  `efdd5b24fecf438b5b854a9608356391ce059800`; no push was performed.
+- The staged safety gate passed. Full suites passed `272` generator + `77`
+  pipeline + `19` stabilization = `368/368`.
+- The actual private preflight returned `PASS_NO_RENDER`: one exact size was
+  selected, five stayed blocked, source integrity and exact geometry passed,
+  and aggregate WB state was zero assigned / one unassigned. No private path,
+  digest, source filename, seller/WB identity, barcode, or source bytes enter
+  durable memory.
+- The accepted six-size contract is unchanged. Source content review,
+  provenance, visual QA, OpenCV, rendering, package emission, WB activity,
+  publication, push, and Release remain false, blocked, or separately
+  approval-bound. OpenCV is not installed and no installation request has yet
+  been authorized.
 - Recorded the direct user correction that factual HOLSTORY product depth is
   exactly `1 cm` and that `1.7 cm` does not exist in the current project
   scope. The new user-confirmed decision supersedes only the old numerical

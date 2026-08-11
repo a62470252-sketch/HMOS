@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_21_PRODUCT_DEPTH_ONE_CM_CORRECTION / RELEASE_BLOCKED`<br>
+Статус: `PHASE_22_ONE_EXACT_SKU_PILOT / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -70,6 +70,14 @@
     geometry/provenance/payload version `1.1` rejects old plans, while raster
     crop mathematics remains source-band-only. Hero, real data, visual QA,
     push, WB actions, and Release remain blocked.
+19. Phase 22 integrates the exact one-SKU selector and separate aggregate-only
+    preflight at local commit
+    `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9` without push. The private
+    locator uses the final singular `record` schema; its actual run returned
+    `PASS_NO_RENDER` with one selected and five blocked sizes, passed source
+    integrity/exact geometry, and zero assigned / one unassigned aggregate WB
+    state. The six-size contract is unchanged and every execution/Release gate
+    remains closed.
 
 ## Артефакты
 
@@ -116,6 +124,9 @@
 - `PHASE_21_PRODUCT_DEPTH_ONE_CM_CORRECTION_2026-08-11.md` — direct
   user-confirmed one-centimetre product-depth correction, versioned no-render
   geometry update, and retained execution/Release locks.
+- `PHASE_22_ONE_EXACT_SKU_PILOT_2026-08-11.md` — integrated local exact-SKU
+  selector and no-write source preflight, actual `PASS_NO_RENDER` result, and
+  retained content/provenance/visual/execution/Release locks.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -141,3 +152,10 @@ selected-SKU/per-size source set с content/provenance review, projection на
 интегрирован следующим локальным commit
 `80711852f96a5066d2a0497361b64ffeca9c32a7` поверх
 `14fafef8690f5041c2eeeb769e978fe46ca9bf8d`. Worktree чист; push не выполнялся.
+
+Phase 22 implementation is `INTEGRATED_LOCAL_NO_PUSH` at the 12-file local
+commit `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9`. Its staged gate and
+`368/368` full suites passed. The actual one-SKU preflight is
+`PASS_NO_RENDER`. OpenCV is not installed and no installation request has yet
+been authorized; source content review, provenance, visual QA, rendering,
+package emission, WB activity, publication, push, and Release remain blocked.

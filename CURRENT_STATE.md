@@ -14,6 +14,9 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
 - Each SKU release package must contain exactly 11 cards: the 10 shared cards for the same artwork and format plus the one slide 06 for its exact size.
 - Current matrix scope: 240 Media Master assets.
 - Current verified binding result: 14 exact WB matches and 76 records with WB article not yet assigned.
+- The user-confirmed first pilot is exactly Artwork `1042` at `28 x 35 cm`.
+  One size is selected and the other five accepted sizes remain
+  `BLOCKED_NOT_SELECTED_FOR_PILOT`; the six-size contract is unchanged.
 
 Machine-readable authorities:
 
@@ -37,6 +40,12 @@ Machine-readable authorities:
   This continuity-only finalization does not alter that payload; it may advance
   the branch head, while stabilization commits remain local and no network push
   was performed.
+- The exact one-SKU selector, final singular-`record` locator contract, and
+  aggregate-only source preflight are integrated in the 12-file local commit
+  `0448d7ca99fa169b25b4b0e9f295bbd126d8c5f9`, parent
+  `efdd5b24fecf438b5b854a9608356391ce059800`. The staged safety gate passed,
+  and the full suites passed `272` generator + `77` pipeline + `19`
+  stabilization = `368/368`. No push was performed.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
@@ -138,6 +147,11 @@ Machine-readable authorities:
   catalog and exact locator, uses the locator Artwork identity to select the
   exact bound record without normalization, validates all six PNGs, and emits
   aggregate status only. The render generator does not import this preflight.
+- The separate one-SKU pilot locator was migrated to its final singular
+  `record` schema and the actual private preflight returned `PASS_NO_RENDER`.
+  It selected exactly one size, left five blocked, passed source integrity and
+  exact geometry, and reported aggregate WB counts of zero assigned / one
+  unassigned. It wrote no output and did not connect to the renderer.
 - The Phase 17 local selective-integration package is retained as historical
   evidence of the earlier 62-file Phase 5–16 handoff. It is not the current
   payload and has no copy, stage, commit, push, render, data-read, or Release
@@ -192,11 +206,11 @@ Machine-readable authorities:
   different size ratios. Before unlock, execution must use one reviewed source
   for the selected exact SKU package or a separately accepted six-size source
   locator; no source transformation may silently fill this gap.
-- The local source locator is not connected to the render generator, no real
-  locator has been created or run, and content/provenance/visual review remain
-  false. The Phase 16 exact `.gitignore` rule and standalone no-write preflight
-  are now integrated, but they have not been connected to rendering or used on
-  real data. Phase 11 intentionally supports only hydrated PNG sources.
+- The six-size source locator remains unchanged and disconnected from the
+  render generator. The separate one-SKU private locator has been validated in
+  no-write mode, but source content review, provenance, and visual QA remain
+  false. Rendering, package emission, WB action, publication, push, and Release
+  remain blocked. Phase 11 intentionally supports only hydrated PNG sources.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
   complete. This closes the pending code-transfer risk only; the v2r1 package
   and the historical Phase 17 package grant no production, render, profile-apply,
@@ -230,10 +244,12 @@ Machine-readable authorities:
 2. Preserve the completed local integration commit and do not push it without
    explicit user approval; never repeat it through recursive copy or
    `git add .`.
-3. Validate a separately user-approved local six-size source set without
-   exposing paths or identities.
-4. Perform source-content/provenance review; locator/hash compatibility alone
-   cannot prove that the pixels belong to the accepted Artwork.
+3. Obtain traceable source-content and provenance approval for the selected
+   one-SKU pilot; passed integrity and geometry do not prove ownership or
+   production suitability.
+4. Request separate user authorization before installing OpenCV in a controlled
+   environment. It is not installed, no installation request has yet been
+   authorized, and installation alone would not unlock rendering.
 5. Create and separately review geometry-neutral redesigns for
    `01/02/03/04/07/08/09/10`. `05/vertical` and `11/vertical` remain complete
    only for physical-geometry independence; all nonvertical forms remain
@@ -243,7 +259,7 @@ Machine-readable authorities:
    full-face-duplication mode.
 7. Add a locked-to-reviewed transition for emitting the already validated
    `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
-8. Establish a controlled OpenCV environment, then unlock one synthetic
-   no-render fixture before one artwork, five, and all fifteen in separate reviews.
+8. After the remaining gates are reviewed, keep progression separated as one
+   artwork, five, and all fifteen; no phase inherits Release permission.
 
 No publication, Git push, mass regeneration, WB upload, deletion, or archive-folder cleanup is authorized by this document.

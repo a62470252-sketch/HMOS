@@ -15,7 +15,7 @@ Status: accepted for the current card-generator scope
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
-| Source pixels for one exact SKU geometry | A reviewed local source bound to the exact Artwork + physical size; the current locator is absent, so render remains blocked |
+| Source pixels for one exact SKU geometry | User-confirmed one-SKU pilot decision plus a private ignored locator bound to exact Artwork `1042` + `28 x 35 cm`; actual integrity/geometry preflight is `PASS_NO_RENDER`, while content, provenance, visual QA, and render remain unapproved |
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
@@ -152,7 +152,14 @@ standalone no-write preflight. The preflight selects ignored bound product data,
 uses the locator's exact Artwork identity only to select the matching validated
 catalog record, and emits aggregate status without paths, identities, source
 hashes, or bytes. No default/fallback Artwork and no renderer connection exist.
-No real locator or real source set has been validated.
+The later one-exact-SKU pilot uses a separate exact selector and one-record
+locator without changing this six-size contract. Its private locator was
+migrated to the final schema with the singular `record` member. The actual
+no-write preflight returned `PASS_NO_RENDER`: one size selected, five sizes
+blocked, source integrity and exact geometry passed, and aggregate WB state was
+zero assigned / one unassigned. Source content review, provenance, visual QA,
+rendering, package emission, WB activity, publication, push, and Release remain
+false or blocked.
 
 The reviewed Phase 19 v2r1 cumulative selective-integration package contained
 code, tests, rules, and continuity records only. Its exact 68-file payload was
