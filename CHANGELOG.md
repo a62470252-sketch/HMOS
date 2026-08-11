@@ -2,6 +2,21 @@
 
 ## 2026-08-11
 
+- Recorded the direct user correction that factual HOLSTORY product depth is
+  exactly `1 cm` and that `1.7 cm` does not exist in the current project
+  scope. The new user-confirmed decision supersedes only the old numerical
+  depth assertion in PR-10-004, dependent prompt/QA wording, the slide-06
+  handoff record, and active generator memory.
+- Updated the no-render exact-geometry authority to keep source band and
+  product depth as separate fields with the equal value `1 cm`. Geometry
+  plan, provenance, and canonical payload versions move to `1.1`, so old
+  `1.7 cm` plans and fingerprints fail closed. Raster crop mathematics still
+  excludes product depth. Rendering, real data, WB actions, push, and Release
+  remain blocked.
+- Phase 21 independent review passed with `P0/P1/P2 = 0/0/0`; full safe
+  suites passed `251` generator + `77` pipeline + `19` stabilization =
+  `347/347`, and continuity returned `PASS_NO_WRITE`.
+
 - Completed the reviewed Phase 5–18 stabilization integration in the local
   canonical worktree. Exact commit
   `4198196f0c54cf42827e7075eed98650c9a76d9e` has parent

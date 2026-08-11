@@ -230,6 +230,41 @@ class ContinuityMemoryTests(unittest.TestCase):
                 memory.validate_continuity_memory(root)
             self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
 
+    def test_product_depth_correction_cannot_drift_back_to_1_7(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            current = root / "CURRENT_STATE.md"
+            current.write_text(
+                current.read_text(encoding="utf-8").replace(
+                    "factual product depth is also exactly 1 cm",
+                    "factual product depth is also exactly 1.7 cm",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+        self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            decision = (
+                root
+                / "decisions"
+                / "2026-08-11-product-depth-one-cm-correction.md"
+            )
+            decision.write_text(
+                decision.read_text(encoding="utf-8").replace(
+                    "`product_depth_cm = 1`",
+                    "`product_depth_cm = 1.7`",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+        self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
     def test_secret_like_and_machine_path_content_are_blocked_without_echo(self) -> None:
         markers = (
             "Z:" + "\\" + "Users" + "\\" + "SYNTHETIC" + "\\" + "private\n",

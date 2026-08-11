@@ -16,7 +16,7 @@ Status: accepted for the current card-generator scope
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
 | Source pixels for one exact SKU geometry | A reviewed local source bound to the exact Artwork + physical size; the current locator is absent, so render remains blocked |
-| Factual product depth | Approved Production Rules v1.8, `PR-10-004`: 1.7 cm |
+| Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
 ## Mandatory join rule
@@ -82,10 +82,13 @@ derive the visible front and normalized source regions, but it may not read or
 reinterpret seller-article syntax, image aspect ratio, Registry values, project
 format overrides, or static renderer defaults as geometry authority.
 
-The accepted `1 cm` continuous-source band and the Approved `1.7 cm` factual
-product depth are separate facts with separate provenance. Neither value may be
-substituted for the other. Renderer mapping and visual QA remain blocked until
-they are independently proven.
+The accepted continuous-source band and factual product depth are separate
+facts with separate roles, but both are exactly `1 cm`. The source band
+controls source partitioning; product depth describes the physical side.
+Neither field may be substituted for the other merely because their values are
+equal. The later user-confirmed decision supersedes the former `1.7 cm`
+assertion in `PR-10-004` and its dependent wording. Renderer mapping and
+visual QA remain blocked until they are independently proven.
 
 ## Raster and slide-policy handoff
 

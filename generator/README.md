@@ -60,8 +60,10 @@ scene variant fails closed instead of falling back to a vertical scene.
 The standard-library geometry layer derives an immutable no-render plan from
 that physical-format plan. It allocates exactly 1 cm from every side, so
 35×44 cm full becomes 33×42 cm visible, and derives nine non-overlapping
-source regions: centre, four returns, and four corners. The Approved 1.7 cm
-product depth stays a separate factual field and is not used as a crop value.
+source regions: centre, four returns, and four corners. The former 1.7 cm
+product-depth assertion is superseded. Factual product depth is exactly 1 cm.
+It stays a separate semantic field from the equal 1 cm source band and is not
+used as a crop value.
 
 This handoff does not unlock Hero geometry. Exact rational raster rounding is
 now proven in a pure no-render adapter, but projection onto the factual depth,

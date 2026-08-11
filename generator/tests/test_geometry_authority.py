@@ -233,7 +233,7 @@ class ExactGeometryAuthorityTests(unittest.TestCase):
             ),
         )
 
-    def test_card_canvas_source_band_and_product_depth_remain_separate(self) -> None:
+    def test_card_canvas_source_band_and_product_depth_have_separate_roles(self) -> None:
         geometry = geometry_authority.plan_exact_geometry(
             physical_plan(),
             provenance=accepted_provenance(),
@@ -241,23 +241,25 @@ class ExactGeometryAuthorityTests(unittest.TestCase):
         self.assertEqual(geometry.card_canvas_px, (1200, 1600))
         self.assertEqual(geometry.card_canvas_aspect, Fraction(3, 4))
         self.assertEqual(geometry.source_band_cm_each_side, Decimal("1"))
-        self.assertEqual(geometry.product_depth_cm, Decimal("1.7"))
+        self.assertEqual(geometry.product_depth_cm, Decimal("1"))
+        self.assertEqual(
+            geometry.source_band_cm_each_side,
+            geometry.product_depth_cm,
+        )
         self.assertEqual(
             geometry.provenance.status,
             "PINNED_ACCEPTED_SOURCE_INPUTS",
         )
+        self.assertEqual(geometry.provenance.version, "1.1")
         self.assertEqual(
             geometry.provenance.product_depth_source,
-            "HOLSTORY_Production_Rules_v1.8#PR-10-004",
+            "decisions/2026-08-11-product-depth-one-cm-correction.md",
         )
         self.assertNotEqual(
             geometry.provenance.geometry_decision,
             geometry.provenance.product_depth_source,
         )
-        self.assertNotEqual(
-            geometry.source_band_cm_each_side,
-            geometry.product_depth_cm,
-        )
+        self.assertEqual(geometry.version, "1.1")
         self.assertEqual(
             geometry.visible_front_size_cm[0],
             geometry.full_size_cm[0] - geometry.source_band_cm_each_side * 2,
@@ -335,7 +337,7 @@ class ExactGeometryAuthorityTests(unittest.TestCase):
             ("source_cells", ()),
             ("wrap_mode", "CONTINUOUS_SOURCE_PARTITION_V1"),
             ("wrap_bleed_fraction", Fraction(1, 35)),
-            ("depth_cm", Decimal("1.7")),
+            ("depth_cm", Decimal("1")),
             ("source_image_aspect", Fraction(1, 1)),
         )
         for key, value in overrides:
@@ -367,6 +369,13 @@ class ExactGeometryAuthorityTests(unittest.TestCase):
 
         provenance = accepted_provenance()
         provenance["visual_qa_required"] = 1
+        with self.assertRaises(geometry_authority.GeometryAuthorityError):
+            geometry_authority.plan_exact_geometry(
+                physical_plan(),
+                provenance=provenance,
+            )
+        provenance = accepted_provenance()
+        provenance["version"] = "1.0"
         with self.assertRaises(geometry_authority.GeometryAuthorityError):
             geometry_authority.plan_exact_geometry(
                 physical_plan(),
@@ -460,7 +469,7 @@ class ExactGeometryAuthorityTests(unittest.TestCase):
         first = geometry_authority.canonical_geometry_payload(geometry)
         second = geometry_authority.canonical_geometry_payload(geometry)
         self.assertEqual(first, second)
-        self.assertEqual(first["payload_version"], "1.0")
+        self.assertEqual(first["payload_version"], "1.1")
         self.assertEqual(first["full_size_cm"], ["35", "44"])
         self.assertEqual(first["visible_front_size_cm"], ["33", "42"])
         self.assertEqual(len(first["source_cells"]), 9)
@@ -474,8 +483,14 @@ class ExactGeometryAuthorityTests(unittest.TestCase):
             region_id="SOURCE_FORGED_CORNER",
         )
         for forged in (
-            replace(geometry, product_depth_cm=Decimal("1")),
+            replace(geometry, product_depth_cm=Decimal("1.7")),
+            replace(geometry, product_depth_cm=Decimal("1.0")),
             replace(geometry, product_depth_cm=Decimal("1.70")),
+            replace(geometry, version="1.0"),
+            replace(
+                geometry,
+                provenance=replace(geometry.provenance, version="1.0"),
+            ),
             replace(
                 geometry,
                 full_size_cm=(Decimal("35.0"), Decimal("44")),

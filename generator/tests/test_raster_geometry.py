@@ -6,6 +6,7 @@ import inspect
 import sys
 import unittest
 from dataclasses import FrozenInstanceError, replace
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -365,7 +366,7 @@ class RasterGeometryTests(unittest.TestCase):
                 geometry,
                 source_cells=(forged_cell,) + geometry.source_cells[1:],
             ),
-            replace(geometry, product_depth_cm=geometry.source_band_cm_each_side),
+            replace(geometry, product_depth_cm=Decimal("1.7")),
             replace(geometry, source_band_cm_each_side=True),  # type: ignore[arg-type]
             replace(geometry, card_canvas_px=(1600, 1200)),
         )

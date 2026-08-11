@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_20_VERTICAL_SHARED_SLIDE_TREATMENT_INTEGRATED_LOCAL_NO_PUSH / RELEASE_BLOCKED`<br>
+Статус: `PHASE_21_PRODUCT_DEPTH_ONE_CM_CORRECTION / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -15,7 +15,8 @@
 3. Base-конфиги, binding-план, physical-format handoff и точный SKU-план `10+1`
    существуют только в fail-closed/no-write режиме; Release не разрешён.
 4. Pure exact-cm geometry authority отделяет canvas, полный размер, видимый
-   фронт, 1 см source band, 1.7 см product depth и visual-QA boundary. Она
+   фронт, 1 см source band, 1 см product depth и visual-QA boundary. Эти два
+   односантиметровых поля имеют разные роли. Она
    остаётся no-render и не разблокирует Hero.
 5. Pure raster adapter детерминированно переводит exact-cm plan в девять
    half-open pixel regions без crop/stretch/padding и без renderer I/O.
@@ -64,6 +65,11 @@
     locally at commit `80711852f96a5066d2a0497361b64ffeca9c32a7`; its staged
     gate and all `346/346` post-integration tests passed, with no push. None of
     the eight redesigns is complete.
+18. Phase 21 records the direct user correction that factual product depth is
+    exactly `1 cm`; the former `1.7 cm` assertion is superseded. Exact
+    geometry/provenance/payload version `1.1` rejects old plans, while raster
+    crop mathematics remains source-band-only. Hero, real data, visual QA,
+    push, WB actions, and Release remain blocked.
 
 ## Артефакты
 
@@ -107,6 +113,9 @@
 - `PHASE_20_VERTICAL_SHARED_SLIDE_TREATMENT_2026-08-11.md` — exact vertical
   shared-slide audit and integrated immutable neutral-redesign treatment plan
   without render or Release authority.
+- `PHASE_21_PRODUCT_DEPTH_ONE_CM_CORRECTION_2026-08-11.md` — direct
+  user-confirmed one-centimetre product-depth correction, versioned no-render
+  geometry update, and retained execution/Release locks.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.

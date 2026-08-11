@@ -72,8 +72,9 @@ Machine-readable authorities:
   project format overrides are blocked.
 - The generator now has a frozen, standard-library exact-centimetre geometry
   plan derived only from that physical-format plan. It separates card canvas,
-  full size, visible front, the 1 cm source band, 1.7 cm factual product depth,
-  and the visual-QA boundary. Its derived 3×3 source topology owns every corner
+  full size, visible front, the 1 cm source band, 1 cm factual product depth,
+  and the visual-QA boundary. The two one-centimetre values have separate
+  semantic fields and provenance. Its derived 3×3 source topology owns every corner
   once and covers the source without gaps or positive-area overlap.
 - Both transported physical-format and exact-geometry plans are validated by
   exact storage type before comparison. Runtime rederives both plans before
@@ -171,9 +172,11 @@ Machine-readable authorities:
   remain pre-unlock blockers.
 - The accepted continuous source partition is 1 cm from every side: 2 cm total
   is removed from both full width and full height, so 35×44 cm becomes a
-  33×42 cm visible front. The Approved factual product depth is 1.7 cm and is a
-  separate concept. Their renderer fields have not yet been separated and
-  visually verified.
+  33×42 cm visible front. The factual product depth is also exactly 1 cm under
+  `decisions/2026-08-11-product-depth-one-cm-correction.md`. Source band and
+  product depth remain
+  separate concepts even though their values are equal. Side/corner projection
+  and visual verification are still incomplete.
 - The six accepted sizes do not all share one full or visible-front ratio.
   Slide `06` now has a separate exact no-render plan for every size, closing the
   selected-SKU reuse defect there. Before the accepted `10 shared + 1

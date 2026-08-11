@@ -13,6 +13,7 @@ from geometry_authority import (
     CARD_CANVAS_ASPECT,
     CARD_CANVAS_PX,
     CONTINUOUS_SOURCE_PARTITION_V1,
+    EXACT_GEOMETRY_PLAN_VERSION,
     EXPECTED_GEOMETRY_PROVENANCE,
     PRODUCT_DEPTH_CM,
     SOURCE_BAND_CM_EACH_SIDE,
@@ -230,7 +231,7 @@ def _validated_geometry(
         or type(plan.matrix_sha256) is not str
         or type(plan.scene_key) is not str
         or type(plan.orientation) is not str
-        or plan.version != "1.0"
+        or plan.version != EXACT_GEOMETRY_PLAN_VERSION
         or plan.status != "EXACT_CM_GEOMETRY_PLANNED_NO_RENDER"
         or plan.format_code not in {"VERTICAL", "SQUARE", "HORIZONTAL"}
         or expected_routing is None

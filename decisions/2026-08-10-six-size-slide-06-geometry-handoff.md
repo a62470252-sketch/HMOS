@@ -20,7 +20,7 @@ The active-development contract is:
 2. A pure standard-library boundary derives six independent selected-size plans
    and six exact geometry plans. Every plan retains the accepted binding marker,
    exact Artwork/Profile/format routing, one-centimetre source partition,
-   separate 1.7 cm product depth, and all no-render/no-Release flags.
+   separate one-centimetre product depth, and all no-render/no-Release flags.
 3. The logical project declares slide `06` as `EXACT_SKU_GEOMETRY`, expands it
    exactly once for each of the six sizes, and uses canonical output identities
    `06-WxH`.
@@ -52,6 +52,11 @@ WB upload, or network push. It does not certify the remaining shared slides and
 does not make the full project renderable.
 
 ## Supersession
+
+The later user-confirmed
+`2026-08-11-product-depth-one-cm-correction.md` supersedes only this record's
+former `1.7 cm` product-depth value. Source band and product depth remain
+separate fields, both with the factual value `1 cm`.
 
 This decision supersedes only the implementation assumption that one selected
 SKU geometry plan could represent all six expanded slide-`06` outputs. It does

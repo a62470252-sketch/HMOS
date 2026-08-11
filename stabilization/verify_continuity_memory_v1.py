@@ -261,6 +261,8 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "76 records with WB article not yet assigned",
         "10 shared cards",
         "one slide 06",
+        "factual product depth is also exactly 1 cm",
+        "decisions/2026-08-11-product-depth-one-cm-correction.md",
     )
     if any(token not in current for token in required_current):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -272,6 +274,8 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "76 WB articles not yet assigned.",
         "Join only by the full, exact seller article.",
         "Never invent a missing WB article or barcode.",
+        "decisions/2026-08-11-product-depth-one-cm-correction.md",
+        "both are exactly `1 cm`",
     )
     if any(token not in data for token in required_data):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -289,6 +293,9 @@ def _validate_authority_records(root: Path) -> None:
     groups, _ = _read_document(
         root, "decisions/2026-08-09-group-profile-system.md"
     )
+    depth, _ = _read_document(
+        root, "decisions/2026-08-11-product-depth-one-cm-correction.md"
+    )
     required_media = (
         "10 shared visual cards",
         "six size-specific versions of logical slide `06`",
@@ -301,9 +308,16 @@ def _validate_authority_records(root: Path) -> None:
         "joined only by an exact full seller-article match",
         "Missing WB identifiers remain unassigned; they are never invented.",
     )
+    required_depth = (
+        "`1.7 cm` product depth does not exist",
+        "`source_band_cm_each_side = 1`",
+        "`product_depth_cm = 1`",
+        "supersedes only the `1.7 cm` thickness/depth assertion",
+        "Release remains `BLOCKED`",
+    )
     if any(token not in media for token in required_media) or any(
         token not in product for token in required_product
-    ):
+    ) or any(token not in depth for token in required_depth):
         raise _error(STATE_CONSISTENCY_INVALID)
     assignments = re.findall(
         r"^\| `GP-[^`]+` \| ([0-9, ]+) \|$", groups, re.MULTILINE

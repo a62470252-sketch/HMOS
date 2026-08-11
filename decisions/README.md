@@ -19,6 +19,7 @@ Read these records before changing the related area:
 - `2026-08-10-continuity-memory-validator.md`
 - `2026-08-10-cumulative-selective-integration-gate-v2.md`
 - `2026-08-11-vertical-shared-slide-neutral-redesign-treatment.md`
+- `2026-08-11-product-depth-one-cm-correction.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -34,3 +35,7 @@ vertical shared IDs while the current `10+1` architecture remains unchanged.
 Its reviewed two-file implementation was integrated locally at commit
 `80711852f96a5066d2a0497361b64ffeca9c32a7` with no push. No redesign or
 execution unlock has been completed.
+
+The direct 2026-08-11 product-depth correction is the later authority for that
+single field: factual product depth is exactly `1 cm`; `1.7 cm` is invalid
+for the current project scope. It does not unlock rendering or Release.

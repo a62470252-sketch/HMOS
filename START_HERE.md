@@ -145,6 +145,13 @@ The no-render raster and slide-policy guard is recorded in
 `decisions/2026-08-10-no-render-raster-and-slide-geometry-preflight.md`. It does
 not authorize renderer execution or change the accepted `10+1` composition.
 
+The direct product-depth correction is recorded in
+`decisions/2026-08-11-product-depth-one-cm-correction.md`. Factual product
+depth is exactly `1 cm`; the former `1.7 cm` assertion in Production Rules,
+dependent prompt/QA wording, and generator memory is superseded for that field
+only. Source band and product depth remain separate semantic fields. This
+correction grants no render or Release permission.
+
 The template-byte boundary for any later neutral-slide certificate is recorded
 in `decisions/2026-08-10-template-asset-hash-boundary.md`. It certifies no
 current slide and grants no renderer permission.

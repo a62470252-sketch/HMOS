@@ -21,10 +21,11 @@ class GeometryAuthorityError(ValueError):
 
 CONTINUOUS_SOURCE_PARTITION_V1 = "CONTINUOUS_SOURCE_PARTITION_V1"
 SUPPORTED_SOURCE_PARTITION_MODES = frozenset({CONTINUOUS_SOURCE_PARTITION_V1})
-GEOMETRY_PAYLOAD_VERSION = "1.0"
+EXACT_GEOMETRY_PLAN_VERSION = "1.1"
+GEOMETRY_PAYLOAD_VERSION = "1.1"
 
 SOURCE_BAND_CM_EACH_SIDE = Decimal("1")
-PRODUCT_DEPTH_CM = Decimal("1.7")
+PRODUCT_DEPTH_CM = Decimal("1")
 CARD_CANVAS_PX = (1200, 1600)
 CARD_CANVAS_ASPECT = Fraction(3, 4)
 
@@ -42,7 +43,7 @@ SOURCE_CELL_REGION_IDS = (
 
 EXPECTED_GEOMETRY_PROVENANCE = MappingProxyType(
     {
-        "version": "1.0",
+        "version": "1.1",
         "status": "PINNED_ACCEPTED_SOURCE_INPUTS",
         "geometry_decision": (
             "decisions/2026-08-09-product-geometry-and-gallery-wrap.md"
@@ -52,11 +53,11 @@ EXPECTED_GEOMETRY_PROVENANCE = MappingProxyType(
             "HOLSTORY_Front_Gallery_Wrap_Corner_Reference_v1.0"
         ),
         "product_depth_source": (
-            "HOLSTORY_Production_Rules_v1.8#PR-10-004"
+            "decisions/2026-08-11-product-depth-one-cm-correction.md"
         ),
         "source_partition_mode": CONTINUOUS_SOURCE_PARTITION_V1,
         "source_band_cm_each_side": "1",
-        "product_depth_cm": "1.7",
+        "product_depth_cm": "1",
         "card_canvas_px": CARD_CANVAS_PX,
         "visual_qa_required": True,
         "visual_qa_passed": False,
@@ -451,7 +452,7 @@ def _validated_exact_geometry_plan(value: object) -> ExactGeometryPlan:
     plan = value
     if (
         type(plan.version) is not str
-        or plan.version != "1.0"
+        or plan.version != EXACT_GEOMETRY_PLAN_VERSION
         or type(plan.status) is not str
         or plan.status != "EXACT_CM_GEOMETRY_PLANNED_NO_RENDER"
         or type(plan.physical_format_version) is not str
@@ -689,7 +690,7 @@ def plan_exact_geometry(
     source_cells = _source_cells(x_partition, y_partition)
 
     return ExactGeometryPlan(
-        version="1.0",
+        version=EXACT_GEOMETRY_PLAN_VERSION,
         status="EXACT_CM_GEOMETRY_PLANNED_NO_RENDER",
         physical_format_version=plan.version,
         physical_format_status=plan.status,
