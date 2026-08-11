@@ -61,7 +61,13 @@ PRODUCT_RECORD_UNAVAILABLE = "SL021_PRODUCT_RECORD_UNAVAILABLE"
 
 _SELECTION_CAPABILITY = object()
 _HANDLE_CAPABILITY = object()
+_PAYLOAD_CAPABILITY = object()
 _PLAN_CAPABILITY = object()
+OPAQUE_SERIALIZATION_DENIED = "opaque source-bearing value serialization denied"
+
+
+def _deny_opaque_serialization(*_args: object, **_kwargs: object) -> object:
+    raise TypeError(OPAQUE_SERIALIZATION_DENIED)
 
 
 class SourceLocatorSelection:
@@ -72,6 +78,11 @@ class SourceLocatorSelection:
 
     def __setattr__(self, _name: str, _value: object) -> None:
         raise AttributeError("source locator selection is immutable")
+
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
 
     def __repr__(self) -> str:
         return f"SourceLocatorSelection(source={self.source!r})"
@@ -99,6 +110,11 @@ class VerifiedSourceHandle:
 
     def __setattr__(self, _name: str, _value: object) -> None:
         raise AttributeError("verified source handle is immutable")
+
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
 
     def __repr__(self) -> str:
         return (
@@ -156,6 +172,11 @@ class PerSizeSourceLocatorPlan:
 
     def __setattr__(self, name: str, _value: object) -> None:
         raise FrozenInstanceError(f"cannot assign to field {name!r}")
+
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
 
     def __repr__(self) -> str:
         return (
@@ -225,6 +246,11 @@ class VerifiedSourcePayload:
     def __setattr__(self, _name: str, _value: object) -> None:
         raise AttributeError("verified source payload is immutable")
 
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
+
     def __repr__(self) -> str:
         return (
             "VerifiedSourcePayload("
@@ -284,6 +310,24 @@ def _require_regular_unlinked_file(path: Path, code: str) -> os.stat_result:
     if not stat.S_ISREG(status.st_mode) or _is_reparse_point(path, status):
         raise _error(SOURCE_FILE_UNSAFE if code == SOURCE_FILE_UNAVAILABLE else code)
     return status
+
+
+def _file_identity(status: os.stat_result) -> tuple[int, int, int]:
+    """Return only identity fields stable across Windows lstat/fstat."""
+
+    device = getattr(status, "st_dev", None)
+    inode = getattr(status, "st_ino", None)
+    size = getattr(status, "st_size", None)
+    if (
+        type(device) is not int
+        or type(inode) is not int
+        or type(size) is not int
+        or device <= 0
+        or inode <= 0
+        or size < 0
+    ):
+        raise _error(SOURCE_FILE_UNSAFE)
+    return device, inode, size
 
 
 def _require_safe_chain(source_root: Path, target: Path) -> None:
@@ -591,20 +635,39 @@ def _inspect_source(
     source_root: Path,
 ) -> tuple[str, tuple[int, int], bytes]:
     _require_safe_chain(source_root, path)
-    status = _require_regular_unlinked_file(path, SOURCE_FILE_UNAVAILABLE)
-    if status.st_size <= 0 or status.st_size > MAX_SOURCE_BYTES:
+    before = _require_regular_unlinked_file(path, SOURCE_FILE_UNAVAILABLE)
+    if before.st_size <= 0 or before.st_size > MAX_SOURCE_BYTES:
         raise _error(SOURCE_FILE_UNSAFE)
+    before_identity = _file_identity(before)
     try:
         with path.open("rb") as handle:
             opened = os.fstat(handle.fileno())
-            if not stat.S_ISREG(opened.st_mode) or opened.st_size != status.st_size:
+            if (
+                not stat.S_ISREG(opened.st_mode)
+                or _file_identity(opened) != before_identity
+            ):
                 raise _error(SOURCE_FILE_UNSAFE)
             content = handle.read(MAX_SOURCE_BYTES + 1)
+            after_read = os.fstat(handle.fileno())
     except SourceLocatorError:
         raise
     except OSError:
         raise _error(SOURCE_FILE_UNAVAILABLE) from None
-    if len(content) != status.st_size or len(content) > MAX_SOURCE_BYTES:
+    try:
+        _require_safe_chain(source_root, path)
+        after = _require_regular_unlinked_file(path, SOURCE_FILE_UNAVAILABLE)
+        resolved_after = path.resolve(strict=True)
+    except SourceLocatorError:
+        raise
+    except (OSError, RuntimeError, ValueError):
+        raise _error(SOURCE_FILE_UNAVAILABLE) from None
+    if (
+        _file_identity(after_read) != before_identity
+        or _file_identity(after) != before_identity
+        or _physical_collision_key(resolved_after) != _physical_collision_key(path)
+        or len(content) != before.st_size
+        or len(content) > MAX_SOURCE_BYTES
+    ):
         raise _error(SOURCE_FILE_UNSAFE)
     extent = _png_extent(content)
     return sha256(content).hexdigest(), extent, content
@@ -961,7 +1024,7 @@ def read_verified_source_bytes(handle: VerifiedSourceHandle) -> VerifiedSourcePa
 
     if (
         type(handle) is not VerifiedSourceHandle
-        or handle._capability is not _HANDLE_CAPABILITY
+        or getattr(handle, "_capability", None) is not _HANDLE_CAPABILITY
     ):
         raise _error(INTERNAL_INVARIANT_FAILED)
     try:
@@ -979,6 +1042,8 @@ def read_verified_source_bytes(handle: VerifiedSourceHandle) -> VerifiedSourcePa
         if exc.code == INTERNAL_INVARIANT_FAILED:
             raise
         raise _error(POINT_OF_USE_CHANGED) from None
+    except (AttributeError, TypeError):
+        raise _error(INTERNAL_INVARIANT_FAILED) from None
     if digest != handle.source_sha256 or extent != handle.source_extent_px:
         raise _error(POINT_OF_USE_CHANGED)
     result = object.__new__(VerifiedSourcePayload)
@@ -991,11 +1056,62 @@ def read_verified_source_bytes(handle: VerifiedSourceHandle) -> VerifiedSourcePa
         "render_execution_allowed": False,
         "release_execution_allowed": False,
         "content": content,
-        "_capability": _HANDLE_CAPABILITY,
+        "_capability": _PAYLOAD_CAPABILITY,
     }
     for key, value in values.items():
         object.__setattr__(result, key, value)
-    return result
+    return validate_verified_source_payload(result)
+
+
+def validate_verified_source_payload(value: object) -> VerifiedSourcePayload:
+    """Strictly revalidate a point-of-use payload without path access."""
+
+    if (
+        type(value) is not VerifiedSourcePayload
+        or getattr(value, "_capability", None) is not _PAYLOAD_CAPABILITY
+    ):
+        raise _error(INTERNAL_INVARIANT_FAILED)
+    payload = value
+    try:
+        invalid = (
+            type(payload.size_cm) is not tuple
+            or len(payload.size_cm) != 2
+            or any(type(part) is not int or part <= 0 for part in payload.size_cm)
+            or type(payload.source_sha256) is not str
+            or len(payload.source_sha256) != 64
+            or payload.source_sha256 != payload.source_sha256.casefold()
+            or any(
+                character not in "0123456789abcdef"
+                for character in payload.source_sha256
+            )
+            or type(payload.source_extent_px) is not tuple
+            or len(payload.source_extent_px) != 2
+            or any(
+                type(part) is not int or part <= 0
+                for part in payload.source_extent_px
+            )
+            or payload.point_of_use_bytes_verified is not True
+            or payload.source_content_reviewed is not False
+            or payload.render_execution_allowed is not False
+            or payload.release_execution_allowed is not False
+            or type(payload.content) is not bytes
+            or not payload.content
+            or len(payload.content) > MAX_SOURCE_BYTES
+        )
+    except (AttributeError, TypeError):
+        raise _error(INTERNAL_INVARIANT_FAILED) from None
+    if invalid:
+        raise _error(INTERNAL_INVARIANT_FAILED)
+    try:
+        extent = _png_extent(payload.content)
+    except SourceLocatorError:
+        raise _error(INTERNAL_INVARIANT_FAILED) from None
+    if (
+        extent != payload.source_extent_px
+        or sha256(payload.content).hexdigest() != payload.source_sha256
+    ):
+        raise _error(INTERNAL_INVARIANT_FAILED)
+    return payload
 
 
 def safe_source_locator_summary(value: PerSizeSourceLocatorPlan) -> dict[str, object]:

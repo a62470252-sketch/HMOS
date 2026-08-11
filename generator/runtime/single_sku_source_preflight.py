@@ -36,6 +36,9 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise SingleSkuSourcePreflightError(ARGUMENTS_INVALID)
 
 
+_deny_opaque_serialization = source_locator_runtime._deny_opaque_serialization
+
+
 class SingleSkuLocatorSelection:
     """An immutable selection whose representation never contains its path."""
 
@@ -47,12 +50,121 @@ class SingleSkuLocatorSelection:
     def __setattr__(self, _name: str, _value: object) -> None:
         raise AttributeError("single-SKU locator selection is immutable")
 
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
+
     def __repr__(self) -> str:
         return "SingleSkuLocatorSelection(selected_locator_count=1)"
+
+    def __deepcopy__(self, _memo: object) -> SingleSkuLocatorSelection:
+        return self
+
+
+class SingleSkuVerifiedSourceRequest:
+    """Opaque exact-pilot source request with no public path or digest."""
+
+    __slots__ = (
+        "version",
+        "status",
+        "source_count",
+        "point_of_use_required",
+        "source_usage_rights_status",
+        "source_content_reviewed",
+        "visual_qa_passed",
+        "real_decode_execution_allowed",
+        "render_execution_allowed",
+        "release_execution_allowed",
+        "_artwork_id",
+        "_size_cm",
+        "_physical",
+        "_binding_counts",
+        "_source_handle",
+        "_capability",
+    )
+
+    def __init__(self) -> None:
+        raise TypeError("single-SKU verified source requests are created internally")
+
+    def __setattr__(self, _name: str, _value: object) -> None:
+        raise AttributeError("single-SKU verified source request is immutable")
+
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
+
+    def __repr__(self) -> str:
+        return (
+            "SingleSkuVerifiedSourceRequest("
+            f"version={self.version!r}, "
+            f"status={self.status!r}, "
+            f"source_count={self.source_count!r}, "
+            f"point_of_use_required={self.point_of_use_required!r}, "
+            f"source_usage_rights_status={self.source_usage_rights_status!r}, "
+            f"source_content_reviewed={self.source_content_reviewed!r}, "
+            f"visual_qa_passed={self.visual_qa_passed!r}, "
+            f"real_decode_execution_allowed={self.real_decode_execution_allowed!r}, "
+            f"render_execution_allowed={self.render_execution_allowed!r}, "
+            f"release_execution_allowed={self.release_execution_allowed!r})"
+        )
+
+    def __deepcopy__(self, _memo: object) -> SingleSkuVerifiedSourceRequest:
+        return self
+
+
+class SingleSkuVerifiedSourcePayload:
+    """Opaque reverified bytes for the locked content-inspection coordinator."""
+
+    __slots__ = (
+        "version",
+        "status",
+        "source_count",
+        "point_of_use_bytes_verified",
+        "source_content_reviewed",
+        "visual_qa_passed",
+        "real_decode_execution_allowed",
+        "render_execution_allowed",
+        "release_execution_allowed",
+        "_content",
+        "_capability",
+    )
+
+    def __init__(self) -> None:
+        raise TypeError("single-SKU verified source payloads are created internally")
+
+    def __setattr__(self, _name: str, _value: object) -> None:
+        raise AttributeError("single-SKU verified source payload is immutable")
+
+    __copy__ = _deny_opaque_serialization
+    __reduce__ = _deny_opaque_serialization
+    __reduce_ex__ = _deny_opaque_serialization
+    __getstate__ = _deny_opaque_serialization
+
+    def __repr__(self) -> str:
+        return (
+            "SingleSkuVerifiedSourcePayload("
+            f"version={self.version!r}, "
+            f"status={self.status!r}, "
+            f"source_count={self.source_count!r}, "
+            f"point_of_use_bytes_verified={self.point_of_use_bytes_verified!r}, "
+            f"source_content_reviewed={self.source_content_reviewed!r}, "
+            f"visual_qa_passed={self.visual_qa_passed!r}, "
+            f"real_decode_execution_allowed={self.real_decode_execution_allowed!r}, "
+            f"render_execution_allowed={self.render_execution_allowed!r}, "
+            f"release_execution_allowed={self.release_execution_allowed!r})"
+        )
+
+    def __deepcopy__(self, _memo: object) -> SingleSkuVerifiedSourcePayload:
+        return self
 
 
 PREFLIGHT_VERSION = "1.0"
 PREFLIGHT_STATUS = "ONE_EXACT_SKU_SOURCE_PREFLIGHT_PASS_NO_RENDER"
+VERIFIED_REQUEST_STATUS = "ONE_EXACT_SKU_SOURCE_REQUEST_PINNED_NO_DECODE"
+VERIFIED_PAYLOAD_STATUS = "ONE_EXACT_SKU_SOURCE_BYTES_REVERIFIED_NO_DECODE"
+SOURCE_USAGE_RIGHTS_STATUS = "SOURCE_USAGE_RIGHTS_USER_CONFIRMED"
 LOCATOR_VERSION = "1.0"
 LOCAL_LOCATOR_FILENAME = "single_sku_source_geometry_locator.local.json"
 LOCATOR_ENV = "HOLSTORY_SINGLE_SKU_SOURCE_LOCATOR"
@@ -73,6 +185,8 @@ SOURCE_GEOMETRY_INCOMPATIBLE = "SSP010_SOURCE_GEOMETRY_INCOMPATIBLE"
 UNEXPECTED_FAILURE = "SSP011_UNEXPECTED_FAILURE"
 
 _SELECTION_CAPABILITY = object()
+_REQUEST_CAPABILITY = object()
+_PAYLOAD_CAPABILITY = object()
 
 
 def _error(code: str) -> SingleSkuSourcePreflightError:
@@ -223,8 +337,8 @@ def _validate_source(
     size_cm: tuple[int, int],
     record_values: tuple[tuple[int, int], str, str, tuple[int, int], str],
     repository_root: str | os.PathLike[str],
-) -> None:
-    record_size, relative_path, expected_digest, expected_extent, _role = record_values
+) -> source_locator_runtime.VerifiedSourceHandle:
+    record_size, relative_path, expected_digest, expected_extent, role = record_values
     if record_size != size_cm or record_size != physical.selected_size_cm:
         raise _error(MATRIX_BINDING_INVALID)
     if expected_extent != PILOT_SOURCE_EXTENT_PX:
@@ -268,6 +382,220 @@ def _validate_source(
         raster_geometry.RasterGeometryError,
     ):
         raise _error(SOURCE_GEOMETRY_INCOMPATIBLE) from None
+    return source_locator_runtime._new_handle(
+        size_cm=record_size,
+        source_sha256=actual_digest,
+        source_extent_px=actual_extent,
+        source_role=role,
+        path=source_path,
+        source_root=source_root,
+        repository_root=repository,
+    )
+
+
+def _binding_counts_tuple(value: dict[str, object]) -> tuple[tuple[str, object], ...]:
+    return tuple(sorted(value.items()))
+
+
+def _new_verified_request(
+    *,
+    artwork_id: str,
+    size_cm: tuple[int, int],
+    physical: data_authority.PhysicalFormatPlan,
+    binding_summary: dict[str, object],
+    source_handle: source_locator_runtime.VerifiedSourceHandle,
+) -> SingleSkuVerifiedSourceRequest:
+    result = object.__new__(SingleSkuVerifiedSourceRequest)
+    values = {
+        "version": PREFLIGHT_VERSION,
+        "status": VERIFIED_REQUEST_STATUS,
+        "source_count": 1,
+        "point_of_use_required": True,
+        "source_usage_rights_status": SOURCE_USAGE_RIGHTS_STATUS,
+        "source_content_reviewed": False,
+        "visual_qa_passed": False,
+        "real_decode_execution_allowed": False,
+        "render_execution_allowed": False,
+        "release_execution_allowed": False,
+        "_artwork_id": artwork_id,
+        "_size_cm": size_cm,
+        "_physical": physical,
+        "_binding_counts": _binding_counts_tuple(binding_summary),
+        "_source_handle": source_handle,
+        "_capability": _REQUEST_CAPABILITY,
+    }
+    for key, value in values.items():
+        object.__setattr__(result, key, value)
+    return validate_single_sku_verified_source_request(result)
+
+
+def validate_single_sku_verified_source_request(
+    value: object,
+) -> SingleSkuVerifiedSourceRequest:
+    if (
+        type(value) is not SingleSkuVerifiedSourceRequest
+        or getattr(value, "_capability", None) is not _REQUEST_CAPABILITY
+    ):
+        raise _error(UNEXPECTED_FAILURE)
+    request = value
+    try:
+        physical = data_authority.validate_physical_format_plan(request._physical)
+        binding_counts = dict(request._binding_counts)
+    except (AttributeError, TypeError, ValueError, data_authority.DataAuthorityError):
+        raise _error(UNEXPECTED_FAILURE) from None
+    try:
+        invalid = (
+            request.version != PREFLIGHT_VERSION
+            or request.status != VERIFIED_REQUEST_STATUS
+            or request.source_count != 1
+            or request.point_of_use_required is not True
+            or request.source_usage_rights_status != SOURCE_USAGE_RIGHTS_STATUS
+            or request.source_content_reviewed is not False
+            or request.visual_qa_passed is not False
+            or request.real_decode_execution_allowed is not False
+            or request.render_execution_allowed is not False
+            or request.release_execution_allowed is not False
+            or request._artwork_id != binding_selector.PILOT_ARTWORK_ID
+            or request._size_cm != binding_selector.PILOT_SIZE_CM
+            or physical.artwork_id != binding_selector.PILOT_ARTWORK_ID
+            or physical.selected_size_cm != binding_selector.PILOT_SIZE_CM
+            or binding_counts.get("bound_product_count") != 1
+            or binding_counts.get("selected_size_count") != 1
+            or binding_counts.get("blocked_size_count") != 5
+            or binding_counts.get("wb_assigned_count") != 0
+            or binding_counts.get("wb_unassigned_count") != 1
+            or type(request._source_handle)
+            is not source_locator_runtime.VerifiedSourceHandle
+            or getattr(request._source_handle, "_capability", None)
+            is not source_locator_runtime._HANDLE_CAPABILITY
+            or request._source_handle.size_cm != binding_selector.PILOT_SIZE_CM
+            or request._source_handle.source_extent_px != PILOT_SOURCE_EXTENT_PX
+        )
+    except (AttributeError, TypeError):
+        raise _error(UNEXPECTED_FAILURE) from None
+    if invalid:
+        raise _error(UNEXPECTED_FAILURE)
+    return request
+
+
+def prepare_single_sku_verified_source_request(
+    *,
+    source_locator: str | Path | None,
+) -> SingleSkuVerifiedSourceRequest:
+    """Pin the exact pilot source behind an opaque no-decode request."""
+
+    locator_selection = select_single_sku_locator_path(source_locator)
+    payload = _read_locator(locator_selection)
+    if set(payload) != {"version", "artwork_id", "source_root", "record"}:
+        raise _error(LOCATOR_SCHEMA_INVALID)
+    if payload["version"] != LOCATOR_VERSION:
+        raise _error(LOCATOR_SCHEMA_INVALID)
+    artwork_id = payload["artwork_id"]
+    if type(artwork_id) is not str or artwork_id == "" or artwork_id.isspace():
+        raise _error(LOCATOR_SCHEMA_INVALID)
+    record_values = _record_shape(payload["record"])
+    size_cm = record_values[0]
+    physical, binding_summary = _binding_from_locator(
+        artwork_id=artwork_id,
+        size_cm=size_cm,
+    )
+    source_handle = _validate_source(
+        payload=payload,
+        physical=physical,
+        size_cm=size_cm,
+        record_values=record_values,
+        repository_root=REPOSITORY_ROOT,
+    )
+    return _new_verified_request(
+        artwork_id=artwork_id,
+        size_cm=size_cm,
+        physical=physical,
+        binding_summary=binding_summary,
+        source_handle=source_handle,
+    )
+
+
+def reverify_single_sku_source_bytes(
+    value: object,
+) -> SingleSkuVerifiedSourcePayload:
+    """Recheck binding and exact bytes while retaining every execution lock."""
+
+    request = validate_single_sku_verified_source_request(value)
+    physical, binding_summary = _binding_from_locator(
+        artwork_id=binding_selector.PILOT_ARTWORK_ID,
+        size_cm=binding_selector.PILOT_SIZE_CM,
+    )
+    if (
+        physical != request._physical
+        or _binding_counts_tuple(binding_summary) != request._binding_counts
+    ):
+        raise _error(MATRIX_BINDING_INVALID)
+    try:
+        payload = source_locator_runtime.read_verified_source_bytes(
+            request._source_handle
+        )
+        payload = source_locator_runtime.validate_verified_source_payload(payload)
+    except source_locator_runtime.SourceLocatorError:
+        raise _error(SOURCE_FILE_INVALID) from None
+    if (
+        payload.size_cm != binding_selector.PILOT_SIZE_CM
+        or payload.source_extent_px != PILOT_SOURCE_EXTENT_PX
+        or payload.point_of_use_bytes_verified is not True
+        or payload.source_content_reviewed is not False
+        or payload.render_execution_allowed is not False
+        or payload.release_execution_allowed is not False
+    ):
+        raise _error(UNEXPECTED_FAILURE)
+    result = object.__new__(SingleSkuVerifiedSourcePayload)
+    values = {
+        "version": PREFLIGHT_VERSION,
+        "status": VERIFIED_PAYLOAD_STATUS,
+        "source_count": 1,
+        "point_of_use_bytes_verified": True,
+        "source_content_reviewed": False,
+        "visual_qa_passed": False,
+        "real_decode_execution_allowed": False,
+        "render_execution_allowed": False,
+        "release_execution_allowed": False,
+        "_content": payload.content,
+        "_capability": _PAYLOAD_CAPABILITY,
+    }
+    for key, item in values.items():
+        object.__setattr__(result, key, item)
+    return validate_single_sku_verified_source_payload(result)
+
+
+def validate_single_sku_verified_source_payload(
+    value: object,
+) -> SingleSkuVerifiedSourcePayload:
+    if (
+        type(value) is not SingleSkuVerifiedSourcePayload
+        or getattr(value, "_capability", None) is not _PAYLOAD_CAPABILITY
+    ):
+        raise _error(UNEXPECTED_FAILURE)
+    try:
+        invalid = (
+            value.version != PREFLIGHT_VERSION
+            or value.status != VERIFIED_PAYLOAD_STATUS
+            or value.source_count != 1
+            or value.point_of_use_bytes_verified is not True
+            or value.source_content_reviewed is not False
+            or value.visual_qa_passed is not False
+            or value.real_decode_execution_allowed is not False
+            or value.render_execution_allowed is not False
+            or value.release_execution_allowed is not False
+            or type(value._content) is not bytes
+            or not value._content
+        )
+    except (AttributeError, TypeError):
+        raise _error(UNEXPECTED_FAILURE) from None
+    if invalid:
+        raise _error(UNEXPECTED_FAILURE)
+    return value
+
+
+def _verified_single_sku_payload_bytes(value: object) -> bytes:
+    return validate_single_sku_verified_source_payload(value)._content
 
 
 def _safe_counts(binding_summary: dict[str, object]) -> dict[str, object]:
@@ -313,33 +641,10 @@ def run_single_sku_source_preflight(
 ) -> dict[str, object]:
     """Validate one exact matrix-bound source without writing or execution."""
 
-    locator_selection = select_single_sku_locator_path(source_locator)
-    payload = _read_locator(locator_selection)
-    if set(payload) != {"version", "artwork_id", "source_root", "record"}:
-        raise _error(LOCATOR_SCHEMA_INVALID)
-    if payload["version"] != LOCATOR_VERSION:
-        raise _error(LOCATOR_SCHEMA_INVALID)
-    artwork_id = payload["artwork_id"]
-    if (
-        type(artwork_id) is not str
-        or artwork_id == ""
-        or artwork_id.isspace()
-    ):
-        raise _error(LOCATOR_SCHEMA_INVALID)
-    record_values = _record_shape(payload["record"])
-    size_cm = record_values[0]
-    physical, binding_summary = _binding_from_locator(
-        artwork_id=artwork_id,
-        size_cm=size_cm,
+    request = prepare_single_sku_verified_source_request(
+        source_locator=source_locator,
     )
-    _validate_source(
-        payload=payload,
-        physical=physical,
-        size_cm=size_cm,
-        record_values=record_values,
-        repository_root=REPOSITORY_ROOT,
-    )
-    return _safe_counts(binding_summary)
+    return _safe_counts(dict(request._binding_counts))
 
 
 def _parser() -> RedactedArgumentParser:
