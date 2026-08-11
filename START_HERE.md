@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-09<br>
+Updated: 2026-08-10<br>
 Status: active project entry point
 
 ## Purpose
@@ -31,9 +31,11 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   push approval.
 - Canonical active-development generator source: `generator/`. Execution is
   fail-closed and limited to no-write configuration validation. The exact
-  upload-Excel/WB binding-to-format handoff is implemented in that no-write
-  boundary; exact-cm geometry, continuous source-wrap, controlled OpenCV, and a
-  separate reviewed execution unlock are still required.
+  upload-Excel/WB binding-to-format, exact-cm plan, pure raster partition, and
+  `10+1` slide guard are implemented inside that no-write boundary. Logical
+  slide `06` now has six independent exact-size geometry plans; per-size source
+  allocation, Hero projection, controlled OpenCV, visual QA, and a separate
+  reviewed execution unlock are still required.
 - Reviewed base configuration and its boundary: `generator/runtime/config.base.json`,
   `generator/runtime/project.base.json`, and `generator/config/BASE_CONFIG_REVIEW.md`.
   These files are safe validation inputs, not Release approval.
@@ -46,6 +48,62 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   the pinned accepted-matrix marker and numeric dimensions produced by the
   pipeline. Its immutable physical-format plan controls the scene key; source
   image ratio is telemetry only. Hero geometry and rendering remain locked.
+- Exact-centimetre geometry authority: `generator/runtime/geometry_authority.py`.
+  It derives the visible front and one non-overlapping 3×3 continuous-source
+  partition from the selected physical size before output creation. The same
+  strictly validated frozen plan reaches sequential and fast paths and their
+  cache identity. It is a no-render plan: visual QA, Hero, and Release remain
+  locked.
+- Six-size slide-`06` authority: `generator/runtime/size_slide_geometry.py`.
+  It derives and strictly validates one physical/exact plan for each accepted
+  size, binds the six expanded `06-WxH` records to the unmodified product
+  variants, and gives each output its own policy/cache identity before any
+  output directory. It performs no I/O and grants no render or Release access.
+- Exact raster boundary: `generator/runtime/raster_geometry.py`. It converts the
+  accepted centimetre plan into nine half-open source-pixel rectangles only
+  when the source has the exact physical aspect. It performs no I/O or render
+  and does not use product depth in crop mathematics.
+- Accepted `10+1` slide guard: `generator/runtime/slide_geometry_policy.py`.
+  Shared slides pass only with a reviewed pinned geometry-neutral digest;
+  callers cannot supply one. Each digest must include the exact effective
+  configuration plus hashes of the contained template and optional lighting
+  template resolved by the generator. The exact current vertical forms of
+  slides `05` and `11` are narrowly pinned as physical-geometry-neutral;
+  exact current `07/vertical` and `08/vertical` bytes are separately pinned as
+  geometry-bearing shared conflicts. Changed forms revert to unproven;
+  square/horizontal forms, content, visual QA, and all other shared slides stay
+  unapproved. All six current vertical slide-`06` outputs now require and pass
+  their own strict no-render exact-SKU geometry handoff, but the uncertified
+  shared slides still keep the full project and renderer blocked.
+- Point-of-use slide-asset boundary:
+  `generator/runtime/slide_asset_runtime.py`. Preflight hashes actual contained
+  PNG bytes into an internal project copy; any future decoder path must require
+  that hash, reread and reverify the same regular non-reparse file, and consume
+  those exact bytes. Missing/changed bytes and `template_variants` block before
+  artwork/output I/O. Decoder and renderer locks remain active.
+- Path-free per-size source geometry contract:
+  `generator/runtime/source_geometry_authority.py`. It validates six proposed
+  SHA-256/pixel-extent records against the six exact sizes without reading files
+  or carrying business identities. Compatibility is not source approval;
+  locator, content review, visual QA, render, and Release remain false.
+- Local per-size source boundary: `generator/runtime/source_locator_runtime.py`
+  and `generator/config/SOURCE_GEOMETRY_LOCATOR.md`. It validates an explicitly
+  selected ignored local locator, dedicated external root, exact Artwork/sizes,
+  contained PNG bytes, hashes and dimensions. The isolated Phase 16 candidate
+  adds `generator/runtime/source_locator_preflight.py`: a standard-library,
+  aggregate-only, no-write CLI that exact-selects the bound product record. It
+  is not imported by the render generator and grants no content, QA, render, or
+  Release approval.
+- One-time pending-change integration evidence: the local Phase 17 package
+  `.codex_work/phase17-selective-integration-20260810/`. Its no-write verifier
+  pins the clean canonical commit and exact 62-file Phase 5–16 payload. It is
+  not a continuity manifest, registry, authority, mutation tool, or Release
+  package; independent review and canonical integration remain pending.
+- Read-only memory consistency check:
+  `stabilization/verify_continuity_memory_v1.py`. It validates this existing
+  reading chain, the decision/report indexes, current scope facts and safety
+  markers without repairing files or becoming another authority. The Phase 18
+  implementation is still a candidate pending independent review.
 - Exact per-SKU composition planner:
   `pipeline/exact_sku_10_plus_1_planner_v1.py`. It proves an in-memory plan only;
   package copying and manifest emission remain locked.
@@ -64,3 +122,54 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
 Before creating anything new, search for the same function, decision, layout, prompt, registry, or generator component. If an existing solution is found, report it and determine whether it is active, superseded, candidate, or archive material.
 
 Do not run destructive Git commands, bulk staging, release generation, WB upload, or mass file moves while the project is in stabilization status.
+
+Safe internal stabilization phases continue automatically under
+`decisions/2026-08-09-delegated-stabilization-autonomy.md`; its explicit safety
+and external-action boundaries still apply.
+
+The no-render raster and slide-policy guard is recorded in
+`decisions/2026-08-10-no-render-raster-and-slide-geometry-preflight.md`. It does
+not authorize renderer execution or change the accepted `10+1` composition.
+
+The template-byte boundary for any later neutral-slide certificate is recorded
+in `decisions/2026-08-10-template-asset-hash-boundary.md`. It certifies no
+current slide and grants no renderer permission.
+
+The separate local-file boundary for exact per-size source PNGs is recorded in
+`decisions/2026-08-10-per-size-source-locator-boundary.md`. Phase 11 used no real
+data and remains disconnected from rendering; Phase 16 adds only the separate
+no-write integrity preflight described below.
+
+The exact ignore rule and separate no-write operational preflight are recorded
+in `decisions/2026-08-10-no-write-source-locator-preflight.md`. The candidate
+does not create or validate real files and remains disconnected from rendering.
+
+The one-time no-write integration-gate contract is recorded in
+`decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves
+pending candidate bytes only; it does not authorize a recursive copy, staging,
+commit, push, render, data access, or Release.
+
+The read-only continuity-memory validation contract is recorded in
+`decisions/2026-08-10-continuity-memory-validator.md`. It detects drift in the
+existing memory chain; it does not supersede decisions, resolve conflicts,
+mutate files, or grant execution or Release permission.
+
+The two narrow vertical physical-geometry certificates are recorded in
+`decisions/2026-08-10-vertical-neutral-slide-certifications.md`. They apply only
+to the exact pinned bytes/configuration of slides `05` and `11` and do not
+authorize rendering or publication.
+
+The exact current vertical shared-slide conflicts for `07` and `08` are
+recorded in
+`decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md`. This is a
+negative, byte-pinned finding only; it grants no exact-SKU, content, render, or
+Release approval.
+
+The exact byte handoff from slide-asset preflight to any future decoder is
+recorded in `decisions/2026-08-10-slide-asset-point-of-use-bytes.md`. It closes
+the file-change race but grants no render or Release permission.
+
+The six independent exact-size plans for logical slide `06` are recorded in
+`decisions/2026-08-10-six-size-slide-06-geometry-handoff.md`. They replace the
+unsafe selected-SKU-for-all-sizes implementation assumption without changing
+the accepted `10+1` package composition or unlocking the renderer.

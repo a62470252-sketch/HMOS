@@ -10,6 +10,11 @@ GENERATOR = Path(__file__).resolve().parents[1]
 RUNTIME = GENERATOR / "runtime"
 PROJECT = RUNTIME / "project_generator.py"
 HERO = RUNTIME / "hero.py"
+RASTER_GEOMETRY = RUNTIME / "raster_geometry.py"
+SLIDE_GEOMETRY_POLICY = RUNTIME / "slide_geometry_policy.py"
+SOURCE_GEOMETRY_AUTHORITY = RUNTIME / "source_geometry_authority.py"
+SOURCE_LOCATOR_RUNTIME = RUNTIME / "source_locator_runtime.py"
+SLIDE_ASSET_RUNTIME = RUNTIME / "slide_asset_runtime.py"
 TOOLS = RUNTIME / "tools"
 
 
@@ -60,30 +65,142 @@ class ExecutionLockTests(unittest.TestCase):
         registry = source.index("registry = registry_records")
         bound_product = source.index("product_for_artwork(product_catalog, art_path.stem, registry)")
         planning = source.index("physical_format_plans")
+        geometry_planning = source.index("geometry_plans")
+        exact_geometry = source.index("geometry_authority.plan_exact_geometry")
+        slide_policy = source.index("_prevalidate_slide_geometry_contract")
         output_creation = source.index("output_root.mkdir")
         self.assertLess(catalog, output_creation)
         self.assertLess(registry, output_creation)
         self.assertLess(bound_product, output_creation)
         self.assertLess(planning, output_creation)
+        self.assertLess(geometry_planning, output_creation)
+        self.assertLess(exact_geometry, output_creation)
+        self.assertLess(slide_policy, output_creation)
 
     def test_prevalidated_product_and_plan_reach_every_render_path(self) -> None:
         main = function_source(PROJECT, "main")
         worker = function_source(PROJECT, "_fast_render_worker")
         self.assertIn("prevalidated_products_by_artwork", main)
+        self.assertIn("prevalidated_projects_by_artwork", main)
         self.assertEqual(main.count("product_for_artwork("), 1)
         self.assertIn('"product": copy.deepcopy(product)', main)
         self.assertIn('"physical_format_plan": physical_format_plans[art_path.stem]', main)
+        self.assertIn('"exact_geometry_plan": geometry_plans[art_path.stem]', main)
         self.assertNotIn('"product_catalog": product_catalog', main)
         self.assertNotIn('"registry": registry', main)
         self.assertIn('job["product"]', worker)
         self.assertIn('job["physical_format_plan"]', worker)
+        self.assertIn('job["exact_geometry_plan"]', worker)
+
+    def test_point_of_use_asset_gate_precedes_image_and_output_io(self) -> None:
+        process = function_source(PROJECT, "process_artwork")
+        lock = process.index("enforce_stabilization_execution_lock")
+        binding = process.index("_bind_effective_slide_assets_for_point_of_use")
+        image_read = process.index("hero.load_rgb")
+        output_creation = process.index("art_output.mkdir")
+        self.assertLess(lock, binding)
+        self.assertLess(binding, image_read)
+        self.assertLess(binding, output_creation)
+
+        cached = function_source(PROJECT, "load_rgb_cached")
+        self.assertIn("validate_slide_asset_handle", cached)
+        self.assertIn("read_verified_slide_asset_bytes", cached)
+        self.assertIn("hero.load_rgb_bytes(payload.content)", cached)
+        self.assertNotIn("hero.load_rgb(path)", cached)
+        self.assertLess(
+            cached.index("enforce_stabilization_execution_lock"),
+            cached.index("read_verified_slide_asset_bytes"),
+        )
+
+        decoder = function_source(HERO, "load_rgb_bytes")
+        self.assertIn("BytesIO(content)", decoder)
+        self.assertNotIn("Path(", decoder)
+
+        boundary = SLIDE_ASSET_RUNTIME.read_text(encoding="utf-8-sig")
+        self.assertNotIn("import cv2", boundary)
+        self.assertNotIn("import hero", boundary)
+        self.assertNotIn("render_execution_allowed=True", boundary)
+        self.assertNotIn("release_execution_allowed=True", boundary)
 
     def test_process_routes_bound_format_and_keeps_source_shape_as_telemetry(self) -> None:
         source = function_source(PROJECT, "process_artwork")
         self.assertIn("data_authority.plan_physical_format", source)
+        self.assertIn("geometry_authority.plan_exact_geometry", source)
         self.assertIn("bound_format_profile", source)
+        self.assertIn("raster_geometry.plan_raster_partition", source)
         self.assertNotIn("classify_artwork_format(artwork", source)
         self.assertIn('composition_profile["source_artwork_format"]', source)
+        geometry = source.index("geometry_authority.plan_exact_geometry")
+        image_read = source.index("hero.load_rgb")
+        execution_lock = source.index("enforce_stabilization_execution_lock")
+        raster_partition = source.index("raster_geometry.plan_raster_partition")
+        output_creation = source.index("art_output.mkdir")
+        self.assertLess(geometry, image_read)
+        self.assertLess(execution_lock, image_read)
+        self.assertLess(image_read, raster_partition)
+        self.assertLess(raster_partition, output_creation)
+        self.assertLess(geometry, output_creation)
+
+    def test_visual_loader_uses_duplicate_safe_runtime_loader(self) -> None:
+        source = function_source(HERO, "load_config")
+        self.assertIn("runtime_config.load_json_object(selection)", source)
+
+    def test_geometry_payload_is_in_every_fast_fingerprint(self) -> None:
+        source = function_source(PROJECT, "_fast_slide_fingerprint")
+        self.assertIn("geometry_authority.canonical_geometry_payload", source)
+        self.assertIn('"exact_geometry_payload_version"', source)
+        self.assertIn('"exact_geometry_payload"', source)
+        self.assertIn('"raster_partition_contract_version"', source)
+        self.assertIn('"slide_geometry_policy_version"', source)
+        self.assertIn('"slide_geometry_policy_fingerprint"', source)
+        self.assertNotIn("fingerprint_product.pop", source)
+        self.assertNotIn('for field in ("size_variants"', source)
+
+    def test_new_geometry_layers_remain_pure_and_no_render(self) -> None:
+        for path in (
+            RASTER_GEOMETRY,
+            SLIDE_GEOMETRY_POLICY,
+            SOURCE_GEOMETRY_AUTHORITY,
+        ):
+            source = path.read_text(encoding="utf-8-sig")
+            tree = ast.parse(source, filename=str(path))
+            imports = {
+                alias.name.split(".", 1)[0]
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Import)
+                for alias in node.names
+            }
+            imports.update(
+                node.module.split(".", 1)[0]
+                for node in ast.walk(tree)
+                if isinstance(node, ast.ImportFrom) and node.module
+            )
+            self.assertTrue(
+                imports.isdisjoint(
+                    {"cv2", "numpy", "PIL", "os", "pathlib", "subprocess"}
+                )
+            )
+            self.assertNotIn("render_execution_allowed=True", source)
+            self.assertNotIn("release_execution_allowed=True", source)
+
+    def test_local_source_locator_is_not_connected_to_renderer_execution(self) -> None:
+        project = PROJECT.read_text(encoding="utf-8-sig")
+        source = SOURCE_LOCATOR_RUNTIME.read_text(encoding="utf-8-sig")
+        self.assertNotIn("source_locator_runtime", project)
+        self.assertIn("os.getenv(LOCATOR_ENV)", source)
+        self.assertNotIn("os.environ", source)
+        for forbidden in (
+            "import cv2",
+            "import hero",
+            "import project_generator",
+            ".write_bytes(",
+            ".write_text(",
+            ".mkdir(",
+            "render_execution_allowed=True",
+            "release_execution_allowed=True",
+        ):
+            with self.subTest(forbidden=forbidden):
+                self.assertNotIn(forbidden, source)
 
     def test_square_source_cannot_override_vertical_bound_product(self) -> None:
         source = PROJECT.read_text(encoding="utf-8-sig")

@@ -6,5 +6,16 @@ Read these records before changing the related area:
 - `2026-08-09-media-master-and-sku-package.md`
 - `2026-08-09-group-profile-system.md`
 - `2026-08-09-product-geometry-and-gallery-wrap.md`
+- `2026-08-09-delegated-stabilization-autonomy.md`
+- `2026-08-10-no-render-raster-and-slide-geometry-preflight.md`
+- `2026-08-10-template-asset-hash-boundary.md`
+- `2026-08-10-per-size-source-locator-boundary.md`
+- `2026-08-10-vertical-neutral-slide-certifications.md`
+- `2026-08-10-slide-asset-point-of-use-bytes.md`
+- `2026-08-10-six-size-slide-06-geometry-handoff.md`
+- `2026-08-10-vertical-shared-slide-asset-conflicts.md`
+- `2026-08-10-no-write-source-locator-preflight.md`
+- `2026-08-10-selective-integration-gate.md`
+- `2026-08-10-continuity-memory-validator.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.

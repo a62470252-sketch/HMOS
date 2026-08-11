@@ -1,5 +1,112 @@
 # Project memory changelog
 
+## 2026-08-10
+
+- Added a standard-library read-only validator for the existing project-memory
+  chain. It checks required reading order, exact decision/report index coverage,
+  current lifecycle/Release state, accepted scope facts, and active-document
+  secret/path hygiene without creating a second manifest or mutation mode.
+- The combined post-Phase-17 memory view passes the validator and adversarial
+  synthetic tests. The implementation remains a candidate pending independent
+  review and canonical integration.
+- Consolidated the exact pending canonical delta from stabilization Phases 5–16
+  into a one-time local payload: 62 files, 41 additions, 21 modifications, and
+  no deletions. The package is evidence only and does not authorize copying,
+  staging, committing, pushing, rendering, or Release.
+- Added a standard-library no-write selective-integration gate pinned to the
+  clean canonical branch/commit and to every relative path, prior digest,
+  resulting byte count, and resulting digest. Ten adversarial tests and an
+  actual read-only canonical check pass; independent implementation review and
+  canonical integration remain pending.
+- Added an isolated standard-library no-write source-locator preflight. It
+  exact-selects one bound product from the locator identity, validates all six
+  local PNG/hash/geometry records, and emits path-free aggregate JSON while
+  leaving content, provenance, visual QA, render, and Release false.
+- Added and behavior-checked the exact root ignore rule
+  `**/source_geometry_locator.local.json`; the tracked example and near-name
+  files do not inherit runtime-locator status. No real locator or source was
+  created, read, or validated.
+- Pinned the exact current vertical configs and template bytes of slides `07`
+  and `08` as negative geometry-bearing evidence. They now fail the accepted
+  shared-slide contract with `GEOMETRY_SHARED_ASSET_CONFLICT`; changed bytes or
+  config revert to unproven and cannot inherit approval.
+- Recorded the negative finding without changing the accepted `10+1`
+  composition or unlocking content, exact-SKU use, rendering, visual QA,
+  Release, network, or publication.
+- Added a pure six-size geometry boundary for logical slide `06`. It derives one
+  immutable physical/exact plan per accepted size, rejects substituted product
+  variants, and gives all six expanded outputs distinct policy/cache identities.
+- Moved slide-`06` expansion and all six policy checks before the first output
+  directory; direct, sequential, and fast-worker paths rebuild or transport the
+  same no-render set. The accepted `10+1` composition and Release block remain.
+- Added a pure exact-aspect raster partition candidate: deterministic rational
+  half-up rounding and nine positive half-open source rectangles cover every
+  source pixel once, without crop, stretch, padding, mirroring, extrapolation,
+  edge repetition, or depth-based crop math.
+- Added a fail-closed slide-geometry policy for the accepted `10+1` contract.
+  Shared slides cannot self-certify; the reviewed neutral-digest set remains
+  empty. Current `01/02/03/04/09/10` are geometry-bearing,
+  `05/07/08/11` remain unproven, and `06` remains exact-size.
+- Added pre-output `10+1` policy validation, a direct artwork-processing lock
+  before image I/O, strict policy-fingerprint validation, and raster/policy
+  versions in future fast-cache identity.
+- Recorded the unresolved per-size source requirement: one source image is not
+  authority for six different exact SKU geometries. No legacy transform or
+  invented source fallback was enabled.
+- Verified the cumulative isolated generator candidate with 134 synthetic
+  tests, 26 AST-valid Python files, 25 valid JSON files, and count-only scans
+  showing no added secret-like values or machine paths. No render, real data,
+  network, Release, WB action, or canonical write was performed.
+- Added a path-free per-size source-geometry authority candidate. It requires
+  six exact size records with SHA-256 and pixel extents, derives all six
+  exact-cm/raster plans, permits digest reuse only with consistent metadata,
+  and never claims locator, content, QA, render, or Release approval.
+- Extended the cumulative isolated generator verification to 147 tests, 28
+  AST-valid Python files, and 25 valid JSON files; Phase 9 added-line secret,
+  machine-path, and trailing-whitespace counts are all zero.
+- Added a contained template-asset hash boundary for future shared-slide
+  neutral certification. The digest now binds the effective format-specific
+  slide to the exact template and optional lighting-template bytes; supplied
+  hash fields are overwritten by actual file hashes.
+- Rechecked current vertical slide assets. `05` and `11` remain unapproved
+  neutral candidates; `07` and `08` visibly depict product geometry. The
+  reviewed neutral pin map remains empty and no renderer permission changed.
+- Verified the cumulative isolated Phase 10 candidate with 149 tests, 28
+  AST-valid Python files, 25 valid JSON files, and zero new secret-like values,
+  machine paths, or trailing whitespace. Canonical integration and point-of-use
+  asset revalidation remain pending.
+- Added a separate no-render per-size source locator contract. It exact-matches
+  the bound Artwork/six-size set, requires a dedicated external marker root,
+  validates contained regular PNG bytes, hashes, dimensions and Phase 9 geometry,
+  and rechecks bytes at point of use without exposing local paths.
+- Kept the source locator disconnected from the generator entry point and kept
+  content review, provenance approval, visual QA, render and Release false. No
+  real locator or source data was used.
+- Prepared and behavior-checked the exact root `.gitignore` rule for
+  `source_geometry_locator.local.json`; canonical Git remains unchanged.
+- Verified the cumulative isolated Phase 11 candidate with 165 tests, 30
+  AST-valid Python files, 26 valid JSON files, and zero incremental secret-like
+  values, machine paths, or trailing whitespace.
+- Accepted narrow physical-geometry-neutral certificates for the exact current
+  vertical configurations of shared slides `05` and `11`. Both certificates
+  are pinned to effective config plus verified template bytes; every change,
+  nonvertical form, content/visual claim, and other slide remains blocked.
+- Added synthetic regression coverage for exact certificate hashes, template
+  byte changes, config changes, nonvertical rejection, renderer input
+  independence, and preservation of the global no-render block. The cumulative
+  runnable isolated suite passed 172 tests; no render or canonical write was
+  performed.
+- Added a point-of-use slide-asset byte boundary. Preflight now returns a
+  separate project copy carrying actual asset hashes; the future decoder path
+  requires those hashes, rereads stable contained non-reparse PNG bytes, and
+  decodes those exact bytes instead of reopening the path.
+- Blocked missing/changed/deleted assets, unsafe paths/names, forged handles,
+  unsupported or unstable files, raw decoder errors, and artwork-selected
+  `template_variants`. The decoder and renderer remain technically locked.
+- Extended the cumulative runnable isolated suite to 188 no-render tests; no
+  real configuration/data, image renderer, network, or canonical write was
+  used.
+
 ## 2026-08-09
 
 - Added persistent secret-safety and project-continuity rules in `AGENTS.md`.
@@ -56,3 +163,20 @@
 - Recorded that continuous 1 cm source partitioning and factual product depth
   are separate unresolved geometry inputs; no recovered wrap verifier or
   legacy mirror/edge/extrapolated mode was activated.
+- Added a pure immutable exact-centimetre geometry authority derived only from
+  the pinned physical-format plan: full size, visible front, per-axis source
+  fractions, factual product depth, canvas, and visual-QA state remain separate.
+- Derived an exact non-overlapping 3×3 source topology with explicit ownership
+  of all four corners, full unit-square coverage, and no duplicated source area;
+  no image, renderer, OpenCV, or filesystem API is available to the module.
+- Connected the frozen geometry plan to sequential and fast paths before the
+  first output directory, strictly revalidated transported physical/geometry
+  objects before image loading, routed only from the rederived plan, and added
+  the canonical geometry payload to every fast-cache fingerprint.
+- Rejected duplicate keys in visual, project, overlay, and product JSON through
+  fixed redacted errors; adversarial comparable-object tests cannot reach Hero
+  or create output.
+- Recorded the user-confirmed continuous-stabilization autonomy rule in
+  `AGENTS.md` and `decisions/`, while retaining explicit stops for authority
+  conflicts, secrets, destructive actions, external publication, push, WB, and
+  Release.

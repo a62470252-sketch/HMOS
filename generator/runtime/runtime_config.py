@@ -14,7 +14,7 @@ PROJECT_CONFIG_ENV = "HOLSTORY_PROJECT_CONFIG"
 PROJECT_OVERLAY_ENV = "HOLSTORY_PROJECT_OVERLAY"
 PRODUCT_DATA_ENV = "HOLSTORY_PRODUCT_DATA"
 RUNTIME_ROOT_ENV = "HOLSTORY_RUNTIME_ROOT"
-GENERATION_LIFECYCLE = "BLOCKED_PENDING_ACCEPTED_BINDING"
+GENERATION_LIFECYCLE = "BLOCKED_PENDING_REVIEWED_GEOMETRY_RENDER_HANDOFF"
 
 WINDOWS_FORBIDDEN_FILENAME_CHARACTERS = frozenset('<>:"/\\|?*')
 
@@ -32,13 +32,23 @@ class ConfigurationError(ValueError):
     """Raised when local configuration is missing, invalid, or unsafe."""
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ConfigurationError("configuration contains a duplicate JSON key")
+        result[key] = value
+    return result
+
+
 def enforce_stabilization_execution_lock(*, validate_config_only: bool) -> None:
     """Permit validation while blocking every output-producing entry point."""
 
     if not validate_config_only:
         raise ConfigurationError(
-            "generator execution is blocked until the accepted exact binding "
-            "and physical-format adapter are connected and independently verified"
+            "generator execution is blocked until exact geometry, per-size "
+            "source allocation, slide geometry certification, and independent "
+            "visual QA are accepted"
         )
 
 
@@ -228,7 +238,7 @@ def load_json_object(selection: ConfigSelection) -> dict[str, Any]:
         raise ConfigurationError(f"{selection.name} configuration is absent")
     try:
         with selection.path.open("r", encoding="utf-8-sig") as handle:
-            value = json.load(handle)
+            value = json.load(handle, object_pairs_hook=_unique_json_object)
     except json.JSONDecodeError as exc:
         raise ConfigurationError(
             f"{selection.name} configuration contains invalid JSON "

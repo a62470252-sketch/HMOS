@@ -30,4 +30,55 @@ checks.
 
 The review and provenance boundary is recorded in `BASE_CONFIG_REVIEW.md`.
 These base files make no claim of render, visual-QA, or Release approval.
+
+All visual, project, overlay, and product JSON inputs reject duplicate keys.
+The validation error never includes the duplicate key or its value.
+
+Static physical-front dimensions, `wrap_thickness`, legacy wrap modes, rounded
+bleed fractions, and format-variant visual geometry in these inherited files
+are renderer defaults only. They cannot override the Phase 4 physical-format
+plan or the Phase 5 exact-centimetre geometry plan and remain blocked from
+renderer execution until replaced by a reviewed adapter.
 Examples never authorize Release or real-data execution.
+
+No config or local overlay may certify a shared slide as geometry-neutral or
+select a legacy wrap mode. Neutral certification is an exact reviewed digest
+pinned in source code and bound to generator-verified template and optional
+lighting-template hashes; a config-provided resolved hash is overwritten and
+has no authority. The current pin set contains only `05/vertical` and
+`11/vertical`, and only for physical-geometry independence; any config or asset
+change blocks them again. Likewise, a path alone is not a per-size source
+authority. Any future selected-SKU or six-size source locator must be ignored
+locally, contained, hash-checked, and bound to the exact Artwork + physical-size
+record before raster planning.
+
+The exact current `07/vertical` and `08/vertical` configs and template hashes
+are pinned only as negative findings. Their reviewed pixels visibly encode
+product form, so they fail the accepted shared-slide contract with
+`GEOMETRY_SHARED_ASSET_CONFLICT`. This is not an exact-SKU approval. Any changed
+config or asset becomes unproven and stays blocked until a separate review.
+
+Resolved slide-asset hash fields are internal preflight results, not accepted
+config or overlay inputs. The point-of-use loader requires them before path
+access, rechecks the current bytes, and passes only those bytes to the image
+decoder. Configured artwork-selected `template_variants` remain blocked because
+their selection would occur after the certified effective-slide boundary.
+
+Logical slide `06` is explicitly declared `EXACT_SKU_GEOMETRY` in the reviewed
+base project. Config and overlays may not downgrade that declaration or supply a
+geometry digest. The generator derives six separate plans from the accepted
+numeric size records, expands `06` once per exact size, and requires each
+expanded variant to match the already validated product variant byte-for-value
+at the identity fields. The declaration and derived plans grant no render or
+Release permission.
+
+The Phase 11 schema-only locator example is
+`examples/source_geometry_locator.example.json`; operating rules are in
+`SOURCE_GEOMETRY_LOCATOR.md`. A populated file must use the exact name
+`source_geometry_locator.local.json`, remain ignored, and be selected
+explicitly. The root ignore contract now contains the exact filename pattern.
+The tracked example is never a runtime default. The standalone
+`runtime/source_locator_preflight.py` may validate a selected local locator
+against selected ignored product data without renderer imports or writes; its
+aggregate PASS is not content, provenance, visual-QA, render, or Release
+approval.

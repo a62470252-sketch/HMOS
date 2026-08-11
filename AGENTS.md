@@ -16,6 +16,24 @@ These rules apply to every task, script, tool, subagent, and generated artifact 
 
 When a task conflicts with this policy, security takes priority: pause the unsafe step, explain the risk without exposing the secret, and request a safe alternative or explicit direction.
 
+## Delegated stabilization autonomy
+
+The user has authorized continuous stabilization without confirmation pauses
+between internal phases.
+
+- Continue automatically from one safe stabilization phase to the next while
+  useful in-scope work remains.
+- When one reversible technical solution is clearly safer and better, is
+  consistent with current accepted authority, and has no material external
+  consequence, select and confirm it without asking the user again.
+- Record material self-confirmed implementation choices in durable project
+  memory, keep Release claims separate from implementation status, and require
+  proportionate tests plus independent review before a local commit.
+- User input is still required for unresolved conflicts between accepted
+  authorities, changing business truth, destructive or hard-to-recover actions,
+  secret destination or credential-purpose changes, paid/external actions,
+  publication, push, Release, WB upload, or another material expansion of scope.
+
 ## Mandatory project-continuity protocol
 
 Before substantive work in this project:

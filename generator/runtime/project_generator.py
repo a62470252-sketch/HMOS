@@ -31,7 +31,12 @@ import hero
 import hero_approval_editor
 import card_approval_editor
 import data_authority
+import geometry_authority
+import raster_geometry
 import runtime_config
+import slide_asset_runtime
+import slide_geometry_policy
+import size_slide_geometry
 
 
 ROOT = Path(__file__).resolve().parent
@@ -42,15 +47,34 @@ GENERATOR_VERSION = "9.2.9-deterministic-srgb-fast-bulk"
 RENDER_VERSION = "9.2.9-format-scene-packs-v10-deterministic-srgb"
 SIZE_RENDER_VERSION = "9.1-size-series-source-state"
 SIZE_SOURCE_CACHE_VERSION = "9.1-project-size-adapter-v1"
-_IMAGE_CACHE: dict[str, np.ndarray] = {}
+_IMAGE_CACHE: dict[tuple[str, str], np.ndarray] = {}
 _SRGB_PROFILE_BYTES: bytes | None = None
 _FAST_WORKER_CONTEXT: dict = {}
 
 
-def load_rgb_cached(path: Path) -> np.ndarray:
-    key = str(path.resolve())
+def load_rgb_cached(
+    handle: slide_asset_runtime.VerifiedSlideAssetHandle,
+) -> np.ndarray:
+    """Decode only the exact bytes reverified at point of use."""
+
+    runtime_config.enforce_stabilization_execution_lock(
+        validate_config_only=False
+    )
+    try:
+        validated = slide_asset_runtime.validate_slide_asset_handle(handle)
+        payload = slide_asset_runtime.read_verified_slide_asset_bytes(validated)
+    except slide_asset_runtime.SlideAssetError:
+        raise runtime_config.ConfigurationError(
+            "slide asset changed after no-render preflight"
+        ) from None
+    key = (payload.role, payload.sha256)
     if key not in _IMAGE_CACHE:
-        _IMAGE_CACHE[key] = hero.load_rgb(path)
+        try:
+            _IMAGE_CACHE[key] = hero.load_rgb_bytes(payload.content)
+        except Exception:
+            raise runtime_config.ConfigurationError(
+                "verified slide asset could not be decoded"
+            ) from None
     return _IMAGE_CACHE[key].copy()
 
 
@@ -3587,10 +3611,39 @@ def _fitted_font(text_value: str, maximum_width: float, start_size: int, minimum
     return load_font(minimum_size, preferred)
 
 
-def render_sizes_hmos(template: np.ndarray, product: dict, slide: dict) -> np.ndarray:
+def render_sizes_hmos(
+    template: np.ndarray,
+    product: dict,
+    slide: dict,
+    size_geometry_binding: size_slide_geometry.ExpandedSizeSlideBinding,
+    size_geometry_set: size_slide_geometry.SizeSlideGeometrySet,
+) -> np.ndarray:
     """Render the full size range and highlight this slide's current variant."""
     variants = list(product.get("size_variants", []))
     current = dict(slide.get("current_size_variant", {}))
+    try:
+        validated_binding = (
+            size_slide_geometry.validate_expanded_size_slide_binding(
+                size_geometry_binding,
+                size_geometry_set,
+            )
+        )
+    except size_slide_geometry.SizeSlideGeometryError:
+        raise runtime_config.ConfigurationError(
+            "size slide point-of-use geometry failed validation"
+        ) from None
+    if (
+        type(current.get("width_cm")) is not int
+        or type(current.get("height_cm")) is not int
+        or (
+            current.get("width_cm"),
+            current.get("height_cm"),
+        )
+        != validated_binding.size_cm
+    ):
+        raise runtime_config.ConfigurationError(
+            "size slide point-of-use geometry diverges from its selected variant"
+        )
     result = Image.fromarray(template).convert("RGBA")
     width, height = result.size
 
@@ -6427,6 +6480,384 @@ def create_contact_sheet_and_report(
     return report
 
 
+def _effective_slide_with_verified_asset_hashes(
+    slide: dict,
+    *,
+    format_key: str,
+    references: Path,
+) -> dict[str, object]:
+    """Resolve and hash the exact effective visual assets without writing."""
+
+    try:
+        effective = slide_geometry_policy.effective_slide_for_format(
+            slide,
+            format_key,
+        )
+    except slide_geometry_policy.SlideGeometryPolicyError:
+        raise runtime_config.ConfigurationError(
+            "effective slide configuration failed geometry validation"
+        ) from None
+    if effective.get("template_variants"):
+        raise runtime_config.ConfigurationError(
+            "artwork-selected template variants are blocked by asset preflight"
+        )
+
+    def bind_asset(
+        *,
+        value_key: str,
+        scope_key: str,
+        digest_key: str,
+        role: str,
+        required: bool,
+    ) -> None:
+        value = effective.get(value_key)
+        if value is None and not required:
+            return
+        if type(value) is not str or not value:
+            raise runtime_config.ConfigurationError(
+                "slide geometry asset dependency is invalid"
+            )
+        scope = effective.get(scope_key)
+        if scope is not None and (
+            type(scope) is not str or scope not in {"approved", "local"}
+        ):
+            raise runtime_config.ConfigurationError(
+                "slide geometry asset scope is invalid"
+            )
+        base = ROOT if scope == "local" else references
+        try:
+            handle = slide_asset_runtime.pin_slide_asset(
+                base=base,
+                relative_path=value,
+                role=role,
+            )
+        except slide_asset_runtime.SlideAssetError:
+            raise runtime_config.ConfigurationError(
+                "slide geometry asset dependency could not be verified"
+            ) from None
+        effective[digest_key] = handle.sha256
+
+    bind_asset(
+        value_key="template",
+        scope_key="template_scope",
+        digest_key=slide_geometry_policy.RESOLVED_TEMPLATE_SHA256_KEY,
+        role="template",
+        required=True,
+    )
+    bind_asset(
+        value_key="lighting_template",
+        scope_key="lighting_template_scope",
+        digest_key=(
+            slide_geometry_policy.RESOLVED_LIGHTING_TEMPLATE_SHA256_KEY
+        ),
+        role="lighting_template",
+        required=False,
+    )
+    return effective
+
+
+def _prevalidate_slide_geometry_contract(
+    project: dict,
+    physical_format_plan: data_authority.PhysicalFormatPlan,
+    exact_geometry_plan: geometry_authority.ExactGeometryPlan,
+    references: Path,
+) -> tuple[dict[str, str], dict]:
+    """Prove the accepted 10+1 slide policy without rendering or writing."""
+
+    slides = project.get("slides") if type(project) is dict else None
+    if type(slides) is not list:
+        raise runtime_config.ConfigurationError(
+            "accepted 10+1 slide geometry policy failed validation"
+        )
+    ids = [slide.get("id") if type(slide) is dict else None for slide in slides]
+    if (
+        len(ids) != len(slide_geometry_policy.ACCEPTED_SLIDE_IDS)
+        or any(type(slide_id) is not str for slide_id in ids)
+        or tuple(sorted(ids)) != slide_geometry_policy.ACCEPTED_SLIDE_IDS
+        or any(
+            type(slide) is not dict or slide.get("enabled") is not True
+            for slide in slides
+        )
+    ):
+        raise runtime_config.ConfigurationError(
+            "accepted 10+1 slide geometry policy failed validation"
+        )
+
+    by_id = {slide["id"]: slide for slide in slides}
+    audits: list[slide_geometry_policy.SlideGeometryAudit] = []
+    prepared_slides: list[dict[str, object]] = []
+    for slide_id in slide_geometry_policy.ACCEPTED_SLIDE_IDS:
+        effective = _effective_slide_with_verified_asset_hashes(
+            by_id[slide_id],
+            format_key=physical_format_plan.scene_key,
+            references=references,
+        )
+        prepared_slides.append(effective)
+        audits.append(
+            slide_geometry_policy.audit_effective_slide(
+                effective,
+                physical_format_plan=(
+                    physical_format_plan
+                    if slide_id == slide_geometry_policy.EXACT_SIZE_SLIDE_ID
+                    else None
+                ),
+                exact_geometry_plan=(
+                    exact_geometry_plan
+                    if slide_id == slide_geometry_policy.EXACT_SIZE_SLIDE_ID
+                    else None
+                ),
+            )
+        )
+    audits_tuple = tuple(audits)
+
+    expected_ids = set(slide_geometry_policy.ACCEPTED_SLIDE_IDS)
+    if (
+        len(audits_tuple) != len(expected_ids)
+        or any(
+            type(audit) is not slide_geometry_policy.SlideGeometryAudit
+            for audit in audits_tuple
+        )
+        or {audit.slide_id for audit in audits_tuple} != expected_ids
+        or any(
+            audit.status != "PASS_NO_RENDER"
+            or audit.blocker_code is not None
+            or type(audit.policy_fingerprint) is not str
+            or len(audit.policy_fingerprint) != 64
+            or audit.policy_fingerprint != audit.policy_fingerprint.casefold()
+            or any(
+                character not in "0123456789abcdef"
+                for character in audit.policy_fingerprint
+            )
+            for audit in audits_tuple
+        )
+    ):
+        raise runtime_config.ConfigurationError(
+            "accepted 10+1 slide geometry policy remains blocked"
+        )
+    fingerprints = {
+        audit.slide_id: audit.policy_fingerprint
+        for audit in audits_tuple
+        if audit.policy_fingerprint is not None
+    }
+    prepared_project = copy.deepcopy(project)
+    prepared_project["slides"] = prepared_slides
+    return fingerprints, prepared_project
+
+
+def _prevalidate_expanded_size_slide_geometry(
+    expanded_project: dict,
+    geometry_set: size_slide_geometry.SizeSlideGeometrySet,
+    expected_size_variants: object,
+) -> tuple[
+    dict[str, str],
+    tuple[size_slide_geometry.ExpandedSizeSlideBinding, ...],
+]:
+    """Prove all six expanded slide-06 plans without rendering or I/O."""
+
+    try:
+        bindings = size_slide_geometry.bind_expanded_size_slides(
+            expanded_project,
+            geometry_set,
+            expected_variants=expected_size_variants,
+        )
+    except size_slide_geometry.SizeSlideGeometryError:
+        raise runtime_config.ConfigurationError(
+            "six-size slide geometry handoff failed validation"
+        ) from None
+    binding_by_output = {binding.output_id: binding for binding in bindings}
+    fingerprints: dict[str, str] = {}
+    size_slide_count = 0
+    for slide in expanded_project.get("slides", []):
+        if type(slide) is not dict or slide.get("id") != "06":
+            continue
+        size_slide_count += 1
+        output_id = _slide_output_id(slide)
+        binding = binding_by_output.get(output_id)
+        if binding is None:
+            raise runtime_config.ConfigurationError(
+                "six-size slide geometry handoff failed validation"
+            )
+        audit = slide_geometry_policy.audit_effective_slide(
+            slide,
+            physical_format_plan=binding.physical_format_plan,
+            exact_geometry_plan=binding.exact_geometry_plan,
+        )
+        fingerprint = audit.policy_fingerprint
+        if (
+            audit.status != "PASS_NO_RENDER"
+            or audit.blocker_code is not None
+            or type(fingerprint) is not str
+            or len(fingerprint) != 64
+            or fingerprint != fingerprint.casefold()
+            or any(
+                character not in "0123456789abcdef"
+                for character in fingerprint
+            )
+        ):
+            raise runtime_config.ConfigurationError(
+                "six-size slide geometry policy remains blocked"
+            )
+        fingerprints[output_id] = fingerprint
+    if size_slide_count != 6 or set(fingerprints) != set(binding_by_output):
+        raise runtime_config.ConfigurationError(
+            "six-size slide geometry handoff failed validation"
+        )
+    return fingerprints, bindings
+
+
+def _validate_runtime_size_slide_handoff(
+    expanded_project: dict,
+    runtime_format_plan: data_authority.PhysicalFormatPlan,
+    geometry_set: size_slide_geometry.SizeSlideGeometrySet,
+    expected_policy_fingerprints: object,
+    expected_size_variants: object,
+) -> tuple[size_slide_geometry.ExpandedSizeSlideBinding, ...]:
+    """Rebuild and compare the six-size authority before any execution."""
+
+    try:
+        transported = size_slide_geometry.validate_size_slide_geometry_set(
+            geometry_set
+        )
+        rebuilt = size_slide_geometry.plan_size_slide_geometry_set(
+            runtime_format_plan,
+            provenance=geometry_authority.EXPECTED_GEOMETRY_PROVENANCE,
+        )
+    except size_slide_geometry.SizeSlideGeometryError:
+        raise runtime_config.ConfigurationError(
+            "runtime six-size geometry failed strict validation"
+        ) from None
+    if (
+        transported.source_physical_format_plan != runtime_format_plan
+        or transported != rebuilt
+    ):
+        raise runtime_config.ConfigurationError(
+            "runtime product facts diverge from the six-size geometry plan"
+        )
+    actual_fingerprints, bindings = _prevalidate_expanded_size_slide_geometry(
+        expanded_project,
+        transported,
+        expected_size_variants,
+    )
+    if (
+        type(expected_policy_fingerprints) is not dict
+        or any(
+            type(key) is not str
+            or type(value) is not str
+            or len(value) != 64
+            or value != value.casefold()
+            or any(
+                character not in "0123456789abcdef"
+                for character in value
+            )
+            for key, value in expected_policy_fingerprints.items()
+        )
+        or any(
+            expected_policy_fingerprints.get(output_id) != fingerprint
+            for output_id, fingerprint in actual_fingerprints.items()
+        )
+    ):
+        raise runtime_config.ConfigurationError(
+            "runtime six-size slide policy diverges from prevalidation"
+        )
+    return bindings
+
+
+def _bind_effective_slide_assets_for_point_of_use(
+    slide: dict,
+    *,
+    format_profile: dict,
+    references: Path,
+) -> tuple[
+    dict,
+    dict,
+    slide_asset_runtime.VerifiedSlideAssetHandle,
+    slide_asset_runtime.VerifiedSlideAssetHandle | None,
+]:
+    """Bind preflight hashes to exact bytes before image or output I/O."""
+
+    format_key = format_profile.get("key")
+    if type(format_key) is not str or format_key not in {
+        "vertical",
+        "square",
+        "horizontal",
+    }:
+        raise runtime_config.ConfigurationError(
+            "physical-format plan contains an unsupported scene key"
+        )
+    if slide.get("template_variants"):
+        raise runtime_config.ConfigurationError(
+            "artwork-selected template variants are blocked by asset preflight"
+        )
+    if (
+        slide.get("_format_key") == format_key
+        and not slide.get("format_variants")
+    ):
+        effective = copy.deepcopy(slide)
+        format_selection = {
+            "status": "PREVALIDATED_EFFECTIVE_SCENE",
+            "format": format_key,
+            "selected_template": effective.get("template"),
+            "source": "accepted_matrix_binding",
+        }
+    else:
+        effective, format_selection = apply_format_variant(slide, format_profile)
+
+    def bind(
+        *,
+        value_key: str,
+        scope_key: str,
+        digest_key: str,
+        role: str,
+        required: bool,
+    ) -> slide_asset_runtime.VerifiedSlideAssetHandle | None:
+        value = effective.get(value_key)
+        if value is None and not required:
+            return None
+        if type(value) is not str or not value:
+            raise runtime_config.ConfigurationError(
+                "slide asset point-of-use dependency is invalid"
+            )
+        scope = effective.get(scope_key)
+        if scope is not None and (
+            type(scope) is not str or scope not in {"approved", "local"}
+        ):
+            raise runtime_config.ConfigurationError(
+                "slide asset point-of-use scope is invalid"
+            )
+        base = ROOT if scope == "local" else references
+        try:
+            return slide_asset_runtime.bind_expected_slide_asset(
+                base=base,
+                relative_path=value,
+                role=role,
+                expected_sha256=effective.get(digest_key),
+            )
+        except slide_asset_runtime.SlideAssetError:
+            raise runtime_config.ConfigurationError(
+                "slide asset failed point-of-use byte verification"
+            ) from None
+
+    template_handle = bind(
+        value_key="template",
+        scope_key="template_scope",
+        digest_key=slide_geometry_policy.RESOLVED_TEMPLATE_SHA256_KEY,
+        role="template",
+        required=True,
+    )
+    if template_handle is None:
+        raise runtime_config.ConfigurationError(
+            "slide asset point-of-use dependency is invalid"
+        )
+    lighting_handle = bind(
+        value_key="lighting_template",
+        scope_key="lighting_template_scope",
+        digest_key=slide_geometry_policy.RESOLVED_LIGHTING_TEMPLATE_SHA256_KEY,
+        role="lighting_template",
+        required=False,
+    )
+    return effective, format_selection, template_handle, lighting_handle
+
+
 def process_artwork(
     art_path: Path,
     output_root: Path,
@@ -6437,6 +6868,9 @@ def process_artwork(
     debug: bool,
     product: dict,
     physical_format_plan: data_authority.PhysicalFormatPlan,
+    exact_geometry_plan: geometry_authority.ExactGeometryPlan,
+    size_geometry_set: size_slide_geometry.SizeSlideGeometrySet,
+    slide_geometry_policy_fingerprints: dict[str, str],
     run_meta: dict,
     hmos_check: dict,
     mode: str,
@@ -6454,15 +6888,103 @@ def process_artwork(
         raise runtime_config.ConfigurationError(
             "product physical-format binding failed the accepted authority contract"
         ) from None
-    if runtime_format_plan != physical_format_plan:
+    try:
+        validated_expected_format_plan = (
+            data_authority.validate_physical_format_plan(physical_format_plan)
+        )
+    except data_authority.DataAuthorityError:
+        raise runtime_config.ConfigurationError(
+            "prevalidated physical-format plan failed strict validation"
+        ) from None
+    if runtime_format_plan != validated_expected_format_plan:
         raise runtime_config.ConfigurationError(
             "runtime product facts diverge from the prevalidated physical-format plan"
+        )
+    try:
+        runtime_geometry_plan = geometry_authority.plan_exact_geometry(
+            runtime_format_plan,
+            provenance=geometry_authority.EXPECTED_GEOMETRY_PROVENANCE,
+        )
+    except geometry_authority.GeometryAuthorityError:
+        raise runtime_config.ConfigurationError(
+            "runtime product exact geometry failed the accepted authority contract"
+        ) from None
+    try:
+        validated_expected_geometry_plan = (
+            geometry_authority.validate_exact_geometry_plan(exact_geometry_plan)
+        )
+    except geometry_authority.GeometryAuthorityError:
+        raise runtime_config.ConfigurationError(
+            "prevalidated exact geometry plan failed strict validation"
+        ) from None
+    if runtime_geometry_plan != validated_expected_geometry_plan:
+        raise runtime_config.ConfigurationError(
+            "runtime product facts diverge from the prevalidated exact geometry plan"
+        )
+    runtime_size_bindings = _validate_runtime_size_slide_handoff(
+        project,
+        runtime_format_plan,
+        size_geometry_set,
+        slide_geometry_policy_fingerprints,
+        product.get("size_variants"),
+    )
+    runtime_config.enforce_stabilization_execution_lock(
+        validate_config_only=False
+    )
+    point_of_use_slides: dict[
+        str,
+        tuple[
+            dict,
+            dict,
+            slide_asset_runtime.VerifiedSlideAssetHandle,
+            slide_asset_runtime.VerifiedSlideAssetHandle | None,
+            size_slide_geometry.ExpandedSizeSlideBinding | None,
+        ],
+    ] = {}
+    for slide in project["slides"]:
+        output_id = _slide_output_id(slide)
+        if not slide.get("enabled", False):
+            continue
+        if selected_ids is not None and output_id not in selected_ids:
+            continue
+        size_binding = None
+        if slide.get("id") == size_slide_geometry.SIZE_SLIDE_ID:
+            try:
+                size_binding = size_slide_geometry.binding_for_output(
+                    runtime_size_bindings,
+                    output_id=output_id,
+                    geometry_set=size_geometry_set,
+                )
+            except size_slide_geometry.SizeSlideGeometryError:
+                raise runtime_config.ConfigurationError(
+                    "point-of-use size geometry binding failed validation"
+                ) from None
+        point_of_use_slides[output_id] = (
+            *_bind_effective_slide_assets_for_point_of_use(
+                slide,
+                format_profile={
+                    "key": runtime_format_plan.scene_key,
+                    "source": "accepted_matrix_binding",
+                },
+                references=references,
+            ),
+            size_binding,
         )
     artwork = hero.load_rgb(art_path)
     composition_profile = analyze_artwork_composition(artwork)
     height, width = artwork.shape[:2]
+    try:
+        raster_geometry.plan_raster_partition(
+            runtime_geometry_plan,
+            physical_format_plan=runtime_format_plan,
+            source_extent_px=(width, height),
+        )
+    except raster_geometry.RasterGeometryError:
+        raise runtime_config.ConfigurationError(
+            "source raster cannot represent the accepted exact geometry"
+        ) from None
     format_profile = bound_format_profile(
-        physical_format_plan,
+        runtime_format_plan,
         source_aspect_ratio=width / max(1, height),
         detection_cfg=project.get("artwork_format_detection", {}),
     )
@@ -6490,41 +7012,29 @@ def process_artwork(
         if selected_ids is not None and slide_id not in selected_ids:
             continue
 
-        effective_slide, format_selection = apply_format_variant(slide, format_profile)
-        effective_slide, scene_selection = choose_scene_variant(effective_slide, composition_profile)
+        (
+            effective_slide,
+            format_selection,
+            template_handle,
+            lighting_handle,
+            size_geometry_binding,
+        ) = point_of_use_slides[slide_id]
+        scene_effective, scene_selection = choose_scene_variant(
+            effective_slide,
+            composition_profile,
+        )
+        if scene_effective != effective_slide:
+            raise runtime_config.ConfigurationError(
+                "artwork-selected template variants are blocked by asset preflight"
+            )
         scene_selection["format_selection"] = format_selection
         data_readiness = slide_data_readiness(effective_slide, product, project)
-
-        if effective_slide.get("template_scope") == "local":
-            template_path = runtime_config.resolve_contained_child(
-                ROOT, effective_slide["template"], "slide.template"
-            )
-        else:
-            template_path = runtime_config.resolve_contained_child(
-                references,
-                effective_slide["template"],
-                "slide.approved_template",
-            )
-        if not template_path.is_file():
-            raise FileNotFoundError(f"Approved template not found: {template_path}")
-        template = load_rgb_cached(template_path)
-        lighting_template_path = template_path
-        if effective_slide.get("lighting_template"):
-            if effective_slide.get("lighting_template_scope") == "local":
-                lighting_template_path = runtime_config.resolve_contained_child(
-                    ROOT,
-                    effective_slide["lighting_template"],
-                    "slide.lighting_template",
-                )
-            else:
-                lighting_template_path = runtime_config.resolve_contained_child(
-                    references,
-                    effective_slide["lighting_template"],
-                    "slide.approved_lighting_template",
-                )
-        if not lighting_template_path.is_file():
-            raise FileNotFoundError(f"Lighting reference not found: {lighting_template_path}")
-        lighting_template = load_rgb_cached(lighting_template_path)
+        template = load_rgb_cached(template_handle)
+        lighting_template = (
+            template.copy()
+            if lighting_handle is None
+            else load_rgb_cached(lighting_handle)
+        )
         output_path = art_output / _slide_filename(slide, "jpg")
         master_path = masters_dir / _slide_filename(slide, "png")
         crop_analysis = {"status": "NOT_APPLICABLE", "crops": []}
@@ -6562,7 +7072,17 @@ def process_artwork(
         elif effective_slide["renderer"] == "support_hmos":
             result = render_support_hmos(template)
         elif effective_slide["renderer"] == "sizes_hmos":
-            result = render_sizes_hmos(template, product, effective_slide)
+            if size_geometry_binding is None:
+                raise runtime_config.ConfigurationError(
+                    "size slide point-of-use geometry binding is missing"
+                )
+            result = render_sizes_hmos(
+                template,
+                product,
+                effective_slide,
+                size_geometry_binding,
+                size_geometry_set,
+            )
         elif effective_slide["renderer"] == "verified_fact_guard":
             result = render_verified_fact_guard(template, effective_slide, product)
         elif effective_slide["renderer"] == "static":
@@ -7118,6 +7638,9 @@ def _fast_render_worker(job: dict) -> dict:
             bool(context["debug"]),
             job["product"],
             job["physical_format_plan"],
+            job["exact_geometry_plan"],
+            job["size_geometry_set"],
+            job["slide_geometry_policy_fingerprints"],
             context["run_meta"],
             job["hmos_check"],
             str(context["mode"]),
@@ -7356,6 +7879,8 @@ def _fast_slide_fingerprint(
     art_path: Path,
     slide: dict,
     product: dict,
+    exact_geometry_plan: geometry_authority.ExactGeometryPlan,
+    slide_geometry_policy_fingerprint: object,
     hmos_check: dict,
     project: dict,
     run_meta: dict,
@@ -7363,15 +7888,28 @@ def _fast_slide_fingerprint(
     cache: dict,
     artwork_sha256: str,
 ) -> str:
+    if (
+        type(slide_geometry_policy_fingerprint) is not str
+        or len(slide_geometry_policy_fingerprint) != 64
+        or slide_geometry_policy_fingerprint
+        != slide_geometry_policy_fingerprint.casefold()
+        or any(
+            character not in "0123456789abcdef"
+            for character in slide_geometry_policy_fingerprint
+        )
+    ):
+        raise runtime_config.ConfigurationError(
+            "slide geometry policy fingerprint failed validation"
+        )
     dependency_hashes = []
     for path in _fast_slide_dependencies(slide, references):
         if not path.is_file():
             raise FileNotFoundError(f"Fast Bulk dependency not found: {path}")
         dependency_hashes.append({"path": str(path.resolve()), "sha256": _cached_dependency_sha256(path, cache)})
     fingerprint_product = copy.deepcopy(product)
-    if slide.get("renderer") != "sizes_hmos":
-        for field in ("size_variants", "available_sizes", "selected_size", "preview_current_size"):
-            fingerprint_product.pop(field, None)
+    exact_geometry_payload = geometry_authority.canonical_geometry_payload(
+        exact_geometry_plan
+    )
     payload = {
         "render_version": RENDER_VERSION,
         "artwork": art_path.name,
@@ -7381,6 +7919,11 @@ def _fast_slide_fingerprint(
         "project_sha256": run_meta.get("project_config_sha256"),
         "visual_config_sha256": run_meta.get("visual_config_sha256"),
         "product": fingerprint_product,
+        "exact_geometry_payload_version": geometry_authority.GEOMETRY_PAYLOAD_VERSION,
+        "exact_geometry_payload": exact_geometry_payload,
+        "raster_partition_contract_version": raster_geometry.RASTER_PARTITION_VERSION,
+        "slide_geometry_policy_version": slide_geometry_policy.POLICY_VERSION,
+        "slide_geometry_policy_fingerprint": slide_geometry_policy_fingerprint,
         "production_size": project.get("production_size"),
         "mobile_widths": project.get("mobile_export", {}).get("widths", [320, 375, 430]),
         "dependencies": dependency_hashes,
@@ -7640,6 +8183,14 @@ def main() -> None:
     registry = registry_records(repository, project)
     prevalidated_products_by_artwork: dict[str, dict] = {}
     physical_format_plans: dict[str, data_authority.PhysicalFormatPlan] = {}
+    geometry_plans: dict[str, geometry_authority.ExactGeometryPlan] = {}
+    size_geometry_sets: dict[str, size_slide_geometry.SizeSlideGeometrySet] = {}
+    size_slide_bindings_by_artwork: dict[
+        str,
+        tuple[size_slide_geometry.ExpandedSizeSlideBinding, ...],
+    ] = {}
+    slide_geometry_policy_fingerprints: dict[str, dict[str, str]] = {}
+    prevalidated_projects_by_artwork: dict[str, dict] = {}
     for art_path in files:
         if art_path.stem in physical_format_plans:
             raise runtime_config.ConfigurationError(
@@ -7647,14 +8198,68 @@ def main() -> None:
             )
         try:
             product = product_for_artwork(product_catalog, art_path.stem, registry)
-            physical_format_plans[art_path.stem] = data_authority.plan_physical_format(
+            physical_format_plan = data_authority.plan_physical_format(
                 product,
                 artwork_id=art_path.stem,
             )
+            exact_geometry_plan = geometry_authority.plan_exact_geometry(
+                physical_format_plan,
+                provenance=geometry_authority.EXPECTED_GEOMETRY_PROVENANCE,
+            )
+            size_geometry_set = (
+                size_slide_geometry.plan_size_slide_geometry_set(
+                    physical_format_plan,
+                    provenance=geometry_authority.EXPECTED_GEOMETRY_PROVENANCE,
+                )
+            )
+            (
+                policy_fingerprints,
+                prevalidated_project,
+            ) = _prevalidate_slide_geometry_contract(
+                project,
+                physical_format_plan,
+                exact_geometry_plan,
+                references,
+            )
+            expanded_project = expand_project_for_product(
+                prevalidated_project,
+                product,
+            )
+            (
+                size_policy_fingerprints,
+                size_bindings,
+            ) = _prevalidate_expanded_size_slide_geometry(
+                expanded_project,
+                size_geometry_set,
+                product.get("size_variants"),
+            )
+            policy_fingerprints.pop(
+                slide_geometry_policy.EXACT_SIZE_SLIDE_ID,
+                None,
+            )
+            policy_fingerprints.update(size_policy_fingerprints)
+            physical_format_plans[art_path.stem] = physical_format_plan
+            geometry_plans[art_path.stem] = exact_geometry_plan
+            size_geometry_sets[art_path.stem] = size_geometry_set
+            size_slide_bindings_by_artwork[art_path.stem] = size_bindings
+            slide_geometry_policy_fingerprints[
+                art_path.stem
+            ] = policy_fingerprints
+            prevalidated_projects_by_artwork[
+                art_path.stem
+            ] = expanded_project
             prevalidated_products_by_artwork[art_path.stem] = copy.deepcopy(product)
         except data_authority.DataAuthorityError:
             raise runtime_config.ConfigurationError(
                 "product physical-format binding failed before generator output"
+            ) from None
+        except geometry_authority.GeometryAuthorityError:
+            raise runtime_config.ConfigurationError(
+                "product exact geometry failed before generator output"
+            ) from None
+        except size_slide_geometry.SizeSlideGeometryError:
+            raise runtime_config.ConfigurationError(
+                "product six-size geometry failed before generator output"
             ) from None
     output_root.mkdir(parents=True, exist_ok=True)
     batch_preflight = run_batch_preflight(
@@ -7739,7 +8344,9 @@ def main() -> None:
         if args.brand_verified or (brand_preflight and brand_preflight.get("status") == "PASS"):
             product["brand_safe_verified"] = True
         products_by_artwork[art_path.stem] = product
-        projects_by_artwork[art_path.stem] = expand_project_for_product(project, product)
+        projects_by_artwork[art_path.stem] = copy.deepcopy(
+            prevalidated_projects_by_artwork[art_path.stem]
+        )
         preflights[art_path.stem] = hmos_preflight(product, registry, project)
     size_source_report = write_size_variant_source_report(
         output_root,
@@ -7792,6 +8399,10 @@ def main() -> None:
     for art_path in files:
         product = products_by_artwork[art_path.stem]
         artwork_project = projects_by_artwork[art_path.stem]
+        size_bindings_by_output = {
+            binding.output_id: binding
+            for binding in size_slide_bindings_by_artwork[art_path.stem]
+        }
         requested_slide_ids = requested_slide_ids_by_artwork[art_path.stem]
         if not requested_slide_ids:
             continue
@@ -7805,10 +8416,22 @@ def main() -> None:
         for slide_id in requested_slide_ids:
             slide = _fast_slide_definition(artwork_project, slide_id)
             outputs = _fast_expected_outputs(output_root, art_path.stem, slide, artwork_project)
+            output_id = _slide_output_id(slide)
+            size_binding = size_bindings_by_output.get(output_id)
+            fingerprint_geometry_plan = (
+                size_binding.exact_geometry_plan
+                if size_binding is not None
+                else geometry_plans[art_path.stem]
+            )
             fingerprint = _fast_slide_fingerprint(
                 art_path,
                 slide,
                 product,
+                fingerprint_geometry_plan,
+                slide_geometry_policy_fingerprints.get(
+                    art_path.stem,
+                    {},
+                ).get(output_id),
                 preflights[art_path.stem],
                 artwork_project,
                 run_meta,
@@ -7838,6 +8461,11 @@ def main() -> None:
                     "project": artwork_project,
                     "product": copy.deepcopy(product),
                     "physical_format_plan": physical_format_plans[art_path.stem],
+                    "exact_geometry_plan": geometry_plans[art_path.stem],
+                    "size_geometry_set": size_geometry_sets[art_path.stem],
+                    "slide_geometry_policy_fingerprints": (
+                        slide_geometry_policy_fingerprints[art_path.stem]
+                    ),
                 }
             )
             fast_plans[art_path.stem] = {
@@ -7857,6 +8485,9 @@ def main() -> None:
             args.debug,
             product,
             physical_format_plans[art_path.stem],
+            geometry_plans[art_path.stem],
+            size_geometry_sets[art_path.stem],
+            slide_geometry_policy_fingerprints[art_path.stem],
             run_meta,
             preflights[art_path.stem],
             args.mode,

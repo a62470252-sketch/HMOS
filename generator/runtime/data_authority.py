@@ -76,6 +76,83 @@ def _geometric_format(width_cm: int, height_cm: int) -> str:
     return "HORIZONTAL"
 
 
+def validate_physical_format_plan(value: object) -> PhysicalFormatPlan:
+    """Strictly validate a transported plan before comparison or consumption."""
+
+    if type(value) is not PhysicalFormatPlan:
+        raise DataAuthorityError("physical format plan is missing or invalid")
+    plan = value
+    if (
+        type(plan.version) is not str
+        or type(plan.status) is not str
+        or type(plan.matrix_sha256) is not str
+        or plan.version != EXPECTED_BINDING_CONTRACT["version"]
+        or plan.status != EXPECTED_BINDING_CONTRACT["status"]
+        or plan.matrix_sha256 != EXPECTED_BINDING_CONTRACT["matrix_sha256"]
+        or plan.release_execution_allowed is not False
+    ):
+        raise DataAuthorityError("physical format plan contract is invalid")
+    if (
+        type(plan.artwork_id) is not str
+        or not plan.artwork_id
+        or plan.artwork_id.isspace()
+        or type(plan.group_profile_id) is not str
+        or not plan.group_profile_id
+        or plan.group_profile_id.isspace()
+    ):
+        raise DataAuthorityError("physical format plan identity is invalid")
+
+    if type(plan.format_code) is not str:
+        raise DataAuthorityError("physical format plan routing is invalid")
+    format_contract = FORMAT_CONTRACT.get(plan.format_code)
+    if format_contract is None:
+        raise DataAuthorityError("physical format plan routing is invalid")
+    expected_scene_key, expected_orientation = format_contract
+    if (
+        type(plan.scene_key) is not str
+        or type(plan.orientation) is not str
+        or plan.scene_key != expected_scene_key
+        or plan.orientation != expected_orientation
+    ):
+        raise DataAuthorityError("physical format plan routing is invalid")
+
+    if type(plan.sizes_cm) is not tuple or len(plan.sizes_cm) != 6:
+        raise DataAuthorityError("physical format plan sizes are invalid")
+    validated_sizes: list[tuple[int, int]] = []
+    for size in plan.sizes_cm:
+        if type(size) is not tuple or len(size) != 2:
+            raise DataAuthorityError("physical format plan sizes are invalid")
+        width_cm, height_cm = size
+        if (
+            type(width_cm) is not int
+            or type(height_cm) is not int
+            or width_cm <= 0
+            or height_cm <= 0
+            or _geometric_format(width_cm, height_cm) != plan.format_code
+        ):
+            raise DataAuthorityError("physical format plan sizes are invalid")
+        validated_sizes.append((width_cm, height_cm))
+    canonical_sizes = tuple(sorted(validated_sizes))
+    if len(set(validated_sizes)) != 6 or tuple(validated_sizes) != canonical_sizes:
+        raise DataAuthorityError("physical format plan sizes are invalid")
+
+    selected = plan.selected_size_cm
+    if type(selected) is not tuple or len(selected) != 2:
+        raise DataAuthorityError("selected physical dimensions are invalid")
+    selected_width_cm, selected_height_cm = selected
+    if (
+        type(selected_width_cm) is not int
+        or type(selected_height_cm) is not int
+        or selected_width_cm <= 0
+        or selected_height_cm <= 0
+        or (selected_width_cm, selected_height_cm) not in validated_sizes
+        or _geometric_format(selected_width_cm, selected_height_cm)
+        != plan.format_code
+    ):
+        raise DataAuthorityError("selected physical dimensions are invalid")
+    return plan
+
+
 def plan_physical_format(
     product: Mapping[str, object],
     *,
@@ -199,18 +276,20 @@ def plan_physical_format(
         int(selected_variant["width_cm"]),
         int(selected_variant["height_cm"]),
     )
-    return PhysicalFormatPlan(
-        version=str(contract["version"]),
-        status=str(contract["status"]),
-        matrix_sha256=str(contract["matrix_sha256"]),
-        artwork_id=artwork_id,
-        group_profile_id=group_profile_id,
-        format_code=format_code,
-        scene_key=scene_key,
-        orientation=expected_orientation,
-        sizes_cm=tuple(sorted(dimensions)),
-        selected_size_cm=selected_dimensions,
-        release_execution_allowed=False,
+    return validate_physical_format_plan(
+        PhysicalFormatPlan(
+            version=str(contract["version"]),
+            status=str(contract["status"]),
+            matrix_sha256=str(contract["matrix_sha256"]),
+            artwork_id=artwork_id,
+            group_profile_id=group_profile_id,
+            format_code=format_code,
+            scene_key=scene_key,
+            orientation=expected_orientation,
+            sizes_cm=tuple(sorted(dimensions)),
+            selected_size_cm=selected_dimensions,
+            release_execution_allowed=False,
+        )
     )
 
 

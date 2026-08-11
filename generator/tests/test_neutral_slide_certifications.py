@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+import ast
+import copy
+import hashlib
+import json
+import sys
+import unittest
+from pathlib import Path
+
+
+GENERATOR = Path(__file__).resolve().parents[1]
+RUNTIME = GENERATOR / "runtime"
+PROJECT_PATH = RUNTIME / "project.base.json"
+PROJECT_GENERATOR_PATH = RUNTIME / "project_generator.py"
+sys.path.insert(0, str(RUNTIME))
+
+import slide_geometry_policy as policy  # noqa: E402
+
+
+EXPECTED_TEMPLATE_HASHES = {
+    "05": "e178f4cb8dcea793dcb9c75f499a84c0fb73e95fa6e94209db0e5aaeed6ed0e7",
+    "11": "c4a03442269379ddf934b114a75443a20b618ca0128a65112e79806cab9b2bec",
+}
+EXPECTED_CERTIFICATES = {
+    "05": "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a",
+    "11": "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9",
+}
+
+
+def load_project() -> dict[str, object]:
+    value = json.loads(PROJECT_PATH.read_text(encoding="utf-8-sig"))
+    if type(value) is not dict:
+        raise AssertionError("project base must be an object")
+    return value
+
+
+def certified_effective(slide_id: str) -> dict[str, object]:
+    project = load_project()
+    slides = project.get("slides")
+    if type(slides) is not list:
+        raise AssertionError("project slides must be a list")
+    slide = next(
+        item
+        for item in slides
+        if type(item) is dict and item.get("id") == slide_id
+    )
+    effective = policy.effective_slide_for_format(slide, "vertical")
+    effective[policy.RESOLVED_TEMPLATE_SHA256_KEY] = EXPECTED_TEMPLATE_HASHES[
+        slide_id
+    ]
+    return effective
+
+
+class NeutralSlideCertificationTests(unittest.TestCase):
+    def test_certifications_are_exact_vertical_and_no_render(self) -> None:
+        self.assertEqual(
+            dict(policy.PINNED_NEUTRAL_CERTIFICATIONS),
+            {
+                (slide_id, "vertical"): digest
+                for slide_id, digest in EXPECTED_CERTIFICATES.items()
+            },
+        )
+        for slide_id in ("05", "11"):
+            with self.subTest(slide_id=slide_id):
+                effective = certified_effective(slide_id)
+                self.assertEqual(
+                    policy.canonical_effective_slide_digest(effective),
+                    EXPECTED_CERTIFICATES[slide_id],
+                )
+                capability = policy.classify_slide_geometry_capability(effective)
+                self.assertEqual(capability.derived_class, policy.GEOMETRY_NEUTRAL)
+                self.assertEqual(capability.trigger_codes, ())
+                plan = policy.plan_slide_geometry_policy(effective)
+                self.assertEqual(plan.status, "SLIDE_GEOMETRY_CLASSIFIED_NO_RENDER")
+                self.assertEqual(plan.accepted_class, policy.GEOMETRY_NEUTRAL)
+                self.assertFalse(plan.render_execution_allowed)
+                self.assertFalse(plan.release_execution_allowed)
+                self.assertIsNone(plan.exact_geometry_plan_digest)
+
+    def test_local_slide_05_template_bytes_match_the_pin(self) -> None:
+        template = RUNTIME / "layered_templates" / "05_Details_SEMANTIC_CLEAN.png"
+        self.assertTrue(template.is_file())
+        self.assertEqual(
+            hashlib.sha256(template.read_bytes()).hexdigest(),
+            EXPECTED_TEMPLATE_HASHES["05"],
+        )
+
+    def test_any_certified_config_or_template_change_blocks(self) -> None:
+        for slide_id in ("05", "11"):
+            base = certified_effective(slide_id)
+            changed_hash = dict(base)
+            changed_hash[policy.RESOLVED_TEMPLATE_SHA256_KEY] = "0" * 64
+            changed_config = copy.deepcopy(base)
+            changed_config["_phase12_synthetic_change"] = True
+            for candidate in (changed_hash, changed_config):
+                with self.subTest(slide_id=slide_id):
+                    with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
+                        policy.classify_slide_geometry_capability(candidate)
+                    self.assertEqual(
+                        caught.exception.code,
+                        policy.ERROR_NEUTRAL_CERTIFICATE_INVALID,
+                    )
+
+    def test_nonvertical_variants_remain_unapproved(self) -> None:
+        project = load_project()
+        slides = project.get("slides")
+        if type(slides) is not list:
+            raise AssertionError("project slides must be a list")
+        by_id = {
+            item["id"]: item
+            for item in slides
+            if type(item) is dict and type(item.get("id")) is str
+        }
+        for slide_id in ("05", "11"):
+            for format_key in ("square", "horizontal"):
+                with self.subTest(slide_id=slide_id, format_key=format_key):
+                    with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
+                        policy.effective_slide_for_format(
+                            by_id[slide_id],
+                            format_key,
+                        )
+                    self.assertEqual(
+                        caught.exception.code,
+                        policy.ERROR_FORMAT_VARIANT_MISSING,
+                    )
+
+    def test_renderer_entrypoints_have_no_sku_geometry_inputs(self) -> None:
+        source = PROJECT_GENERATOR_PATH.read_text(encoding="utf-8-sig")
+        tree = ast.parse(source, filename=str(PROJECT_GENERATOR_PATH))
+        functions = {
+            node.name: node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+        }
+        expected_parameters = {
+            "render_flat_slide": (
+                "template",
+                "lighting_template",
+                "artwork",
+                "accent_rgb",
+                "slide",
+                "visual_cfg",
+                "composition",
+            ),
+            "render_support_hmos": ("template",),
+        }
+        forbidden = {
+            "exact_geometry_plan",
+            "height_cm",
+            "physical_format_plan",
+            "product",
+            "selected_size",
+            "selected_size_cm",
+            "size_variants",
+            "width_cm",
+        }
+        for name, parameters in expected_parameters.items():
+            node = functions[name]
+            self.assertEqual(
+                tuple(argument.arg for argument in node.args.args),
+                parameters,
+            )
+            names = {
+                child.id
+                for child in ast.walk(node)
+                if isinstance(child, ast.Name)
+            }
+            attributes = {
+                child.attr
+                for child in ast.walk(node)
+                if isinstance(child, ast.Attribute)
+            }
+            string_literals = {
+                child.value
+                for child in ast.walk(node)
+                if isinstance(child, ast.Constant)
+                and type(child.value) is str
+            }
+            self.assertTrue(forbidden.isdisjoint(names | attributes | string_literals))
+
+    def test_certification_does_not_unlock_the_remaining_project(self) -> None:
+        project = load_project()
+        results = policy.audit_project_slides(project, format_key="vertical")
+        by_id = {result.slide_id: result for result in results}
+        self.assertTrue(any(result.status == "BLOCKED" for result in results))
+        self.assertEqual(by_id["06"].status, "BLOCKED")
+        self.assertEqual(
+            by_id["06"].blocker_code,
+            policy.ERROR_EXACT_HANDOFF_INVALID,
+        )
+        for slide_id in {"01", "02", "03", "04", "07", "08", "09", "10"}:
+            self.assertEqual(by_id[slide_id].status, "BLOCKED")
+
+
+if __name__ == "__main__":
+    unittest.main()

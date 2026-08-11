@@ -91,6 +91,57 @@ class ConfigContractTests(unittest.TestCase):
                 runtime_config.load_json_object(selection)
             self.assertNotIn(sentinel, str(caught.exception))
 
+    def test_visual_project_and_overlay_reject_duplicate_json_keys(self) -> None:
+        sentinel = "SYNTHETIC-DUPLICATE-KEY-SENTINEL"
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            for name in ("visual", "project", "project overlay"):
+                with self.subTest(name=name):
+                    path = root / f"{name.replace(' ', '-')}.json"
+                    path.write_text(
+                        '{"nested":{"'
+                        + sentinel
+                        + '":"first","'
+                        + sentinel
+                        + '":"second"}}',
+                        encoding="utf-8",
+                    )
+                    selection = runtime_config.ConfigSelection(name, path, "cli")
+                    with self.assertRaises(
+                        runtime_config.ConfigurationError
+                    ) as caught:
+                        runtime_config.load_json_object(selection)
+                    self.assertEqual(
+                        str(caught.exception),
+                        "configuration contains a duplicate JSON key",
+                    )
+                    self.assertNotIn(sentinel, str(caught.exception))
+                    self.assertNotIn(str(path), str(caught.exception))
+
+    def test_duplicate_key_cli_error_is_fixed_and_redacted(self) -> None:
+        sentinel = "SYNTHETIC-DUPLICATE-CLI-SENTINEL"
+        with tempfile.TemporaryDirectory() as raw:
+            path = Path(raw) / "visual.json"
+            path.write_text(
+                '{"' + sentinel + '":1,"' + sentinel + '":2}',
+                encoding="utf-8",
+            )
+            selection = runtime_config.ConfigSelection("visual", path, "cli")
+
+            def failing_main() -> None:
+                runtime_config.load_json_object(selection)
+
+            stderr = io.StringIO()
+            with redirect_stderr(stderr):
+                result = runtime_config.run_cli_safely(failing_main)
+            self.assertEqual(result, 2)
+            self.assertEqual(
+                stderr.getvalue().strip(),
+                "Configuration error: configuration contains a duplicate JSON key",
+            )
+            self.assertNotIn(sentinel, stderr.getvalue())
+            self.assertNotIn(str(path), stderr.getvalue())
+
     def test_overlay_is_operational_only(self) -> None:
         base = {
             "repository_root": "old",

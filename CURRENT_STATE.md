@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-09<br>
+Updated: 2026-08-10<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`
 
@@ -63,6 +63,72 @@ Machine-readable authorities:
   contract before output creation; the scene key comes only from the bound
   product format. Source-image ratio is retained as composition telemetry and
   project format overrides are blocked.
+- The generator now has a frozen, standard-library exact-centimetre geometry
+  plan derived only from that physical-format plan. It separates card canvas,
+  full size, visible front, the 1 cm source band, 1.7 cm factual product depth,
+  and the visual-QA boundary. Its derived 3×3 source topology owns every corner
+  once and covers the source without gaps or positive-area overlap.
+- Both transported physical-format and exact-geometry plans are validated by
+  exact storage type before comparison. Runtime rederives both plans before
+  image loading or output creation, routes only from the rederived plan, and
+  includes the canonical geometry payload in every fast-cache fingerprint.
+- Logical slide `06` now derives six separate frozen physical/exact plans rather
+  than reusing the selected SKU plan. Its six expanded variants must match the
+  six already validated product records exactly, are checked before the first
+  output directory, and carry distinct policy/cache fingerprints through both
+  sequential and fast-worker paths. This remains no-render and no-Release.
+- Visual, project, overlay, and product JSON reject duplicate keys without
+  printing the key or its value.
+- A pure raster adapter now converts exact centimetres to a deterministic 3x3
+  half-open pixel partition. It requires exact source/physical aspect, covers
+  every source pixel once, excludes product depth from crop math, and grants no
+  render or Release permission.
+- A pure slide-geometry guard preserves the accepted `10+1` IDs and prevents
+  shared slides from self-certifying as geometry-neutral. The exact current
+  vertical configurations of slides `05` and `11` now have narrow reviewed
+  physical-geometry-neutral pins. The exact current `07/vertical` and
+  `08/vertical` configs and template bytes now have separate negative pins:
+  their visible product form produces `GEOMETRY_SHARED_ASSET_CONFLICT` rather
+  than being mistaken for a neutral candidate. Every other unresolved shared
+  slide and every square/horizontal form remains deliberately blocked.
+- Each neutral-slide certificate is bound to the exact effective slide
+  and to hashes of the contained template and optional lighting-template bytes.
+  Caller-supplied hash fields are overwritten by actual file hashes before the
+  policy and before output creation. Any byte or config change revokes the
+  matching certificate fail-closed.
+- The template/lighting point-of-use boundary is now wired behind the execution
+  lock. Preflight returns a separate hash-bound project copy; loading requires
+  that digest, re-resolves and rereads a contained regular non-reparse PNG, and
+  passes only the reverified bytes to the decoder. Missing/changed bytes,
+  unsafe paths, forged handles, and `template_variants` fail closed.
+- The logical `10+1` policy plus all six expanded slide-`06` policies must pass
+  before the first output directory. Direct artwork processing rebuilds the
+  six-size set before its execution lock and image I/O; future fast-cache
+  identity uses the exact per-output geometry and slide-policy fingerprint.
+- A path-free per-size source contract now proves whether six proposed
+  SHA-256/pixel-extent records can satisfy all six exact geometries. It carries
+  no local paths or business identities and explicitly leaves source locator,
+  content review, visual QA, render, and Release unapproved.
+- A separate no-render local locator candidate now exact-matches the bound
+  Artwork and six sizes, requires a dedicated external marker root, verifies
+  contained regular PNG bytes/hashes/dimensions, and rechecks bytes at point of
+  use. Its safe summaries expose no paths, Artwork identity, or source digests.
+- A Phase 16 isolated integration candidate adds the exact root ignore rule and
+  a separate standard-library no-write CLI. It selects one ignored product
+  catalog and exact locator, uses the locator Artwork identity to select the
+  exact bound record without normalization, validates all six PNGs, and emits
+  aggregate status only. The render generator does not import this preflight.
+- A Phase 17 local selective-integration package now preserves the exact pending
+  Phase 5–16 canonical delta as 62 files: 41 additions and 21 modifications.
+  Its standard-library no-write gate pins the clean canonical branch/commit,
+  every relative path, prior digest, resulting byte count, and resulting digest.
+  The gate passes against the current canonical worktree; it has no copy, stage,
+  commit, push, render, data-read, or Release mode.
+- A Phase 18 read-only continuity validator now checks the existing memory chain:
+  mandatory documents and reading order, exact decision/report index coverage,
+  accepted status vocabulary, current `15 / 90 / 240 / 14 / 76 / 10+1` facts,
+  lifecycle/Release blocks, and active-document secret/path hygiene. It creates
+  no replacement manifest and has no repair or mutation mode.
 
 ## What is not production-ready
 
@@ -74,15 +140,40 @@ Machine-readable authorities:
   copying, emitted manifests, and Release integration remain locked.
 - The profile/WB binding adapter has not been applied to real
   `generator_profiles`; no real local locator or product catalog was used.
-- The physical-format plan transports trusted numeric dimensions but Hero does
-  not yet consume an accepted exact-cm geometry/source-partition plan. Legacy
-  mirror, edge-repeat, extrapolated, flat, and invented wrap branches remain
-  pre-unlock blockers.
+- The exact raster partition is a reviewed no-render handoff, but Hero does not
+  yet consume it or a depth/projection adapter. Legacy mirror,
+  edge-repeat, extrapolated, flat, invented, and full-face duplication branches
+  remain pre-unlock blockers.
 - The accepted continuous source partition is 1 cm from every side: 2 cm total
   is removed from both full width and full height, so 35×44 cm becomes a
   33×42 cm visible front. The Approved factual product depth is 1.7 cm and is a
   separate concept. Their renderer fields have not yet been separated and
   visually verified.
+- The six accepted sizes do not all share one full or visible-front ratio.
+  Slide `06` now has a separate exact no-render plan for every size, closing the
+  selected-SKU reuse defect there. Before the accepted `10 shared + 1
+  exact-size` composition can render, each shared slide must still be proven
+  geometry-neutral or receive an accepted exact-SKU treatment; the renderer
+  cannot silently reuse one fixed product shape across all six sizes.
+- Point-of-use asset verification is connected but remains behind a separate
+  technical decoder lock. It closes template-byte races; it does not approve
+  asset content, visual QA, Hero projection, or renderer execution.
+- One artwork source cannot establish exact continuous-source geometry for six
+  different size ratios. Before unlock, execution must use one reviewed source
+  for the selected exact SKU package or a separately accepted six-size source
+  locator; no source transformation may silently fill this gap.
+- The local source locator is not connected to the render generator, no real
+  locator has been created or run, and content/provenance/visual review remain
+  false. The Phase 16 candidate contains the exact `.gitignore` rule and
+  standalone no-write preflight, but canonical selective integration remains
+  pending. Phase 11 intentionally supports only hydrated PNG sources.
+- The Phase 17 integration-gate implementation remains a local candidate until
+  an independent read-only review. Even after that review, canonical remains
+  unchanged until an explicitly writable session copies only the 62 payload
+  paths and passes the full staged gate, tests, and human diff review.
+- The Phase 18 continuity-validator implementation also remains a local
+  candidate until independent review. Its PASS proves structural consistency of
+  the memory chain only; accepted decisions remain the authority.
 - Old external adapters and live configs still contain machine-specific paths,
   but they are superseded evidence and are no longer an active path source.
 - The new binding locator, all-profile planner, and synthetic rollback engine
@@ -102,14 +193,25 @@ Machine-readable authorities:
 
 1. Keep real profile apply locked until the local locator/all-profile
    transaction contract receives a separate explicit acceptance decision.
-2. Add a pure exact-cm geometry authority: full dimensions, visible front,
-   per-axis 1 cm source partition, product depth, and visual-QA boundary must
-   remain distinct.
-3. Connect that geometry plan to Hero and block every legacy invented,
-   mirrored, stretched, repeated-edge, extrapolated, or flat wrap mode.
-4. Add a locked-to-reviewed transition for emitting the already validated
+2. Independently review the Phase 17 integration gate and Phase 18 continuity
+   validator, then use the gate in
+   an explicitly writable session to integrate only its 62 pinned payload paths;
+   never use a recursive copy or `git add .`.
+3. Validate a separately user-approved local six-size source set without
+   exposing paths or identities.
+4. Perform source-content/provenance review; locator/hash compatibility alone
+   cannot prove that the pixels belong to the accepted Artwork.
+5. Redesign or provide an accepted exact-SKU treatment for geometry-bearing
+   shared slides. `05/vertical` and `11/vertical` are complete only for
+   physical-geometry independence; the exact current `07/08` vertical bytes are
+   rejected as shared geometry conflicts, and all nonvertical forms remain
+   uncertified. Preserve the accepted `10+1` output composition.
+6. Connect the reviewed raster plan to a new Hero boundary and block every
+   legacy invented, mirrored, stretched, repeated-edge, extrapolated, flat, or
+   full-face-duplication mode.
+7. Add a locked-to-reviewed transition for emitting the already validated
    `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
-5. Establish a controlled OpenCV environment, then unlock one synthetic
+8. Establish a controlled OpenCV environment, then unlock one synthetic
    no-render fixture before one artwork, five, and all fifteen in separate reviews.
 
 No publication, Git push, mass regeneration, WB upload, deletion, or archive-folder cleanup is authorized by this document.

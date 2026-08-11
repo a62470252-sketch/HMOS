@@ -57,9 +57,104 @@ composition telemetry and cannot select or override product format. Project
 `artwork_format_overrides` are blocked. A missing exact square or horizontal
 scene variant fails closed instead of falling back to a vertical scene.
 
-This handoff does not unlock Hero geometry. The accepted 1 cm source partition
-from every side (35×44 cm full to 33×42 cm visible), the Approved 1.7 cm product
-depth, corner realism, and visual QA remain separate unresolved gates.
+The standard-library geometry layer derives an immutable no-render plan from
+that physical-format plan. It allocates exactly 1 cm from every side, so
+35×44 cm full becomes 33×42 cm visible, and derives nine non-overlapping
+source regions: centre, four returns, and four corners. The Approved 1.7 cm
+product depth stays a separate factual field and is not used as a crop value.
+
+This handoff does not unlock Hero geometry. Exact rational raster rounding is
+now proven in a pure no-render adapter, but projection onto the factual depth,
+corner realism, per-size source selection, and visual QA remain separate
+unresolved gates. Legacy mirror, edge-repeat, extrapolated, flat, invented, and
+full-face duplication modes are not accepted aliases for the exact source
+partition.
+
+The physical-format and geometry objects transported to a worker are strictly
+type-validated, rederived from the bound product, and compared before image
+loading or output creation. Runtime routing uses only the rederived plan. The
+canonical geometry payload participates in every fast-cache fingerprint, so a
+size or geometry change cannot reuse a stale shared-slide cache entry.
+
+## Raster and `10+1` slide policy
+
+`runtime/raster_geometry.py` requires exact physical source aspect and creates
+nine positive half-open source-pixel rectangles with deterministic rational
+half-up rounding. The rectangles cover the source once without overlap or gaps.
+The module performs no I/O or rendering and does not carry product identities.
+
+`runtime/size_slide_geometry.py` prevents logical slide `06` from reusing the
+selected SKU's geometry for all six outputs. It derives one strictly validated
+physical-format and exact-centimetre plan for each of the six accepted sizes,
+then binds every expanded `06-WxH` slide to the matching unmodified product
+variant. The six policy fingerprints and fast-cache geometry payloads are
+therefore size-specific. Planning, expansion, and comparison happen before the
+first output directory; sequential and fast-worker paths transport the same
+frozen set. This is still a no-render, no-Release handoff.
+
+`runtime/slide_geometry_policy.py` preserves the accepted ten shared slide IDs
+plus exact-size slide `06`. Shared slides can pass only when an independently
+reviewed digest of their exact effective configuration is pinned in source. A
+future digest also includes the actual SHA-256 of the contained template and
+optional lighting-template bytes resolved after format merge. Supplied resolved
+hash fields are overwritten. The exact current vertical configurations of
+slides `05` and `11` are narrowly pinned for physical-geometry independence.
+The exact current vertical configurations and template bytes of slides `07`
+and `08` are separately pinned as negative evidence: their visible product
+form conflicts with the accepted shared-slide neutral contract, so validation
+returns `GEOMETRY_SHARED_ASSET_CONFLICT`. A changed byte or config does not
+inherit that finding and returns to `GEOMETRY_CLASS_UNPROVEN`. Callers cannot
+submit a digest, turn a negative finding into approval, or extend either scope;
+all other slides and every square/horizontal form remain blocked. These pins
+approve neither content nor rendering.
+
+The full logical policy and all six expanded slide-`06` policies are checked
+before the first output directory, and direct artwork processing rebuilds the
+same six-size set before its execution lock and image I/O. Future cache
+fingerprints include the raster-contract version, the exact per-output geometry
+payload, and the exact slide-policy fingerprint. This is pre-render enforcement,
+not a renderer unlock.
+
+`runtime/slide_asset_runtime.py` closes the point-of-use byte boundary without
+unlocking the renderer. No-write preflight produces an internal project copy
+with actual asset hashes. A future execution path must present those hashes,
+re-resolve the contained regular file, read and hash it again, and decode those
+same verified bytes rather than reopening a path. Missing/changed bytes and
+artwork-selected template variants fail before artwork or output I/O. The
+decoder path retains its own stabilization lock.
+
+The active rendering entry point still supplies one artwork source for six
+sizes whose exact ratios differ. Phase 16 adds a separate standard-library,
+no-write locator preflight; it does not connect source bytes to the renderer.
+No populated locator or source content has been reviewed, so those gates must
+still pass before any source can enter a future raster/render adapter.
+
+`runtime/source_geometry_authority.py` defines the preceding path-free gate. It
+accepts exactly six frozen size/SHA-256/pixel-extent records and derives all six
+exact geometry and raster plans. It omits paths and raw business identities and
+always leaves locator validation, content review, visual QA, render, and Release
+false. Passing this gate proves compatibility only, not source provenance.
+
+`runtime/source_locator_runtime.py` is the next no-render boundary. It validates
+one explicitly selected ignored locator against the exact bound Artwork and six
+sizes, a dedicated source-root marker, contained regular PNG files, actual
+SHA-256 values, PNG container dimensions, and the path-free geometry contract.
+Paths and source bytes are hidden from repr and aggregate summaries; a
+point-of-use reader rechecks bytes before returning them. The separate
+`runtime/source_locator_preflight.py` command now validates the locator against
+the exact ignored bound-product catalog and prints only aggregate status. It
+imports no renderer or image library, performs no writes, and still records
+content review, provenance approval, visual QA, render, and Release as false.
+The render generator does not import or consume this plan.
+
+Select paths explicitly or through the two named path variables; never place
+values in tracked files:
+
+```powershell
+$env:HOLSTORY_PRODUCT_DATA='<LOCAL_PATH_TO_PRODUCT_DATA>'
+$env:HOLSTORY_SOURCE_GEOMETRY_LOCATOR='<LOCAL_PATH_TO_SOURCE_GEOMETRY_LOCATOR>'
+python generator/runtime/source_locator_preflight.py
+```
 
 ## Current test boundary
 

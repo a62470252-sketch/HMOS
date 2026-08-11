@@ -6,7 +6,7 @@ import inspect
 import re
 import sys
 import unittest
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 
 
@@ -74,6 +74,11 @@ def assert_blocked(test_case: unittest.TestCase, product: dict) -> None:
         data_authority.plan_physical_format(product, artwork_id=ARTWORK_ID)
 
 
+class AlwaysEqual:
+    def __eq__(self, other: object) -> bool:
+        return True
+
+
 def load_product_builder():
     source = PROJECT_GENERATOR.read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(PROJECT_GENERATOR))
@@ -106,6 +111,19 @@ def load_product_builder():
 
 
 class PhysicalFormatAuthorityTests(unittest.TestCase):
+    def test_transported_plan_requires_exact_storage_types(self) -> None:
+        plan = data_authority.plan_physical_format(
+            valid_product(),
+            artwork_id=ARTWORK_ID,
+        )
+        self.assertIs(data_authority.validate_physical_format_plan(plan), plan)
+        for field in ("version", "scene_key", "artwork_id"):
+            with self.subTest(field=field):
+                forged = replace(plan, **{field: AlwaysEqual()})
+                self.assertEqual(plan, forged)
+                with self.assertRaises(data_authority.DataAuthorityError):
+                    data_authority.validate_physical_format_plan(forged)
+
     def test_all_three_exact_formats_produce_frozen_no_release_plans(self) -> None:
         for format_code, (scene_key, orientation) in data_authority.FORMAT_CONTRACT.items():
             with self.subTest(format_code=format_code):

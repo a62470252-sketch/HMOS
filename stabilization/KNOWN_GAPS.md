@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-09
+Updated: 2026-08-10
 
 ## Блокирующие или удерживающие Release
 
@@ -14,14 +14,60 @@ Updated: 2026-08-09
 3. Product Readiness и Release остаются заблокированы. Per-SKU планировщик уже
    доказывает состав `10 shared + 1 exact-size slide 06` на синтетических файлах,
    но копирование пакета и запись Release-манифеста технически заблокированы.
-4. Phase 4 доставляет в генератор доверенный physical-format plan и числовые
-   размеры, но не разблокирует Hero. Текущий renderer ещё не доказал точное
-   выделение 1 см с каждой стороны — 2 см суммарно по ширине и высоте,
-   35×44→33×42 — непрерывное распределение source content и отсутствие
-   mirror/edge-repeat/extrapolated/flat/invented wrap.
+4. Phase 5 уже доказывает точное выделение 1 см с каждой стороны — 2 см
+   суммарно по ширине и высоте, 35×44→33×42 — и разбиение source на девять
+   непересекающихся областей. Pure integer-pixel partition теперь доказан, но
+   Hero projection и visual QA ещё не приняты.
 5. Принятый 1 см source-wrap band и Approved физическая глубина изделия 1.7 см
-   должны храниться как разные факты. Один общий `wrap_thickness` не может быть
-   authority для обоих.
+   теперь хранятся как разные факты. Один общий `wrap_thickness` не является
+   authority для обоих, а способ отображения 1 см source content на фактическую
+   глубину 1.7 см остаётся заблокированным до отдельного доказательства.
+6. Шесть принятых размеров имеют разные полные и видимые пропорции. До renderer
+   unlock каждый из десяти shared masters должен быть доказан как
+   geometry-neutral либо получить exact-SKU geometry treatment; молчаливое
+   использование одной фиксированной формы изделия запрещено.
+   Статический аудит уже определил `01/02/03/04/09/10` как geometry-bearing;
+   только точные vertical-конфигурации `05` и `11` теперь закреплены как
+   physical-geometry-neutral. Exact current vertical bytes `07/08` are now
+   pinned as geometry-bearing shared conflicts; all nonvertical forms remain
+   uncertified, and `06` stays the exact-size part of the accepted `10+1`.
+7. Two narrow shared-slide certificates now exist, but they do not make the
+   full project pass. A candidate digest, caller-supplied hash, changed asset,
+   or changed config cannot extend or preserve those certificates.
+8. The current input model provides one artwork source while the six accepted
+   sizes have different exact ratios. Renderer unlock requires a reviewed
+   selected-SKU or six-size source locator; crop, stretch, padding, mirror,
+   extrapolation, edge repetition, or invented completion cannot substitute.
+9. The path-free Phase 9 contract and isolated Phase 11 locator can prove six
+   local raster/geometry/hash pairings, but no real ignored locator or source set
+   has been reviewed. Compatibility must not be mislabeled as content or
+   provenance approval.
+10. Phase 10 binds slide findings to contained template and lighting-template
+    hashes. Phase 12 pins only `05/vertical` and `11/vertical` as neutral.
+    Phase 15 separately pins the exact current `07/vertical` and `08/vertical`
+    bytes as negative geometry-bearing conflicts; changed forms return to
+    unproven. Phase 13 rechecks the same asset bytes at point of use, but its
+    decoder remains technically locked and grants no content or visual approval.
+11. The Phase 16 candidate adds the exact ignore rule and an aggregate-only
+    no-write preflight, while the render generator remains disconnected. No
+    real locator/source set has been selected or content-reviewed. Hydrated PNG
+    is the only supported input; JPEG/WebP and reparse/cloud-placeholder sources
+    remain blocked pending a reviewed reader. Canonical selective integration is
+    still pending.
+12. The selected-SKU-for-all-sizes defect is closed for logical slide `06`: six
+    expanded outputs now require six independent exact plans and exact product
+    variants. This does not solve source allocation, Hero projection, visual QA,
+    or the remaining shared-slide conflicts, so renderer and Release remain
+    blocked.
+13. The exact 62-file pending Phase 5–16 delta is preserved in a no-write local
+    Phase 17 package and passes its pinned canonical gate. The implementation
+    still requires independent review, and the canonical worktree remains
+    unchanged. No recursive copy or bulk staging may replace the exact-path
+    integration and staged review.
+14. The Phase 18 continuity validator passes on the combined candidate memory
+    view but still needs independent review and canonical integration. It can
+    detect index/state drift; it cannot decide a disputed business fact or
+    repair documents automatically.
 
 ## Важные, но не потеря данных
 

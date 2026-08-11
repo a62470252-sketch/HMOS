@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-09<br>
+Updated: 2026-08-10<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -13,6 +13,11 @@ Status: accepted for the current card-generator scope
 | Seller article | Upload Excel, preserved exactly |
 | WB article and barcode | WB cabinet export, after exact full seller-article match |
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
+| Full physical width and height | Upload Excel through the pinned Phase 4 binding |
+| Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
+| Source pixels for one exact SKU geometry | A reviewed local source bound to the exact Artwork + physical size; the current locator is absent, so render remains blocked |
+| Factual product depth | Approved Production Rules v1.8, `PR-10-004`: 1.7 cm |
+| Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
 ## Mandatory join rule
 
@@ -68,3 +73,91 @@ Source-image aspect ratio may be retained only as composition telemetry. It
 does not change the exact product format or physical dimensions. Missing WB
 identity still leaves the prepared product and its format/size in the plan, but
 Release remains blocked and no value is invented.
+
+## Geometry handoff
+
+The selected full width and height from the pinned binding are the only product
+dimensions accepted by the exact-centimetre geometry planner. That planner may
+derive the visible front and normalized source regions, but it may not read or
+reinterpret seller-article syntax, image aspect ratio, Registry values, project
+format overrides, or static renderer defaults as geometry authority.
+
+The accepted `1 cm` continuous-source band and the Approved `1.7 cm` factual
+product depth are separate facts with separate provenance. Neither value may be
+substituted for the other. Renderer mapping and visual QA remain blocked until
+they are independently proven.
+
+## Raster and slide-policy handoff
+
+Pixel cuts are derived only after the strict physical and centimetre plans have
+been revalidated. The source raster must have the exact physical width/height
+ratio; aspect tolerance, crop, stretch, padding, mirroring, extrapolation, edge
+repetition, and invented completion are not authority-preserving alternatives.
+
+The ten shared Media Masters may be reused only after their exact effective
+configuration is independently certified geometry-neutral. Slide `06` remains
+exact-size. A public hash, caller-provided digest, renderer name, template name,
+or source-image ratio cannot certify a slide.
+
+Logical slide `06` is expanded against the six numeric physical sizes only after
+the complete bound product has passed the accepted matrix contract. Each output
+uses its own selected-size physical plan and exact-centimetre plan, and its
+embedded variant must equal the corresponding validated product variant at the
+identity fields. These six geometry plans are derived authority; they are not a
+source-image locator, content approval, visual-QA result, or Release permission.
+
+Any later neutral certificate must include the SHA-256 of the exact contained
+template bytes and, when present, the exact lighting-template bytes resolved by
+the generator after format merge. A config-supplied resolved hash is not
+authority. The reviewed map currently contains only the exact vertical forms
+of slides `05` and `11`; this establishes physical-geometry independence only
+and does not approve content, visual QA, render, or Release.
+
+Negative geometry findings use a separate map and never act as approval. The
+exact current `07/vertical` and `08/vertical` effective configs are bound to the
+actual template hashes and rejected with `GEOMETRY_SHARED_ASSET_CONFLICT`
+because their reviewed pixels depict product form. Any byte or config change
+returns to unproven. The hashes do not establish product claims, exact-SKU
+suitability, content approval, visual QA, render, or Release authority.
+
+Preflight asset hashes are internal results, not configuration authority. At
+point of use, the loader must require the recorded hash before path access,
+recheck the contained regular file, and give the decoder the same verified
+bytes. Reopening a path after verification or selecting an artwork-dependent
+template variant is not allowed by the current contract.
+
+The current generator still has one artwork input while the six sizes have
+different exact visible-front ratios. A reviewed selected-SKU or per-size source
+locator is therefore a mandatory pre-render input; the generator must not infer
+or synthesize the missing source mapping.
+
+The path-free Phase 9 contract may prove only that six proposed SHA-256/pixel
+records are geometrically compatible with the six bound sizes. It cannot prove
+that a digest belongs to the correct Artwork, that a local file is approved, or
+that visual content is suitable. Those facts require a later reviewed locator
+and content/visual QA; no boolean supplied by local config can replace them.
+
+Phase 11 defines that separate generator-local locator boundary. The exact file
+name is `source_geometry_locator.local.json`; it is distinct from the pipeline
+workbook/profile locator and must be ignored. It may only map the already bound
+Artwork and six sizes to contained files under a dedicated external source root.
+Actual hashes, PNG dimensions and geometry compatibility are revalidated, but
+the result still records content review and provenance approval as false.
+
+The Phase 16 integration candidate adds the exact root ignore rule and a
+standalone no-write preflight. The preflight selects ignored bound product data,
+uses the locator's exact Artwork identity only to select the matching validated
+catalog record, and emits aggregate status without paths, identities, source
+hashes, or bytes. No default/fallback Artwork and no renderer connection exist.
+No real locator or real source set has been validated.
+
+The Phase 17 selective-integration package contains code, tests, rules, and
+continuity records only. Its hash gate proves candidate-byte identity against a
+pinned clean Git base; it cannot create, validate, reinterpret, or supersede any
+product, seller/WB, artwork-source, content, provenance, visual-QA, or Release
+fact described in this document.
+
+The Phase 18 continuity validator checks that the accepted current-scope facts
+remain consistently stated across active memory. It is not a data source and
+cannot establish, change, normalize, or supersede any field authority in this
+document.

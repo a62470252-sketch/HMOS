@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from io import BytesIO
 from pathlib import Path
 from typing import Iterable
 
@@ -28,6 +29,15 @@ def load_config(path: Path | None = None) -> dict:
 
 def load_rgb(path: Path) -> np.ndarray:
     return np.array(Image.open(path).convert("RGB"), dtype=np.uint8)
+
+
+def load_rgb_bytes(content: bytes) -> np.ndarray:
+    """Decode the exact in-memory bytes verified at the asset boundary."""
+
+    if type(content) is not bytes or not content:
+        raise ValueError("verified image payload is invalid")
+    with Image.open(BytesIO(content)) as image:
+        return np.array(image.convert("RGB"), dtype=np.uint8)
 
 
 def save_rgb(path: Path, image: np.ndarray, quality: int = 95) -> None:

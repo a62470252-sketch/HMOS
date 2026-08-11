@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "artwork_id": "<EXACT_ARTWORK_ID>",
+  "source_root": "<ABSOLUTE_LOCAL_CONTROLLED_SOURCE_ROOT>",
+  "records": [
+    {
+      "size_cm": [10, 20],
+      "relative_path": "size-01.png",
+      "sha256": "<64_HEX_SHA256>",
+      "width_px": 100,
+      "height_px": 200,
+      "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+    },
+    {
+      "size_cm": [20, 30],
+      "relative_path": "size-02.png",
+      "sha256": "<64_HEX_SHA256>",
+      "width_px": 200,
+      "height_px": 300,
+      "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+    },
+    {
+      "size_cm": [30, 40],
+      "relative_path": "size-03.png",
+      "sha256": "<64_HEX_SHA256>",
+      "width_px": 300,
+      "height_px": 400,
+      "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+    },
+    {
+      "size_cm": [35, 44],
+      "relative_path": "size-04.png",
+      "sha256": "<64_HEX_SHA256>",
+      "width_px": 350,
+      "height_px": 440,
+      "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+    },
+    {
+      "size_cm": [40, 50],
+      "relative_path": "size-05.png",
+      "sha256": "<64_HEX_SHA256>",
+      "width_px": 400,
+      "height_px": 500,
+      "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+    },
+    {
+      "size_cm": [50, 60],
+      "relative_path": "size-06.png",
+      "sha256": "<64_HEX_SHA256>",
+      "width_px": 500,
+      "height_px": 600,
+      "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+    }
+  ]
+}

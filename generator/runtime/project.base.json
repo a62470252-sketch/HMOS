@@ -2945,6 +2945,7 @@
       "template": "layered_templates/05_Details_SEMANTIC_CLEAN.png",
       "template_scope": "local",
       "renderer": "artwork_crops",
+      "geometry_class": "GEOMETRY_NEUTRAL",
       "palette_strength": 0.12,
       "qa_expected_texts": [
         "Каждая деталь — совершенство"
@@ -3131,6 +3132,7 @@
       "template": "layered_templates/06_Sizes_GEOMETRY_CLEAN.png",
       "template_scope": "local",
       "renderer": "sizes_hmos",
+      "geometry_class": "EXACT_SKU_GEOMETRY",
       "qa_expected_texts": [
         "Выберите подходящий размер",
         "Для любого пространства"
@@ -3797,6 +3799,7 @@
       "name": "Support",
       "template": "11_Support.png",
       "renderer": "support_hmos",
+      "geometry_class": "GEOMETRY_NEUTRAL",
       "qa_expected_texts": [
         "Мы всегда рядом",
         "Защитная упаковка",
