@@ -1,7 +1,8 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_18_CONTINUITY_MEMORY_CANDIDATE / RELEASE_BLOCKED`<br>
-Дата начала: 2026-08-09
+Статус: `PHASE_19_CANONICAL_INTEGRATION_COMPLETE / RELEASE_BLOCKED`<br>
+Дата начала: 2026-08-09<br>
+Дата завершения canonical integration: 2026-08-11
 
 Этот каталог фиксирует безопасную исходную точку проекта. Он не объявляет текущий хаотичный workspace каноническим репозиторием и не разрешает Release.
 
@@ -43,14 +44,19 @@
 13. An exact `.gitignore` rule and separate standard-library no-write CLI now
     connect the six-size locator to bound product validation without importing
     or unlocking the render generator. No real locator was used.
-14. A one-time local Phase 17 package preserves the exact 62-file pending
-    Phase 5–16 canonical delta. Its standard-library gate passes read-only
-    against the pinned clean branch/commit, but independent review and canonical
-    integration remain pending.
-15. A read-only Phase 18 validator now checks the existing memory chain,
+14. The one-time local Phase 17 package is retained as historical evidence of
+    the earlier 62-file Phase 5–16 handoff. It is not the current payload and
+    grants no mutation or Release authority.
+15. The integrated read-only Phase 18 validator checks the existing memory chain,
     decision/report indexes, accepted current-scope facts, lifecycle/Release
     markers and active-document secret/path hygiene. It does not repair or
-    replace project memory and remains pending independent review.
+    replace project memory; independent review and the post-payload run passed.
+16. The corrected Phase 19 v2r1 package preserved the exact 68-file Phase 5–18
+    canonical delta: 47 additions, 21 modifications, and 1,192,580 bytes.
+    Independent review, explicit staged safety checks, and all `331/331`
+    post-stage tests passed; with the separate `10/10` focused v2r1 gate tests,
+    the total verified count is `341/341`. The payload is integrated at local commit
+    `4198196f0c54cf42827e7075eed98650c9a76d9e`; no push occurred.
 
 ## Артефакты
 
@@ -84,10 +90,13 @@
   geometry findings for exact current vertical slides `07` and `08`.
 - `PHASE_16_SOURCE_LOCATOR_PREFLIGHT_2026-08-10.md` — exact ignored filename and
   aggregate-only six-size local-source validation without renderer connection.
-- `PHASE_17_SELECTIVE_INTEGRATION_GATE_2026-08-10.md` — pinned 62-file pending
-  delta and no-write canonical/payload verification without mutation authority.
-- `PHASE_18_CONTINUITY_MEMORY_2026-08-10.md` — no-write validation of the
-  existing durable memory chain, indexes, state markers and safety rules.
+- `PHASE_17_SELECTIVE_INTEGRATION_GATE_2026-08-10.md` — historical pinned
+  62-file handoff and no-write gate architecture without mutation authority.
+- `PHASE_18_CONTINUITY_MEMORY_2026-08-10.md` — integrated no-write validation of
+  the existing durable memory chain, indexes, state markers and safety rules.
+- `PHASE_19_CUMULATIVE_INTEGRATION_GATE_2026-08-10.md` — corrected v2r1
+  68-file Phase 5–18 handoff, completed local canonical integration, and its
+  aggregate verification record.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -105,4 +114,8 @@ selected-SKU/per-size source set с content/provenance review, pinned neutral
 certification для shared slides, projection на фактическую глубину и отдельная
 visual-QA boundary.
 
-Выбранный контур: `HMOS_REPOSITORY`; рабочая ветка: `HMOS_STABILIZATION` / `codex/stabilization-20260809`. В неё выборочно скопированы 365 проверенных файлов после усиления `.gitignore`. `.gitattributes` сохраняет `stabilization/rescue/**` byte-exact при `core.autocrlf=true`. Финальный staged gate прошёл, baseline зафиксирован локальным commit; push не выполнялся.
+Выбранный контур: `HMOS_REPOSITORY`; рабочая ветка: `HMOS_STABILIZATION` /
+`codex/stabilization-20260809`. Исходный reviewed baseline и rescue evidence
+сохраняются, а точный Phase 5–18 payload завершён отдельным локальным commit
+`4198196f0c54cf42827e7075eed98650c9a76d9e` поверх
+`38f7601dd4563154b632ca5b2651653e043f6006`. Worktree чист; push не выполнялся.

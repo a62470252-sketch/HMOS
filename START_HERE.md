@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-10<br>
+Updated: 2026-08-11<br>
 Status: active project entry point
 
 ## Purpose
@@ -27,8 +27,11 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   `HMOS_REPOSITORY` checkout. Existing legacy worktrees are not clean; use the
   reviewed stabilization worktree for controlled changes.
 - Clean reviewed migration worktree: the local `HMOS_STABILIZATION` checkout,
-  branch `codex/stabilization-20260809`; local only until explicit review and
-  push approval.
+  branch `codex/stabilization-20260809`. The reviewed Phase 5–18 payload is
+  integrated there at local commit
+  `4198196f0c54cf42827e7075eed98650c9a76d9e`, whose parent is
+  `38f7601dd4563154b632ca5b2651653e043f6006`; the worktree is clean and no
+  push was performed.
 - Canonical active-development generator source: `generator/`. Execution is
   fail-closed and limited to no-write configuration validation. The exact
   upload-Excel/WB binding-to-format, exact-cm plan, pure raster partition, and
@@ -89,21 +92,23 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
 - Local per-size source boundary: `generator/runtime/source_locator_runtime.py`
   and `generator/config/SOURCE_GEOMETRY_LOCATOR.md`. It validates an explicitly
   selected ignored local locator, dedicated external root, exact Artwork/sizes,
-  contained PNG bytes, hashes and dimensions. The isolated Phase 16 candidate
-  adds `generator/runtime/source_locator_preflight.py`: a standard-library,
+  contained PNG bytes, hashes and dimensions. The integrated Phase 16
+  implementation adds `generator/runtime/source_locator_preflight.py`: a standard-library,
   aggregate-only, no-write CLI that exact-selects the bound product record. It
   is not imported by the render generator and grants no content, QA, render, or
   Release approval.
-- One-time pending-change integration evidence: the local Phase 17 package
-  `.codex_work/phase17-selective-integration-20260810/`. Its no-write verifier
-  pins the clean canonical commit and exact 62-file Phase 5–16 payload. It is
+- Completed one-time integration evidence: the local Phase 19 v2r1 package
+  `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
+  review passed, and its exact 68-file Phase 5–18 payload was integrated in the
+  local canonical commit recorded above. The package remains no-write evidence,
   not a continuity manifest, registry, authority, mutation tool, or Release
-  package; independent review and canonical integration remain pending.
+  package. The Phase 17 package is historical handoff evidence only.
 - Read-only memory consistency check:
   `stabilization/verify_continuity_memory_v1.py`. It validates this existing
   reading chain, the decision/report indexes, current scope facts and safety
-  markers without repairing files or becoming another authority. The Phase 18
-  implementation is still a candidate pending independent review.
+  markers without repairing files or becoming another authority. Its Phase 18
+  implementation passed independent review and is integrated; this does not
+  make the validator a source of business truth or a Release gate bypass.
 - Exact per-SKU composition planner:
   `pipeline/exact_sku_10_plus_1_planner_v1.py`. It proves an in-memory plan only;
   package copying and manifest emission remain locked.
@@ -137,17 +142,25 @@ current slide and grants no renderer permission.
 
 The separate local-file boundary for exact per-size source PNGs is recorded in
 `decisions/2026-08-10-per-size-source-locator-boundary.md`. Phase 11 used no real
-data and remains disconnected from rendering; Phase 16 adds only the separate
-no-write integrity preflight described below.
+data and remains disconnected from rendering; the integrated Phase 16
+implementation adds only the separate no-write integrity preflight described
+below.
 
 The exact ignore rule and separate no-write operational preflight are recorded
 in `decisions/2026-08-10-no-write-source-locator-preflight.md`. The candidate
 does not create or validate real files and remains disconnected from rendering.
 
-The one-time no-write integration-gate contract is recorded in
+The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves
-pending candidate bytes only; it does not authorize a recursive copy, staging,
-commit, push, render, data access, or Release.
+the earlier Phase 5–16 handoff bytes only; it does not authorize a recursive
+copy, staging, commit, push, render, data access, or Release.
+
+The completed cumulative v2r1 handoff is recorded in
+`decisions/2026-08-10-cumulative-selective-integration-gate-v2.md`. It extends
+the same no-write contract through Phase 18. Its exact payload is now integrated
+locally, while the package still supersedes only the older payload, not its
+safety rules or any project authority. It grants no push, render, data, OCR,
+profile-apply, or Release permission.
 
 The read-only continuity-memory validation contract is recorded in
 `decisions/2026-08-10-continuity-memory-validator.md`. It detects drift in the

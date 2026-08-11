@@ -1,8 +1,9 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-10<br>
+Updated: 2026-08-11<br>
 Lifecycle state: `STABILIZATION`<br>
-Release state: `BLOCKED`
+Release state: `BLOCKED`<br>
+Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
 
 ## Confirmed scope
 
@@ -29,7 +30,13 @@ Machine-readable authorities:
 - The only discovered HeroGenerator source has been preserved as a 250-file source-only snapshot with per-file SHA-256 hashes and no high-confidence secret findings.
 - The archived chat's dirty profile-pipeline worktree has been preserved as an 84-file state snapshot; no old authority file was promoted over the current `pipeline/` records.
 - `HMOS_REPOSITORY` is the selected canonical Git target because its `main` shares history with cached `origin/main` and is at cached ahead/behind `0/0`.
-- A dedicated local worktree `HMOS_STABILIZATION` now exists on `codex/stabilization-20260809`, descended from canonical commit `5aab0c9`; stabilization commits remain local and no network push was performed.
+- The dedicated local worktree `HMOS_STABILIZATION` on
+  `codex/stabilization-20260809` contains the exact payload-integration commit
+  `4198196f0c54cf42827e7075eed98650c9a76d9e`, whose parent is the pinned
+  pre-integration commit `38f7601dd4563154b632ca5b2651653e043f6006`.
+  This continuity-only finalization does not alter that payload; it may advance
+  the branch head, while stabilization commits remain local and no network push
+  was performed.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
@@ -113,22 +120,28 @@ Machine-readable authorities:
   Artwork and six sizes, requires a dedicated external marker root, verifies
   contained regular PNG bytes/hashes/dimensions, and rechecks bytes at point of
   use. Its safe summaries expose no paths, Artwork identity, or source digests.
-- A Phase 16 isolated integration candidate adds the exact root ignore rule and
-  a separate standard-library no-write CLI. It selects one ignored product
+- The integrated Phase 16 implementation adds the exact root ignore rule and a
+  separate standard-library no-write CLI. It selects one ignored product
   catalog and exact locator, uses the locator Artwork identity to select the
   exact bound record without normalization, validates all six PNGs, and emits
   aggregate status only. The render generator does not import this preflight.
-- A Phase 17 local selective-integration package now preserves the exact pending
-  Phase 5–16 canonical delta as 62 files: 41 additions and 21 modifications.
-  Its standard-library no-write gate pins the clean canonical branch/commit,
-  every relative path, prior digest, resulting byte count, and resulting digest.
-  The gate passes against the current canonical worktree; it has no copy, stage,
-  commit, push, render, data-read, or Release mode.
-- A Phase 18 read-only continuity validator now checks the existing memory chain:
+- The Phase 17 local selective-integration package is retained as historical
+  evidence of the earlier 62-file Phase 5–16 handoff. It is not the current
+  payload and has no copy, stage, commit, push, render, data-read, or Release
+  mode.
+- The integrated Phase 18 read-only continuity validator checks the existing memory chain:
   mandatory documents and reading order, exact decision/report index coverage,
   accepted status vocabulary, current `15 / 90 / 240 / 14 / 76 / 10+1` facts,
   lifecycle/Release blocks, and active-document secret/path hygiene. It creates
-  no replacement manifest and has no repair or mutation mode.
+  no replacement manifest and has no repair or mutation mode. Independent
+  review passed before canonical integration.
+- The corrected Phase 19 v2r1 package at
+  `.codex_work/phase19-selective-integration-v2r1-20260811/` preserved the exact
+  Phase 5–18 delta as 68 files: 47 additions and 21 modifications, totalling
+  1,192,580 bytes. Independent review, the pre-copy gate, the full staged gate,
+  and all post-stage suites passed before the exact payload was committed
+  locally. The package is now historical integration evidence with no apply,
+  push, data, render, OCR, profile-apply, or Release authority.
 
 ## What is not production-ready
 
@@ -164,16 +177,16 @@ Machine-readable authorities:
   locator; no source transformation may silently fill this gap.
 - The local source locator is not connected to the render generator, no real
   locator has been created or run, and content/provenance/visual review remain
-  false. The Phase 16 candidate contains the exact `.gitignore` rule and
-  standalone no-write preflight, but canonical selective integration remains
-  pending. Phase 11 intentionally supports only hydrated PNG sources.
-- The Phase 17 integration-gate implementation remains a local candidate until
-  an independent read-only review. Even after that review, canonical remains
-  unchanged until an explicitly writable session copies only the 62 payload
-  paths and passes the full staged gate, tests, and human diff review.
-- The Phase 18 continuity-validator implementation also remains a local
-  candidate until independent review. Its PASS proves structural consistency of
-  the memory chain only; accepted decisions remain the authority.
+  false. The Phase 16 exact `.gitignore` rule and standalone no-write preflight
+  are now integrated, but they have not been connected to rendering or used on
+  real data. Phase 11 intentionally supports only hydrated PNG sources.
+- Canonical stabilization integration of the reviewed Phase 5–18 payload is
+  complete. This closes the pending code-transfer risk only; the v2r1 package
+  and the historical Phase 17 package grant no production, render, profile-apply,
+  push, or Release permission.
+- The integrated Phase 18 validator passed, but its result proves structural
+  consistency of the memory chain only; accepted decisions remain the
+  authority.
 - Old external adapters and live configs still contain machine-specific paths,
   but they are superseded evidence and are no longer an active path source.
 - The new binding locator, all-profile planner, and synthetic rollback engine
@@ -193,10 +206,9 @@ Machine-readable authorities:
 
 1. Keep real profile apply locked until the local locator/all-profile
    transaction contract receives a separate explicit acceptance decision.
-2. Independently review the Phase 17 integration gate and Phase 18 continuity
-   validator, then use the gate in
-   an explicitly writable session to integrate only its 62 pinned payload paths;
-   never use a recursive copy or `git add .`.
+2. Preserve the completed local integration commit and do not push it without
+   explicit user approval; never repeat it through recursive copy or
+   `git add .`.
 3. Validate a separately user-approved local six-size source set without
    exposing paths or identities.
 4. Perform source-content/provenance review; locator/hash compatibility alone

@@ -17,5 +17,13 @@ Read these records before changing the related area:
 - `2026-08-10-no-write-source-locator-preflight.md`
 - `2026-08-10-selective-integration-gate.md`
 - `2026-08-10-continuity-memory-validator.md`
+- `2026-08-10-cumulative-selective-integration-gate-v2.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
+
+Implementation note, 2026-08-11: the cumulative v2 contract passed independent
+review and its corrected v2r1 68-file payload was integrated in local canonical
+commit `4198196f0c54cf42827e7075eed98650c9a76d9e`. This completes canonical
+stabilization integration only. The Phase 17 payload is historical evidence;
+no accepted authority changed, and push, profile apply, rendering, data access,
+OCR, publication, WB action, and Release remain outside that integration.

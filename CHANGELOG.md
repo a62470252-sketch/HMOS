@@ -1,7 +1,39 @@
 # Project memory changelog
 
+## 2026-08-11
+
+- Completed the reviewed Phase 5–18 stabilization integration in the local
+  canonical worktree. Exact commit
+  `4198196f0c54cf42827e7075eed98650c9a76d9e` has parent
+  `38f7601dd4563154b632ca5b2651653e043f6006`; the worktree is clean after the
+  commit and no push was performed.
+- Repinned the one-time package as v2r1 after the staged safety gate rejected
+  one extra blank line at EOF in three Markdown payload files. The corrected
+  path set remains 68 files: 47 additions, 21 modifications, no deletions,
+  1,192,580 bytes, record aggregate
+  `d795d9ce77ca30c576321b63708b3d6557ec5464c9f3e9f229e9fed04fba2303`,
+  and ordered-path aggregate
+  `8d83473540f75b265a25aa108fbb968fa86b0c723be051578b3704d9ead919cd`.
+- Independent read-only review passed. The corrected pre-copy gate and its
+  focused tests passed `10/10`; the full explicit staged safety gate also
+  passed before commit.
+- Post-stage suites passed: generator `236`, pipeline `77`, stabilization `18`,
+  total `331/331`. Together with the separate focused v2r1 gate tests `10/10`,
+  the total verified test count is `341/341`. The post-payload continuity run
+  passed with `15` decisions, `15` stabilization reports, latest Phase `18`,
+  and `23` security-scanned documents.
+- Canonical stabilization integration is complete, but production execution is
+  not unlocked. Real source/data use, profile apply, rendering, OCR, Release,
+  WB actions, publication, and push remain blocked or separately approval-bound.
+
 ## 2026-08-10
 
+- Rebuilt the one-time selective-integration package as cumulative v2 through
+  Phase 18: 68 files, 47 additions, 21 modifications, no deletions, and exact
+  before/after record aggregation against the unchanged clean canonical commit.
+- The v2 no-write gate and ten adversarial tests pass. It supersedes the Phase
+  17 package as the latest handoff candidate only; independent review,
+  canonical integration, push, rendering, and Release remain pending.
 - Added a standard-library read-only validator for the existing project-memory
   chain. It checks required reading order, exact decision/report index coverage,
   current lifecycle/Release state, accepted scope facts, and active-document

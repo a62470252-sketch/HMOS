@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-10
+Updated: 2026-08-11
 
 ## Блокирующие или удерживающие Release
 
@@ -48,26 +48,33 @@ Updated: 2026-08-10
     bytes as negative geometry-bearing conflicts; changed forms return to
     unproven. Phase 13 rechecks the same asset bytes at point of use, but its
     decoder remains technically locked and grants no content or visual approval.
-11. The Phase 16 candidate adds the exact ignore rule and an aggregate-only
-    no-write preflight, while the render generator remains disconnected. No
-    real locator/source set has been selected or content-reviewed. Hydrated PNG
-    is the only supported input; JPEG/WebP and reparse/cloud-placeholder sources
-    remain blocked pending a reviewed reader. Canonical selective integration is
-    still pending.
+11. The integrated Phase 16 implementation adds the exact ignore rule and an
+    aggregate-only no-write preflight, while the render generator remains
+    disconnected. No real locator/source set has been selected or
+    content-reviewed. Hydrated PNG is the only supported input; JPEG/WebP and
+    reparse/cloud-placeholder sources remain blocked pending a reviewed reader.
 12. The selected-SKU-for-all-sizes defect is closed for logical slide `06`: six
     expanded outputs now require six independent exact plans and exact product
     variants. This does not solve source allocation, Hero projection, visual QA,
     or the remaining shared-slide conflicts, so renderer and Release remain
     blocked.
-13. The exact 62-file pending Phase 5–16 delta is preserved in a no-write local
-    Phase 17 package and passes its pinned canonical gate. The implementation
-    still requires independent review, and the canonical worktree remains
-    unchanged. No recursive copy or bulk staging may replace the exact-path
-    integration and staged review.
-14. The Phase 18 continuity validator passes on the combined candidate memory
-    view but still needs independent review and canonical integration. It can
-    detect index/state drift; it cannot decide a disputed business fact or
-    repair documents automatically.
+
+## Закрыто 2026-08-11 без разблокировки production
+
+- Canonical stabilization integration of the exact Phase 5–18 delta is
+  complete at local commit
+  `4198196f0c54cf42827e7075eed98650c9a76d9e`. Independent review, the corrected
+  68-file v2r1 gate, explicit staged safety checks, and `331/331` post-stage
+  tests passed. Together with the separate `10/10` focused gate tests, the
+  total verified count is `341/341`; the canonical worktree is clean and no
+  push occurred. The Phase 17 package is historical evidence only.
+- The Phase 18 continuity validator passed independent review, canonical
+  integration, and its post-payload run. It can detect index/state drift; it
+  still cannot decide a disputed business fact or repair documents
+  automatically.
+- These closed stabilization items do not resolve the twelve Release blockers
+  above and grant no data/source use, profile apply, rendering, OCR, WB action,
+  publication, push, or Release permission.
 
 ## Важные, но не потеря данных
 

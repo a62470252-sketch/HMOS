@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-10<br>
+Updated: 2026-08-11<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -144,20 +144,22 @@ Artwork and six sizes to contained files under a dedicated external source root.
 Actual hashes, PNG dimensions and geometry compatibility are revalidated, but
 the result still records content review and provenance approval as false.
 
-The Phase 16 integration candidate adds the exact root ignore rule and a
+The integrated Phase 16 implementation adds the exact root ignore rule and a
 standalone no-write preflight. The preflight selects ignored bound product data,
 uses the locator's exact Artwork identity only to select the matching validated
 catalog record, and emits aggregate status without paths, identities, source
 hashes, or bytes. No default/fallback Artwork and no renderer connection exist.
 No real locator or real source set has been validated.
 
-The Phase 17 selective-integration package contains code, tests, rules, and
-continuity records only. Its hash gate proves candidate-byte identity against a
-pinned clean Git base; it cannot create, validate, reinterpret, or supersede any
-product, seller/WB, artwork-source, content, provenance, visual-QA, or Release
-fact described in this document.
+The reviewed Phase 19 v2r1 cumulative selective-integration package contained
+code, tests, rules, and continuity records only. Its exact 68-file payload was
+integrated into the local canonical branch at commit
+`4198196f0c54cf42827e7075eed98650c9a76d9e`; no real data was read and no push
+was performed. The package and commit cannot create, validate, reinterpret, or
+supersede any product, seller/WB, artwork-source, content, provenance, visual-QA,
+profile-apply, or Release fact described in this document.
 
-The Phase 18 continuity validator checks that the accepted current-scope facts
+The integrated Phase 18 continuity validator checks that the accepted current-scope facts
 remain consistently stated across active memory. It is not a data source and
 cannot establish, change, normalize, or supersede any field authority in this
 document.
