@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_23_ARTWORK_RIGHTS_AND_ISOLATED_OPENCV_SMOKE / RELEASE_BLOCKED`<br>
+Статус: `PHASE_24_SINGLE_SKU_CONTENT_INSPECTION_PREPARATION / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -85,6 +85,17 @@
     Python remained unchanged and `cv2`-absent. No real-image, renderer, OCR,
     WB, publication, push, or Release gate is opened.
 
+21. Phase 24 integrates the locked content-inspection preparation boundary at
+    local commit `ce20243d53241c0bddf44862dba55ab82c84d558`, parent
+    `b6c9344f53c425b13d6dfd51061385e215c9b201`, without push. Its production CLI
+    accepts no private source or decoder arguments and reports one confirmed
+    usage-rights record but zero source/ticket/strict-pass/decode/content/
+    visual/execution counts. Strict metadata-free `900 x 1125` PNG ticket
+    checks, eight opaque serialization blocks, and partial portable TOCTOU
+    hardening passed synthetic tests. The current isolated OpenCV target is not
+    a trust anchor; real decode still needs a new one-shot user unlock and a
+    separately authorized AppContainer bundle/manifest/negative-test boundary.
+
 ## Артефакты
 
 - `PHASE_1_BASELINE_2026-08-09.md` — факты, границы и блокеры.
@@ -136,6 +147,9 @@
 - `PHASE_23_ARTWORK_RIGHTS_AND_ISOLATED_OPENCV_SMOKE_2026-08-11.md` — exact
   Artwork usage-rights authority, verified isolated headless OpenCV install,
   four-check synthetic no-render smoke, and retained execution/Release locks.
+- `PHASE_24_SINGLE_SKU_CONTENT_INSPECTION_PREPARATION_2026-08-11.md` — locked
+  no-decode inspection preparation, strict synthetic PNG ticket, partial
+  TOCTOU hardening, `378/378` safe suites, and retained execution/Release locks.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -171,3 +185,13 @@ isolated headless-package install passed, and OpenCV `4.14.0` completed four
 synthetic API checks without GUI or project/source file I/O. The base Python is
 unchanged and remains `cv2`-absent. Source content review, visual QA, rendering,
 package emission, WB activity, publication, push, and Release remain blocked.
+
+Phase 24 preparation is integrated locally at
+`ce20243d53241c0bddf44862dba55ab82c84d558` over
+`b6c9344f53c425b13d6dfd51061385e215c9b201`; no push occurred. The unique safe
+suite total is `378/378` (`282` generator, `77` pipeline, `19` stabilization),
+with the ten focused tests already included in `282`. The safe CLI read no
+private input and decoded nothing. Current status is
+`SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK`; every
+content, visual, render, OCR, WB, publication, push, and Release gate remains
+closed.

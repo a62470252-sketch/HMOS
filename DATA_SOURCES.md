@@ -15,7 +15,7 @@ Status: accepted for the current card-generator scope
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
-| Source pixels for one exact SKU geometry | User-confirmed one-SKU pilot decision plus a private ignored locator bound to exact Artwork `1042` + `28 x 35 cm`; actual integrity/geometry preflight is `PASS_NO_RENDER`; usage rights for Artwork `1042` are user-confirmed under `decisions/2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`, while content review, visual QA, and render remain unapproved |
+| Source pixels for one exact SKU geometry | User-confirmed one-SKU pilot decision plus a private ignored locator bound to exact Artwork `1042` + `28 x 35 cm`; actual integrity/geometry preflight is `PASS_NO_RENDER`; usage rights for Artwork `1042` are user-confirmed under `decisions/2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`; the Phase 24 preparation boundary decoded nothing, while content review, visual QA, and render remain unapproved |
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
@@ -167,6 +167,16 @@ The historical pilot preflight's aggregate provenance-approval count remains
 zero by design because that technical check cannot establish rights. The later
 direct user confirmation is the separate rights authority; it does not rewrite
 the preflight result or approve content and visual quality.
+
+The accepted Phase 24 preparation boundary does not add a new data authority.
+It can form only a strict metadata-free `900 x 1125`, 8-bit PNG ticket while
+all real-decode and content flags remain false. Its path/open checks are partial
+TOCTOU defense, not final Win32 handle/AppContainer proof. Before the exact
+bytes may reach a native decoder, a new one-shot `USER_CONFIRMED` permission
+and separately authorized/reviewed AppContainer profile, self-contained
+Python/NumPy/OpenCV bundle, external manifest, and negative tests are required.
+The current isolated OpenCV target is compatibility evidence, not a trust
+anchor or source authority.
 
 The reviewed Phase 19 v2r1 cumulative selective-integration package contained
 code, tests, rules, and continuity records only. Its exact 68-file payload was

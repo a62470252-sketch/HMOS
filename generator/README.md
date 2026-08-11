@@ -185,6 +185,37 @@ python generator/runtime/single_sku_source_preflight.py
 This command does not install OpenCV/Pillow, decode, render, write a package, or
 perform a WB/network action. A passing result is not an execution unlock.
 
+`runtime/single_sku_content_inspection.py` is the locked Phase 24 coordinator.
+Its public library function `prepare_single_sku_content_inspection` is
+technically callable, but Phase 24 permits and tests ticket preparation only
+with synthetic fixtures. Runtime policy prohibits real or private input until
+all later gates and the new exact one-shot `USER_CONFIRMED` unlock are complete.
+The production CLI has no ticket-preparation path, accepts no locator, loader,
+OpenCV, GUI, or output argument, reads no private input, and returns only
+value-free aggregate counters. Its status is
+`SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK`, with one
+recorded usage-rights confirmation but zero source, prepared-ticket,
+strict-ticket-pass, real-decode, decoded-source, content-review, visual-QA,
+render, package, WB, publication, push, and Release counts.
+
+The synthetic tests prepare an opaque ticket for a metadata-free,
+noninterlaced `900 x 1125`, 8-bit `GRAY`/`RGB`/`RGBA` PNG whose allowed chunk
+sequence is `IHDR`, contiguous `IDAT`, `IEND`. Container CRC, bounded zlib
+completion, exact inflated length, and row-filter bytes are checked without
+pixel reconstruction or native decode. All eight of eight (`8/8 PASS`)
+source-bearing opaque types fail closed under pickle and generic serialization.
+The surrounding path/open identity checks are partial TOCTOU hardening, not
+final Win32 handle or
+AppContainer proof, and `run_restricted_decode_worker` remains unconditionally
+locked with `SCI006_RESTRICTED_WORKER_LOCKED`.
+
+The existing isolated OpenCV target is compatibility evidence, not a trust
+anchor. A future one-shot real decode requires a new exact `USER_CONFIRMED`
+unlock and separately authorized Windows AppContainer/no-capability worker,
+self-contained Python + NumPy + OpenCV bundle, external pinned dependency
+manifest, isolated `-I -S -B` launch, negative tests, and stronger handle and
+isolation proof. No content or visual result has been reviewed.
+
 ## Current test boundary
 
 Run the standard-library checks without rendering:
@@ -201,8 +232,9 @@ filenames are governed by `runtime/AGENTS.md` and
 their commands must not be followed. Byte-exact originals remain in immutable
 rescue evidence. The exact accepted upload-Excel/WB binding-to-format handoff is
 connected only inside the no-write authority boundary. A renderer smoke test
-remains blocked until continuous source-wrap is proven, OpenCV is available in
-a controlled runtime, and a separate execution unlock is reviewed. The no-write
+remains blocked until continuous source-wrap is proven, an approved one-shot
+worker and trust anchor exist, and a separate execution unlock is reviewed. The
+no-write
 binding planner and exact SKU `10+1` planner do not unlock rendering or package
 writes.
 

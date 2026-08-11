@@ -25,6 +25,11 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   smoke, passed in a versioned target outside the repository and OneDrive.
   Isolated OpenCV reports `4.14.0`; the base Python remains `cv2`-absent with
   NumPy `2.3.5` unchanged.
+- Phase 24 has integrated only a locked one-SKU content-inspection ticket
+  contract and coordinator; no production or real-source ticket was prepared.
+  Current status is
+  `SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK`; no real
+  source was decoded and content review remains false.
 
 Machine-readable authorities:
 
@@ -61,6 +66,13 @@ Machine-readable authorities:
   `warpPerspective`, and `GaussianBlur` checks passed `4/4` without GUI,
   project/source file I/O, real-image decode, render, or OCR. The base Python
   and its NumPy `2.3.5` remained unchanged.
+- The four-file Phase 24 preparation boundary is integrated locally at commit
+  `ce20243d53241c0bddf44862dba55ab82c84d558`, parent
+  `b6c9344f53c425b13d6dfd51061385e215c9b201`, without push. Its strict
+  metadata-free PNG ticket, opaque serialization denial, partial path/open
+  identity defense, and unconditionally locked worker passed `282` generator +
+  `77` pipeline + `19` stabilization = `378/378` unique tests. The safe CLI
+  reads no private input and reports zero decoded sources.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
@@ -194,6 +206,11 @@ Machine-readable authorities:
   versioned isolated target whose synthetic API smoke passed. No persistent
   path or environment change exposes that target to the generator, and the
   smoke does not authorize renderer import, real-image decode, or render.
+- The Phase 24 coordinator is preparation only. Its portable `lstat`/`fstat`
+  checks are partial TOCTOU hardening, not final Win32 handle/AppContainer
+  proof. The current isolated OpenCV target is not a trust anchor. A future
+  decode needs a new exact one-shot user permission plus separately authorized
+  AppContainer, self-contained bundle, external manifest, and negative tests.
 - No confirmed `project_output_release` exists. Product Readiness in the inspected preview is blocked.
 - The exact per-SKU `10+1` planner is proven on synthetic files, but package
   copying, emitted manifests, and Release integration remain locked.
@@ -265,12 +282,12 @@ Machine-readable authorities:
    explicit user approval; never repeat it through recursive copy or
    `git add .`.
 3. Retain the direct user-confirmed usage-rights authority for Artwork `1042`
-   and perform a separate source-content review and visual QA; integrity,
-   geometry, and usage rights do not prove production suitability.
+   while keeping source-content review and visual QA false. Before real decode,
+   obtain the exact one-shot user unlock and separately authorize/review the
+   AppContainer profile, self-contained bundle, external manifest, and negative
+   tests required by the Phase 24 decision.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
-   Python or generator path. Any real-image decoder or renderer connection
-   requires a later reviewed boundary and explicit unlock; the synthetic smoke
-   is not that unlock.
+   Python or generator path or treating it as the future worker trust anchor.
 5. Create and separately review geometry-neutral redesigns for
    `01/02/03/04/07/08/09/10`. `05/vertical` and `11/vertical` remain complete
    only for physical-geometry independence; all nonvertical forms remain

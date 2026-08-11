@@ -117,6 +117,15 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   rights for this exact Artwork only. Content review, visual QA, rendering,
   package emission, WB action, publication, push, and Release remain false or
   blocked.
+- Phase 24 content-inspection preparation:
+  `generator/runtime/single_sku_content_inspection.py` is integrated locally at
+  commit `ce20243d53241c0bddf44862dba55ab82c84d558`, parent
+  `b6c9344f53c425b13d6dfd51061385e215c9b201`, without push. Its safe CLI reads
+  no private input and reports
+  `SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK` with
+  decoded count zero. The strict PNG ticket and partial path/open identity
+  defense prepare no decoder and grant no content, visual, render, or Release
+  authority.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
   `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
   review passed, and its exact 68-file Phase 5–18 payload was integrated in the
@@ -193,6 +202,15 @@ isolated local target: OpenCV `4.14.0` imported and four synthetic API checks
 passed, while the base Python remained `cv2`-absent. Content review, visual QA,
 real-image decode, rendering, package emission, WB activity, publication,
 push, and Release remain unapproved or blocked.
+
+The later preparation-only boundary is recorded in
+`decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
+Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and
+separate authorization/review of a no-capability Windows AppContainer profile,
+self-contained Python/NumPy/OpenCV bundle, external dependency manifest, and
+negative tests. The existing isolated OpenCV target is compatibility evidence,
+not a trust anchor. Every content, visual, render, OCR, WB, publication, push,
+and Release gate remains closed.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves

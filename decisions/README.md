@@ -22,6 +22,7 @@ Read these records before changing the related area:
 - `2026-08-11-product-depth-one-cm-correction.md`
 - `2026-08-11-one-exact-sku-pilot.md`
 - `2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`
+- `2026-08-11-single-sku-content-inspection-preparation-boundary.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -55,3 +56,16 @@ official PyPI plus import/API and synthetic no-render smoke. The exact isolated
 install and four synthetic API checks passed; the base Python remained
 unchanged and `cv2`-absent. Content review, visual QA, real-image decode,
 render, OCR, WB, push, publication, and Release remain blocked.
+
+Phase 24 accepts only the integrated preparation boundary for a future
+one-source content inspection. Its production CLI reads no private input and
+reports
+`SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK` with zero
+decoded sources. The preparation includes a strict metadata-free PNG ticket,
+opaque serialization denial, and partial path/open identity hardening; it is
+not final Win32 handle or AppContainer proof. A new exact one-shot
+`USER_CONFIRMED` permission plus a separately authorized and reviewed
+AppContainer profile, self-contained Python/NumPy/OpenCV bundle, external
+dependency manifest, and negative tests remain mandatory before real decode.
+Content review, visual QA, render, OCR, WB, publication, push, and Release stay
+false or blocked.

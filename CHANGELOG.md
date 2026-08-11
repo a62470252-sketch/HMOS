@@ -2,6 +2,22 @@
 
 ## 2026-08-11
 
+- Integrated the four-file Phase 24 single-SKU content-inspection preparation
+  boundary locally at commit `ce20243d53241c0bddf44862dba55ab82c84d558`,
+  parent `b6c9344f53c425b13d6dfd51061385e215c9b201`, without push. The safe CLI
+  reads no private input and reports
+  `SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK` with
+  decoded count zero.
+- Added a strict metadata-free `900 x 1125`, 8-bit PNG ticket, opaque
+  serialization denial for eight source-bearing object types, and partial
+  `lstat`/`fstat` path/open identity hardening. These are preparation only, not
+  final Win32 handle/AppContainer proof. Full suites passed `282` generator +
+  `77` pipeline + `19` stabilization = `378/378` unique tests.
+- Real decode still requires a new exact one-shot user permission plus a
+  separately authorized/reviewed no-capability AppContainer, self-contained
+  Python/NumPy/OpenCV bundle, external manifest, and negative tests. The
+  existing isolated OpenCV target is not a trust anchor; content review, visual
+  QA, render, OCR, WB, publication, push, and Release remain false or blocked.
 - Recorded the user's direct confirmation that Artwork `1042` may be used in
   HOLSTORY cards. The new decision supersedes only the prior
   `SOURCE_PROVENANCE_UNAPPROVED` / rights-pending state for this exact Artwork;

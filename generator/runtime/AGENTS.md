@@ -19,6 +19,26 @@ subdirectory under `generator/runtime/`.
   copy, create, or write any project or source file. The user-confirmed
   Artwork/size, `WB_NOT_ASSIGNED` state, and `900 x 1125` source extent are
   exact pins; the public API may not override its repository root.
+- Phase 24 permits and tests the public library function
+  `prepare_single_sku_content_inspection` only with synthetic fixtures. The
+  function is technically callable, but runtime policy prohibits real or
+  private input until all later gates and the new exact one-shot
+  `USER_CONFIRMED` unlock are complete. The argument-free production CLI of
+  `single_sku_content_inspection.py` has no ticket-preparation path, reads no
+  private locator or source, and reports only the locked aggregate state
+  `SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK`.
+  `run_restricted_decode_worker` is unconditionally locked with
+  `SCI006_RESTRICTED_WORKER_LOCKED`; no real decode or content/visual review has
+  occurred. Its strict `900 x 1125`, 8-bit, metadata-free PNG checks, all
+  eight of eight (`8/8 PASS`) opaque serialization blocks, and portable
+  path/open identity checks are preparation only. The latter are partial
+  TOCTOU hardening, not final Win32 handle or AppContainer proof.
+- The smoke-tested isolated OpenCV target is compatibility evidence only, not a
+  trust anchor. Any future one-shot real decode needs a new exact
+  `USER_CONFIRMED` unlock plus separate authorization and review of a
+  no-capability Windows AppContainer worker, self-contained Python + NumPy +
+  OpenCV bundle, external pinned dependency manifest, isolated `-I -S -B`
+  launch, negative tests, and stronger handle/isolation proof.
 - Do not render, run Preview or Release, invoke OCR, upload to WB, install or
   upgrade dependencies, open approval servers, or start mass generation until
   `CURRENT_STATE.md` records a later accepted unlock decision. The sole

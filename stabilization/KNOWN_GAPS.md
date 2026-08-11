@@ -76,6 +76,14 @@ Updated: 2026-08-11
     exposes the isolated target to the generator. Real-image decoder and
     renderer connection remain unreviewed and blocked, as do package emission,
     WB activity, publication, push, and Release.
+15. Phase 24 integrates only a locked preparation boundary. The production CLI
+    reads no private input and decodes nothing; its portable path/open identity
+    checks are partial TOCTOU hardening, not final Win32 handle/AppContainer
+    proof. The existing isolated OpenCV target is not a trust anchor. A real
+    one-shot content inspection remains blocked until a new exact user unlock
+    and separately authorized AppContainer profile, self-contained Python +
+    NumPy + OpenCV bundle, external pinned manifest, isolated launch, negative
+    tests, and stronger handle/isolation proof all exist.
 
 ## Закрыто 2026-08-11 без разблокировки production
 
@@ -100,6 +108,10 @@ Updated: 2026-08-11
   OpenCV API checks passed without GUI, project/source file I/O, real-image
   decode, render, or OCR. This closes only the isolated dependency-smoke item;
   the base runtime and every execution/Release gate remain unchanged.
+- Phase 24 integrated the locked coordinator and strict synthetic PNG ticket at
+  local commit `ce20243d53241c0bddf44862dba55ab82c84d558` without push. All
+  `378/378` unique safe tests passed, but no private source was read or decoded
+  and no content or visual result was approved.
 - These closed stabilization items do not resolve the blocking items
   above and grant no data/source use, profile apply, rendering, OCR, WB action,
   publication, push, or Release permission.
