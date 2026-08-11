@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-11
+Updated: 2026-08-12
 
 ## Блокирующие или удерживающие Release
 
@@ -79,11 +79,31 @@ Updated: 2026-08-11
 15. Phase 24 integrates only a locked preparation boundary. The production CLI
     reads no private input and decodes nothing; its portable path/open identity
     checks are partial TOCTOU hardening, not final Win32 handle/AppContainer
-    proof. The existing isolated OpenCV target is not a trust anchor. A real
-    one-shot content inspection remains blocked until a new exact user unlock
-    and separately authorized AppContainer profile, self-contained Python +
-    NumPy + OpenCV bundle, external pinned manifest, isolated launch, negative
-    tests, and stronger handle/isolation proof all exist.
+    proof. The existing isolated OpenCV target is not a trust anchor. Phase 25
+    now has direct user authorization for a separate transient AppContainer,
+    self-contained bundle, one fixed synthetic decode, and seven synthetic
+    negative-test families, but none of those native steps has executed or
+    passed. Real one-shot content inspection remains blocked pending a later
+    exact user unlock plus reviewed completed sandbox evidence.
+16. Phase 25 R1 is superseded after three P2 findings; R2 fixed those `3/3`
+    but is also superseded after one further P2. R3 fixed all `4/4` findings
+    and established the exact-copy `420/420` integration baseline, but a staged
+    diff-check found one nonsemantic extra EOF blank byte. R3 is superseded
+    solely for exact payload hygiene. Immutable 16-file / 191076-byte R4 fixes
+    that diff-check finding `1/1`, keeps the other 15 files byte-identical,
+    passes `42/42` focused mocked tests plus `14/14` AST parsing, and passes
+    final review with `P0/P1/P2 = 0/0/0`. Generator suite cardinality remains
+    expected/unchanged at `324`; no fresh R4 full-suite run is claimed. A later
+    canonical-status review found one P1 in R4's stale
+    isolated/noncanonical-candidate and pending-commit wording. R4 is
+    superseded for that wording defect. R5 corrects only the Phase 25 runtime
+    `AGENTS.md`, runtime `README.md`, and continuity status wording; preparation
+    logic, tests, security semantics, and hard locks are unchanged. R5 is
+    integrated by this atomic local commit; no push. The preparation status is
+    `PREPARATION_ONLY_NO_NATIVE_EXECUTION`; no operational WinDLL
+    backend, downloaded archive, extracted tree, completed external
+    manifest/SBOM, created profile, changed ACL, launched worker, or native
+    positive/negative result is accepted.
 
 ## Закрыто 2026-08-11 без разблокировки production
 
@@ -112,6 +132,11 @@ Updated: 2026-08-11
   local commit `ce20243d53241c0bddf44862dba55ab82c84d558` without push. All
   `378/378` unique safe tests passed, but no private source was read or decoded
   and no content or visual result was approved.
+- Phase 25 official artifact selection is verified against primary publication
+  facts: normal-GIL CPython `3.13.15` x64 embeddable, NumPy `2.3.5` cp313 x64,
+  and headless OpenCV `4.14.0.94` ABI3 x64. This closes only artifact
+  selection. Acquisition, extraction, dependency closure, licensing inventory,
+  profile isolation, decoder viability, and negative-test evidence remain open.
 - These closed stabilization items do not resolve the blocking items
   above and grant no data/source use, profile apply, rendering, OCR, WB action,
   publication, push, or Release permission.

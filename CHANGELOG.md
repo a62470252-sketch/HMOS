@@ -1,5 +1,46 @@
 # Project memory changelog
 
+## 2026-08-12
+
+- Recorded the user's direct Phase 25 authorization for one transient
+  zero-capability Windows AppContainer, one separately located self-contained
+  Python/NumPy/headless-OpenCV bundle, one fixed pathless synthetic in-memory
+  PNG decode, and seven synthetic-only negative-test families. This does not
+  authorize any real/private image access or production execution.
+- Verified the official publication selection for normal-GIL CPython `3.13.15`
+  x64 embeddable, NumPy `2.3.5` cp313 x64, and headless OpenCV `4.14.0.94`
+  ABI3 x64. CPython `3.12.13` was rejected because its official release is
+  source-only and has no Windows embeddable binary. No artifact was acquired or
+  extracted by this documentation checkpoint.
+- Prepared a noncanonical documentation-only Phase 25 overlay against clean
+  local commit `0f22fc20894639fe7f63bea9b8967cfbecfe0ee9`. Its factual state is
+  `PREPARATION_ONLY_NO_NATIVE_EXECUTION` /
+  `AUTHORIZED_NOT_YET_EXECUTED`. R1 review returned three preparation-level P2
+  findings and R1 is superseded evidence. R2 fixed `3/3` but is also superseded
+  after one further P2. R3 fixed all `4/4` prior findings, passed final review,
+  and established the exact-copy integration baseline: generator `324/324`,
+  pipeline `77/77`, and stabilization `19/19`, for a unique `420/420` total.
+  A later staged diff-check found one nonsemantic extra EOF blank byte in
+  `generator/runtime/phase25_sandbox/__init__.py`, so R3 is superseded solely
+  for exact payload hygiene. Immutable R4 removes that one byte; its other 15
+  files are byte-identical to R3. R4 contains `16` files / `191076` bytes,
+  passes `42/42` focused mocked tests plus `14/14` AST parsing, and final
+  independent review approves prep integration with `P0/P1/P2 = 0/0/0`.
+  Generator suite cardinality remains expected/unchanged at `324`; no fresh
+  R4 full-suite execution is claimed. A later canonical-status review found a
+  P1: R4 still described already staged canonical preparation source as an
+  isolated/noncanonical candidate and described this commit as pending. R4 is
+  superseded for that wording defect. R5 corrects only
+  `generator/runtime/phase25_sandbox/AGENTS.md`, that runtime directory's
+  `README.md`, and these continuity statements; executable preparation logic,
+  tests, security semantics, and hard locks are unchanged. R5 is integrated by
+  this atomic local commit; no push occurred and no commit hash is asserted
+  inside the commit itself.
+- No external manifest/completed bundle SBOM, AppContainer profile, ACL change,
+  process launch, native synthetic decode, or native negative test exists as an
+  accepted result. Real/private decode, content review, visual QA, transform,
+  render, OCR, package, WB, publication, push, and Release remain blocked.
+
 ## 2026-08-11
 
 - Integrated the four-file Phase 24 single-SKU content-inspection preparation

@@ -1,0 +1,61 @@
+"""Fixed value-free errors for the Phase 25 preparation boundary."""
+
+from __future__ import annotations
+
+
+PINS_UNAVAILABLE = "P25E001_PINS_UNAVAILABLE"
+MANIFEST_INVALID = "P25E002_MANIFEST_INVALID"
+MANIFEST_UNTRUSTED = "P25E003_MANIFEST_UNTRUSTED"
+PATH_INVALID = "P25E004_PATH_INVALID"
+FILE_EVIDENCE_INVALID = "P25E005_FILE_EVIDENCE_INVALID"
+PROTOCOL_INVALID = "P25E006_PROTOCOL_INVALID"
+REQUEST_REJECTED = "P25E007_REQUEST_REJECTED"
+PLATFORM_UNSUPPORTED = "P25E008_PLATFORM_UNSUPPORTED"
+NESTED_JOB_UNPROVEN = "P25E009_NESTED_JOB_UNPROVEN"
+NATIVE_CONTRACT_FAILURE = "P25E010_NATIVE_CONTRACT_FAILURE"
+WALL_TIMEOUT = "P25E011_WALL_TIMEOUT"
+RESPONSE_INVALID = "P25E012_RESPONSE_INVALID"
+PREPARATION_ONLY = "P25E013_PREPARATION_ONLY"
+POLICY_INVALID = "P25E014_POLICY_INVALID"
+UNEXPECTED_FAILURE = "P25E015_UNEXPECTED_FAILURE"
+RESIDUAL_STATE = "P25E016_RESIDUAL_STATE"
+OPAQUE_SERIALIZATION_DENIED = "P25_OPAQUE_SERIALIZATION_DENIED"
+
+ERROR_CODES = frozenset(
+    {
+        PINS_UNAVAILABLE,
+        MANIFEST_INVALID,
+        MANIFEST_UNTRUSTED,
+        PATH_INVALID,
+        FILE_EVIDENCE_INVALID,
+        PROTOCOL_INVALID,
+        REQUEST_REJECTED,
+        PLATFORM_UNSUPPORTED,
+        NESTED_JOB_UNPROVEN,
+        NATIVE_CONTRACT_FAILURE,
+        WALL_TIMEOUT,
+        RESPONSE_INVALID,
+        PREPARATION_ONLY,
+        POLICY_INVALID,
+        UNEXPECTED_FAILURE,
+        RESIDUAL_STATE,
+    }
+)
+
+
+class Phase25SandboxError(RuntimeError):
+    """A fixed-code exception that never carries input or native error text."""
+
+    __slots__ = ("code",)
+
+    def __init__(self, code: str) -> None:
+        selected = code if type(code) is str and code in ERROR_CODES else UNEXPECTED_FAILURE
+        self.code = selected
+        super().__init__(selected)
+
+    def __repr__(self) -> str:
+        return f"Phase25SandboxError({self.code!r})"
+
+
+def fail(code: str) -> "None":
+    raise Phase25SandboxError(code)

@@ -23,6 +23,7 @@ Read these records before changing the related area:
 - `2026-08-11-one-exact-sku-pilot.md`
 - `2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`
 - `2026-08-11-single-sku-content-inspection-preparation-boundary.md`
+- `2026-08-11-phase-25-appcontainer-worker-bundle.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -64,8 +65,39 @@ reports
 decoded sources. The preparation includes a strict metadata-free PNG ticket,
 opaque serialization denial, and partial path/open identity hardening; it is
 not final Win32 handle or AppContainer proof. A new exact one-shot
-`USER_CONFIRMED` permission plus a separately authorized and reviewed
-AppContainer profile, self-contained Python/NumPy/OpenCV bundle, external
-dependency manifest, and negative tests remain mandatory before real decode.
+`USER_CONFIRMED` permission plus successful review/completion of the
+now-authorized Phase 25 AppContainer profile, self-contained
+Python/NumPy/OpenCV bundle, external dependency manifest/SBOM, and synthetic
+tests remain mandatory before real decode.
 Content review, visual QA, render, OCR, WB, publication, push, and Release stay
 false or blocked.
+
+The later direct Phase 25 decision authorizes construction of one transient
+zero-capability AppContainer profile, one separately located bundle from exact
+official CPython `3.13.15`, NumPy `2.3.5`, and headless OpenCV `4.14.0.94`
+artifacts, one fixed pathless synthetic PNG decode, and seven synthetic
+negative-test families. Its current execution state is
+`AUTHORIZED_NOT_YET_EXECUTED`: only the official artifact selection is
+verified. No acquisition, bundle, manifest/SBOM, profile, ACL, native decoder,
+or negative-test result is yet accepted. Phase 25 does not authorize any
+real/private image access, content review, visual QA, transform, render, OCR,
+WB activity, publication, push, or Release.
+
+The implementation attached to this authority is preparation-only. R3 fixed
+all `4/4` findings from superseded R1/R2 and established the exact-copy
+integration baseline: generator `324/324`, pipeline `77/77`, and stabilization
+`19/19`, for a unique `420/420` total. A staged diff-check later found one
+nonsemantic extra EOF blank byte, so R3 is superseded solely for exact payload
+hygiene. Immutable R4 removes that byte, keeps the other 15 files byte-identical,
+contains exactly `16` files / `191076` bytes, passes `42/42` focused mocked tests
+and `14/14` AST parsing, and receives final independent prep review
+`P0/P1/P2 = 0/0/0`. Generator suite cardinality remains expected/unchanged at
+`324`; no fresh R4 full-suite run is claimed. A later canonical-status review
+found one P1 in R4's stale isolated/noncanonical-candidate and pending-commit
+wording. R4 is superseded for that wording defect. R5 corrects only
+`generator/runtime/phase25_sandbox/AGENTS.md`, that runtime directory's
+`README.md`, and continuity status wording; preparation logic, tests, security
+semantics, and hard locks are unchanged. R5 is integrated by this atomic local
+commit; no push. It has no operational native backend and does not alter the
+decision's `AUTHORIZED_NOT_YET_EXECUTED` native state or any real/private,
+render, OCR, WB, publication, push, or Release block.

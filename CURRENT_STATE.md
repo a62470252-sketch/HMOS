@@ -1,8 +1,10 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-11<br>
+Updated: 2026-08-12<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
+Phase 25 native execution: `AUTHORIZED_NOT_YET_EXECUTED`<br>
+Phase 25 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
 Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
 
 ## Confirmed scope
@@ -30,6 +32,14 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   Current status is
   `SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK`; no real
   source was decoded and content review remains false.
+- The user directly authorized the narrow local Phase 25 AppContainer/bundle
+  construction and synthetic-test scope. Official pins are verified for
+  normal-GIL CPython `3.13.15` x64 embeddable, NumPy `2.3.5` cp313 x64, and
+  headless OpenCV `4.14.0.94` ABI3 x64. Current state remains
+  `PREPARATION_ONLY_NO_NATIVE_EXECUTION` /
+  `AUTHORIZED_NOT_YET_EXECUTED`: no artifact acquisition, extracted bundle,
+  final external manifest/SBOM, created profile, native synthetic decode, or
+  native negative-test result is accepted.
 
 Machine-readable authorities:
 
@@ -73,6 +83,29 @@ Machine-readable authorities:
   identity defense, and unconditionally locked worker passed `282` generator +
   `77` pipeline + `19` stabilization = `378/378` unique tests. The safe CLI
   reads no private input and reports zero decoded sources.
+- The Phase 25 official-artifact audit rejected source-only CPython `3.12.13`
+  for the Windows worker and selected the exact normal-GIL CPython `3.13.15`
+  x64 embeddable archive plus compatible exact NumPy and headless OpenCV
+  wheels. This closes artifact selection only. R1 is superseded after three
+  preparation-level P2 findings. R2 fixed `3/3` but is also superseded after
+  one further P2. R3 fixed all `4/4` findings and established the exact-copy
+  verification baseline: generator `324/324`, pipeline `77/77`, and
+  stabilization `19/19`, for a unique `420/420` total. A staged diff-check then
+  found one nonsemantic extra EOF blank byte in
+  `generator/runtime/phase25_sandbox/__init__.py`; R3 is superseded solely for
+  exact payload hygiene. Immutable R4 removes that one byte, keeps the other 15
+  files byte-identical, contains `16` files / `191076` bytes, passes `42/42`
+  focused mocked tests plus `14/14` AST parsing, and receives final independent
+  review `P0/P1/P2 = 0/0/0`. Generator suite cardinality remains
+  expected/unchanged at `324`; no fresh R4 full-suite execution is claimed. A
+  later canonical-status review found a P1 because R4 retained
+  isolated/noncanonical-candidate and pending-commit wording after canonical
+  staging. R4 is superseded for that wording defect. R5 corrects only
+  `generator/runtime/phase25_sandbox/AGENTS.md`, that runtime directory's
+  `README.md`, and continuity status wording. Executable preparation logic,
+  tests, security semantics, and hard locks are unchanged. R5 is integrated by
+  this atomic local commit; no push. It contains no operational WinDLL backend
+  or native result.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
@@ -208,9 +241,12 @@ Machine-readable authorities:
   smoke does not authorize renderer import, real-image decode, or render.
 - The Phase 24 coordinator is preparation only. Its portable `lstat`/`fstat`
   checks are partial TOCTOU hardening, not final Win32 handle/AppContainer
-  proof. The current isolated OpenCV target is not a trust anchor. A future
-  decode needs a new exact one-shot user permission plus separately authorized
-  AppContainer, self-contained bundle, external manifest, and negative tests.
+  proof. The current isolated OpenCV target is not a trust anchor. Phase 25 now
+  has direct user authorization for the separate AppContainer, self-contained
+  bundle, one fixed synthetic decode, and seven synthetic negative-test
+  families, but none has executed or passed. A future real decode still needs
+  a later exact one-shot user permission plus reviewed completed sandbox
+  evidence.
 - No confirmed `project_output_release` exists. Product Readiness in the inspected preview is blocked.
 - The exact per-SKU `10+1` planner is proven on synthetic files, but package
   copying, emitted manifests, and Release integration remain locked.
@@ -282,10 +318,13 @@ Machine-readable authorities:
    explicit user approval; never repeat it through recursive copy or
    `git add .`.
 3. Retain the direct user-confirmed usage-rights authority for Artwork `1042`
-   while keeping source-content review and visual QA false. Before real decode,
-   obtain the exact one-shot user unlock and separately authorize/review the
-   AppContainer profile, self-contained bundle, external manifest, and negative
-   tests required by the Phase 24 decision.
+   while keeping source-content review and visual QA false. Independently
+   preserve the reviewed Phase 25 preparation R5 integrated by this atomic
+   local commit, and do not push. Before any host acquisition or native
+   action, separately implement and review the operational backend. Then build
+   and verify only the separately authorized
+   transient AppContainer/bundle synthetic boundary. A real decode still needs
+   the later exact one-shot user unlock.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
    Python or generator path or treating it as the future worker trust anchor.
 5. Create and separately review geometry-neutral redesigns for

@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-11<br>
+Updated: 2026-08-12<br>
 Status: active project entry point
 
 ## Purpose
@@ -126,6 +126,30 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   decoded count zero. The strict PNG ticket and partial path/open identity
   defense prepare no decoder and grant no content, visual, render, or Release
   authority.
+- Phase 25 AppContainer/worker-bundle authority and preparation:
+  `decisions/2026-08-11-phase-25-appcontainer-worker-bundle.md` directly
+  authorizes a transient zero-capability AppContainer, a separately located
+  bundle from exact official CPython `3.13.15`, NumPy `2.3.5`, and headless
+  OpenCV `4.14.0.94` artifacts, one fixed pathless synthetic PNG decode, and
+  seven synthetic negative-test families. Current state is
+  `PREPARATION_ONLY_NO_NATIVE_EXECUTION` /
+  `AUTHORIZED_NOT_YET_EXECUTED`: official artifact pins are verified, but no
+  acquisition, extracted tree, final external manifest/SBOM, profile, native
+  decoder, or negative-test result is accepted. No real/private source or
+  production execution is authorized. R3 fixed all `4/4` findings from
+  superseded R1/R2 and established the exact-copy `420/420` integration
+  baseline. A staged diff-check later found one nonsemantic extra EOF blank
+  byte, so R3 is superseded solely for exact payload hygiene. Immutable R4
+  removes that byte, keeps the other 15 files byte-identical, contains `16`
+  files / `191076` bytes, passes `42/42` focused mocked tests plus `14/14` AST
+  parsing, and receives final review `P0/P1/P2 = 0/0/0`. Generator suite
+  cardinality remains expected/unchanged at `324`; no fresh R4 full-suite run
+  is claimed. A later canonical-status review found a P1 in R4's stale
+  isolated/noncanonical-candidate and pending-commit wording. R4 is superseded
+  for that wording defect. R5 corrects only the Phase 25 runtime `AGENTS.md`,
+  runtime `README.md`, and continuity status wording; preparation logic, tests,
+  security semantics, and hard locks are unchanged. R5 is integrated by this
+  atomic local commit; no push, and it grants no native execution authority.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
   `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
   review passed, and its exact 68-file Phase 5–18 payload was integrated in the
@@ -206,11 +230,20 @@ push, and Release remain unapproved or blocked.
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and
-separate authorization/review of a no-capability Windows AppContainer profile,
-self-contained Python/NumPy/OpenCV bundle, external dependency manifest, and
-negative tests. The existing isolated OpenCV target is compatibility evidence,
-not a trust anchor. Every content, visual, render, OCR, WB, publication, push,
-and Release gate remains closed.
+successful review/completion of the now-authorized Phase 25 no-capability
+Windows AppContainer profile, self-contained Python/NumPy/OpenCV bundle,
+external dependency manifest/SBOM, and synthetic tests. The existing isolated
+OpenCV target is compatibility evidence, not a trust anchor. Every content,
+visual, render, OCR, WB, publication, push, and Release gate remains closed.
+
+The direct Phase 25 authority is recorded in
+`decisions/2026-08-11-phase-25-appcontainer-worker-bundle.md`. It supersedes
+only the Phase 24 statement that the named AppContainer/bundle construction and
+synthetic test batch lacked permission. Its official publication pins are
+verified, but execution remains `AUTHORIZED_NOT_YET_EXECUTED` and the current
+implementation checkpoint is `PREPARATION_ONLY_NO_NATIVE_EXECUTION`. It does
+not authorize real/private image access, the later one-shot content inspection,
+render, OCR, WB activity, publication, push, or Release.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves

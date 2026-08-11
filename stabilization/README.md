@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_24_SINGLE_SKU_CONTENT_INSPECTION_PREPARATION / RELEASE_BLOCKED`<br>
+Статус: `PHASE_25_PREPARATION_ONLY_NO_NATIVE_EXECUTION / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -93,8 +93,19 @@
     visual/execution counts. Strict metadata-free `900 x 1125` PNG ticket
     checks, eight opaque serialization blocks, and partial portable TOCTOU
     hardening passed synthetic tests. The current isolated OpenCV target is not
-    a trust anchor; real decode still needs a new one-shot user unlock and a
-    separately authorized AppContainer bundle/manifest/negative-test boundary.
+    a trust anchor; real decode still needs a new one-shot user unlock and
+    successful review/completion of the now-authorized Phase 25 AppContainer
+    bundle/manifest/SBOM/synthetic-test boundary.
+
+22. Direct user authorization now accepts the narrow Phase 25 construction and
+    synthetic-test scope. Official primary-source pins are verified for
+    normal-GIL CPython `3.13.15`, NumPy `2.3.5`, and headless OpenCV
+    `4.14.0.94`. The current state is
+    `PREPARATION_ONLY_NO_NATIVE_EXECUTION` / `AUTHORIZED_NOT_YET_EXECUTED`:
+    no artifact acquisition, extracted bundle, final manifest/SBOM,
+    AppContainer profile, native synthetic decode, or negative-test result is
+    yet accepted. Real/private input and every production/Release path remain
+    blocked.
 
 ## Артефакты
 
@@ -150,6 +161,10 @@
 - `PHASE_24_SINGLE_SKU_CONTENT_INSPECTION_PREPARATION_2026-08-11.md` — locked
   no-decode inspection preparation, strict synthetic PNG ticket, partial
   TOCTOU hardening, `378/378` safe suites, and retained execution/Release locks.
+- `PHASE_25_APPCONTAINER_WORKER_BUNDLE_PREPARATION_2026-08-12.md` — direct
+  Phase 25 authorization, exact verified official artifact selection, pending
+  preparation-code review, and explicit confirmation that no native build,
+  profile, decoder, or negative test has yet executed.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -195,3 +210,25 @@ private input and decoded nothing. Current status is
 `SYNTHETIC_ONLY_BLOCKED_PENDING_APPCONTAINER_BUNDLE_AND_USER_UNLOCK`; every
 content, visual, render, OCR, WB, publication, push, and Release gate remains
 closed.
+
+Phase 25 has direct user authorization only for its bounded local construction
+and synthetic security tests. At this checkpoint, official artifact pins are
+verified. R1 and R2 are superseded after four cumulative preparation-level P2
+findings. R3 fixed all `4/4` and established the exact-copy `420/420`
+integration baseline, but a staged diff-check found one nonsemantic extra EOF
+blank byte. R3 is superseded solely for exact payload hygiene. Immutable R4
+removes that byte, keeps the other 15 files byte-identical, contains `16` files /
+`191076` bytes, passes `42/42` focused mocked tests plus `14/14` AST parsing,
+and passes final review with `P0/P1/P2 = 0/0/0`. Generator suite cardinality
+remains expected/unchanged at `324`; no fresh R4 full-suite run is claimed. A
+later canonical-status review found one P1 in R4's stale
+isolated/noncanonical-candidate and pending-commit wording. R4 is superseded
+for that wording defect. R5 corrects only the Phase 25 runtime `AGENTS.md`,
+runtime `README.md`, and continuity status wording; preparation logic, tests,
+security semantics, and hard locks are unchanged. R5 is integrated by this
+atomic local commit; no push. Host acquisition, deterministic bundle
+construction, external manifest/SBOM completion, transient profile
+creation/deletion, the one fixed synthetic decode, and all seven native
+negative-test families remain pending. Real/private decode still needs a later
+separate exact one-shot user permission. No publication, push, WB, or Release
+permission is implied.

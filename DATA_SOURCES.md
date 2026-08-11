@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-11<br>
+Updated: 2026-08-12<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -171,12 +171,36 @@ the preflight result or approve content and visual quality.
 The accepted Phase 24 preparation boundary does not add a new data authority.
 It can form only a strict metadata-free `900 x 1125`, 8-bit PNG ticket while
 all real-decode and content flags remain false. Its path/open checks are partial
-TOCTOU defense, not final Win32 handle/AppContainer proof. Before the exact
-bytes may reach a native decoder, a new one-shot `USER_CONFIRMED` permission
-and separately authorized/reviewed AppContainer profile, self-contained
-Python/NumPy/OpenCV bundle, external manifest, and negative tests are required.
-The current isolated OpenCV target is compatibility evidence, not a trust
-anchor or source authority.
+TOCTOU defense, not final Win32 handle/AppContainer proof. Before exact
+real/private bytes may reach a native decoder, a new one-shot `USER_CONFIRMED`
+permission and successful review/completion of the now-authorized Phase 25
+AppContainer profile, self-contained Python/NumPy/OpenCV bundle, external
+manifest/SBOM, and synthetic tests are required. The current isolated OpenCV
+target is compatibility evidence, not a trust anchor or source authority.
+
+The direct Phase 25 authorization also adds no product, source, content, or
+visual authority. It authorizes only local sandbox/bundle construction and
+fully synthetic security tests. Its one permitted decoder sanity input is a
+fixed compile-time synthetic PNG sent without a path over an anonymous pipe;
+it is not an Artwork source and cannot establish content review. At the current
+`PREPARATION_ONLY_NO_NATIVE_EXECUTION` checkpoint, even that synthetic native
+decode has not run. Phase 25 explicitly forbids opening, statting, resolving,
+hashing, copying, or reading any real artwork, locator, source file, source
+byte, or pixel. The existing exact-SKU private-source authority and every
+content, visual-QA, renderer, WB, publication, push, and Release gate remain
+unchanged.
+
+R4 differs from the fully verified R3 integration baseline only by removal of
+one nonsemantic EOF blank byte. A later canonical-status review found a P1 in
+R4's stale isolated/noncanonical-candidate and pending-commit wording. R5
+corrects only `generator/runtime/phase25_sandbox/AGENTS.md`, that runtime
+directory's `README.md`, and continuity status wording; preparation logic,
+tests, security semantics, data boundaries, and hard locks are unchanged. R5
+is integrated by this atomic local commit; no push. Every acquisition, builder,
+native-binding, and launcher entry point remains hard-locked. The R3 `420/420`
+safe-suite baseline and R4 `42/42` focused result used no real/private source
+and cannot convert the fixed synthetic fixture into product or content
+authority.
 
 The reviewed Phase 19 v2r1 cumulative selective-integration package contained
 code, tests, rules, and continuity records only. Its exact 68-file payload was
