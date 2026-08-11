@@ -103,6 +103,18 @@ Machine-readable authorities:
   Caller-supplied hash fields are overwritten by actual file hashes before the
   policy and before output creation. Any byte or config change revokes the
   matching certificate fail-closed.
+- The exact current vertical treatment audit is now explicit. Slides `05` and
+  `11` retain only their existing pinned neutral status, logical slide `06`
+  retains six independent exact-size variants, and
+  `01/02/03/04/07/08/09/10` require geometry-neutral redesign while the
+  accepted ten-shared architecture remains unchanged.
+- The standard-library Phase 20 treatment planner encodes that fixed map in an
+  immutable zero-argument treatment plan and returns aggregate counts/locks
+  only. Its focused suite, independent review, staged gate, and controlled
+  local integration passed. Exact commit
+  `80711852f96a5066d2a0497361b64ffeca9c32a7` has parent
+  `14fafef8690f5041c2eeeb769e978fe46ca9bf8d`; no push occurred. It does not
+  create or approve a redesign.
 - The template/lighting point-of-use boundary is now wired behind the execution
   lock. Preflight returns a separate hash-bound project copy; loading requires
   that digest, re-resolves and rereads a contained regular non-reparse PNG, and
@@ -116,7 +128,7 @@ Machine-readable authorities:
   SHA-256/pixel-extent records can satisfy all six exact geometries. It carries
   no local paths or business identities and explicitly leaves source locator,
   content review, visual QA, render, and Release unapproved.
-- A separate no-render local locator candidate now exact-matches the bound
+- A separate no-render local locator boundary now exact-matches the bound
   Artwork and six sizes, requires a dedicated external marker root, verifies
   contained regular PNG bytes/hashes/dimensions, and rechecks bytes at point of
   use. Its safe summaries expose no paths, Artwork identity, or source digests.
@@ -165,9 +177,11 @@ Machine-readable authorities:
 - The six accepted sizes do not all share one full or visible-front ratio.
   Slide `06` now has a separate exact no-render plan for every size, closing the
   selected-SKU reuse defect there. Before the accepted `10 shared + 1
-  exact-size` composition can render, each shared slide must still be proven
-  geometry-neutral or receive an accepted exact-SKU treatment; the renderer
-  cannot silently reuse one fixed product shape across all six sizes.
+  exact-size` composition can render, the eight blocked shared slides must be
+  redesigned and separately pinned as geometry-neutral. Exact-SKU promotion of
+  a shared ID is not authorized while the accepted ten-shared/sixteen-asset
+  architecture remains unchanged; the renderer cannot silently reuse one
+  fixed product shape across all six sizes.
 - Point-of-use asset verification is connected but remains behind a separate
   technical decoder lock. It closes template-byte races; it does not approve
   asset content, visual QA, Hero projection, or renderer execution.
@@ -187,6 +201,10 @@ Machine-readable authorities:
 - The integrated Phase 18 validator passed, but its result proves structural
   consistency of the memory chain only; accepted decisions remain the
   authority.
+- The integrated Phase 20 treatment planner proves only that the fixed
+  treatment map and execution locks are encoded; no new template/config bytes,
+  neutral certificate, content approval, renderer path, or production
+  permission exists.
 - Old external adapters and live configs still contain machine-specific paths,
   but they are superseded evidence and are no longer an active path source.
 - The new binding locator, all-profile planner, and synthetic rollback engine
@@ -213,10 +231,9 @@ Machine-readable authorities:
    exposing paths or identities.
 4. Perform source-content/provenance review; locator/hash compatibility alone
    cannot prove that the pixels belong to the accepted Artwork.
-5. Redesign or provide an accepted exact-SKU treatment for geometry-bearing
-   shared slides. `05/vertical` and `11/vertical` are complete only for
-   physical-geometry independence; the exact current `07/08` vertical bytes are
-   rejected as shared geometry conflicts, and all nonvertical forms remain
+5. Create and separately review geometry-neutral redesigns for
+   `01/02/03/04/07/08/09/10`. `05/vertical` and `11/vertical` remain complete
+   only for physical-geometry independence; all nonvertical forms remain
    uncertified. Preserve the accepted `10+1` output composition.
 6. Connect the reviewed raster plan to a new Hero boundary and block every
    legacy invented, mirrored, stretched, repeated-edge, extrapolated, flat, or

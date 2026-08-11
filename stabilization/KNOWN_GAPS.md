@@ -23,14 +23,14 @@ Updated: 2026-08-11
    authority для обоих, а способ отображения 1 см source content на фактическую
    глубину 1.7 см остаётся заблокированным до отдельного доказательства.
 6. Шесть принятых размеров имеют разные полные и видимые пропорции. До renderer
-   unlock каждый из десяти shared masters должен быть доказан как
-   geometry-neutral либо получить exact-SKU geometry treatment; молчаливое
-   использование одной фиксированной формы изделия запрещено.
-   Статический аудит уже определил `01/02/03/04/09/10` как geometry-bearing;
-   только точные vertical-конфигурации `05` и `11` теперь закреплены как
-   physical-geometry-neutral. Exact current vertical bytes `07/08` are now
-   pinned as geometry-bearing shared conflicts; all nonvertical forms remain
-   uncertified, and `06` stays the exact-size part of the accepted `10+1`.
+   unlock восемь заблокированных shared masters
+   `01/02/03/04/07/08/09/10` должны быть переработаны в geometry-neutral form и
+   отдельно закреплены review/pin. Только точные vertical-конфигурации `05` и
+   `11` сейчас закреплены как physical-geometry-neutral, а `06` остаётся
+   exact-size частью принятого `10+1`. Exact-SKU promotion shared ID не
+   разрешён без отдельного решения, меняющего ten-shared/sixteen-asset
+   architecture; молчаливое использование одной фиксированной формы изделия
+   также запрещено. Все nonvertical forms остаются uncertified.
 7. Two narrow shared-slide certificates now exist, but they do not make the
    full project pass. A candidate digest, caller-supplied hash, changed asset,
    or changed config cannot extend or preserve those certificates.
@@ -58,6 +58,13 @@ Updated: 2026-08-11
     variants. This does not solve source allocation, Hero projection, visual QA,
     or the remaining shared-slide conflicts, so renderer and Release remain
     blocked.
+13. Phase 20 records the fixed neutral-redesign treatment and provides only an
+    immutable no-I/O planner. Independent review, the staged gate, controlled
+    local integration, and all `346/346` post-integration tests passed at commit
+    `80711852f96a5066d2a0497361b64ffeca9c32a7`, with no push. None of the eight
+    redesigned configs/assets or their future neutral pins exists yet. The
+    planner therefore closes no renderer, content, source, visual-QA, or
+    Release blocker by itself.
 
 ## Закрыто 2026-08-11 без разблокировки production
 

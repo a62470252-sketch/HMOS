@@ -78,6 +78,15 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   unapproved. All six current vertical slide-`06` outputs now require and pass
   their own strict no-render exact-SKU geometry handoff, but the uncertified
   shared slides still keep the full project and renderer blocked.
+- Accepted vertical shared-slide treatment: retain only the exact existing
+  `05/vertical` and `11/vertical` neutral pins, retain logical slide `06` as six
+  exact-size variants, and require geometry-neutral redesign of
+  `01/02/03/04/07/08/09/10` while the ten-shared architecture remains
+  unchanged. The pure-standard-library
+  `generator/runtime/shared_slide_treatment.py` contract passed independent
+  review and was integrated locally at commit
+  `80711852f96a5066d2a0497361b64ffeca9c32a7` without push. It creates no
+  redesign and grants no render or Release permission.
 - Point-of-use slide-asset boundary:
   `generator/runtime/slide_asset_runtime.py`. Preflight hashes actual contained
   PNG bytes into an internal project copy; any future decoder path must require
@@ -147,8 +156,9 @@ implementation adds only the separate no-write integrity preflight described
 below.
 
 The exact ignore rule and separate no-write operational preflight are recorded
-in `decisions/2026-08-10-no-write-source-locator-preflight.md`. The candidate
-does not create or validate real files and remains disconnected from rendering.
+in `decisions/2026-08-10-no-write-source-locator-preflight.md`. The Phase 16
+integration used no real locator or source files and remains disconnected from
+rendering.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves
@@ -177,6 +187,12 @@ recorded in
 `decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md`. This is a
 negative, byte-pinned finding only; it grants no exact-SKU, content, render, or
 Release approval.
+
+The fixed neutral-redesign treatment for all eight blocked vertical shared IDs
+is recorded in
+`decisions/2026-08-11-vertical-shared-slide-neutral-redesign-treatment.md`.
+It preserves the accepted `10+1`; it does not certify new bytes, promote a
+shared ID to exact-SKU, or unlock rendering.
 
 The exact byte handoff from slide-asset preflight to any future decoder is
 recorded in `decisions/2026-08-10-slide-asset-point-of-use-bytes.md`. It closes

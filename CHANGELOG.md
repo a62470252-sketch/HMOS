@@ -25,6 +25,25 @@
 - Canonical stabilization integration is complete, but production execution is
   not unlocked. Real source/data use, profile apply, rendering, OCR, Release,
   WB actions, publication, and push remain blocked or separately approval-bound.
+- Audited the exact current vertical slide-policy outcome without rendering:
+  `05` and `11` pass only their existing pinned neutral certificates, logical
+  `06` passes the strict exact-size handoff, and
+  `01/02/03/04/07/08/09/10` remain blocked.
+- Accepted the only treatment compatible with the unchanged ten-shared
+  architecture: all eight blocked shared IDs require geometry-neutral redesign.
+  Exact-SKU promotion of a shared ID remains outside authority unless a later
+  explicit user decision changes the Media Master composition.
+- Prepared and independently reviewed an isolated pure-standard-library
+  treatment-planner candidate with no caller approval surface and aggregate
+  locks only. Existing focused policy
+  suites passed `49/49`; its synthetic candidate suite passed `15/15`, and
+  count-only safety scans were clean. Independent review passed with
+  `P0/P1/P2 = 0/0/0`. The exact two-file implementation passed the staged gate
+  and was integrated locally at commit
+  `80711852f96a5066d2a0497361b64ffeca9c32a7`, parent
+  `14fafef8690f5041c2eeeb769e978fe46ca9bf8d`; the post-integration suites pass
+  `251` generator + `77` pipeline + `18` stabilization = `346/346`. No push,
+  redesign, render, real-data access, or Release occurred.
 
 ## 2026-08-10
 

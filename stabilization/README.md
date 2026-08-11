@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_19_CANONICAL_INTEGRATION_COMPLETE / RELEASE_BLOCKED`<br>
+Статус: `PHASE_20_VERTICAL_SHARED_SLIDE_TREATMENT_INTEGRATED_LOCAL_NO_PUSH / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -57,6 +57,13 @@
     post-stage tests passed; with the separate `10/10` focused v2r1 gate tests,
     the total verified count is `341/341`. The payload is integrated at local commit
     `4198196f0c54cf42827e7075eed98650c9a76d9e`; no push occurred.
+17. Phase 20 fixes the only treatment compatible with the unchanged vertical
+    `10+1`: retain exact pinned neutral slides `05/11`, retain six exact-size
+    variants of logical slide `06`, and require neutral redesign of
+    `01/02/03/04/07/08/09/10`. The reviewed pure no-I/O planner was integrated
+    locally at commit `80711852f96a5066d2a0497361b64ffeca9c32a7`; its staged
+    gate and all `346/346` post-integration tests passed, with no push. None of
+    the eight redesigns is complete.
 
 ## Артефакты
 
@@ -97,6 +104,9 @@
 - `PHASE_19_CUMULATIVE_INTEGRATION_GATE_2026-08-10.md` — corrected v2r1
   68-file Phase 5–18 handoff, completed local canonical integration, and its
   aggregate verification record.
+- `PHASE_20_VERTICAL_SHARED_SLIDE_TREATMENT_2026-08-11.md` — exact vertical
+  shared-slide audit and integrated immutable neutral-redesign treatment plan
+  without render or Release authority.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -109,13 +119,16 @@
 - удаление или массовое перемещение старых файлов;
 - массовый рендер, WB upload и формирование Release-пакета.
 
-Следующий этап не разблокирует renderer автоматически: требуется reviewed real
-selected-SKU/per-size source set с content/provenance review, pinned neutral
-certification для shared slides, projection на фактическую глубину и отдельная
-visual-QA boundary.
+Следующий этап не разблокирует renderer автоматически: требуется создание и
+отдельная проверка восьми geometry-neutral redesigns, reviewed real
+selected-SKU/per-size source set с content/provenance review, projection на
+фактическую глубину и отдельная visual-QA boundary.
 
 Выбранный контур: `HMOS_REPOSITORY`; рабочая ветка: `HMOS_STABILIZATION` /
 `codex/stabilization-20260809`. Исходный reviewed baseline и rescue evidence
 сохраняются, а точный Phase 5–18 payload завершён отдельным локальным commit
 `4198196f0c54cf42827e7075eed98650c9a76d9e` поверх
-`38f7601dd4563154b632ca5b2651653e043f6006`. Worktree чист; push не выполнялся.
+`38f7601dd4563154b632ca5b2651653e043f6006`. Phase 20 treatment planner
+интегрирован следующим локальным commit
+`80711852f96a5066d2a0497361b64ffeca9c32a7` поверх
+`14fafef8690f5041c2eeeb769e978fe46ca9bf8d`. Worktree чист; push не выполнялся.
