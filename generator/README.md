@@ -128,8 +128,24 @@ decoder path retains its own stabilization lock.
 The active rendering entry point still supplies one artwork source for six
 sizes whose exact ratios differ. Phase 16 adds a separate standard-library,
 no-write locator preflight; it does not connect source bytes to the renderer.
-No populated locator or source content has been reviewed, so those gates must
-still pass before any source can enter a future raster/render adapter.
+No populated six-size locator or complete six-size source set has been reviewed,
+so those gates must still pass before any source can enter a future
+raster/render adapter.
+
+For a directly user-authorized one-exact-SKU pilot only,
+`runtime/single_sku_source_preflight.py` is a second, narrower no-write command.
+Its explicitly selected ignored
+`single_sku_source_geometry_locator.local.json` contains one Artwork and one
+size record. Before opening PNG bytes, the public pipeline selector reads only
+the pinned tracked accepted matrix, rebuilds the exact six-variant product in
+memory, and selects that exact numeric size. It never infers the SKU from a
+`4:5` raster or filename. It additionally requires the exact user-confirmed
+technical source extent and `WB_NOT_ASSIGNED`; a different same-ratio extent or
+assigned WB identity fails closed. Its public API has no repository-root
+override. The summary contains counts only: one selected source, five blocked
+sizes, and zero content/provenance/visual/render/package/WB/push/publication/
+Release permissions. This does not modify or weaken the existing six-size
+source locator.
 
 `runtime/source_geometry_authority.py` defines the preceding path-free gate. It
 accepts exactly six frozen size/SHA-256/pixel-extent records and derives all six
@@ -157,6 +173,17 @@ $env:HOLSTORY_PRODUCT_DATA='<LOCAL_PATH_TO_PRODUCT_DATA>'
 $env:HOLSTORY_SOURCE_GEOMETRY_LOCATOR='<LOCAL_PATH_TO_SOURCE_GEOMETRY_LOCATOR>'
 python generator/runtime/source_locator_preflight.py
 ```
+
+After a recorded direct user authorization, the separate one-SKU integrity
+preflight uses only its one named locator variable:
+
+```powershell
+$env:HOLSTORY_SINGLE_SKU_SOURCE_LOCATOR='<LOCAL_SINGLE_SKU_LOCATOR>'
+python generator/runtime/single_sku_source_preflight.py
+```
+
+This command does not install OpenCV/Pillow, decode, render, write a package, or
+perform a WB/network action. A passing result is not an execution unlock.
 
 ## Current test boundary
 

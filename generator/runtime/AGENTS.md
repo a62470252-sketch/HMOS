@@ -10,6 +10,15 @@ subdirectory under `generator/runtime/`.
   `source_locator_preflight.py` integrity check are allowed. The latter may read
   a user-selected ignored product catalog, exact local locator, and its six PNG
   source files, but it may not decode, transform, render, copy, or write them.
+- After direct user authorization of one exact-SKU pilot, the separate
+  standard-library `single_sku_source_preflight.py` integrity check is also
+  allowed. It may read only the pinned tracked accepted matrix, one explicitly
+  selected ignored `single_sku_source_geometry_locator.local.json`, and that
+  locator's one contained PNG. It may not read Upload/WB workbooks or profiles,
+  infer a size from pixels, decode through an image library, transform, render,
+  copy, create, or write any project or source file. The user-confirmed
+  Artwork/size, `WB_NOT_ASSIGNED` state, and `900 x 1125` source extent are
+  exact pins; the public API may not override its repository root.
 - Do not render, run Preview or Release, invoke OCR, upload to WB, install
   dependencies, open approval servers, or start mass generation until
   `CURRENT_STATE.md` records a later accepted unlock decision.
@@ -18,6 +27,11 @@ subdirectory under `generator/runtime/`.
   selected or approved the local files for that validation task. A passing
   result proves identity/hash/geometry compatibility only, never content,
   provenance, visual QA, render, or Release approval.
+- The single-SKU pilot authorization does not authorize OpenCV/Pillow
+  installation, OCR, Hero, Preview, package emission, WB action, network use,
+  push, publication, or Release. Its successful summary is counts-only; five
+  non-selected sizes and every execution flag remain blocked. An assigned WB
+  identity or any other source extent fails closed.
 
 ## Historical-file quarantine
 

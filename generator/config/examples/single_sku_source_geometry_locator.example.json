@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "artwork_id": "<EXACT_BOUND_ARTWORK_ID>",
+  "source_root": "<ABSOLUTE_CONTROLLED_SOURCE_ROOT>",
+  "record": {
+    "size_cm": [
+      "<WIDTH_CM>",
+      "<HEIGHT_CM>"
+    ],
+    "relative_path": "<RELATIVE_HYDRATED_PNG_PATH>",
+    "sha256": "<64_LOWERCASE_SHA256>",
+    "width_px": "<PNG_WIDTH_PX>",
+    "height_px": "<PNG_HEIGHT_PX>",
+    "role": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:holstory:single-sku-source-geometry-locator:1.0",
+  "title": "HOLSTORY one exact-SKU source geometry local locator",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "artwork_id",
+    "source_root",
+    "record"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "artwork_id": {
+      "const": "1042"
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_cm",
+        "relative_path",
+        "sha256",
+        "width_px",
+        "height_px",
+        "role"
+      ],
+      "properties": {
+        "size_cm": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": 28
+            },
+            {
+              "const": 35
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "width_px": {
+          "const": 900
+        },
+        "height_px": {
+          "const": 1125
+        },
+        "role": {
+          "const": "FULL_CONTINUOUS_SOURCE_FOR_EXACT_PHYSICAL_SIZE"
+        }
+      }
+    }
+  }
+}

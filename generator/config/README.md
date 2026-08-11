@@ -82,3 +82,24 @@ The tracked example is never a runtime default. The standalone
 against selected ignored product data without renderer imports or writes; its
 aggregate PASS is not content, provenance, visual-QA, render, or Release
 approval.
+
+The separately user-authorized one-SKU pilot uses the tracked placeholder
+`examples/single_sku_source_geometry_locator.example.json`, schema
+`single_sku_source_geometry_locator.schema.json`, and operating rules in
+`SINGLE_SKU_SOURCE_GEOMETRY_LOCATOR.md`. A populated locator must use the exact
+ignored name `single_sku_source_geometry_locator.local.json` and explicit
+selection or `HOLSTORY_SINGLE_SKU_SOURCE_LOCATOR`; it has no default. Its one
+Artwork/size request is checked against the pinned tracked accepted matrix by a
+no-write pipeline selector before source bytes are opened. It does not use
+`product_data.local.json`, Upload/WB workbooks, profiles, Registry, image ratio,
+or filename parsing as pilot authority. The current six-size locator and
+preflight remain unchanged.
+
+The one-SKU schema and runtime also pin the exact user-confirmed technical
+extent. Another extent fails even when it has the same `4:5` ratio. The current
+bound state must remain `WB_NOT_ASSIGNED`, and the public API cannot replace its
+module-fixed repository boundary.
+
+Passing the single-SKU preflight reports one source and five blocked sizes. It
+does not approve content, provenance, visual QA, OpenCV/Pillow, OCR, Hero,
+rendering, package emission, WB action, push, publication, or Release.
