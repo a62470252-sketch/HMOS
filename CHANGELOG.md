@@ -2,6 +2,21 @@
 
 ## 2026-08-12
 
+- Integrated frozen Phase 27 R5 preparation into the canonical layout by this
+  atomic local commit; no push. R1/R2/R3 are rejected; R4 is superseded solely
+  for canonical mapping. R5 keeps all 16 runtime Python files byte-identical,
+  contains `23` marker-bound files / `81292` bytes and `25` package files /
+  `85157` bytes, and passes focused `42/42`, AST `21/21`, independent review
+  `P0/P1/P2 = 0/0/0`, exact conflict-free mapping, and full safe suites
+  `412/412 + 77/77 + 19/19 = 508/508`.
+- Recorded marker SHA-256
+  `54dbd2c1d7e151d9e14ea46f0a0396155a26859e449a6c591a04bc72da0ea832`,
+  manifest SHA-256 `223465882af28ee7ab8eaf89f89d2b71a14ffb2e9b8e6741ae63c43b8c2dc16a`,
+  and freeze SHA-256 `7dfd2b17495117c61f5c41c8d5b87644b10dac5339e83eed85d707251b222cbe`.
+- Kept Phase 27 `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED` and Phase 25
+  `AUTHORIZED_NOT_YET_EXECUTED`. No operation or push occurred. The synthetic
+  batch still needs a separate explicit operational unlock; later real/private
+  decode still needs an exact one-shot direct confirmation.
 - Recorded frozen Phase 26 R3 as superseded solely for staged EOF hygiene: its
   `native_backend.py` carried one nonsemantic extra final LF. R4 removes exactly
   that LF (`1958` bytes; SHA-256 `f59a202...`), keeps the other `16/17` payload

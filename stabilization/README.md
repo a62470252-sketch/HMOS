@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_26_PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED / RELEASE_BLOCKED`<br>
+Статус: `PHASE_27_PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -124,6 +124,15 @@
     for four canonical-integration blockers. All native/network/extraction/
     profile/ACL/process/worker and real/private-input gates remain closed.
 
+24. Phase 27 accepts frozen R5 canonical supervisor/WAL preparation. R1/R2/R3
+    are rejected; R4 is superseded solely for canonical mapping. R5 keeps all
+    16 runtime Python files byte-identical, contains `23` marker-bound files /
+    `81292` bytes and `25` package files / `85157` bytes, and passes focused
+    `42/42`, AST `21/21`, independent review `P0/P1/P2 = 0/0/0`, exact mapping,
+    and full safe suites `412/412 + 77/77 + 19/19 = 508/508`. It remains
+    `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; no operational unlock,
+    native execution, private input, push, or Release authority is created.
+
 ## Артефакты
 
 - `PHASE_1_BASELINE_2026-08-09.md` — факты, границы и блокеры.
@@ -185,6 +194,9 @@
 - `PHASE_26_HARD_LOCKED_OPERATIONAL_PREPARATION_2026-08-12.md` — frozen and
   independently approved R3 preparation identity, R1/R2 supersession record,
   exact no-action boundary, and explicit Phase 27 prerequisites.
+- `PHASE_27_SUPERVISOR_WAL_PREPARATION_2026-08-12.md` — frozen R5 canonical
+  supervisor/WAL preparation, exact freeze identity, full safe gate, and
+  retained operational locks.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -271,3 +283,14 @@ module/native-DLL closure, causal listener, a new immutable package, and an
 explicit operational unlock. No native, network, extraction, profile, ACL,
 process, real/private input, decode, render, OCR, WB, publication, push, or
 Release action is authorized or claimed.
+
+Phase 27 closes only the pure supervisor/WAL contract and canonical integration
+gate. Frozen R5 is integrated by this atomic local commit; no push. The full
+safe suites pass `508/508`, and no push occurred. It is not a live supervisor,
+durable WAL/recovery vault, native backend, or operational authorization.
+Protected persistence/authentication, live native ownership, topology/license
+closure, measured limits, operational workers/module/DLL closure, causal
+evidence, and the full operational matrix remain blocked. Phase 25 stays
+`AUTHORIZED_NOT_YET_EXECUTED`; synthetic execution requires a separate
+explicit operational unlock. Real/private decode still requires a later exact
+one-shot direct confirmation.

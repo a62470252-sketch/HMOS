@@ -1,0 +1,38 @@
+"""Unpredictable attempt and OS-lifetime lease requirements only."""
+
+from __future__ import annotations
+
+from . import errors
+
+
+ATTEMPT_RANDOM_BYTES_STATUS = "REQUIRED_BUT_UNIMPLEMENTED"
+ATTEMPT_ENTROPY_SOURCE_STATUS = "UNREVIEWED_BLOCKER"
+ATTEMPT_COMMITMENT_DOMAIN = "HMOS_PHASE27_ATTEMPT_COMMITMENT_V2"
+ATTEMPT_COMMITMENT_ALGORITHM = "HMAC-SHA-256-PROTECTED-KEY-REQUIRED"
+MONOTONIC_CLOCK_USE = "TELEMETRY_ONLY_NOT_AUTHORITY"
+OS_LIFETIME_EXCLUSIVE_RECOVERY_LEASE_REQUIRED = True
+PID_OR_LOCKFILE_COUNTS_AS_LEASE = False
+ONE_ACTIVE_ATTEMPT_MAXIMUM = 1
+SEQUENCE_EXHAUSTION_FAILS_CLOSED = True
+
+
+def assert_attempt_requirements() -> str:
+    if (
+        ATTEMPT_RANDOM_BYTES_STATUS != "REQUIRED_BUT_UNIMPLEMENTED"
+        or ATTEMPT_ENTROPY_SOURCE_STATUS != "UNREVIEWED_BLOCKER"
+        or MONOTONIC_CLOCK_USE != "TELEMETRY_ONLY_NOT_AUTHORITY"
+        or OS_LIFETIME_EXCLUSIVE_RECOVERY_LEASE_REQUIRED is not True
+        or PID_OR_LOCKFILE_COUNTS_AS_LEASE is not False
+        or ONE_ACTIVE_ATTEMPT_MAXIMUM != 1
+        or SEQUENCE_EXHAUSTION_FAILS_CLOSED is not True
+    ):
+        errors.fail(errors.SCHEMA_INVALID)
+    return "PASS_ATTEMPT_REQUIREMENTS_UNIMPLEMENTED"
+
+
+def acquire_recovery_lease(*_args: object, **_kwargs: object) -> "None":
+    errors.fail(errors.PREPARATION_ONLY)
+
+
+def generate_attempt_identity(*_args: object, **_kwargs: object) -> "None":
+    errors.fail(errors.PREPARATION_ONLY)

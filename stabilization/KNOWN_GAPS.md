@@ -129,6 +129,19 @@ Updated: 2026-08-12
     causal listener, cleanup evidence, a new immutable package, and explicit
     operational unlock remain Phase 27 blockers.
 
+18. Phase 27 R5 closes the pure supervisor/WAL contract and canonical-mapping
+    gate only. R1/R2/R3 are rejected; R4 is superseded solely for canonical
+    mapping, with all 16 runtime Python files byte-identical in R5. Frozen R5
+    contains `23` marker-bound files / `81292` bytes and `25` package files /
+    `85157` bytes; focused `42/42`, AST `21/21`, independent
+    `P0/P1/P2 = 0/0/0`, exact mapping, and full safe suites
+    `412/412 + 77/77 + 19/19 = 508/508` pass. Protected persistence and
+    authentication, live recovery/native ownership, topology/license closure,
+    measured limits, operational workers/module/DLL closure, causal evidence,
+    the full operational matrix, and a separate explicit operational unlock
+    remain blockers. Phase 25 is still `AUTHORIZED_NOT_YET_EXECUTED`;
+    real/private decode still needs a later exact one-shot confirmation.
+
 ## Закрыто 2026-08-11 без разблокировки production
 
 - Canonical stabilization integration of the exact Phase 5–18 delta is

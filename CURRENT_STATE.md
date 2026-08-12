@@ -3,6 +3,8 @@
 Updated: 2026-08-12<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
+Phase 27 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
+Phase 27 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
 Phase 26 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
 Phase 26 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
 Phase 25 native execution: `AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -58,6 +60,16 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   operational readiness, and no push was performed.
   Every native, network, filesystem-mutation, profile, ACL, process,
   extraction, worker, and real/private-input gate stays false.
+- Phase 27 adds only the canonical pure supervisor/WAL preparation package
+  `generator.runtime.phase27_supervisor_wal`. R1/R2/R3 are rejected historical
+  evidence; R4 passed semantic/security review but is superseded solely for
+  canonical mapping. Frozen R5 keeps all 16 runtime Python files byte-identical
+  to R4, contains `23` marker-bound files / `81292` bytes and `25` package
+  files / `85157` bytes, and passes focused `42/42`, AST `21/21`, independent
+  review `P0/P1/P2 = 0/0/0`, and canonical safe suites
+  `412/412 + 77/77 + 19/19 = 508/508`. It is integrated by this atomic local
+  commit; no push occurred. Phase 25 remains
+  `AUTHORIZED_NOT_YET_EXECUTED`.
 
 Machine-readable authorities:
 
@@ -261,14 +273,13 @@ Machine-readable authorities:
 
 ## What is not production-ready
 
-- Phase 26 is not an operational backend. The CPython SPDX sidecar SHA-256 and
-  all three exact archive topologies remain `UNSET`; the proposed resource
-  values remain unmeasured and unaccepted. Phase 27 must separately implement
-  and review the external supervisor/Job lifetime, pre-mutation durable WAL and
-  recovery, exact topology/license closure, measured limits, native acquisition
-  and held-handle extraction, ACL/profile/process controls, fixed workers,
-  module/native-DLL closure, causal loopback listener, cleanup, a new immutable
-  package, and an explicit operational unlock.
+- Phase 27 R5 is not an operational supervisor, WAL, recovery vault, or native
+  backend. It closes only the pure contract and canonical-mapping gate.
+  Protected persistence and key protection, MAC/AEAD, live durable recovery,
+  native supervisor/Job ownership, accepted topology/license closure, measured
+  limits, operational controls and workers, module/native-DLL closure, causal
+  evidence, the full operational matrix, and a separate explicit operational
+  unlock remain open.
 - The reviewed base configs are validation-ready but have not been render-tested;
   their inherited tuning and fixed physical-front defaults are not all-SKU authority.
 - The controlled base Python still lacks OpenCV, so the renderer remains on its
@@ -356,11 +367,12 @@ Machine-readable authorities:
    `git add .`.
 3. Retain the direct user-confirmed usage-rights authority for Artwork `1042`
    while keeping source-content review and visual QA false. Independently
-   preserve the reviewed Phase 25 preparation R5 and the locally integrated
-   Phase 26 R4 preparation, and do not push. Before any host acquisition or
-   native action, complete every explicit Phase 27 supervisor/WAL/topology/
-   measurement/backend prerequisite and a separate operational review. Then
-   build and verify only the separately authorized
+   preserve the reviewed Phase 25 preparation R5, locally integrated Phase 26
+   R4, and frozen Phase 27 R5 preparation, and do not push. Before any host
+   acquisition or native action, complete the still-open persistence,
+   live-native, topology/license, measurement, worker-closure, causal-evidence,
+   and operational-matrix prerequisites, then obtain a separate explicit
+   operational unlock. Only then build and verify the separately authorized
    transient AppContainer/bundle synthetic boundary. A real decode still needs
    the later exact one-shot user unlock.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base

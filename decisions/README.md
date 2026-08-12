@@ -25,6 +25,7 @@ Read these records before changing the related area:
 - `2026-08-11-single-sku-content-inspection-preparation-boundary.md`
 - `2026-08-11-phase-25-appcontainer-worker-bundle.md`
 - `2026-08-12-phase-26-hard-locked-operational-preparation.md`
+- `2026-08-12-phase-27-supervisor-wal-preparation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -124,3 +125,14 @@ official validator returns `PASS_NO_WRITE`; fresh R4 canonical suites pass
 `AUTHORIZED_NOT_YET_EXECUTED`; no native,
 network, extraction, profile, ACL, process, worker, real/private data, decode,
 render, OCR, WB, publication, push, or Release authority is added.
+
+The Phase 27 decision accepts frozen R5 as canonical preparation-only evidence.
+R1/R2/R3 are rejected; R4 is superseded solely for canonical mapping, while
+all 16 runtime Python files remain byte-identical. Frozen R5 contains `23`
+marker-bound files / `81292` bytes and `25` package files / `85157` bytes;
+focused `42/42`, AST `21/21`, independent `P0/P1/P2 = 0/0/0`, conflict-free
+mapping, and full safe suites `412/412 + 77/77 + 19/19 = 508/508` pass. Status
+remains `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; Phase 25 remains
+`AUTHORIZED_NOT_YET_EXECUTED`. Synthetic execution needs a separate explicit
+operational unlock; real/private decode needs a later exact one-shot
+confirmation. No push or Release authority is added.

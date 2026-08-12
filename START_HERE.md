@@ -171,6 +171,18 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   returns `PASS_NO_WRITE`. Status remains
   `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; no native/network/profile/
   ACL/process/extraction/worker operation or real/private input is available.
+- Phase 27 supervisor/WAL preparation:
+  `decisions/2026-08-12-phase-27-supervisor-wal-preparation.md` and
+  `stabilization/PHASE_27_SUPERVISOR_WAL_PREPARATION_2026-08-12.md`. R1/R2/R3
+  are rejected historical evidence; R4 passed semantic/security review but is
+  superseded solely for canonical mapping. Frozen R5 keeps all 16 reviewed
+  runtime Python files byte-identical, contains `23` marker-bound files /
+  `81292` bytes and `25` package files / `85157` bytes, and passes focused
+  `42/42`, AST `21/21`, independent review `P0/P1/P2 = 0/0/0`, and canonical
+  safe suites `412/412 + 77/77 + 19/19 = 508/508`. Its state is
+  `INTEGRATED_LOCAL_NO_PUSH` and
+  `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; it grants no execution,
+  real/private-input, push, or Release authority.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
   `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
   review passed, and its exact 68-file Phase 5–18 payload was integrated in the
@@ -281,6 +293,16 @@ limits, operational workers, native backend, module closure, causal listener,
 cleanup evidence, a new immutable package, and explicit operational unlock
 remain Phase 27 blockers. Real/private decode still needs the later separately
 worded one-shot direct user permission.
+
+The Phase 27 preparation decision is recorded in
+`decisions/2026-08-12-phase-27-supervisor-wal-preparation.md`. It accepts only
+frozen R5 pure-contract preparation. Protected persistence/authentication,
+live recovery and native supervisor/Job ownership, topology/license closure,
+measured limits, operational workers and module/DLL closure, causal evidence,
+and the full operational matrix remain blocked. Phase 25 stays
+`AUTHORIZED_NOT_YET_EXECUTED`; its synthetic batch requires a separate
+explicit operational unlock, and real/private decode still requires the later
+exact one-shot direct user confirmation.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves
