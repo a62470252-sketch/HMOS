@@ -3,6 +3,8 @@
 Updated: 2026-08-12<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
+Phase 26 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
+Phase 26 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
 Phase 25 native execution: `AUTHORIZED_NOT_YET_EXECUTED`<br>
 Phase 25 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
 Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
@@ -40,6 +42,22 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   `AUTHORIZED_NOT_YET_EXECUTED`: no artifact acquisition, extracted bundle,
   final external manifest/SBOM, created profile, native synthetic decode, or
   native negative-test result is accepted.
+- Phase 26 adds only a hard-locked operational-contract preparation derived
+  from canonical Phase 25 commit
+  `d508e83fcd368a9c4f566a2ab3ad80854d08e359`. R1 is rejected superseded
+  evidence after review `P0/P1/P2 = 0/0/3`. R2 fixed those isolated findings
+  but is superseded for four canonical-integration blockers. Frozen R3 passes
+  independent preparation review `P0/P1/P2 = 0/0/0`, but is superseded solely
+  for a staged nonsemantic extra final LF in `native_backend.py`. R4 removes
+  exactly that LF (`1958` bytes; SHA-256 `f59a202...`), keeps the other `16/17`
+  payload files unchanged, and is integrated locally by this atomic commit.
+  Immutable R4 contains `17` marker-bound files / `73853` bytes with content
+  marker `9fc...`, manifest `8905...`, and freeze record `d23e...`; focused
+  tests passed `46/46`, AST parsing `15/15`, independent review
+  `P0/P1/P2 = 0/0/0`, and staged code mapping is exact `17/17`. This integration is not
+  operational readiness, and no push was performed.
+  Every native, network, filesystem-mutation, profile, ACL, process,
+  extraction, worker, and real/private-input gate stays false.
 
 Machine-readable authorities:
 
@@ -106,6 +124,17 @@ Machine-readable authorities:
   tests, security semantics, and hard locks are unchanged. R5 is integrated by
   this atomic local commit; no push. It contains no operational WinDLL backend
   or native result.
+- Frozen Phase 26 R3 contains `19` package files / `77137` bytes and `17`
+  marker-bound content files / `73854` bytes. Its package reports `46/46`
+  focused pure tests and `15/15` AST parsing. Exact marker, manifest, and freeze
+  hashes are recorded in the Phase 26 report. Independent review passed
+  `P0/P1/P2 = 0/0/0`; canonical-layout mapping was `17/17` with zero collision
+  or pre-existing target. R3 canonical suites passed
+  `370/370 + 77/77 + 19/19 = 466/466`, and its official continuity validator
+  returned `PASS_NO_WRITE`. Fresh R4 canonical suites pass
+  `370/370 + 77/77 + 19/19 = 466/466`, and the current official continuity
+  validator returns `PASS_NO_WRITE`. No
+  Windows/AppContainer or native behavior executed.
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
@@ -232,6 +261,14 @@ Machine-readable authorities:
 
 ## What is not production-ready
 
+- Phase 26 is not an operational backend. The CPython SPDX sidecar SHA-256 and
+  all three exact archive topologies remain `UNSET`; the proposed resource
+  values remain unmeasured and unaccepted. Phase 27 must separately implement
+  and review the external supervisor/Job lifetime, pre-mutation durable WAL and
+  recovery, exact topology/license closure, measured limits, native acquisition
+  and held-handle extraction, ACL/profile/process controls, fixed workers,
+  module/native-DLL closure, causal loopback listener, cleanup, a new immutable
+  package, and an explicit operational unlock.
 - The reviewed base configs are validation-ready but have not been render-tested;
   their inherited tuning and fixed physical-front defaults are not all-SKU authority.
 - The controlled base Python still lacks OpenCV, so the renderer remains on its
@@ -319,10 +356,11 @@ Machine-readable authorities:
    `git add .`.
 3. Retain the direct user-confirmed usage-rights authority for Artwork `1042`
    while keeping source-content review and visual QA false. Independently
-   preserve the reviewed Phase 25 preparation R5 integrated by this atomic
-   local commit, and do not push. Before any host acquisition or native
-   action, separately implement and review the operational backend. Then build
-   and verify only the separately authorized
+   preserve the reviewed Phase 25 preparation R5 and the locally integrated
+   Phase 26 R4 preparation, and do not push. Before any host acquisition or
+   native action, complete every explicit Phase 27 supervisor/WAL/topology/
+   measurement/backend prerequisite and a separate operational review. Then
+   build and verify only the separately authorized
    transient AppContainer/bundle synthetic boundary. A real decode still needs
    the later exact one-shot user unlock.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base

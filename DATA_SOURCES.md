@@ -214,3 +214,22 @@ The integrated Phase 18 continuity validator checks that the accepted current-sc
 remain consistently stated across active memory. It is not a data source and
 cannot establish, change, normalize, or supersede any field authority in this
 document.
+
+The Phase 26 preparation record adds no product, source, content, visual, or
+identity authority. Its integrated scope contains only pure preparation contracts
+and fixed-fail operational shells. Historical R1/R2 tests used synthetic in-
+memory values and inert source-byte validation; this draft claims no R3 test
+result. No real/private artwork, locator, source path, source digest, source
+byte, pixel, product/WB identity, credential, or project asset was read or
+supplied.
+
+The Phase 26 status is
+`PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`. Exact CPython SPDX and archive-
+topology observations remain `UNSET`, and Phase 25 remains
+`AUTHORIZED_NOT_YET_EXECUTED`. The integrated R4 preparation (an EOF-hygiene
+successor to R3 with no semantic change) cannot convert publication pins, a proposed
+resource policy, a raw-ZIP observation parser, an ABI declaration, mocked/pure
+tests, or an aggregate evidence schema into data authority, sandbox proof,
+content approval, decoder permission, renderer input, WB permission, or Release
+authority. A future real/private decode still requires the later exact one-shot
+direct user permission after reviewed synthetic sandbox evidence.

@@ -150,6 +150,27 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   runtime `README.md`, and continuity status wording; preparation logic, tests,
   security semantics, and hard locks are unchanged. R5 is integrated by this
   atomic local commit; no push, and it grants no native execution authority.
+- Phase 26 hard-locked operational-contract preparation:
+  `decisions/2026-08-12-phase-26-hard-locked-operational-preparation.md` and
+  `stabilization/PHASE_26_HARD_LOCKED_OPERATIONAL_PREPARATION_2026-08-12.md`.
+  R1 is rejected superseded evidence
+  after `P0/P1/P2 = 0/0/3`; R2 is superseded for four later canonical-
+  integration blockers. Frozen R3 contains `19` package files / `77137` bytes
+  and `17` marker-bound content files / `73854` bytes; its package reports
+  `46/46` focused tests and `15/15` AST parsing. Exact marker/manifest/freeze
+  hashes are recorded in the Phase 26 report. Independent review passed
+  `P0/P1/P2 = 0/0/0`. A staged diff-check found one nonsemantic extra final LF
+  in R3 `native_backend.py`; R3 is superseded solely for that EOF hygiene.
+  R4 removes exactly that LF (`1958` bytes; SHA-256 `f59a202...`), keeps the
+  other `16/17` payload files unchanged, and is integrated locally by this
+  atomic commit. Immutable R4 contains `17` marker-bound files / `73853` bytes;
+  content marker `9fc...`, manifest `8905...`, freeze `d23e...`; focused tests
+  passed `46/46`, AST `15/15`, independent review `P0/P1/P2 = 0/0/0`, and staged
+  code mapping is exact `17/17`. Fresh R4 canonical suites pass
+  `370/370 + 77/77 + 19/19 = 466/466`, and the current official validator
+  returns `PASS_NO_WRITE`. Status remains
+  `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; no native/network/profile/
+  ACL/process/extraction/worker operation or real/private input is available.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
   `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
   review passed, and its exact 68-file Phase 5–18 payload was integrated in the
@@ -244,6 +265,22 @@ verified, but execution remains `AUTHORIZED_NOT_YET_EXECUTED` and the current
 implementation checkpoint is `PREPARATION_ONLY_NO_NATIVE_EXECUTION`. It does
 not authorize real/private image access, the later one-shot content inspection,
 render, OCR, WB activity, publication, push, or Release.
+
+The Phase 26 preparation decision is recorded in
+`decisions/2026-08-12-phase-26-hard-locked-operational-preparation.md`. It
+accepts R3 as immutable preparation-only evidence and records the
+pure/declarative fixed-fail boundary. R3 is superseded solely for a staged
+nonsemantic extra final LF in `native_backend.py`; R4 removes exactly that LF,
+keeps `16/17` payload files unchanged, and is integrated locally by this atomic
+commit. R4 passed focused `46/46`, AST `15/15`, independent review
+`P0/P1/P2 = 0/0/0`, and fresh canonical suites `466/466`. This does not establish operational readiness or widen
+Phase 25 or mark its authorized synthetic operation executed.
+The CPython SPDX SHA-256 and all exact archive topologies remain `UNSET`;
+external supervisor/Job lifetime, crash-consistent WAL/recovery, measured
+limits, operational workers, native backend, module closure, causal listener,
+cleanup evidence, a new immutable package, and explicit operational unlock
+remain Phase 27 blockers. Real/private decode still needs the later separately
+worded one-shot direct user permission.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves

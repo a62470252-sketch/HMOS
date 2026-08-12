@@ -104,6 +104,30 @@ Updated: 2026-08-12
     backend, downloaded archive, extracted tree, completed external
     manifest/SBOM, created profile, changed ACL, launched worker, or native
     positive/negative result is accepted.
+17. Phase 26 R3 is independently approved as immutable preparation-only
+    evidence but superseded solely for a staged nonsemantic extra final LF in
+    `native_backend.py`. R4 removes exactly that LF (`1958` bytes; SHA-256
+    `f59a202...`), keeps the other `16/17` payload files unchanged, and is
+    integrated locally by this atomic commit. R1 is rejected
+    historical evidence after `P0/P1/P2 = 0/0/3`; R2 fixed those isolated
+    findings but is superseded for four canonical-integration blockers:
+    isolated-root marker metadata, overly broad AST discovery, a wrong post-
+    integration worker-lock root, and stale R1/noncanonical instructions.
+    Frozen R3 package/content identity, tests, AST result, and marker/manifest/
+    freeze hashes are recorded; review passed `P0/P1/P2 = 0/0/0`. Canonical
+    R3 suites passed `370/370 + 77/77 + 19/19 = 466/466`, and its official
+    continuity validator returned `PASS_NO_WRITE`. Immutable R4 contains `17`
+    marker-bound files / `73853` bytes; marker `9fc...`, manifest `8905...`,
+    freeze `d23e...`; focused tests passed `46/46`, AST `15/15`, independent
+    review `P0/P1/P2 = 0/0/0`, and staged code mapping is exact `17/17`. The
+    fresh R4 canonical suites pass `370/370 + 77/77 + 19/19 = 466/466`, and the
+    current official validator returns `PASS_NO_WRITE`. This is not operational
+    readiness. CPython SPDX SHA-256 and all
+    three exact archive topologies remain `UNSET`; measured/accepted limits,
+    external supervisor/Job lifetime, crash-consistent pre-mutation WAL and
+    recovery, operational/native backend and workers, exact module/DLL closure,
+    causal listener, cleanup evidence, a new immutable package, and explicit
+    operational unlock remain Phase 27 blockers.
 
 ## Закрыто 2026-08-11 без разблокировки production
 

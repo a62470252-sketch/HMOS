@@ -24,6 +24,7 @@ Read these records before changing the related area:
 - `2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`
 - `2026-08-11-single-sku-content-inspection-preparation-boundary.md`
 - `2026-08-11-phase-25-appcontainer-worker-bundle.md`
+- `2026-08-12-phase-26-hard-locked-operational-preparation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -101,3 +102,25 @@ semantics, and hard locks are unchanged. R5 is integrated by this atomic local
 commit; no push. It has no operational native backend and does not alter the
 decision's `AUTHORIZED_NOT_YET_EXECUTED` native state or any real/private,
 render, OCR, WB, publication, push, or Release block.
+
+The Phase 26 decision accepts frozen R3 as immutable preparation-only evidence.
+R3 is superseded solely for a staged nonsemantic extra final LF in
+`native_backend.py`. R4 removes exactly that LF (`1958` bytes; SHA-256
+`f59a202...`), keeps the other `16/17` payload files unchanged, and is integrated
+locally by this atomic commit; its status remains
+`PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`.
+R1 is rejected historical evidence after `P0/P1/P2 = 0/0/3`. R2 fixed those
+isolated-package findings but is superseded by a later canonical-integration
+pre-audit for isolated-root marker metadata, overly broad AST discovery, an
+incorrect post-integration worker-lock root, and stale R1/noncanonical
+instructions. Independent R3 review passed `P0/P1/P2 = 0/0/0`; R3 canonical
+suites passed `370/370 + 77/77 + 19/19 = 466/466`, and its official continuity
+validator returned `PASS_NO_WRITE`. Immutable R4 contains `17` marker-bound
+files / `73853` bytes; content marker `9fc...`, manifest `8905...`, freeze
+`d23e...`; focused tests passed `46/46`, AST `15/15`, independent review
+`P0/P1/P2 = 0/0/0`, and staged code mapping is exact `17/17`. The current
+official validator returns `PASS_NO_WRITE`; fresh R4 canonical suites pass
+`370/370 + 77/77 + 19/19 = 466/466`. Phase 25 remains
+`AUTHORIZED_NOT_YET_EXECUTED`; no native,
+network, extraction, profile, ACL, process, worker, real/private data, decode,
+render, OCR, WB, publication, push, or Release authority is added.

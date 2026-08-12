@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_25_PREPARATION_ONLY_NO_NATIVE_EXECUTION / RELEASE_BLOCKED`<br>
+Статус: `PHASE_26_PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -106,6 +106,23 @@
     AppContainer profile, native synthetic decode, or negative-test result is
     yet accepted. Real/private input and every production/Release path remain
     blocked.
+23. Phase 26 R3 is approved as immutable preparation-only evidence but
+    superseded solely for a staged nonsemantic extra final LF in
+    `native_backend.py`. R4 removes exactly that LF (`1958` bytes; SHA-256
+    `f59a202...`), keeps the other `16/17` payload files unchanged, and is
+    integrated locally by this atomic commit. Its status is
+    `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`. Frozen byte identity and
+    package test/AST results are recorded; review passed `P0/P1/P2 = 0/0/0`,
+    and R3 canonical suites passed `466/466`; its official continuity validator
+    returned `PASS_NO_WRITE`. Immutable R4 contains `17` marker-bound files /
+    `73853` bytes; marker `9fc...`, manifest `8905...`, freeze `d23e...`;
+    focused tests passed `46/46`, AST `15/15`, independent review
+    `P0/P1/P2 = 0/0/0`, and staged code mapping is exact `17/17`. The current
+    fresh R4 canonical suites pass `370/370 + 77/77 + 19/19 = 466/466`, and the
+    current validator returns `PASS_NO_WRITE`. Operational readiness is not claimed. R1 is rejected
+    (`P0/P1/P2 = 0/0/3`); R2 is superseded
+    for four canonical-integration blockers. All native/network/extraction/
+    profile/ACL/process/worker and real/private-input gates remain closed.
 
 ## Артефакты
 
@@ -165,6 +182,9 @@
   Phase 25 authorization, exact verified official artifact selection, pending
   preparation-code review, and explicit confirmation that no native build,
   profile, decoder, or negative test has yet executed.
+- `PHASE_26_HARD_LOCKED_OPERATIONAL_PREPARATION_2026-08-12.md` — frozen and
+  independently approved R3 preparation identity, R1/R2 supersession record,
+  exact no-action boundary, and explicit Phase 27 prerequisites.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -232,3 +252,22 @@ creation/deletion, the one fixed synthetic decode, and all seven native
 negative-test families remain pending. Real/private decode still needs a later
 separate exact one-shot user permission. No publication, push, WB, or Release
 permission is implied.
+
+Phase 26 is not operational or backend-ready. R3 remains immutable preparation-
+only evidence and is superseded solely for one staged extra final LF. R4 removes
+exactly that LF, keeps `16/17` payload files unchanged, and is integrated locally
+by this atomic commit. R4 focused tests, AST, independent review, staged
+mapping, fresh canonical `466/466` suites, and current continuity validation
+passed. This does
+not authorize operational execution. Frozen
+package/content counts, focused tests, AST result, marker/manifest/freeze hashes,
+and `P0/P1/P2 = 0/0/0` are recorded.
+The CPython SPDX SHA-256 and all three exact archive-topology hashes remain
+`UNSET`. Phase 27 still requires the external supervisor/Job lifetime, crash-
+consistent pre-mutation WAL/recovery, independently accepted topologies and
+SPDX digest, measured/accepted per-case limits, implemented/reviewed native
+acquisition/extraction/ACL/profile/process/cleanup and fixed workers, exact
+module/native-DLL closure, causal listener, a new immutable package, and an
+explicit operational unlock. No native, network, extraction, profile, ACL,
+process, real/private input, decode, render, OCR, WB, publication, push, or
+Release action is authorized or claimed.

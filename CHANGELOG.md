@@ -2,6 +2,41 @@
 
 ## 2026-08-12
 
+- Recorded frozen Phase 26 R3 as superseded solely for staged EOF hygiene: its
+  `native_backend.py` carried one nonsemantic extra final LF. R4 removes exactly
+  that LF (`1958` bytes; SHA-256 `f59a202...`), keeps the other `16/17` payload
+  files unchanged, and is the preparation identity integrated by this atomic
+  commit. Immutable R4 contains `17` marker-bound files / `73853` bytes;
+  content marker `9fc...`, manifest `8905...`, and freeze record `d23e...`.
+  Focused tests passed `46/46`, AST parsing passed `15/15`, independent review
+  passed `P0/P1/P2 = 0/0/0`, and staged code mapping is exact `17/17`. Its status remains
+  `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; local integration is not
+  operational readiness or native authority, and no push was performed.
+- Recorded immutable R1 as rejected and superseded evidence after review
+  `P0/P1/P2 = 0/0/3`. R2 closed those three isolated-package findings, but a
+  later canonical-integration pre-audit superseded it for four integration
+  blockers: isolated-root marker metadata, overly broad canonical AST
+  discovery, a wrong post-integration worker-lock root, and stale
+  R1/noncanonical `AGENTS.md` instructions.
+- Recorded frozen R3 as `19` package files / `77137` bytes and `17` marker-
+  bound content files / `73854` bytes, with `46/46` focused pure tests and
+  `15/15` AST parsing. Exact marker, manifest, and freeze hashes are recorded in
+  the Phase 26 decision/report. Independent review passed
+  `P0/P1/P2 = 0/0/0`; canonical-layout mapping was `17/17` with zero collision
+  or pre-existing target. Those `466/466` canonical-suite and `PASS_NO_WRITE`
+  results apply to R3 before the staged EOF correction. The fresh canonical R4
+  suites now pass generator `370/370` + pipeline `77/77` + stabilization
+  `19/19` = `466/466`. The current official continuity validator returns
+  `PASS_NO_WRITE`.
+- Kept the CPython SPDX SHA-256 and all three exact archive topologies `UNSET`.
+  External supervisor/Job lifetime, crash-consistent pre-mutation WAL and
+  recovery, measured limits, native backend, fixed workers, module closure,
+  causal loopback observation, and synthetic execution remain Phase 27
+  blockers.
+- No native or network call, artifact acquisition, extraction, bundle build,
+  profile/SID, ACL/loopback, Job/process, worker, real/private data, decode,
+  transform, render, OCR, package, WB, publication, push, or Release action was
+  performed by Phase 26.
 - Recorded the user's direct Phase 25 authorization for one transient
   zero-capability Windows AppContainer, one separately located self-contained
   Python/NumPy/headless-OpenCV bundle, one fixed pathless synthetic in-memory
