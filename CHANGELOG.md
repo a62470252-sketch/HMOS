@@ -2,6 +2,22 @@
 
 ## 2026-08-13
 
+- Recorded the user's decision to continue a practical isolated dependency
+  build on the current Windows computer without treating a clean VM or formal
+  closed-module proof as a prerequisite for ordinary development.
+- Acquired only the four accepted official CPython/NumPy/headless-OpenCV/SPDX
+  files. All four sizes matched; all three published archive SHA-256 values
+  matched; the CPython SPDX SHA-256 was observed as `ba428f93...71c423`.
+- Built an external, non-installed `1047`-file bundle (`181036134` bytes; tree
+  SHA-256 `f47895de...218986`) with retained licenses, upstream SPDX evidence,
+  a complete file manifest, and a conservative SPDX 2.3 inventory covering
+  `47` top-level and embedded components with exact analyzed-file verification
+  codes. Unresolved license provenance is explicitly `NOASSERTION`.
+- Passed the fixed in-memory synthetic `3 x 2` PNG smoke with the embedded
+  CPython `3.13.15`, NumPy `2.3.5`, and OpenCV `4.14.0`, launched with
+  `-I -S -E -B`. No real/private image, global install, persistent PATH/env
+  change, AppContainer claim, render, WB, publication, push, or Release action
+  occurred.
 - Recorded the user's direct Phase 28 operational authorization for only the
   exact pinned official CPython/NumPy/headless-OpenCV acquisitions, an isolated
   bundle, a transient zero-capability AppContainer profile and scoped ACLs, the

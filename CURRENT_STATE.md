@@ -90,6 +90,22 @@ Machine-readable authorities:
 
 ## What already works
 
+- A practical self-contained Windows dependency bundle now exists outside the
+  repository using the exact official CPython `3.13.15`, NumPy `2.3.5`, and
+  headless OpenCV `4.14.0.94` artifacts. All published sizes and archive hashes
+  matched; the CPython SPDX sidecar was observed and retained. The exact bundle
+  has `1047` manifest-bound files / `181036134` bytes and tree SHA-256
+  `f47895ded71b5de6ffeb29acaadf13d90c2ef7df942c4b515670857336218986`.
+  Its SPDX 2.3 inventory records `47` packages, `1046` non-SBOM files,
+  package verification codes for analyzed components, explicit native-library
+  relationships, and conservative `NOASSERTION` values where license
+  provenance remains incomplete.
+- The embedded interpreter passed the fixed synthetic in-memory `3 x 2` PNG
+  import/decode smoke under `-I -S -E -B`, using NumPy `2.3.5` and OpenCV
+  `4.14.0`. This is a practical compatibility result on the current Windows
+  computer, not a clean-room or AppContainer attestation. No real/private image
+  or project input was read.
+
 - HeroGenerator is a substantial local Python candidate with batch preview, deterministic rendering, mobile exports, cache, OCR/visual QA, readiness reports, and human approval editors.
 - A preview run exists for five artworks. Preflight and Fast Bulk completed, but this is evidence of preview capability only.
 - The exact data-authority and Media Master rules are recorded in the current `pipeline/` files.
@@ -283,6 +299,12 @@ Machine-readable authorities:
   push, data, render, OCR, profile-apply, or Release authority.
 
 ## What is not production-ready
+
+- The practical dependency bundle does not prove a closed Windows module set
+  and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
+  path remains an optional assurance track rather than a blocker for ordinary
+  local development. A real/private decode, renderer connection, content/visual
+  QA, WB, publication, push, and Release remain separately blocked.
 
 - Phase 27 R5 is not an operational supervisor, WAL, recovery vault, or native
   backend. It closes only the pure contract and canonical-mapping gate.

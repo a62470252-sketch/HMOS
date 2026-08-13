@@ -27,6 +27,7 @@ Read these records before changing the related area:
 - `2026-08-12-phase-26-hard-locked-operational-preparation.md`
 - `2026-08-12-phase-27-supervisor-wal-preparation.md`
 - `2026-08-13-phase-28-synthetic-operational-authorization.md`
+- `2026-08-13-phase-28-practical-current-windows-build.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -148,3 +149,11 @@ batch, and cleanup/residual proof. It closes permission only. Stage A
 observation, Stage B operational backend/calibration, and the final synthetic
 run remain separately reviewed fail-closed gates. Real/private images, WB,
 publication, Release, and push are excluded.
+
+The later direct Phase 28 practical-current-Windows decision separates the
+ordinary dependency-build outcome from the optional strict clean-room track.
+The practical external bundle is now complete: four official files observed,
+three published archive hashes matched, the CPython SPDX digest observed,
+`1047` bundle files bound by a full manifest, and the isolated
+Python/NumPy/OpenCV synthetic `3 x 2` decode passed. It makes no AppContainer,
+closed-module, real-image, render, WB, publication, push, or Release claim.
