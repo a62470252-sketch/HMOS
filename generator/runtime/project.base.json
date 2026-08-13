@@ -835,116 +835,24 @@
         {
           "rect": [
             20,
-            40,
-            345,
-            1040
+            20,
+            360,
+            190
           ],
           "align": "left",
-          "vertical_align": "space_between",
-          "block_rects": [
-            [
-              20,
-              35,
-              345,
-              275
-            ],
-            [
-              30,
-              360,
-              300,
-              450
-            ],
-            [
-              30,
-              560,
-              300,
-              650
-            ],
-            [
-              30,
-              755,
-              300,
-              845
-            ],
-            [
-              30,
-              955,
-              300,
-              1045
-            ]
-          ],
-          "block_aligns": [
-            "left",
-            "center",
-            "center",
-            "center",
-            "center"
-          ],
-          "label_font_scale": 1.14,
-          "panel_opacity": 0.94,
+          "vertical_align": "center",
+          "panel_opacity": 0,
           "blocks": [
             {
               "expected_index": 0,
               "role": "heading",
               "priority": "critical",
-              "font_size": 18,
-              "min_font_size": 14,
-              "divider_after": true
-            },
-            {
-              "text": "День рождения",
-              "role": "label",
-              "priority": "secondary",
-              "font_size": 11,
-              "min_font_size": 9,
-              "divider_after": true
-            },
-            {
-              "text": "8 Марта",
-              "role": "label",
-              "priority": "secondary",
-              "font_size": 11,
-              "min_font_size": 9,
-              "divider_after": true
-            },
-            {
-              "text": "Новоселье",
-              "role": "label",
-              "priority": "secondary",
-              "font_size": 11,
-              "min_font_size": 9,
-              "divider_after": true
-            },
-            {
-              "text": "День матери",
-              "role": "label",
-              "priority": "secondary",
-              "font_size": 11,
-              "min_font_size": 9
+              "font_size": 20,
+              "min_font_size": 15
             }
           ]
         }
-      ],
-      "width_overrides": {
-        "320": {
-          "role_font_scales": {
-            "heading": 1.08,
-            "label": 1.06
-          }
-        },
-        "375": {
-          "role_font_scales": {
-            "heading": 1.05,
-            "label": 1.04
-          }
-        },
-        "430": {
-          "role_font_scales": {
-            "heading": 1.03,
-            "label": 1.02
-          }
-        }
-      }
+      ]
     }
   },
   "desktop_semantic_profiles": {
@@ -1352,148 +1260,17 @@
     },
     "09": {
       "template_clean_plate": true,
-      "clean_regions": [
-        {
-          "rect": [
-            35,
-            40,
-            335,
-            275
-          ],
-          "method": "tone",
-          "dark_threshold": 175,
-          "saturation_maximum": 82,
-          "dilate": 2,
-          "radius": 7,
-          "include_gold": true
-        },
-        {
-          "rect": [
-            42,
-            382,
-            265,
-            432
-          ],
-          "method": "tone",
-          "dark_threshold": 150,
-          "saturation_maximum": 82,
-          "dilate": 2,
-          "radius": 6
-        },
-        {
-          "rect": [
-            42,
-            582,
-            265,
-            632
-          ],
-          "method": "tone",
-          "dark_threshold": 150,
-          "saturation_maximum": 82,
-          "dilate": 2,
-          "radius": 6
-        },
-        {
-          "rect": [
-            42,
-            777,
-            265,
-            827
-          ],
-          "method": "tone",
-          "dark_threshold": 150,
-          "saturation_maximum": 82,
-          "dilate": 2,
-          "radius": 6
-        },
-        {
-          "rect": [
-            42,
-            977,
-            265,
-            1027
-          ],
-          "method": "tone",
-          "dark_threshold": 150,
-          "saturation_maximum": 82,
-          "dilate": 2,
-          "radius": 6
-        }
-      ],
       "zones": [
         {
           "rect": [
-            20,
-            35,
-            345,
-            275
+            70,
+            80,
+            520,
+            280
           ],
           "align": "left",
           "vertical_align": "center",
-          "source_mobile_zone": 0,
-          "block_indices": [
-            0
-          ]
-        },
-        {
-          "rect": [
-            30,
-            360,
-            300,
-            450
-          ],
-          "align": "center",
-          "vertical_align": "center",
-          "source_mobile_zone": 0,
-          "block_indices": [
-            1
-          ],
-          "suppress_dividers": true
-        },
-        {
-          "rect": [
-            30,
-            560,
-            300,
-            650
-          ],
-          "align": "center",
-          "vertical_align": "center",
-          "source_mobile_zone": 0,
-          "block_indices": [
-            2
-          ],
-          "suppress_dividers": true
-        },
-        {
-          "rect": [
-            30,
-            755,
-            300,
-            845
-          ],
-          "align": "center",
-          "vertical_align": "center",
-          "source_mobile_zone": 0,
-          "block_indices": [
-            3
-          ],
-          "suppress_dividers": true
-        },
-        {
-          "rect": [
-            30,
-            955,
-            300,
-            1045
-          ],
-          "align": "center",
-          "vertical_align": "center",
-          "source_mobile_zone": 0,
-          "block_indices": [
-            4
-          ],
-          "suppress_dividers": true
+          "source_mobile_zone": 0
         }
       ]
     }
@@ -3279,360 +3056,64 @@
     {
       "id": "09",
       "name": "Gift",
-      "template": "layered_templates/09_Gift_SEMANTIC_CLEAN.png",
+      "template": "layered_templates/09_Gift_GEOMETRY_NEUTRAL_AI_R1.png",
       "template_scope": "local",
-      "lighting_template": "09_Gift.png",
-      "renderer": "artwork_quads",
-      "format_variants": {
-        "square": {
-          "template": "format_templates_clean/Square/09_Gift.png",
-          "template_scope": "local",
-          "lighting_template": "format_templates/Square/09_Gift.png",
-          "lighting_template_scope": "local",
-          "placement_overrides": [
-            {
-              "quad": [
-                [
-                  407,
-                  455
-                ],
-                [
-                  864,
-                  457
-                ],
-                [
-                  864,
-                  914
-                ],
-                [
-                  407,
-                  912
-                ]
-              ],
-              "right_side_quad": [
-                [
-                  864,
-                  457
-                ],
-                [
-                  883,
-                  461
-                ],
-                [
-                  883,
-                  904
-                ],
-                [
-                  864,
-                  914
-                ]
-              ],
-              "top_side_quad": [
-                [
-                  407,
-                  449
-                ],
-                [
-                  883,
-                  453
-                ],
-                [
-                  864,
-                  457
-                ],
-                [
-                  407,
-                  455
-                ]
-              ],
-              "occlusion_restore_rects": [
-                [
-                  380,
-                  660,
-                  430,
-                  750
-                ],
-                [
-                  845,
-                  670,
-                  920,
-                  785
-                ]
-              ]
-            }
-          ]
-        },
-        "horizontal": {
-          "template": "format_templates_clean/Horizontal/09_Gift.png",
-          "template_scope": "local",
-          "lighting_template": "format_templates/Horizontal/09_Gift.png",
-          "lighting_template_scope": "local",
-          "placement_overrides": [
-            {
-              "quad": [
-                [
-                  378,
-                  525
-                ],
-                [
-                  910,
-                  536
-                ],
-                [
-                  910,
-                  962
-                ],
-                [
-                  378,
-                  951
-                ]
-              ],
-              "right_side_quad": [
-                [
-                  910,
-                  536
-                ],
-                [
-                  930,
-                  540
-                ],
-                [
-                  930,
-                  952
-                ],
-                [
-                  910,
-                  962
-                ]
-              ],
-              "top_side_quad": [
-                [
-                  378,
-                  519
-                ],
-                [
-                  930,
-                  528
-                ],
-                [
-                  910,
-                  536
-                ],
-                [
-                  378,
-                  525
-                ]
-              ],
-              "occlusion_restore_rects": [
-                [
-                  350,
-                  750,
-                  405,
-                  840
-                ],
-                [
-                  880,
-                  745,
-                  950,
-                  870
-                ]
-              ]
-            }
-          ]
-        }
-      },
-      "palette_strength": 0.22,
+      "renderer": "artwork_crops",
+      "geometry_class": "GEOMETRY_NEUTRAL",
+      "palette_strength": 0.05,
       "qa_expected_texts": [
-        "Подарок, наполненный красотой"
+        "Подарок"
       ],
       "qa_text_regions": [
         [
-          25,
-          45,
-          350,
-          1080
+          60,
+          60,
+          560,
+          300
         ]
-      ],
-      "adaptive_glass_rects": [
-        [
-          60,
-          356,
-          308,
-          566
-        ],
-        [
-          60,
-          583,
-          308,
-          798
-        ],
-        [
-          60,
-          810,
-          308,
-          1025
-        ],
-        [
-          60,
-          1040,
-          308,
-          1248
-        ]
-      ],
-      "regression_regions": [
-        {
-          "name": "left_hand",
-          "rect": [
-            300,
-            500,
-            355,
-            610
-          ]
-        },
-        {
-          "name": "right_hand",
-          "rect": [
-            715,
-            495,
-            790,
-            650
-          ]
-        },
-        {
-          "name": "canvas_bottom",
-          "rect": [
-            315,
-            800,
-            760,
-            885
-          ]
-        }
       ],
       "enabled": true,
       "placements": [
         {
           "quad": [
             [
-              397,
-              303
+              130,
+              368
             ],
             [
-              894,
-              284
+              970,
+              368
             ],
             [
-              894,
-              1039
+              970,
+              1208
             ],
             [
-              397,
-              1023
+              130,
+              1208
             ]
           ],
-          "right_side_quad": [
-            [
-              894,
-              284
-            ],
-            [
-              907,
-              278
-            ],
-            [
-              907,
-              1033
-            ],
-            [
-              894,
-              1039
-            ]
+          "rect": [
+            130,
+            368,
+            970,
+            1208
           ],
-          "top_side_quad": [
-            [
-              390,
-              300
-            ],
-            [
-              907,
-              278
-            ],
-            [
-              894,
-              284
-            ],
-            [
-              397,
-              303
-            ]
-          ],
-          "occlusion_restore_rects": [
-            [
-              370,
-              610,
-              420,
-              725
-            ],
-            [
-              870,
-              600,
-              930,
-              760
-            ]
-          ],
-          "foreground_depth": {
-            "enabled": true,
-            "include_skin_seed": true,
-            "skin_only": true,
-            "dilate": false,
-            "skin_saturation_min": 70,
-            "maximum_area_ratio": 0.025,
-            "maximum_component_aspect": 7,
-            "feather_sigma": 0.58
-          },
-          "auto_side_shading": false,
-          "side_shading_outer": 0.66,
-          "side_shading_seam": 0.78,
-          "top_side_shading_outer": 0.76,
-          "top_side_shading_seam": 0.9,
-          "bottom_side_shading_seam": 0.67,
-          "bottom_side_shading_outer": 0.54,
-          "mount_mode": "held",
-          "scene_luminance_strength": 0.035,
-          "light_from": [
+          "mask": "rounded_rect",
+          "corner_radius": 420,
+          "source_crop": [
+            0,
+            0,
             1,
-            -0.15
+            1
           ],
-          "edge_highlight_opacity": 0.07,
-          "edge_shade_opacity": 0.08,
-          "brightness": 0.85,
-          "contrast": 0.93,
-          "saturation": 0.82,
-          "light_corners": [
-            1.04,
-            0.91,
-            0.94,
-            0.99
-          ],
-          "warmth_corners": [
-            0.01,
-            0.035,
-            0.1,
-            0.03
-          ],
-          "ambient_rgb": [
-            211,
-            178,
-            148
-          ],
-          "ambient_strength": 0.09,
-          "right_edge_shadow": 0.13,
-          "shadow_offset": [
-            13,
-            11
-          ],
-          "shadow_sigma": 16,
-          "shadow_opacity": 0,
-          "bevel_strength": 0.06
+          "smart_crop": true,
+          "crop_role": "main_subject",
+          "crop_scale": 0.82,
+          "overlap_penalty": 0,
+          "diversity_penalty": 0,
+          "brightness": 1,
+          "bevel_strength": 0
         }
       ]
     },

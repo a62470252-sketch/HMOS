@@ -18,10 +18,12 @@ import slide_geometry_policy as policy  # noqa: E402
 EXPECTED_TEMPLATE_HASHES = {
     "07": "80f2c356a9b89e7c1ac5068ec15164a004eb30c9ac9304cca0ef68d2eb66f1a7",
     "08": "4273773687b81d8308f83a8bc5d09060189aaaf37fdb1607ef7d1153d55b2546",
+    "09": "736cab792967bb15ae6cbabeea99b8c02f83f0d78b99ae306a6917b53bd4f935",
 }
 EXPECTED_CONFLICT_DIGESTS = {
     "07": "c4dab74b957df36d98140a9df756ab7883170f283ada791bc372f86749848007",
     "08": "3742604b1cabac9c24460a0763dbf81abea86d2efa392e0250b4cd9e13b8036f",
+    "09": "4e74a2a31a9c6c589c0dc2de87a073e1d942c59f37524b9c8e981e49849a132f",
 }
 
 
@@ -63,6 +65,75 @@ def reviewed_effective(slide_id: str) -> dict[str, object]:
             "_format_key": "vertical",
             policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["08"],
         }
+    if slide_id == "09":
+        return {
+            "id": "09",
+            "name": "Gift",
+            "template": "layered_templates/09_Gift_SEMANTIC_CLEAN.png",
+            "template_scope": "local",
+            "lighting_template": "09_Gift.png",
+            "renderer": "artwork_quads",
+            "palette_strength": 0.22,
+            "qa_expected_texts": ["Подарок, наполненный красотой"],
+            "qa_text_regions": [[25, 45, 350, 1080]],
+            "adaptive_glass_rects": [
+                [60, 356, 308, 566],
+                [60, 583, 308, 798],
+                [60, 810, 308, 1025],
+                [60, 1040, 308, 1248],
+            ],
+            "regression_regions": [
+                {"name": "left_hand", "rect": [300, 500, 355, 610]},
+                {"name": "right_hand", "rect": [715, 495, 790, 650]},
+                {"name": "canvas_bottom", "rect": [315, 800, 760, 885]},
+            ],
+            "enabled": True,
+            "placements": [
+                {
+                    "quad": [[397, 303], [894, 284], [894, 1039], [397, 1023]],
+                    "right_side_quad": [[894, 284], [907, 278], [907, 1033], [894, 1039]],
+                    "top_side_quad": [[390, 300], [907, 278], [894, 284], [397, 303]],
+                    "occlusion_restore_rects": [[370, 610, 420, 725], [870, 600, 930, 760]],
+                    "foreground_depth": {
+                        "enabled": True,
+                        "include_skin_seed": True,
+                        "skin_only": True,
+                        "dilate": False,
+                        "skin_saturation_min": 70,
+                        "maximum_area_ratio": 0.025,
+                        "maximum_component_aspect": 7,
+                        "feather_sigma": 0.58,
+                    },
+                    "auto_side_shading": False,
+                    "side_shading_outer": 0.66,
+                    "side_shading_seam": 0.78,
+                    "top_side_shading_outer": 0.76,
+                    "top_side_shading_seam": 0.9,
+                    "bottom_side_shading_seam": 0.67,
+                    "bottom_side_shading_outer": 0.54,
+                    "mount_mode": "held",
+                    "scene_luminance_strength": 0.035,
+                    "light_from": [1, -0.15],
+                    "edge_highlight_opacity": 0.07,
+                    "edge_shade_opacity": 0.08,
+                    "brightness": 0.85,
+                    "contrast": 0.93,
+                    "saturation": 0.82,
+                    "light_corners": [1.04, 0.91, 0.94, 0.99],
+                    "warmth_corners": [0.01, 0.035, 0.1, 0.03],
+                    "ambient_rgb": [211, 178, 148],
+                    "ambient_strength": 0.09,
+                    "right_edge_shadow": 0.13,
+                    "shadow_offset": [13, 11],
+                    "shadow_sigma": 16,
+                    "shadow_opacity": 0,
+                    "bevel_strength": 0.06,
+                }
+            ],
+            "_format_key": "vertical",
+            policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["09"],
+            policy.RESOLVED_LIGHTING_TEMPLATE_SHA256_KEY: "36b444cce67dbcffdee80ce42255d36697d44c3656bec7f6a1b4938949915492",
+        }
     raise AssertionError("unsupported historical slide")
 
 
@@ -93,7 +164,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
             )
 
     def test_exact_reviewed_bytes_are_geometry_bearing_shared_conflicts(self) -> None:
-        for slide_id in ("07", "08"):
+        for slide_id in ("07", "08", "09"):
             with self.subTest(slide_id=slide_id):
                 effective = reviewed_effective(slide_id)
                 self.assertEqual(
@@ -102,10 +173,24 @@ class SharedGeometryConflictTests(unittest.TestCase):
                 )
                 capability = policy.classify_slide_geometry_capability(effective)
                 self.assertEqual(capability.derived_class, policy.EXACT_SKU_GEOMETRY)
-                self.assertEqual(
-                    capability.trigger_codes,
-                    (policy.TRIGGER_REVIEWED_ASSET_PRODUCT_GEOMETRY,),
-                )
+                if slide_id in {"07", "08"}:
+                    self.assertEqual(
+                        capability.trigger_codes,
+                        (policy.TRIGGER_REVIEWED_ASSET_PRODUCT_GEOMETRY,),
+                    )
+                else:
+                    self.assertEqual(
+                        capability.trigger_codes,
+                        (
+                            policy.TRIGGER_DEPTH,
+                            policy.TRIGGER_DESTINATION_QUAD,
+                            policy.TRIGGER_PRODUCT_FORM_SHADOW,
+                            policy.TRIGGER_PRODUCT_PROJECTION,
+                            policy.TRIGGER_RENDERER,
+                            policy.TRIGGER_REVIEWED_ASSET_PRODUCT_GEOMETRY,
+                            policy.TRIGGER_SIDE_PLANE,
+                        ),
+                    )
                 self.assertIsNone(capability.neutral_certification_digest)
                 audit = policy.audit_effective_slide(effective)
                 self.assertEqual(audit.status, "BLOCKED")
@@ -117,7 +202,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
                 self.assertEqual(audit.derived_class, policy.EXACT_SKU_GEOMETRY)
 
     def test_changed_asset_or_config_does_not_inherit_the_finding(self) -> None:
-        for slide_id in ("08",):
+        for slide_id in ("08", "09"):
             base = reviewed_effective(slide_id)
             changed_hash = dict(base)
             changed_hash[policy.RESOLVED_TEMPLATE_SHA256_KEY] = "0" * 64
@@ -125,12 +210,26 @@ class SharedGeometryConflictTests(unittest.TestCase):
             changed_config["_phase15_synthetic_change"] = True
             for candidate in (changed_hash, changed_config):
                 with self.subTest(slide_id=slide_id):
-                    with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
-                        policy.classify_slide_geometry_capability(candidate)
-                    self.assertEqual(
-                        caught.exception.code,
-                        policy.ERROR_NEUTRAL_CERTIFICATE_INVALID,
-                    )
+                    if slide_id == "08":
+                        with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
+                            policy.classify_slide_geometry_capability(candidate)
+                        self.assertEqual(
+                            caught.exception.code,
+                            policy.ERROR_NEUTRAL_CERTIFICATE_INVALID,
+                        )
+                    else:
+                        capability = policy.classify_slide_geometry_capability(candidate)
+                        self.assertEqual(capability.derived_class, policy.EXACT_SKU_GEOMETRY)
+                        self.assertNotIn(
+                            policy.TRIGGER_REVIEWED_ASSET_PRODUCT_GEOMETRY,
+                            capability.trigger_codes,
+                        )
+                        audit = policy.audit_effective_slide(candidate)
+                        self.assertEqual(audit.status, "BLOCKED")
+                        self.assertEqual(
+                            audit.blocker_code,
+                            policy.ERROR_CLASS_CONTRACT_MISMATCH,
+                        )
 
     def test_caller_label_cannot_create_or_preserve_a_negative_finding(self) -> None:
         base = reviewed_effective("08")
@@ -150,7 +249,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
             for item in slides
             if type(item) is dict and type(item.get("id")) is str
         }
-        for slide_id in ("08",):
+        for slide_id in ("08", "09"):
             for format_key in ("square", "horizontal"):
                 with self.subTest(slide_id=slide_id, format_key=format_key):
                     with self.assertRaises(policy.SlideGeometryPolicyError) as caught:

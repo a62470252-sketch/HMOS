@@ -51,6 +51,12 @@ subdirectory under `generator/runtime/`.
   validated. Geometry neutrality does not approve its claims: the bitmap stays
   behind `material_claims_authorized` plus the four exact supporting registry
   facts, and no render/Preview/Release execution is added.
+- The exact slide-`09` R1 ImageGen shell is geometry-only. It may show dynamic
+  Artwork through one circular crop and the neutral title `Подарок`; it cannot
+  reintroduce the old slogan, occasion labels, people, boxes, or product form.
+  Its embedded manifest markers are retained but not signature-validated.
+  Source provenance, composed Gift content/visual QA, render, Preview, WB,
+  publication, push, and Release remain blocked.
 - Never edit or execute the immutable copy under `stabilization/rescue/`.
 - Do not run the locator preflight against real project data unless the user has
   selected or approved the local files for that validation task. A passing

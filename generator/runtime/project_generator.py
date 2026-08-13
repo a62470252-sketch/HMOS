@@ -6766,7 +6766,7 @@ def create_contact_sheet_and_report(
                 "srgb_profile": production_has_srgb_profile,
                 "layered_template": bool(qa_slide.get("lighting_template")),
                 "physical_canvas_template": "PHYSICAL_CLEAN" in str(qa_slide.get("template", ""))
-                or slide_id in {"01", "09"},
+                or slide_id == "01",
                 "mount_modes": [
                     placement.get("mount_mode", "none")
                     for placement in qa_slide.get("placements", [])

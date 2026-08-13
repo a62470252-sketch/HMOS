@@ -18,7 +18,7 @@ import shared_slide_treatment as subject  # noqa: E402
 
 
 EXPECTED_FINGERPRINT = (
-    "def77c210f7d8eb9034decc7acdf65a7ca8b52389271b3d8f1401be7d1a64ddb"
+    "1311b68f2c688ae94536bd9925596923144ec67063f1e49610c8bd98493a9c5f"
 )
 EXPECTED_TREATMENTS = {
     "01": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
@@ -29,7 +29,7 @@ EXPECTED_TREATMENTS = {
     "06": subject.RETAIN_EXACT_SIZE_SLIDE_06,
     "07": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
     "08": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
-    "09": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
+    "09": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
     "10": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
     "11": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
 }
@@ -42,7 +42,7 @@ EXPECTED_EVIDENCE = {
     "06": subject.EXISTING_STRICT_EXACT_SIZE_HANDOFF,
     "07": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
     "08": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
-    "09": subject.CURRENT_GEOMETRY_BEARING_CONFIGURATION,
+    "09": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
     "10": subject.CURRENT_LEGACY_GEOMETRY_OVERRIDE_FORBIDDEN,
     "11": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
 }
@@ -79,9 +79,9 @@ class SharedSlideTreatmentTests(unittest.TestCase):
         )
         self.assertEqual(
             subject.REDESIGN_REQUIRED_SLIDE_IDS,
-            frozenset({"01", "02", "03", "04", "09", "10"}),
+            frozenset({"01", "02", "03", "04", "10"}),
         )
-        self.assertEqual(subject.PINNED_NEUTRAL_SLIDE_IDS, frozenset({"05", "07", "08", "11"}))
+        self.assertEqual(subject.PINNED_NEUTRAL_SLIDE_IDS, frozenset({"05", "07", "08", "09", "11"}))
 
     def test_current_evidence_matrix_is_fixed(self) -> None:
         self.assertIsInstance(subject.CURRENT_EVIDENCE_BY_SLIDE, MappingProxyType)
@@ -211,10 +211,10 @@ class SharedSlideTreatmentTests(unittest.TestCase):
                 "status": subject.PLAN_STATUS,
                 "accepted_slide_count": 11,
                 "shared_slide_count": 10,
-                "pinned_neutral_count": 4,
+                "pinned_neutral_count": 5,
                 "exact_size_count": 1,
                 "exact_size_variant_count": 6,
-                "redesign_required_count": 6,
+                "redesign_required_count": 5,
                 "mutation_allowed": False,
                 "caller_self_certification_allowed": False,
                 "render_execution_allowed": False,

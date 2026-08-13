@@ -202,6 +202,9 @@ class SlideGeometryPolicyTests(unittest.TestCase):
                 ("08", "vertical"): (
                     "a4804e2f7863d6b3f80ec1dc186c98acfb9ea5f830887f75b7dc0584f3c870d8"
                 ),
+                ("09", "vertical"): (
+                    "04250b93aa3ae0fe82ae96e499f6e5642902704f9a1d7630b124a12f8a880f60"
+                ),
                 ("11", "vertical"): (
                     "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9"
                 ),
@@ -366,7 +369,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
 
     def test_neutral_candidate_stays_unproven_despite_public_digest(self) -> None:
         slide = neutral_candidate()
-        slide["id"] = "09"
+        slide["id"] = "10"
         candidate_digest = policy.canonical_effective_slide_digest(slide)
         capability = policy.classify_slide_geometry_capability(slide)
         self.assertEqual(
@@ -447,7 +450,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
 
     def test_editorial_crop_quad_is_only_neutral_capable(self) -> None:
         candidate = neutral_candidate()
-        candidate["id"] = "09"
+        candidate["id"] = "10"
         editorial = policy.classify_slide_geometry_capability(candidate)
         unproven_quad = policy.classify_slide_geometry_capability(
             effective(
@@ -596,7 +599,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
             self.assertEqual(by_id[slide_id].status, "BLOCKED")
             expected = (
                 policy.ERROR_NEUTRAL_CERTIFICATE_INVALID
-                if slide_id in {"05", "07", "08", "11"}
+                if slide_id in {"05", "07", "08", "09", "11"}
                 else policy.ERROR_CLASS_UNPROVEN
             )
             self.assertEqual(by_id[slide_id].blocker_code, expected)
@@ -898,7 +901,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
         project = strict_json_text(PROJECT_PATH.read_text(encoding="utf-8-sig"))
         results = policy.audit_project_slides(project, format_key="vertical")
         by_id = {item.slide_id: item for item in results}
-        for slide_id in {"01", "02", "03", "04", "09", "10"}:
+        for slide_id in {"01", "02", "03", "04", "10"}:
             self.assertEqual(by_id[slide_id].status, "BLOCKED")
             self.assertIn(
                 by_id[slide_id].blocker_code,
@@ -920,7 +923,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
 
     def test_candidate_fingerprints_are_deterministic_but_not_certificates(self) -> None:
         one = neutral_candidate()
-        one["id"] = "09"
+        one["id"] = "10"
         two = dict(reversed(list(one.items())))
         first = policy.classify_slide_geometry_capability(one)
         second = policy.classify_slide_geometry_capability(two)

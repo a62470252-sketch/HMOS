@@ -26,9 +26,9 @@
 7. Path-free source-geometry contract проверяет шесть size/SHA-256/pixel
    records, но намеренно не подтверждает locator, content, QA или Release.
 8. Neutral-slide certificates bind the effective config to exact contained
-   template and optional lighting-template hashes. Only the exact current
-   vertical forms of slides `05` and `11` are pinned for physical-geometry
-   independence; renderer execution remains blocked.
+   template and optional lighting-template hashes. The exact current vertical
+   forms of slides `05`, `07`, `08`, `09`, and `11` are pinned for
+   physical-geometry independence; renderer execution remains blocked.
 9. A separate local six-size source locator validates exact identity,
    containment, PNG bytes/hashes/dimensions and point-of-use stability, while
    content/provenance/QA/render/Release remain false.
@@ -39,9 +39,11 @@
     separate policy/cache identities. Expansion and validation happen before
     output creation; sequential/fast transport is frozen and Release stays
     blocked.
-12. Exact current vertical assets `07` and `08` are byte-pinned as negative
-    geometry-bearing evidence. They fail the shared neutral contract with a
-    dedicated code; changed forms revert to unproven and no renderer is unlocked.
+12. The historical exact vertical assets/configurations `07`, `08`, and `09`
+    are byte-pinned as negative geometry-bearing evidence. They fail the shared
+    neutral contract with a dedicated code; the later exact replacement forms
+    have separate neutral pins, changed forms revert to unproven, and no
+    renderer is unlocked.
 13. An exact `.gitignore` rule and separate standard-library no-write CLI now
     connect the six-size locator to bound product validation without importing
     or unlocking the render generator. No real locator was used.
@@ -58,13 +60,15 @@
     post-stage tests passed; with the separate `10/10` focused v2r1 gate tests,
     the total verified count is `341/341`. The payload is integrated at local commit
     `4198196f0c54cf42827e7075eed98650c9a76d9e`; no push occurred.
-17. Phase 20 fixes the only treatment compatible with the unchanged vertical
-    `10+1`: retain exact pinned neutral slides `05/11`, retain six exact-size
-    variants of logical slide `06`, and require neutral redesign of
+17. Phase 20 initially fixed the only treatment compatible with the unchanged
+    vertical `10+1`: retain exact pinned neutral slides `05/11`, retain six
+    exact-size variants of logical slide `06`, and require neutral redesign of
     `01/02/03/04/07/08/09/10`. The reviewed pure no-I/O planner was integrated
     locally at commit `80711852f96a5066d2a0497361b64ffeca9c32a7`; its staged
-    gate and all `346/346` post-integration tests passed, with no push. None of
-    the eight redesigns is complete.
+    gate and all `346/346` post-integration tests passed, with no push. Later
+    exact decisions certify the replacement vertical forms `07`, `08`, and
+    `09` only. The current retained set is `05/07/08/09/11`; the remaining
+    redesign set is `01/02/03/04/10`.
 18. Phase 21 records the direct user correction that factual product depth is
     exactly `1 cm`; the former `1.7 cm` assertion is superseded. Exact
     geometry/provenance/payload version `1.1` rejects old plans, while raster
@@ -222,7 +226,7 @@
 - массовый рендер, WB upload и формирование Release-пакета.
 
 Следующий этап не разблокирует renderer автоматически: требуется создание и
-отдельная проверка восьми geometry-neutral redesigns, reviewed real
+отдельная проверка пяти geometry-neutral redesigns, reviewed real
 selected-SKU/per-size source set с content and visual review, projection на
 фактическую глубину и отдельная visual-QA boundary. Usage rights are confirmed
 only for Artwork `1042`.

@@ -2,6 +2,15 @@
 
 ## 2026-08-14
 
+- Replaced the historical geometry-bearing vertical slide `09` with an exact
+  claim-free ImageGen gift shell and one circular dynamic Artwork crop; kept
+  only the neutral title `Подарок`, removed the evaluative slogan and four
+  unverified occasion labels, and retained the old woman-and-canvas negative
+  pins.
+- Added the exact slide-`09` vertical neutral certificate and moved the shared
+  treatment to retain `05/07/08/09/11`, leaving `01/02/03/04/10` for redesign.
+  This is geometry-only: approved source pixels, composed Gift visual QA,
+  rendering, WB, publication, push, and Release remain blocked.
 - Replaced the historical geometry-bearing vertical slide `08` with an exact
   flat ImageGen asset containing only `Комплектация`, an abstract checklist,
   and an empty UI panel; added its byte/config neutral certificate while
@@ -14,8 +23,9 @@
 - Re-audit all ten shared-slide policy fingerprints after point-of-use asset
   byte binding; any config mutation between preflight and use now blocks before
   image or output I/O.
-- Updated the shared-slide treatment to retain `05/07/08/11` and leave
-  `01/02/03/04/09/10` for redesign. Current Approved Registry data still has
+- Updated the shared-slide treatment at that stage to retain `05/07/08/11` and leave
+  `01/02/03/04/09/10` for redesign. The later slide-`09` decision narrows the
+  remaining set again. Current Approved Registry data still has
   no SKU rows or Package Contents, so real slide `08` remains placeholder-only.
 - No source image, renderer, WB, publication, push, or Release action occurred.
 
