@@ -90,6 +90,14 @@ Machine-readable authorities:
 
 ## What already works
 
+- Vertical shared slide `07` now uses one exact reviewed flat materials asset
+  with retained C2PA/ImageGen provenance and an exact vertical
+  geometry-neutral certificate. It no longer depicts a product corner, side,
+  backing, dimensions, or size-bearing ratio. Its three visible material
+  statements remain hidden behind one derived authorization verdict plus four
+  exact registry-derived supporting facts;
+  absent facts produce the existing placeholder. This closes only slide `07`
+  geometry treatment and does not unlock rendering or Release.
 - The practical bundle is now connected to the canonical generator through a
   separate ignored runtime binding. A frozen external application overlay adds
   Pillow `12.3.0`, openpyxl `3.1.5`, and et_xmlfile `2.0.0` without a global or
@@ -98,7 +106,7 @@ Machine-readable authorities:
   `project-generator --validate-config-only` path passes with verified module
   origins/versions, no real source, no output, and no execution unlock.
   Independent review passed `P0/P1/P2 = 0/0/0`; fresh suites passed
-  `448 + 77 + 19 = 544/544`.
+  `456 + 77 + 19 = 552/552`.
 - A practical self-contained Windows dependency bundle now exists outside the
   repository using the exact official CPython `3.13.15`, NumPy `2.3.5`, and
   headless OpenCV `4.14.0.94` artifacts. All published sizes and archive hashes
@@ -239,21 +247,21 @@ Machine-readable authorities:
   render or Release permission.
 - A pure slide-geometry guard preserves the accepted `10+1` IDs and prevents
   shared slides from self-certifying as geometry-neutral. The exact current
-  vertical configurations of slides `05` and `11` now have narrow reviewed
-  physical-geometry-neutral pins. The exact current `07/vertical` and
-  `08/vertical` configs and template bytes now have separate negative pins:
-  their visible product form produces `GEOMETRY_SHARED_ASSET_CONFLICT` rather
-  than being mistaken for a neutral candidate. Every other unresolved shared
+  vertical configurations of slides `05`, `07`, and `11` now have narrow
+  reviewed physical-geometry-neutral pins. The historical `07/vertical` and
+  current `08/vertical` configs/template bytes have separate negative pins;
+  the later exact slide-`07` R2 pin supersedes only its historical conflict.
+  Every other unresolved shared
   slide and every square/horizontal form remains deliberately blocked.
 - Each neutral-slide certificate is bound to the exact effective slide
   and to hashes of the contained template and optional lighting-template bytes.
   Caller-supplied hash fields are overwritten by actual file hashes before the
   policy and before output creation. Any byte or config change revokes the
   matching certificate fail-closed.
-- The exact current vertical treatment audit is now explicit. Slides `05` and
-  `11` retain only their existing pinned neutral status, logical slide `06`
+- The exact current vertical treatment audit is now explicit. Slides `05`,
+  `07`, and `11` retain only their pinned neutral status, logical slide `06`
   retains six independent exact-size variants, and
-  `01/02/03/04/07/08/09/10` require geometry-neutral redesign while the
+  `01/02/03/04/08/09/10` require geometry-neutral redesign while the
   accepted ten-shared architecture remains unchanged.
 - The standard-library Phase 20 treatment planner encodes that fixed map in an
   immutable zero-argument treatment plan and returns aggregate counts/locks
@@ -309,6 +317,10 @@ Machine-readable authorities:
 
 ## What is not production-ready
 
+- Seven shared vertical slides still require neutral redesign: `01`, `02`,
+  `03`, `04`, `08`, `09`, and `10`. Slide `07` has an accepted exact neutral
+  asset/pin, but its claims still require the recorded registry facts and no
+  rendered-card visual QA or Release approval exists.
 - The runtime binding permits only no-write configuration validation. It does
   not remove the generator execution lock. Six distinct approved PNG sources
   and the ignored locator/product-data files are not present; only the
@@ -362,7 +374,7 @@ Machine-readable authorities:
 - The six accepted sizes do not all share one full or visible-front ratio.
   Slide `06` now has a separate exact no-render plan for every size, closing the
   selected-SKU reuse defect there. Before the accepted `10 shared + 1
-  exact-size` composition can render, the eight blocked shared slides must be
+  exact-size` composition can render, the seven remaining blocked shared slides must be
   redesigned and separately pinned as geometry-neutral. Exact-SKU promotion of
   a shared ID is not authorized while the accepted ten-shared/sixteen-asset
   architecture remains unchanged; the renderer cannot silently reuse one
@@ -426,7 +438,7 @@ Machine-readable authorities:
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
    Python or generator path or treating it as the future worker trust anchor.
 5. Create and separately review geometry-neutral redesigns for
-   `01/02/03/04/07/08/09/10`. `05/vertical` and `11/vertical` remain complete
+   `01/02/03/04/08/09/10`. `05/vertical`, `07/vertical`, and `11/vertical` remain complete
    only for physical-geometry independence; all nonvertical forms remain
    uncertified. Preserve the accepted `10+1` output composition.
 6. Connect the reviewed raster plan to a new Hero boundary and block every

@@ -71,17 +71,17 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   callers cannot supply one. Each digest must include the exact effective
   configuration plus hashes of the contained template and optional lighting
   template resolved by the generator. The exact current vertical forms of
-  slides `05` and `11` are narrowly pinned as physical-geometry-neutral;
-  exact current `07/vertical` and `08/vertical` bytes are separately pinned as
-  geometry-bearing shared conflicts. Changed forms revert to unproven;
+  slides `05`, `07`, and `11` are narrowly pinned as
+  physical-geometry-neutral; the exact current `08/vertical` bytes remain
+  pinned as a geometry-bearing shared conflict. Changed forms revert to unproven;
   square/horizontal forms, content, visual QA, and all other shared slides stay
   unapproved. All six current vertical slide-`06` outputs now require and pass
   their own strict no-render exact-SKU geometry handoff, but the uncertified
   shared slides still keep the full project and renderer blocked.
-- Accepted vertical shared-slide treatment: retain only the exact existing
-  `05/vertical` and `11/vertical` neutral pins, retain logical slide `06` as six
+- Accepted vertical shared-slide treatment: retain the exact existing
+  `05/vertical`, `07/vertical`, and `11/vertical` neutral pins, retain logical slide `06` as six
   exact-size variants, and require geometry-neutral redesign of
-  `01/02/03/04/07/08/09/10` while the ten-shared architecture remains
+  `01/02/03/04/08/09/10` while the ten-shared architecture remains
   unchanged. The pure-standard-library
   `generator/runtime/shared_slide_treatment.py` contract passed independent
   review and was integrated locally at commit
@@ -340,21 +340,24 @@ The read-only continuity-memory validation contract is recorded in
 existing memory chain; it does not supersede decisions, resolve conflicts,
 mutate files, or grant execution or Release permission.
 
-The two narrow vertical physical-geometry certificates are recorded in
+The initial two narrow vertical physical-geometry certificates are recorded in
 `decisions/2026-08-10-vertical-neutral-slide-certifications.md`. They apply only
-to the exact pinned bytes/configuration of slides `05` and `11` and do not
+to the exact pinned bytes/configuration of slides `05` and `11`; the later
+slide-`07` certificate is recorded in
+`decisions/2026-08-13-vertical-slide-07-neutral-materials.md`. They do not
 authorize rendering or publication.
 
-The exact current vertical shared-slide conflicts for `07` and `08` are
+The historical exact vertical shared-slide conflicts for `07` and `08` are
 recorded in
 `decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md`. This is a
-negative, byte-pinned finding only; it grants no exact-SKU, content, render, or
-Release approval.
+negative, byte-pinned findings only. The later slide-`07` decision supersedes
+that finding only for the new exact R2 bytes/config; slide `08` remains blocked.
 
-The fixed neutral-redesign treatment for all eight blocked vertical shared IDs
+The original fixed neutral-redesign treatment for eight blocked vertical shared IDs
 is recorded in
 `decisions/2026-08-11-vertical-shared-slide-neutral-redesign-treatment.md`.
-It preserves the accepted `10+1`; it does not certify new bytes, promote a
+The later slide-`07` decision narrows the remaining set to seven. Both preserve
+the accepted `10+1`; neither promotes a
 shared ID to exact-SKU, or unlock rendering.
 
 The exact byte handoff from slide-asset preflight to any future decoder is

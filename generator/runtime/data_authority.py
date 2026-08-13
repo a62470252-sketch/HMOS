@@ -304,6 +304,22 @@ REGISTRY_VARIANT_AUTHORITY_FIELDS = frozenset(
         "size_variants",
     }
 )
+PROTECTED_REGISTRY_FACT_FIELDS = frozenset(
+    {
+        "materials_verified",
+        "material_claims_authorized",
+        "canvas_feature",
+        "canvas_feature_verified",
+        "stretch_feature",
+        "stretch_feature_verified",
+        "print_feature",
+        "print_feature_verified",
+        "package_contents_verified",
+        "mounting_feature",
+        "mounting_feature_verified",
+        "registry_sync",
+    }
+)
 
 
 def exact_seller_article(value: object) -> str | None:
@@ -386,6 +402,10 @@ def validate_product_catalog(value: object) -> dict:
         plan_physical_format(record, artwork_id=artwork_id)
         records.append(record)
     for record in records:
+        if PROTECTED_REGISTRY_FACT_FIELDS.intersection(record):
+            raise DataAuthorityError(
+                "product catalog cannot supply protected registry facts"
+            )
         exact_seller_article(record.get("seller_article"))
         variants = record.get("size_variants", [])
         if not isinstance(variants, list):

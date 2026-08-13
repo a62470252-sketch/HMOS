@@ -43,7 +43,8 @@ and freeze SHA-256
 The exact canonical generator returned `PASS_NO_WRITE_CONFIG_VALIDATION` with
 all module origins and versions verified, `outputs_written=false`,
 `real_sources_used=false`, and `execution_unlocked=false`. Independent review
-returned `P0/P1/P2 = 0/0/0`; fresh suites passed `448 + 77 + 19 = 544/544`.
+returned `P0/P1/P2 = 0/0/0`; the latest safe suites passed
+`456 + 77 + 19 = 552/552` after the later slide-`07` work.
 
 This grants no real/private decode, source-locator use, rendering, Preview,
 OCR, package emission, WB action, publication, push, or Release. Six distinct

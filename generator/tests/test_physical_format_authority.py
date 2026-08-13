@@ -85,6 +85,7 @@ def load_product_builder():
     required = {
         "_verified_value",
         "_clean_registry_label",
+        "_exact_registry_claims",
         "_size_from_registry",
         "_first_registry_value",
         "_size_sort_key",

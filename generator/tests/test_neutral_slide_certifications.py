@@ -4,6 +4,7 @@ import ast
 import copy
 import hashlib
 import json
+import struct
 import sys
 import unittest
 from pathlib import Path
@@ -20,10 +21,12 @@ import slide_geometry_policy as policy  # noqa: E402
 
 EXPECTED_TEMPLATE_HASHES = {
     "05": "e178f4cb8dcea793dcb9c75f499a84c0fb73e95fa6e94209db0e5aaeed6ed0e7",
+    "07": "1f736a9c16547494336dc1505fee1a092daa57987adafffd2c15f97e9994f1ad",
     "11": "c4a03442269379ddf934b114a75443a20b618ca0128a65112e79806cab9b2bec",
 }
 EXPECTED_CERTIFICATES = {
     "05": "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a",
+    "07": "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51",
     "11": "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9",
 }
 
@@ -61,7 +64,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
                 for slide_id, digest in EXPECTED_CERTIFICATES.items()
             },
         )
-        for slide_id in ("05", "11"):
+        for slide_id in ("05", "07", "11"):
             with self.subTest(slide_id=slide_id):
                 effective = certified_effective(slide_id)
                 self.assertEqual(
@@ -78,16 +81,40 @@ class NeutralSlideCertificationTests(unittest.TestCase):
                 self.assertFalse(plan.release_execution_allowed)
                 self.assertIsNone(plan.exact_geometry_plan_digest)
 
-    def test_local_slide_05_template_bytes_match_the_pin(self) -> None:
-        template = RUNTIME / "layered_templates" / "05_Details_SEMANTIC_CLEAN.png"
-        self.assertTrue(template.is_file())
-        self.assertEqual(
-            hashlib.sha256(template.read_bytes()).hexdigest(),
-            EXPECTED_TEMPLATE_HASHES["05"],
-        )
+    def test_local_template_bytes_match_the_pins(self) -> None:
+        templates = {
+            "05": RUNTIME / "layered_templates" / "05_Details_SEMANTIC_CLEAN.png",
+            "07": RUNTIME / "layered_templates" / "07_Materials_GEOMETRY_NEUTRAL_AI_R2.png",
+        }
+        for slide_id, template in templates.items():
+            with self.subTest(slide_id=slide_id):
+                self.assertTrue(template.is_file())
+                self.assertEqual(
+                    hashlib.sha256(template.read_bytes()).hexdigest(),
+                    EXPECTED_TEMPLATE_HASHES[slide_id],
+                )
+
+    def test_slide_07_retains_exact_c2pa_provenance_chunk(self) -> None:
+        data = (
+            RUNTIME
+            / "layered_templates"
+            / "07_Materials_GEOMETRY_NEUTRAL_AI_R2.png"
+        ).read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        position = 8
+        chunks: list[tuple[bytes, int]] = []
+        while position < len(data):
+            length = struct.unpack(">I", data[position : position + 4])[0]
+            chunk_type = data[position + 4 : position + 8]
+            chunks.append((chunk_type, length))
+            position += 12 + length
+        self.assertEqual(chunks[0], (b"IHDR", 13))
+        self.assertEqual(chunks[1], (b"caBX", 24914))
+        self.assertEqual(chunks[-1], (b"IEND", 0))
+        self.assertEqual(position, len(data))
 
     def test_any_certified_config_or_template_change_blocks(self) -> None:
-        for slide_id in ("05", "11"):
+        for slide_id in ("05", "07", "11"):
             base = certified_effective(slide_id)
             changed_hash = dict(base)
             changed_hash[policy.RESOLVED_TEMPLATE_SHA256_KEY] = "0" * 64
@@ -112,7 +139,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
             for item in slides
             if type(item) is dict and type(item.get("id")) is str
         }
-        for slide_id in ("05", "11"):
+        for slide_id in ("05", "07", "11"):
             for format_key in ("square", "horizontal"):
                 with self.subTest(slide_id=slide_id, format_key=format_key):
                     with self.assertRaises(policy.SlideGeometryPolicyError) as caught:

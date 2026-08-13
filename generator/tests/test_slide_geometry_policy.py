@@ -79,7 +79,7 @@ def effective(
     return slide
 
 
-def neutral_candidate(slide_id: str = "07") -> dict[str, object]:
+def neutral_candidate(slide_id: str = "08") -> dict[str, object]:
     return effective(
         slide_id,
         "artwork_crops",
@@ -177,6 +177,9 @@ class SlideGeometryPolicyTests(unittest.TestCase):
             {
                 ("05", "vertical"): (
                     "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a"
+                ),
+                ("07", "vertical"): (
+                    "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51"
                 ),
                 ("11", "vertical"): (
                     "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9"
@@ -364,7 +367,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
         original = policy.PINNED_NEUTRAL_CERTIFICATIONS
         try:
             policy.PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
-                {("07", "vertical"): certificate}
+                {("08", "vertical"): certificate}
             )
             accepted = policy.classify_slide_geometry_capability(verified)
             self.assertEqual(accepted.derived_class, policy.GEOMETRY_NEUTRAL)
@@ -398,7 +401,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
                 with_lighting
             )
             policy.PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
-                {("07", "vertical"): lighting_certificate}
+                {("08", "vertical"): lighting_certificate}
             )
             accepted_lighting = policy.classify_slide_geometry_capability(
                 with_lighting
@@ -569,7 +572,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
             self.assertEqual(by_id[slide_id].status, "BLOCKED")
             expected = (
                 policy.ERROR_NEUTRAL_CERTIFICATE_INVALID
-                if slide_id in {"05", "11"}
+                if slide_id in {"05", "07", "11"}
                 else policy.ERROR_CLASS_UNPROVEN
             )
             self.assertEqual(by_id[slide_id].blocker_code, expected)
@@ -831,7 +834,8 @@ class SlideGeometryPolicyTests(unittest.TestCase):
                     policy.ERROR_LEGACY_OVERRIDE,
                 },
             )
-        for slide_id in {"07", "08"}:
+        self.assertEqual(by_id["07"].blocker_code, policy.ERROR_NEUTRAL_CERTIFICATE_INVALID)
+        for slide_id in {"08"}:
             self.assertEqual(by_id[slide_id].blocker_code, policy.ERROR_CLASS_UNPROVEN)
         for slide_id in {"05", "11"}:
             self.assertEqual(

@@ -46,6 +46,11 @@ subdirectory under `generator/runtime/`.
   `opencv-python-headless==4.14.0.94` install and synthetic no-render smoke
   recorded by the later user-confirmed decision; do not repeat, extend, or
   persistently attach that target to the generator.
+- The exact vertical slide-`07` R2 ImageGen asset may be inspected and hashed
+  only. Its embedded C2PA manifest is retained but not independently signature-
+  validated. Geometry neutrality does not approve its claims: the bitmap stays
+  behind `material_claims_authorized` plus the four exact supporting registry
+  facts, and no render/Preview/Release execution is added.
 - Never edit or execute the immutable copy under `stabilization/rescue/`.
 - Do not run the locator preflight against real project data unless the user has
   selected or approved the local files for that validation task. A passing

@@ -33,6 +33,21 @@ def load_project() -> dict[str, object]:
 
 
 def reviewed_effective(slide_id: str) -> dict[str, object]:
+    if slide_id == "07":
+        return {
+            "id": "07",
+            "name": "Materials",
+            "template": "07_Materials.png",
+            "renderer": "verified_fact_guard",
+            "verification_field": "materials_verified",
+            "placeholder_title": "Материалы уточняются",
+            "qa_text_regions": [[80, 360, 820, 850]],
+            "adaptive_glass_rects": [[60, 300, 1026, 1308]],
+            "qa_tone_exempt": True,
+            "enabled": True,
+            "_format_key": "vertical",
+            policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["07"],
+        }
     project = load_project()
     slides = project.get("slides")
     if type(slides) is not list:
@@ -100,7 +115,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
                 self.assertEqual(audit.derived_class, policy.EXACT_SKU_GEOMETRY)
 
     def test_changed_asset_or_config_does_not_inherit_the_finding(self) -> None:
-        for slide_id in ("07", "08"):
+        for slide_id in ("08",):
             base = reviewed_effective(slide_id)
             changed_hash = dict(base)
             changed_hash[policy.RESOLVED_TEMPLATE_SHA256_KEY] = "0" * 64
@@ -119,7 +134,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
                     self.assertEqual(audit.blocker_code, policy.ERROR_CLASS_UNPROVEN)
 
     def test_caller_label_cannot_create_or_preserve_a_negative_finding(self) -> None:
-        base = reviewed_effective("07")
+        base = reviewed_effective("08")
         candidate = dict(base)
         candidate["reviewed_geometry_conflict"] = True
         capability = policy.classify_slide_geometry_capability(candidate)
@@ -139,7 +154,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
             for item in slides
             if type(item) is dict and type(item.get("id")) is str
         }
-        for slide_id in ("07", "08"):
+        for slide_id in ("08",):
             for format_key in ("square", "horizontal"):
                 with self.subTest(slide_id=slide_id, format_key=format_key):
                     with self.assertRaises(policy.SlideGeometryPolicyError) as caught:

@@ -18,7 +18,7 @@ import shared_slide_treatment as subject  # noqa: E402
 
 
 EXPECTED_FINGERPRINT = (
-    "f50a60bfdcbc0a7f5f23461003297c4c9efc3d754650267f2913c97146187642"
+    "026566567709a862f96627d8bb9db8fc09fbb24bfb8186fd5c4fcdb50ea365c7"
 )
 EXPECTED_TREATMENTS = {
     "01": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
@@ -27,7 +27,7 @@ EXPECTED_TREATMENTS = {
     "04": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
     "05": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
     "06": subject.RETAIN_EXACT_SIZE_SLIDE_06,
-    "07": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
+    "07": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
     "08": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
     "09": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
     "10": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
@@ -40,7 +40,7 @@ EXPECTED_EVIDENCE = {
     "04": subject.CURRENT_LEGACY_GEOMETRY_OVERRIDE_FORBIDDEN,
     "05": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
     "06": subject.EXISTING_STRICT_EXACT_SIZE_HANDOFF,
-    "07": subject.CURRENT_PINNED_SHARED_ASSET_GEOMETRY_CONFLICT,
+    "07": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
     "08": subject.CURRENT_PINNED_SHARED_ASSET_GEOMETRY_CONFLICT,
     "09": subject.CURRENT_GEOMETRY_BEARING_CONFIGURATION,
     "10": subject.CURRENT_LEGACY_GEOMETRY_OVERRIDE_FORBIDDEN,
@@ -79,9 +79,9 @@ class SharedSlideTreatmentTests(unittest.TestCase):
         )
         self.assertEqual(
             subject.REDESIGN_REQUIRED_SLIDE_IDS,
-            frozenset({"01", "02", "03", "04", "07", "08", "09", "10"}),
+            frozenset({"01", "02", "03", "04", "08", "09", "10"}),
         )
-        self.assertEqual(subject.PINNED_NEUTRAL_SLIDE_IDS, frozenset({"05", "11"}))
+        self.assertEqual(subject.PINNED_NEUTRAL_SLIDE_IDS, frozenset({"05", "07", "11"}))
 
     def test_current_evidence_matrix_is_fixed(self) -> None:
         self.assertIsInstance(subject.CURRENT_EVIDENCE_BY_SLIDE, MappingProxyType)
@@ -211,10 +211,10 @@ class SharedSlideTreatmentTests(unittest.TestCase):
                 "status": subject.PLAN_STATUS,
                 "accepted_slide_count": 11,
                 "shared_slide_count": 10,
-                "pinned_neutral_count": 2,
+                "pinned_neutral_count": 3,
                 "exact_size_count": 1,
                 "exact_size_variant_count": 6,
-                "redesign_required_count": 8,
+                "redesign_required_count": 7,
                 "mutation_allowed": False,
                 "caller_self_certification_allowed": False,
                 "render_execution_allowed": False,

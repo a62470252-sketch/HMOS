@@ -154,8 +154,12 @@
         "selected_size"
       ],
       "07": [
+        "material_claims_authorized",
         "materials_verified",
-        "material"
+        "material",
+        "canvas_feature_verified",
+        "stretch_feature_verified",
+        "print_feature_verified"
       ],
       "08": [
         "package_contents_verified",
@@ -3183,9 +3187,17 @@
     {
       "id": "07",
       "name": "Materials",
-      "template": "07_Materials.png",
+      "template": "layered_templates/07_Materials_GEOMETRY_NEUTRAL_AI_R2.png",
+      "template_scope": "local",
       "renderer": "verified_fact_guard",
-      "verification_field": "materials_verified",
+      "geometry_class": "GEOMETRY_NEUTRAL",
+      "verification_fields": [
+        "material_claims_authorized",
+        "materials_verified",
+        "canvas_feature_verified",
+        "stretch_feature_verified",
+        "print_feature_verified"
+      ],
       "placeholder_title": "Материалы уточняются",
       "qa_text_regions": [
         [

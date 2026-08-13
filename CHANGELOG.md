@@ -2,6 +2,11 @@
 
 ## 2026-08-13
 
+- Replaced the vertical slide `07` product-form reference with an exact flat
+  ImageGen/C2PA materials asset, added its reviewed geometry-neutral pin, and
+  narrowed the fact guard/release requirements to all three baked material
+  statements. The other seven shared-slide redesigns, rendering, and Release
+  remain blocked.
 - Added a standard-library runtime binding that verifies the complete frozen
   base/application trees and permits only canonical no-write configuration
   validation. Built an external `326`-file application overlay for exact
@@ -10,7 +15,7 @@
 - Passed the real isolated binding check under CPython `3.13.15` with
   `-I -S -E -B`; all dependency origins/versions matched, no generator output
   or real source was used, and the execution lock stayed closed. Independent
-  review passed `P0/P1/P2 = 0/0/0`; safe suites passed `544/544`.
+  review passed `P0/P1/P2 = 0/0/0`; the latest safe suites passed `552/552`.
 - Recorded the user's decision to continue a practical isolated dependency
   build on the current Windows computer without treating a clean VM or formal
   closed-module proof as a prerequisite for ordinary development.

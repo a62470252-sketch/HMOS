@@ -78,6 +78,9 @@ PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
         ("05", "vertical"): (
             "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a"
         ),
+        ("07", "vertical"): (
+            "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51"
+        ),
         ("11", "vertical"): (
             "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9"
         ),
@@ -88,7 +91,8 @@ PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
 # decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md
 #
 # These are negative, byte-pinned findings.  The exact reviewed vertical
-# effective configurations for slides 07 and 08 visibly contain product form
+# historical effective configurations for slides 07 and 08 visibly contained
+# product form
 # (canvas/subframe/returns or a product back/package).  They therefore cannot
 # satisfy the accepted shared-slide GEOMETRY_NEUTRAL contract.  A changed
 # config or changed asset does not inherit this classification: it returns to

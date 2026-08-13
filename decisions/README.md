@@ -29,6 +29,7 @@ Read these records before changing the related area:
 - `2026-08-13-phase-28-synthetic-operational-authorization.md`
 - `2026-08-13-phase-28-practical-current-windows-build.md`
 - `2026-08-13-practical-generator-runtime-binding.md`
+- `2026-08-13-vertical-slide-07-neutral-materials.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -164,3 +165,10 @@ local binding and a standard-library verifier/launcher for the frozen base and
 application-site trees. It permits only no-write canonical configuration
 validation under the exact isolated interpreter flags. It does not unlock
 source use, rendering, WB, publication, push, or Release.
+
+The vertical slide `07` decision accepts one exact AI-generated/C2PA-retaining
+flat materials asset and its exact vertical neutral certificate. The bitmap is
+visible only when all baked material statements have matching registry-derived
+fact flags; otherwise the existing placeholder remains. This closes only the
+old slide `07` geometry conflict and grants no render, WB, push, or Release
+authority.
