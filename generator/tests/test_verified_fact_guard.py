@@ -140,6 +140,9 @@ class VerifiedFactGuardTests(unittest.TestCase):
             "холст не на подрамнике; цифровая печать; галерейная натяжка",
             "холст на подрамнике; галерейная натяжка исключена; цифровая печать",
             "это холст на подрамнике; галерейная натяжка; цифровая печать",
+            "холст на подрамнике; галерейная натяжка; исключена; цифровая печать",
+            "холст на подрамнике; отсутствует; галерейная натяжка; цифровая печать",
+            "холст на подрамнике; галерейная натяжка; цифровая печать; другое",
         ):
             with self.subTest(value=value):
                 self.assertFalse(all(module["_exact_registry_claims"](value, "").values()))
@@ -226,6 +229,21 @@ class VerifiedFactGuardTests(unittest.TestCase):
         self.assertEqual(rejected["registry_sync"]["product_id"], 0)
         self.assertIs(rejected["registry_sync"]["sku_verified"], False)
         self.assertNotIn("material_claims_authorized", rejected)
+
+        for contradictory_prefix in (
+            "Галерейная натяжка отсутствует — ",
+            "Галерейная натяжка исключена - ",
+        ):
+            hostile = json.loads(json.dumps(base, ensure_ascii=False))
+            hostile["Product Passports"][0]["Material"] = (
+                contradictory_prefix
+                + "Холст на подрамнике; Галерейная натяжка; Цифровая печать"
+            )
+            with self.subTest(contradictory_prefix=contradictory_prefix):
+                rejected = module["registry_overlay_for_product"](
+                    hostile, product, "1042"
+                )
+                self.assertNotIn("material_claims_authorized", rejected)
 
         for table in ("Products", "SKUs", "Product Passports"):
             duplicate = json.loads(json.dumps(base, ensure_ascii=False))

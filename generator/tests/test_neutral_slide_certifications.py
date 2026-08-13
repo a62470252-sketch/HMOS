@@ -94,7 +94,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
                     EXPECTED_TEMPLATE_HASHES[slide_id],
                 )
 
-    def test_slide_07_retains_exact_c2pa_provenance_chunk(self) -> None:
+    def test_slide_07_retains_exact_unvalidated_cabx_chunk(self) -> None:
         data = (
             RUNTIME
             / "layered_templates"

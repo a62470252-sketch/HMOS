@@ -132,10 +132,16 @@ def _exact_registry_claims(material: str | None, description: str) -> dict[str, 
             ).strip(" .:")
             if normalized:
                 segments.add(normalized)
+    allowed_segments = {
+        "холст на подрамнике",
+        "галерейная натяжка",
+        "цифровая печать",
+    }
+    closed_claim_set = segments == allowed_segments
     return {
-        "canvas_feature_verified": "холст на подрамнике" in segments,
-        "stretch_feature_verified": "галерейная натяжка" in segments,
-        "print_feature_verified": "цифровая печать" in segments,
+        "canvas_feature_verified": closed_claim_set,
+        "stretch_feature_verified": closed_claim_set,
+        "print_feature_verified": closed_claim_set,
     }
 
 
@@ -400,9 +406,11 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
     if passport_row:
         category = _clean_registry_label(passport_row.get("Category"))
         collection = _clean_registry_label(passport_row.get("Collection"))
-        material = _clean_registry_label(passport_row.get("Material"))
+        raw_material = passport_row.get("Material")
+        raw_description = passport_row.get("Base Description")
+        material = _clean_registry_label(raw_material)
         contents = _clean_registry_label(passport_row.get("Package Contents"))
-        description = str(passport_row.get("Base Description") or "")
+        description = raw_description if type(raw_description) is str else ""
         if category:
             overlay["category"] = category
         if collection:
@@ -415,7 +423,10 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
             overlay["package_contents"] = contents
             overlay["package_contents_verified"] = True
         contents_text = f"{contents or ''} {description}".casefold()
-        exact_claims = _exact_registry_claims(material, description)
+        exact_claims = _exact_registry_claims(
+            raw_material if type(raw_material) is str else None,
+            description,
+        )
         if exact_claims["canvas_feature_verified"]:
             overlay.update({"canvas_feature": "Холст на подрамнике", "canvas_feature_verified": True})
         if exact_claims["stretch_feature_verified"]:
