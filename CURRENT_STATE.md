@@ -1,8 +1,10 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-12<br>
+Updated: 2026-08-13<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
+Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
+Phase 28 technical readiness: `TECHNICAL_PREREQUISITES_BLOCKED`<br>
 Phase 27 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
 Phase 27 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
 Phase 26 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
@@ -70,6 +72,15 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   `412/412 + 77/77 + 19/19 = 508/508`. It is integrated by this atomic local
   commit; no push occurred. Phase 25 remains
   `AUTHORIZED_NOT_YET_EXECUTED`.
+- The user has now directly supplied the separate Phase 28 operational
+  authorization for the bounded synthetic scope. This closes permission only,
+  not technical readiness: Stage A must first observe and bind the exact
+  official artifacts without extraction or native execution; Stage B must
+  implement and independently review the operational backend and measured
+  limits; only then may the final synthetic no-real-image batch run. No Phase 28
+  network, native, profile, ACL, process, bundle, or synthetic action has yet
+  occurred. Real/private images, WB, publication, Release, and push remain
+  outside the authorization.
 
 Machine-readable authorities:
 
@@ -278,8 +289,9 @@ Machine-readable authorities:
   Protected persistence and key protection, MAC/AEAD, live durable recovery,
   native supervisor/Job ownership, accepted topology/license closure, measured
   limits, operational controls and workers, module/native-DLL closure, causal
-  evidence, the full operational matrix, and a separate explicit operational
-  unlock remain open.
+  evidence, and the full operational matrix remain open. The separate
+  operational authorization is now recorded by Phase 28, but it does not make
+  any of these technical prerequisites complete.
 - The reviewed base configs are validation-ready but have not been render-tested;
   their inherited tuning and fixed physical-front defaults are not all-SKU authority.
 - The controlled base Python still lacks OpenCV, so the renderer remains on its
@@ -369,12 +381,12 @@ Machine-readable authorities:
    while keeping source-content review and visual QA false. Independently
    preserve the reviewed Phase 25 preparation R5, locally integrated Phase 26
    R4, and frozen Phase 27 R5 preparation, and do not push. Before any host
-   acquisition or native action, complete the still-open persistence,
-   live-native, topology/license, measurement, worker-closure, causal-evidence,
-   and operational-matrix prerequisites, then obtain a separate explicit
-   operational unlock. Only then build and verify the separately authorized
-   transient AppContainer/bundle synthetic boundary. A real decode still needs
-   the later exact one-shot user unlock.
+   acquisition or native action, execute the authorized scope only through the
+   Phase 28 gates: Stage A exact official-artifact observation; Stage B reviewed
+   operational backend and calibration; then the final synthetic no-real-image
+   run with cleanup/residual proof. Authorization is recorded, but every
+   technical gate remains fail-closed until its evidence passes. A real decode
+   still needs the later exact one-shot user unlock.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
    Python or generator path or treating it as the future worker trust anchor.
 5. Create and separately review geometry-neutral redesigns for

@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-12<br>
+Updated: 2026-08-13<br>
 Status: active project entry point
 
 ## Purpose
@@ -183,6 +183,17 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   `INTEGRATED_LOCAL_NO_PUSH` and
   `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; it grants no execution,
   real/private-input, push, or Release authority.
+- Phase 28 synthetic operational authorization:
+  `decisions/2026-08-13-phase-28-synthetic-operational-authorization.md` and
+  `stabilization/PHASE_28_SYNTHETIC_OPERATIONAL_AUTHORIZATION_2026-08-13.md`.
+  The user directly authorized only the exact pinned official artifact
+  acquisitions, isolated bundle, transient zero-capability AppContainer and
+  scoped ACLs, fixed synthetic no-real-image batch, and cleanup/residual proof.
+  State is `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED` /
+  `TECHNICAL_PREREQUISITES_BLOCKED`: permission is present, but no operation has
+  run. Stage A observation, Stage B operational backend/calibration, and the
+  final synthetic run remain separate fail-closed gates. Real/private input,
+  WB, publication, Release, and push are not authorized.
 - Completed one-time integration evidence: the local Phase 19 v2r1 package
   `.codex_work/phase19-selective-integration-v2r1-20260811/`. Independent
   review passed, and its exact 68-file Phase 5–18 payload was integrated in the
@@ -300,9 +311,17 @@ frozen R5 pure-contract preparation. Protected persistence/authentication,
 live recovery and native supervisor/Job ownership, topology/license closure,
 measured limits, operational workers and module/DLL closure, causal evidence,
 and the full operational matrix remain blocked. Phase 25 stays
-`AUTHORIZED_NOT_YET_EXECUTED`; its synthetic batch requires a separate
-explicit operational unlock, and real/private decode still requires the later
-exact one-shot direct user confirmation.
+`AUTHORIZED_NOT_YET_EXECUTED`. Its former missing-authority gate is superseded
+only by the narrow Phase 28 direct authorization; all technical prerequisites
+remain blocked, and real/private decode still requires the later exact
+one-shot direct user confirmation.
+
+The Phase 28 operational authorization is recorded in
+`decisions/2026-08-13-phase-28-synthetic-operational-authorization.md`. It
+closes only the permission gate for the bounded synthetic operation. It does
+not establish readiness or a passing result. Execution must remain staged as
+A) exact official-artifact observation, B) operational backend and calibration,
+and C) final synthetic no-real-image run with cleanup/residual proof.
 
 The historical Phase 17 no-write integration-gate contract is recorded in
 `decisions/2026-08-10-selective-integration-gate.md`. Its local payload preserves

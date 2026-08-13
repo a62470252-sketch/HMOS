@@ -26,6 +26,7 @@ Read these records before changing the related area:
 - `2026-08-11-phase-25-appcontainer-worker-bundle.md`
 - `2026-08-12-phase-26-hard-locked-operational-preparation.md`
 - `2026-08-12-phase-27-supervisor-wal-preparation.md`
+- `2026-08-13-phase-28-synthetic-operational-authorization.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -133,6 +134,17 @@ marker-bound files / `81292` bytes and `25` package files / `85157` bytes;
 focused `42/42`, AST `21/21`, independent `P0/P1/P2 = 0/0/0`, conflict-free
 mapping, and full safe suites `412/412 + 77/77 + 19/19 = 508/508` pass. Status
 remains `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; Phase 25 remains
-`AUTHORIZED_NOT_YET_EXECUTED`. Synthetic execution needs a separate explicit
-operational unlock; real/private decode needs a later exact one-shot
+`AUTHORIZED_NOT_YET_EXECUTED`. The former missing-authority gate is superseded
+only by the direct Phase 28 authorization; technical readiness and execution
+remain blocked. Real/private decode still needs a later exact one-shot
 confirmation. No push or Release authority is added.
+
+The direct Phase 28 decision records
+`USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED` and
+`TECHNICAL_PREREQUISITES_BLOCKED`. It authorizes only exact pinned official
+artifact acquisition, isolated bundle construction, a transient
+zero-capability AppContainer and scoped ACLs, the fixed synthetic no-real-image
+batch, and cleanup/residual proof. It closes permission only. Stage A
+observation, Stage B operational backend/calibration, and the final synthetic
+run remain separately reviewed fail-closed gates. Real/private images, WB,
+publication, Release, and push are excluded.

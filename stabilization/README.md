@@ -1,6 +1,6 @@
 # Стабилизация HMOS / HOLSTORY
 
-Статус: `PHASE_27_PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED / RELEASE_BLOCKED`<br>
+Статус: `PHASE_28_USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED / RELEASE_BLOCKED`<br>
 Дата начала: 2026-08-09<br>
 Дата завершения canonical integration: 2026-08-11
 
@@ -130,8 +130,17 @@
     `81292` bytes and `25` package files / `85157` bytes, and passes focused
     `42/42`, AST `21/21`, independent review `P0/P1/P2 = 0/0/0`, exact mapping,
     and full safe suites `412/412 + 77/77 + 19/19 = 508/508`. It remains
-    `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; no operational unlock,
-    native execution, private input, push, or Release authority is created.
+    `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`; no native execution,
+    private input, push, or Release authority is created.
+
+25. Phase 28 records the user's bounded synthetic operational authorization.
+    State is `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED` /
+    `TECHNICAL_PREREQUISITES_BLOCKED`: the permission gate is closed, while
+    readiness and execution are not. Stage A must bind exact official artifact
+    observations; Stage B must implement and calibrate the reviewed operational
+    backend; only the final gate may run the fixed synthetic no-real-image batch
+    and prove cleanup/residual absence. Real/private images, WB, publication,
+    Release, and push remain excluded.
 
 ## Артефакты
 
@@ -197,6 +206,9 @@
 - `PHASE_27_SUPERVISOR_WAL_PREPARATION_2026-08-12.md` — frozen R5 canonical
   supervisor/WAL preparation, exact freeze identity, full safe gate, and
   retained operational locks.
+- `PHASE_28_SYNTHETIC_OPERATIONAL_AUTHORIZATION_2026-08-13.md` — direct bounded
+  synthetic operational authorization, staged technical gates, and exact
+  no-action state at authorization recording.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.
@@ -290,7 +302,8 @@ safe suites pass `508/508`, and no push occurred. It is not a live supervisor,
 durable WAL/recovery vault, native backend, or operational authorization.
 Protected persistence/authentication, live native ownership, topology/license
 closure, measured limits, operational workers/module/DLL closure, causal
-evidence, and the full operational matrix remain blocked. Phase 25 stays
-`AUTHORIZED_NOT_YET_EXECUTED`; synthetic execution requires a separate
-explicit operational unlock. Real/private decode still requires a later exact
-one-shot direct confirmation.
+evidence, and the full operational matrix remain blocked. Phase 28 now records
+the separate direct operational authorization, but does not establish technical
+readiness or execution. Phase 25 stays `AUTHORIZED_NOT_YET_EXECUTED`; Stage A,
+Stage B, and the final synthetic run remain separately gated. Real/private
+decode still requires a later exact one-shot direct confirmation.

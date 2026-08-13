@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-12
+Updated: 2026-08-13
 
 ## Блокирующие или удерживающие Release
 
@@ -138,9 +138,21 @@ Updated: 2026-08-12
     `412/412 + 77/77 + 19/19 = 508/508` pass. Protected persistence and
     authentication, live recovery/native ownership, topology/license closure,
     measured limits, operational workers/module/DLL closure, causal evidence,
-    the full operational matrix, and a separate explicit operational unlock
-    remain blockers. Phase 25 is still `AUTHORIZED_NOT_YET_EXECUTED`;
-    real/private decode still needs a later exact one-shot confirmation.
+    and the full operational matrix remain blockers. Phase 28 records the
+    separate direct operational authorization, but authority is not readiness:
+    Stage A observation, Stage B operational backend/calibration, and the final
+    synthetic no-real-image run remain distinct fail-closed gates. Phase 25 is
+    still `AUTHORIZED_NOT_YET_EXECUTED`; real/private decode still needs a
+    later exact one-shot confirmation.
+
+19. Phase 28 has status `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED` /
+    `TECHNICAL_PREREQUISITES_BLOCKED`. No artifact has been acquired, no
+    archive extracted, no bundle built, no profile/ACL/Job/process created, and
+    no synthetic native test run. The direct permission is limited to pinned
+    official CPython/NumPy/OpenCV inputs, an isolated bundle, a transient
+    zero-capability AppContainer, synthetic-only execution, and mandatory
+    cleanup/residual proof. Real/private images and every WB, publication,
+    Release, or push action remain outside scope.
 
 ## Закрыто 2026-08-11 без разблокировки production
 

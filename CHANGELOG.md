@@ -1,5 +1,22 @@
 # Project memory changelog
 
+## 2026-08-13
+
+- Recorded the user's direct Phase 28 operational authorization for only the
+  exact pinned official CPython/NumPy/headless-OpenCV acquisitions, an isolated
+  bundle, a transient zero-capability AppContainer profile and scoped ACLs, the
+  fixed synthetic no-real-image batch, and mandatory cleanup/residual proof.
+- Set the factual state to `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED` and
+  `TECHNICAL_PREREQUISITES_BLOCKED`. Permission closes the authority gate only;
+  no network, native, filesystem-mutation, profile, ACL, process, bundle, or
+  synthetic operation occurred in this documentation update.
+- Replaced the stale Phase 27 wording that a separate operational authorization
+  was still missing. Phase 27 R5 remains integrated preparation-only evidence;
+  execution now proceeds only through Stage A observation, Stage B operational
+  backend/calibration, and a separately reviewed final synthetic run.
+- Kept every real/private image, WB, publication, Release, and Git-push action
+  outside the authorization.
+
 ## 2026-08-12
 
 - Integrated frozen Phase 27 R5 preparation into the canonical layout by this
