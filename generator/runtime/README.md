@@ -16,11 +16,11 @@ files to validate identity/hash/geometry without decoding or writing. The exact
 upload-Excel/WB binding, physical-format plan, exact-centimetre geometry, six
 size-specific slide-`06` plans, and point-of-use asset checks otherwise remain
 inside no-write boundaries. Rendering, Preview, Release, OCR, uploads, and mass
-generation remain blocked pending reviewed source content, the remaining
+generation remain blocked pending reviewed source content, the four remaining
 shared-slide decisions, Hero projection, visual QA, and an explicit execution
-unlock. Exact current vertical assets `07` and `08` are already pinned as
-negative geometry-bearing evidence and cannot satisfy the shared neutral
-contract; changed forms revert to unproven rather than inheriting that result.
+unlock. Exact replacement vertical assets `07`, `08`, `09`, and `10` have
+narrow geometry-neutral pins; their historical product-bearing forms remain
+negative evidence. Changed forms block rather than inheriting either result.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

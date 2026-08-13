@@ -27,7 +27,7 @@
    records, но намеренно не подтверждает locator, content, QA или Release.
 8. Neutral-slide certificates bind the effective config to exact contained
    template and optional lighting-template hashes. The exact current vertical
-   forms of slides `05`, `07`, `08`, `09`, and `11` are pinned for
+   forms of slides `05`, `07`, `08`, `09`, `10`, and `11` are pinned for
    physical-geometry independence; renderer execution remains blocked.
 9. A separate local six-size source locator validates exact identity,
    containment, PNG bytes/hashes/dimensions and point-of-use stability, while
@@ -39,7 +39,7 @@
     separate policy/cache identities. Expansion and validation happen before
     output creation; sequential/fast transport is frozen and Release stays
     blocked.
-12. The historical exact vertical assets/configurations `07`, `08`, and `09`
+12. The historical exact vertical assets/configurations `07`, `08`, `09`, and `10`
     are byte-pinned as negative geometry-bearing evidence. They fail the shared
     neutral contract with a dedicated code; the later exact replacement forms
     have separate neutral pins, changed forms revert to unproven, and no
@@ -66,9 +66,9 @@
     `01/02/03/04/07/08/09/10`. The reviewed pure no-I/O planner was integrated
     locally at commit `80711852f96a5066d2a0497361b64ffeca9c32a7`; its staged
     gate and all `346/346` post-integration tests passed, with no push. Later
-    exact decisions certify the replacement vertical forms `07`, `08`, and
-    `09` only. The current retained set is `05/07/08/09/11`; the remaining
-    redesign set is `01/02/03/04/10`.
+    exact decisions certify the replacement vertical forms `07`, `08`, `09`,
+    and `10` only. The current retained set is `05/07/08/09/10/11`; the
+    remaining redesign set is `01/02/03/04`.
 18. Phase 21 records the direct user correction that factual product depth is
     exactly `1 cm`; the former `1.7 cm` assertion is superseded. Exact
     geometry/provenance/payload version `1.1` rejects old plans, while raster
@@ -226,7 +226,7 @@
 - массовый рендер, WB upload и формирование Release-пакета.
 
 Следующий этап не разблокирует renderer автоматически: требуется создание и
-отдельная проверка пяти geometry-neutral redesigns, reviewed real
+отдельная проверка четырёх geometry-neutral redesigns, reviewed real
 selected-SKU/per-size source set с content and visual review, projection на
 фактическую глубину и отдельная visual-QA boundary. Usage rights are confirmed
 only for Artwork `1042`.

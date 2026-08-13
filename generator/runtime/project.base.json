@@ -66,13 +66,13 @@
     "profiles": {
       "10": {
         "anchor": [
-          0.46,
-          0.48
+          0.5,
+          0.5
         ],
         "zoom_by_width": {
-          "320": 1.105,
-          "375": 1.075,
-          "430": 1.045
+          "320": 1,
+          "375": 1,
+          "430": 1
         }
       },
       "02": {
@@ -201,7 +201,7 @@
       },
       {
         "code": "C_CLOSING",
-        "title": "Интерьерная обложка",
+        "title": "Завершающая обложка",
         "source_slide": "10",
         "priority_bonus": 0
       }
@@ -212,76 +212,25 @@
       "zones": [
         {
           "rect": [
-            20,
-            80,
-            405,
-            565
+            55,
+            1160,
+            430,
+            1320
           ],
           "align": "left",
-          "panel_opacity": 0.92,
+          "vertical_align": "center",
+          "panel_opacity": 0,
           "blocks": [
             {
               "expected_index": 0,
               "role": "heading",
               "priority": "critical",
               "font_size": 20,
-              "min_font_size": 15,
-              "divider_after": true
-            },
-            {
-              "text": "Элегантный акцент для современного интерьера",
-              "role": "body",
-              "priority": "secondary",
-              "font_size": 11,
-              "min_font_size": 9
+              "min_font_size": 15
             }
           ]
         }
-      ],
-      "width_overrides": {
-        "320": {
-          "zone_rects": [
-            [
-              18,
-              70,
-              425,
-              590
-            ]
-          ],
-          "role_font_scales": {
-            "heading": 1.1,
-            "body": 1.07
-          }
-        },
-        "375": {
-          "zone_rects": [
-            [
-              20,
-              75,
-              415,
-              580
-            ]
-          ],
-          "role_font_scales": {
-            "heading": 1.06,
-            "body": 1.04
-          }
-        },
-        "430": {
-          "zone_rects": [
-            [
-              22,
-              80,
-              410,
-              570
-            ]
-          ],
-          "role_font_scales": {
-            "heading": 1.03,
-            "body": 1.02
-          }
-        }
-      }
+      ]
     },
     "11": {
       "preserve_rendered": true,
@@ -858,28 +807,13 @@
   "desktop_semantic_profiles": {
     "10": {
       "template_clean_plate": true,
-      "clean_regions": [
-        {
-          "rect": [
-            5,
-            65,
-            370,
-            585
-          ],
-          "method": "tone",
-          "dark_threshold": 178,
-          "saturation_maximum": 85,
-          "dilate": 2,
-          "radius": 7
-        }
-      ],
       "zones": [
         {
           "rect": [
-            20,
-            80,
-            405,
-            565
+            55,
+            1160,
+            430,
+            1320
           ],
           "align": "left",
           "source_mobile_zone": 0
@@ -3120,202 +3054,64 @@
     {
       "id": "10",
       "name": "Closing",
-      "template": "layered_templates/10_Closing_SEMANTIC_CLEAN.png",
+      "template": "layered_templates/10_Closing_GEOMETRY_NEUTRAL_AI_R1.png",
       "template_scope": "local",
-      "lighting_template": "10_Closing.png",
-      "renderer": "artwork_quads",
-      "format_variants": {
-        "square": {
-          "template": "format_templates_clean/Square/10_Closing.png",
-          "template_scope": "local",
-          "lighting_template": "format_templates/Square/10_Closing.png",
-          "lighting_template_scope": "local",
-          "placement_overrides": [
-            {
-              "quad": [
-                [
-                  451,
-                  359
-                ],
-                [
-                  948,
-                  346
-                ],
-                [
-                  948,
-                  843
-                ],
-                [
-                  451,
-                  856
-                ]
-              ],
-              "right_side_quad": [
-                [
-                  948,
-                  346
-                ],
-                [
-                  966,
-                  353
-                ],
-                [
-                  966,
-                  833
-                ],
-                [
-                  948,
-                  843
-                ]
-              ]
-            }
-          ]
-        },
-        "horizontal": {
-          "template": "format_templates_clean/Horizontal/10_Closing.png",
-          "template_scope": "local",
-          "lighting_template": "format_templates/Horizontal/10_Closing.png",
-          "lighting_template_scope": "local",
-          "placement_overrides": [
-            {
-              "quad": [
-                [
-                  399,
-                  344
-                ],
-                [
-                  970,
-                  322
-                ],
-                [
-                  970,
-                  779
-                ],
-                [
-                  399,
-                  801
-                ]
-              ],
-              "right_side_quad": [
-                [
-                  970,
-                  322
-                ],
-                [
-                  988,
-                  328
-                ],
-                [
-                  988,
-                  769
-                ],
-                [
-                  970,
-                  779
-                ]
-              ]
-            }
-          ]
-        }
-      },
-      "palette_strength": 0.22,
+      "renderer": "artwork_crops",
+      "geometry_class": "GEOMETRY_NEUTRAL",
+      "palette_strength": 0.05,
       "qa_expected_texts": [
-        "Дом, наполненный гармонией"
+        "HOLSTORY"
       ],
       "qa_text_regions": [
         [
-          20,
-          90,
-          400,
-          540
+          45,
+          1145,
+          450,
+          1340
         ]
-      ],
-      "regression_regions": [
-        {
-          "name": "canvas",
-          "rect": [
-            370,
-            120,
-            800,
-            790
-          ]
-        }
       ],
       "enabled": true,
       "placements": [
         {
           "quad": [
             [
-              458,
-              183
+              270,
+              150
             ],
             [
-              941,
-              157
+              1085,
+              150
             ],
             [
-              941,
-              938
+              1085,
+              1140
             ],
             [
-              458,
-              910
+              270,
+              1140
             ]
           ],
-          "right_side_quad": [
-            [
-              941,
-              157
-            ],
-            [
-              955,
-              166
-            ],
-            [
-              955,
-              929
-            ],
-            [
-              941,
-              938
-            ]
+          "rect": [
+            270,
+            150,
+            1085,
+            1140
           ],
-          "mount_mode": "embedded",
-          "scene_luminance_strength": 0.03,
-          "light_from": [
-            -1,
-            -0.3
+          "mask": "rounded_rect",
+          "corner_radius": 407,
+          "source_crop": [
+            0,
+            0,
+            1,
+            1
           ],
-          "contact_shadow_opacity": 0.34,
-          "cast_shadow_opacity": 0.19,
-          "side_source_fraction": 0.03,
-          "auto_side_shading": false,
-          "side_shading_outer": 0.64,
-          "side_shading_seam": 0.78,
-          "side_edge_shadow": 0.18,
-          "brightness": 0.91,
-          "contrast": 0.95,
-          "saturation": 0.87,
-          "light_corners": [
-            1.05,
-            0.96,
-            0.98,
-            1.01
-          ],
-          "warmth_corners": [
-            0.004,
-            0.015,
-            0.035,
-            0.012
-          ],
-          "right_edge_shadow": 0.11,
-          "shadow_offset": [
-            13,
-            10
-          ],
-          "shadow_sigma": 15,
-          "shadow_opacity": 0.07,
-          "bevel_strength": 0.06
+          "smart_crop": true,
+          "crop_role": "main_subject",
+          "crop_scale": 0.82,
+          "overlap_penalty": 0,
+          "diversity_penalty": 0,
+          "brightness": 1,
+          "bevel_strength": 0
         }
       ]
     },

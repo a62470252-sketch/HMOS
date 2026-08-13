@@ -19,11 +19,13 @@ EXPECTED_TEMPLATE_HASHES = {
     "07": "80f2c356a9b89e7c1ac5068ec15164a004eb30c9ac9304cca0ef68d2eb66f1a7",
     "08": "4273773687b81d8308f83a8bc5d09060189aaaf37fdb1607ef7d1153d55b2546",
     "09": "736cab792967bb15ae6cbabeea99b8c02f83f0d78b99ae306a6917b53bd4f935",
+    "10": "d97eb91c61dda1a4086daa2be8e6e8325b1b6f14f1577746262b03d49ebd824e",
 }
 EXPECTED_CONFLICT_DIGESTS = {
     "07": "c4dab74b957df36d98140a9df756ab7883170f283ada791bc372f86749848007",
     "08": "3742604b1cabac9c24460a0763dbf81abea86d2efa392e0250b4cd9e13b8036f",
     "09": "4e74a2a31a9c6c589c0dc2de87a073e1d942c59f37524b9c8e981e49849a132f",
+    "10": "957ade0909720e22ddab9b8b9ee16cae6d5e600fc92f53ec1ba6968fbc7441e9",
 }
 
 
@@ -134,6 +136,47 @@ def reviewed_effective(slide_id: str) -> dict[str, object]:
             policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["09"],
             policy.RESOLVED_LIGHTING_TEMPLATE_SHA256_KEY: "36b444cce67dbcffdee80ce42255d36697d44c3656bec7f6a1b4938949915492",
         }
+    if slide_id == "10":
+        return {
+            "id": "10",
+            "name": "Closing",
+            "template": "layered_templates/10_Closing_SEMANTIC_CLEAN.png",
+            "template_scope": "local",
+            "lighting_template": "10_Closing.png",
+            "renderer": "artwork_quads",
+            "palette_strength": 0.22,
+            "qa_expected_texts": ["Дом, наполненный гармонией"],
+            "qa_text_regions": [[20,90,400,540]],
+            "regression_regions": [{"name": "canvas", "rect": [370,120,800,790]}],
+            "enabled": True,
+            "placements": [{
+                "quad": [[458,183],[941,157],[941,938],[458,910]],
+                "right_side_quad": [[941,157],[955,166],[955,929],[941,938]],
+                "mount_mode": "embedded",
+                "scene_luminance_strength": 0.03,
+                "light_from": [-1,-0.3],
+                "contact_shadow_opacity": 0.34,
+                "cast_shadow_opacity": 0.19,
+                "side_source_fraction": 0.03,
+                "auto_side_shading": False,
+                "side_shading_outer": 0.64,
+                "side_shading_seam": 0.78,
+                "side_edge_shadow": 0.18,
+                "brightness": 0.91,
+                "contrast": 0.95,
+                "saturation": 0.87,
+                "light_corners": [1.05,0.96,0.98,1.01],
+                "warmth_corners": [0.004,0.015,0.035,0.012],
+                "right_edge_shadow": 0.11,
+                "shadow_offset": [13,10],
+                "shadow_sigma": 15,
+                "shadow_opacity": 0.07,
+                "bevel_strength": 0.06,
+            }],
+            "_format_key": "vertical",
+            policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["10"],
+            policy.RESOLVED_LIGHTING_TEMPLATE_SHA256_KEY: "a40485c3b534e9e5f4476264dc3b1e4f95d2ce1242ed05e64d06ae0618b6c2ac",
+        }
     raise AssertionError("unsupported historical slide")
 
 
@@ -164,13 +207,18 @@ class SharedGeometryConflictTests(unittest.TestCase):
             )
 
     def test_exact_reviewed_bytes_are_geometry_bearing_shared_conflicts(self) -> None:
-        for slide_id in ("07", "08", "09"):
+        for slide_id in ("07", "08", "09", "10"):
             with self.subTest(slide_id=slide_id):
                 effective = reviewed_effective(slide_id)
                 self.assertEqual(
                     policy.canonical_effective_slide_digest(effective),
                     EXPECTED_CONFLICT_DIGESTS[slide_id],
                 )
+                if slide_id == "10":
+                    with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
+                        policy.classify_slide_geometry_capability(effective)
+                    self.assertEqual(caught.exception.code, policy.ERROR_LEGACY_OVERRIDE)
+                    continue
                 capability = policy.classify_slide_geometry_capability(effective)
                 self.assertEqual(capability.derived_class, policy.EXACT_SKU_GEOMETRY)
                 if slide_id in {"07", "08"}:
@@ -202,7 +250,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
                 self.assertEqual(audit.derived_class, policy.EXACT_SKU_GEOMETRY)
 
     def test_changed_asset_or_config_does_not_inherit_the_finding(self) -> None:
-        for slide_id in ("08", "09"):
+        for slide_id in ("08", "09", "10"):
             base = reviewed_effective(slide_id)
             changed_hash = dict(base)
             changed_hash[policy.RESOLVED_TEMPLATE_SHA256_KEY] = "0" * 64
@@ -210,13 +258,10 @@ class SharedGeometryConflictTests(unittest.TestCase):
             changed_config["_phase15_synthetic_change"] = True
             for candidate in (changed_hash, changed_config):
                 with self.subTest(slide_id=slide_id):
-                    if slide_id == "08":
+                    if slide_id in {"08", "10"}:
                         with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
                             policy.classify_slide_geometry_capability(candidate)
-                        self.assertEqual(
-                            caught.exception.code,
-                            policy.ERROR_NEUTRAL_CERTIFICATE_INVALID,
-                        )
+                        self.assertEqual(caught.exception.code, policy.ERROR_NEUTRAL_CERTIFICATE_INVALID if slide_id == "08" else policy.ERROR_LEGACY_OVERRIDE)
                     else:
                         capability = policy.classify_slide_geometry_capability(candidate)
                         self.assertEqual(capability.derived_class, policy.EXACT_SKU_GEOMETRY)
@@ -249,7 +294,7 @@ class SharedGeometryConflictTests(unittest.TestCase):
             for item in slides
             if type(item) is dict and type(item.get("id")) is str
         }
-        for slide_id in ("08", "09"):
+        for slide_id in ("08", "09", "10"):
             for format_key in ("square", "horizontal"):
                 with self.subTest(slide_id=slide_id, format_key=format_key):
                     with self.assertRaises(policy.SlideGeometryPolicyError) as caught:

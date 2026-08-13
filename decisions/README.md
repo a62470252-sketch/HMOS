@@ -32,6 +32,7 @@ Read these records before changing the related area:
 - `2026-08-13-vertical-slide-07-neutral-materials.md`
 - `2026-08-14-vertical-slide-08-neutral-completeness.md`
 - `2026-08-14-vertical-slide-09-neutral-gift.md`
+- `2026-08-14-vertical-slide-10-neutral-closing.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -188,3 +189,10 @@ shell with a circular dynamic Artwork crop and only the neutral title
 geometry evidence. The pin establishes physical-geometry independence only;
 composed Gift content/visual QA, render, WB, publication, push, and Release
 remain blocked.
+
+The vertical slide `10` decision accepts one exact claim-free ImageGen closing
+shell with a large dynamic Artwork crop and only the approved brand headline
+`HOLSTORY`. It retains the old rectangular canvas/side-plane bytes and legacy
+override as negative evidence. Physical-geometry neutrality does not approve
+the composed Closing content, visual QA, render, WB, publication, push, or
+Release.

@@ -2,6 +2,15 @@
 
 ## 2026-08-14
 
+- Replaced the old geometry-bearing slide-`10` Closing interior/canvas with
+  exact ImageGen asset `10_Closing_GEOMETRY_NEUTRAL_AI_R1.png`, one conservative
+  dynamic Artwork crop, and only the brand headline `HOLSTORY`.
+- Added the exact slide-`10` byte/config neutral certificate while retaining
+  its historical legacy-override, canvas, side-plane, template, lighting, and
+  digest evidence. The retained neutral set is now `05/07/08/09/10/11`; only
+  `01/02/03/04` still require shared-slide redesign. Rendering, source use,
+  content/visual QA, publication, push, WB, and Release remain blocked.
+
 - Replaced the historical geometry-bearing vertical slide `09` with an exact
   claim-free ImageGen gift shell and one circular dynamic Artwork crop; kept
   only the neutral title `Подарок`, removed the evaluative slogan and four

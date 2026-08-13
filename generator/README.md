@@ -100,15 +100,13 @@ reviewed digest of their exact effective configuration is pinned in source. A
 future digest also includes the actual SHA-256 of the contained template and
 optional lighting-template bytes resolved after format merge. Supplied resolved
 hash fields are overwritten. The exact current vertical configurations of
-slides `05` and `11` are narrowly pinned for physical-geometry independence.
-The exact current vertical configurations and template bytes of slides `07`
-and `08` are separately pinned as negative evidence: their visible product
-form conflicts with the accepted shared-slide neutral contract, so validation
-returns `GEOMETRY_SHARED_ASSET_CONFLICT`. A changed byte or config does not
-inherit that finding and returns to `GEOMETRY_CLASS_UNPROVEN`. Callers cannot
-submit a digest, turn a negative finding into approval, or extend either scope;
-all other slides and every square/horizontal form remain blocked. These pins
-approve neither content nor rendering.
+slides `05`, `07`, `08`, `09`, `10`, and `11` are narrowly pinned for
+physical-geometry independence. Historical `07`, `08`, `09`, and `10` forms
+remain separately bound as negative product-geometry or stronger
+legacy-override evidence. A changed byte or config does not inherit either
+finding and blocks again. Callers cannot submit a digest, turn a negative
+finding into approval, or extend either scope; every square/horizontal form
+remains blocked. These pins approve neither content nor rendering.
 
 The full logical policy and all six expanded slide-`06` policies are checked
 before the first output directory, and direct artwork processing rebuilds the

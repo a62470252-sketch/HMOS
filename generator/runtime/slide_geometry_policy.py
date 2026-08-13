@@ -87,6 +87,9 @@ PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
         ("09", "vertical"): (
             "04250b93aa3ae0fe82ae96e499f6e5642902704f9a1d7630b124a12f8a880f60"
         ),
+        ("10", "vertical"): (
+            "f5ef34f9622698db6443c9a4500caf038a085f81309224ca1b815a9f9368fb3d"
+        ),
         ("11", "vertical"): (
             "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9"
         ),
@@ -97,7 +100,7 @@ PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
 # decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md
 #
 # These are negative, byte-pinned findings.  The exact reviewed vertical
-# historical effective configurations for slides 07, 08, and 09 visibly
+# historical effective configurations for slides 07, 08, 09, and 10 visibly
 # contained
 # product form
 # (canvas/subframe/returns or a product back/package).  They therefore cannot
@@ -115,6 +118,9 @@ PINNED_GEOMETRY_BEARING_CONFLICTS = MappingProxyType(
         ("09", "vertical"): (
             "4e74a2a31a9c6c589c0dc2de87a073e1d942c59f37524b9c8e981e49849a132f"
         ),
+        ("10", "vertical"): (
+            "957ade0909720e22ddab9b8b9ee16cae6d5e600fc92f53ec1ba6968fbc7441e9"
+        ),
     }
 )
 PINNED_GEOMETRY_BEARING_ASSET_SHA256 = MappingProxyType(
@@ -127,6 +133,9 @@ PINNED_GEOMETRY_BEARING_ASSET_SHA256 = MappingProxyType(
         ),
         ("09", "vertical"): (
             "736cab792967bb15ae6cbabeea99b8c02f83f0d78b99ae306a6917b53bd4f935"
+        ),
+        ("10", "vertical"): (
+            "d97eb91c61dda1a4086daa2be8e6e8325b1b6f14f1577746262b03d49ebd824e"
         ),
     }
 )

@@ -71,18 +71,18 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   callers cannot supply one. Each digest must include the exact effective
   configuration plus hashes of the contained template and optional lighting
   template resolved by the generator. The exact current vertical forms of
-  slides `05`, `07`, `08`, `09`, and `11` are narrowly pinned as
-  physical-geometry-neutral. The historical slide-`07`, slide-`08`, and
-  slide-`09` bytes/configs remain pinned separately as geometry-bearing shared
-  conflicts. Changed forms revert to unproven;
+  slides `05`, `07`, `08`, `09`, `10`, and `11` are narrowly pinned as
+  physical-geometry-neutral. The historical slide-`07`, slide-`08`,
+  slide-`09`, and slide-`10` bytes/configs remain pinned separately as
+  geometry-bearing or stronger legacy-override evidence. Changed forms revert to unproven;
   square/horizontal forms, content, visual QA, and all other shared slides stay
   unapproved. All six current vertical slide-`06` outputs now require and pass
   their own strict no-render exact-SKU geometry handoff, but the uncertified
   shared slides still keep the full project and renderer blocked.
 - Accepted vertical shared-slide treatment: retain the exact existing
-  `05/vertical`, `07/vertical`, `08/vertical`, `09/vertical`, and `11/vertical` neutral pins, retain logical slide `06` as six
+  `05/vertical`, `07/vertical`, `08/vertical`, `09/vertical`, `10/vertical`, and `11/vertical` neutral pins, retain logical slide `06` as six
   exact-size variants, and require geometry-neutral redesign of
-  `01/02/03/04/10` while the ten-shared architecture remains
+  `01/02/03/04` while the ten-shared architecture remains
   unchanged. The pure-standard-library
   `generator/runtime/shared_slide_treatment.py` contract passed independent
   review and was integrated locally at commit
@@ -349,22 +349,24 @@ slide-`07` certificate is recorded in
   certificate and Registry-only dynamic-contents boundary are recorded in
   `decisions/2026-08-14-vertical-slide-08-neutral-completeness.md`; the
   slide-`09` claim-free Gift shell is recorded in
-  `decisions/2026-08-14-vertical-slide-09-neutral-gift.md`. They do not
+  `decisions/2026-08-14-vertical-slide-09-neutral-gift.md`; the slide-`10`
+  claim-free Closing shell is recorded in
+  `decisions/2026-08-14-vertical-slide-10-neutral-closing.md`. They do not
 authorize rendering or publication.
 
-The historical exact vertical shared-slide conflicts for `07`, `08`, and `09` are
+The historical exact vertical shared-slide conflicts for `07`, `08`, `09`, and `10` are
 recorded in
 `decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md` plus the later
-slide-`09` decision. These are negative, byte-pinned findings only. The later slide-`07`, slide-`08`, and slide-`09`
+slide-`09` and slide-`10` decisions. These are negative, byte-pinned findings only. The later slide-`07`, slide-`08`, slide-`09`, and slide-`10`
   decisions supersede those findings only for their respective new exact
   bytes/configurations; all historical negative pins remain active evidence.
 
 The original fixed neutral-redesign treatment for eight blocked vertical shared IDs
 is recorded in
 `decisions/2026-08-11-vertical-shared-slide-neutral-redesign-treatment.md`.
-The later slide-`07`, slide-`08`, and slide-`09` decisions narrow the remaining
-set to five.
-All four records preserve the accepted `10+1`; none promotes a shared ID to
+The later slide-`07`, slide-`08`, slide-`09`, and slide-`10` decisions narrow the remaining
+set to four.
+All five records preserve the accepted `10+1`; none promotes a shared ID to
 exact-SKU or unlocks rendering.
 
 The exact byte handoff from slide-asset preflight to any future decoder is

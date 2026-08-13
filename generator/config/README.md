@@ -45,18 +45,17 @@ No config or local overlay may certify a shared slide as geometry-neutral or
 select a legacy wrap mode. Neutral certification is an exact reviewed digest
 pinned in source code and bound to generator-verified template and optional
 lighting-template hashes; a config-provided resolved hash is overwritten and
-has no authority. The current pin set contains only `05/vertical` and
-`11/vertical`, and only for physical-geometry independence; any config or asset
-change blocks them again. Likewise, a path alone is not a per-size source
+has no authority. The current pin set contains `05/07/08/09/10/11` vertical
+only, and only for physical-geometry independence; any config or asset change
+blocks them again. Likewise, a path alone is not a per-size source
 authority. Any future selected-SKU or six-size source locator must be ignored
 locally, contained, hash-checked, and bound to the exact Artwork + physical-size
 record before raster planning.
 
-The exact current `07/vertical` and `08/vertical` configs and template hashes
-are pinned only as negative findings. Their reviewed pixels visibly encode
-product form, so they fail the accepted shared-slide contract with
-`GEOMETRY_SHARED_ASSET_CONFLICT`. This is not an exact-SKU approval. Any changed
-config or asset becomes unproven and stays blocked until a separate review.
+Historical `07/08/09/10` vertical configs and template hashes remain pinned as
+negative product-geometry or stronger legacy-override evidence. This is not an
+exact-SKU approval. Their later exact replacement bytes/configs have distinct
+neutral pins; any further change stays blocked until a separate review.
 
 Resolved slide-asset hash fields are internal preflight results, not accepted
 config or overlay inputs. The point-of-use loader requires them before path

@@ -113,7 +113,7 @@ Any later neutral certificate must include the SHA-256 of the exact contained
 template bytes and, when present, the exact lighting-template bytes resolved by
 the generator after format merge. A config-supplied resolved hash is not
 authority. The reviewed map currently contains only the exact vertical forms
-  of slides `05`, `07`, `08`, `09`, and `11`; this establishes physical-geometry independence only
+  of slides `05`, `07`, `08`, `09`, `10`, and `11`; this establishes physical-geometry independence only
 and does not approve content, visual QA, render, or Release.
 
 Slide `08` uses no baked package-content statement. Its dynamic text is
@@ -124,11 +124,10 @@ Approved Registry contains zero SKU rows and no populated Package Contents, so
 the authorized dynamic value is currently absent and the placeholder remains.
 
 Negative geometry findings use a separate map and never act as approval. The
-  historical `07/vertical`, `08/vertical`, and `09/vertical` effective configs are bound
-to actual template hashes and rejected with `GEOMETRY_SHARED_ASSET_CONFLICT`
-because those reviewed pixels depict product form. The later exact slide-`07`
-  R2 asset/config, the later slide-`08` R1 asset/config, and the later slide-`09`
-  R1 asset/config have their own neutral
+  historical `07/vertical`, `08/vertical`, `09/vertical`, and `10/vertical` effective configs are bound
+to actual template hashes and rejected as product geometry or by the stronger
+legacy-override boundary. The later exact slide-`07` R2 asset/config, the later
+slide-`08`, slide-`09`, and slide-`10` R1 asset/configs have their own neutral
 certificates; only the exact historical bytes remain negative.
 Any byte or config change
 returns to unproven. The hashes do not establish product claims, exact-SKU

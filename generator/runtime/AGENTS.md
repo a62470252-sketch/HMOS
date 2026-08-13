@@ -57,6 +57,12 @@ subdirectory under `generator/runtime/`.
   Its embedded manifest markers are retained but not signature-validated.
   Source provenance, composed Gift content/visual QA, render, Preview, WB,
   publication, push, and Release remain blocked.
+- The exact slide-`10` R1 ImageGen shell is geometry-only. It may show dynamic
+  Artwork through the reviewed organic crop and only the brand headline
+  `HOLSTORY`; the old harmony/accent copy, rectangular canvas, side plane, and
+  legacy override cannot return. Its embedded manifest markers are retained
+  but not signature-validated. Composed Closing content/visual QA, render,
+  Preview, WB, publication, push, and Release remain blocked.
 - Never edit or execute the immutable copy under `stabilization/rescue/`.
 - Do not run the locator preflight against real project data unless the user has
   selected or approved the local files for that validation task. A passing
