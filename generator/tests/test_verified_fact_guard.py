@@ -23,7 +23,14 @@ def _load_claim_functions() -> dict[str, object]:
         "_verified_value",
         "_clean_registry_label",
         "_exact_registry_claims",
+        "_exact_registry_package_contents",
+        "_exact_registry_verified",
+        "_registry_identity",
+        "_same_registry_identity",
+        "_bound_variant_sku_bindings",
+        "_exact_shared_package_contents",
         "registry_overlay_for_product",
+        "hmos_preflight",
     }
     body = [
         node
@@ -31,18 +38,22 @@ def _load_claim_functions() -> dict[str, object]:
         if isinstance(node, ast.FunctionDef) and node.name in names
     ]
     module = ast.Module(body=body, type_ignores=[])
-    namespace: dict[str, object] = {"re": __import__("re"), "data_authority": data_authority}
+    namespace: dict[str, object] = {
+        "re": __import__("re"),
+        "unicodedata": __import__("unicodedata"),
+        "data_authority": data_authority,
+    }
     exec(compile(ast.fix_missing_locations(module), str(SOURCE), "exec"), namespace)
     return namespace
 
 
-def _guard_function() -> ast.FunctionDef:
+def _source_function(name: str) -> ast.FunctionDef:
     tree = ast.parse(SOURCE.read_text(encoding="utf-8-sig"), filename=str(SOURCE))
     function = next(
         node
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
-        and node.name == "render_verified_fact_guard"
+        and node.name == name
     )
     return function
 
@@ -63,8 +74,35 @@ class VerifiedFactGuardTests(unittest.TestCase):
         )
         self.assertNotIn("verification_field", slide)
 
+    def test_slide_08_requires_registry_authority_and_dynamic_contents(self) -> None:
+        project = json.loads(PROJECT.read_text(encoding="utf-8-sig"))
+        slide = next(item for item in project["slides"] if item["id"] == "08")
+        self.assertEqual(
+            slide["verification_fields"],
+            ["package_contents_authorized", "package_contents_verified"],
+        )
+        self.assertEqual(slide["verified_value_fields"], ["package_contents"])
+        self.assertEqual(
+            slide["text_overlays"],
+            [
+                {
+                    "field": "package_contents",
+                    "rect": [150, 650, 936, 1260],
+                    "font": "arial.ttf",
+                    "font_size": 48,
+                    "min_font_size": 28,
+                    "line_spacing": 12,
+                    "color": [73, 68, 63],
+                    "min_contrast_ratio": 4.5,
+                    "clean_plate": True,
+                    "always_draw": True,
+                }
+            ],
+        )
+        self.assertNotIn("verification_field", slide)
+
     def test_guard_uses_exact_true_for_all_fields_and_keeps_legacy_support(self) -> None:
-        function = _guard_function()
+        function = _source_function("verified_fact_guard_passes")
         source = ast.unparse(function)
         self.assertIn("type(raw_fields) is list", source)
         self.assertIn("product.get(field) is True", source)
@@ -85,28 +123,29 @@ class VerifiedFactGuardTests(unittest.TestCase):
         }
         calls = {
             node.func.id
-            for node in ast.walk(_guard_function())
+            for node in ast.walk(_source_function("render_verified_fact_guard"))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
         }
         self.assertTrue(forbidden.isdisjoint(calls))
+        rendered_source = ast.unparse(
+            _source_function("render_verified_fact_guard")
+        )
+        self.assertIn("verified_fact_guard_passes", rendered_source)
+        self.assertIn("apply_product_text_overlays", rendered_source)
 
     def test_text_qa_uses_the_same_all_fields_contract(self) -> None:
-        tree = ast.parse(SOURCE.read_text(encoding="utf-8-sig"), filename=str(SOURCE))
-        function = next(
-            node
-            for node in tree.body
-            if isinstance(node, ast.FunctionDef)
-            and node.name == "expected_slide_texts"
-        )
+        function = _source_function("expected_slide_texts")
         source = ast.unparse(function)
-        self.assertIn("type(raw_fields) is list", source)
-        self.assertIn("product.get(field) is True", source)
-        self.assertIn("not all(", source)
+        self.assertIn("verified_fact_guard_passes", source)
+        self.assertIn("if not guard_passed", source)
 
     def test_catalog_cannot_inject_protected_registry_claims(self) -> None:
         protected = (
             "materials_verified",
             "material_claims_authorized",
+            "package_contents",
+            "package_contents_authorized",
+            "package_contents_verified",
             "canvas_feature_verified",
             "stretch_feature_verified",
             "print_feature_verified",
@@ -118,6 +157,29 @@ class VerifiedFactGuardTests(unittest.TestCase):
             ):
                 data_authority.validate_product_catalog(
                     {"default": {field: True}, "artworks": {}}
+                )
+            with self.subTest(artwork_field=field), self.assertRaises(
+                data_authority.DataAuthorityError
+            ):
+                data_authority.validate_product_catalog(
+                    {
+                        "default": {},
+                        "artworks": {
+                            "SYNTH": {
+                                "binding_contract": dict(
+                                    data_authority.EXPECTED_BINDING_CONTRACT
+                                ),
+                                "binding_verified": True,
+                                "group_profile_id": "SYNTH",
+                                "format": "VERTICAL",
+                                "artwork_format": "VERTICAL",
+                                "orientation": "Portrait",
+                                "release_execution_allowed": False,
+                                "size_variants": [],
+                                field: True,
+                            }
+                        },
+                    }
                 )
 
     def test_registry_claims_require_exact_positive_phrases(self) -> None:
@@ -147,23 +209,88 @@ class VerifiedFactGuardTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertFalse(all(module["_exact_registry_claims"](value, "").values()))
 
+    def test_package_contents_and_identities_are_exact_and_non_filler(self) -> None:
+        module = _load_claim_functions()
+        exact = "Картина; инструкция; защитная упаковка"
+        self.assertEqual(module["_exact_registry_package_contents"](exact), exact)
+        for value in (
+            None,
+            "",
+            " ",
+            f" {exact}",
+            f"{exact} ",
+            1,
+            1.5,
+            True,
+            "x" * 301,
+            "строка\rперенос",
+            "строка\nперенос",
+            "строка\tтаб",
+            "строка\x00ноль",
+            "строка\u202eсправа",
+            "-",
+            "—",
+            "none",
+            "null",
+            "не указано",
+            "уточняется",
+            "...",
+            "картина;;инструкция",
+            ";".join(f"пункт {index}" for index in range(13)),
+        ):
+            with self.subTest(contents=repr(value)):
+                self.assertIsNone(module["_exact_registry_package_contents"](value))
+        for value, kind in (
+            ("PROD-000001", "product"),
+            ("PASS-000001", "passport"),
+            ("SKU-000001", "sku"),
+        ):
+            self.assertEqual(module["_registry_identity"](value, kind), value)
+        for value in (
+            None,
+            "",
+            "P-1",
+            " PROD-000001",
+            "PROD-000001 ",
+            "PROD-０００００１",
+            "prod-000001",
+            "PROD-00001",
+            "PROD-0000001",
+            "PROD-000\n01",
+            True,
+            1,
+            0,
+            -1,
+        ):
+            with self.subTest(identity=repr(value)):
+                self.assertIsNone(
+                    module["_registry_identity"](value, "product")
+                )
+        self.assertFalse(
+            module["_same_registry_identity"](
+                "PROD-000001", "SKU-000001", "product"
+            )
+        )
+
     def test_registry_overlay_requires_verified_product_sku_and_passport(self) -> None:
         module = _load_claim_functions()
         verified = "verified"
         base = {
             "Products": [
-                {"Product ID": "P-1", "Verification State": verified}
+                {"Product ID": "PROD-000001", "Verification State": verified}
             ],
             "SKUs": [
                 {
-                    "Product ID": "P-1",
-                    "SKU ID": "S-1",
+                    "Product ID": "PROD-000001",
+                    "SKU ID": "SKU-000001",
+                    "SKU Status": verified,
                     "Verification State": verified,
                 }
             ],
             "Product Passports": [
                 {
-                    "Product ID": "P-1",
+                    "Product ID": "PROD-000001",
+                    "Passport Status": verified,
                     "Verification Result": verified,
                     "Material": (
                         "Холст на подрамнике; галерейная натяжка; "
@@ -172,7 +299,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 }
             ],
         }
-        product = {"product_id": "P-1", "sku_id": "S-1"}
+        product = {"product_id": "PROD-000001", "sku_id": "SKU-000001"}
         accepted = module["registry_overlay_for_product"](base, product, "1042")
         self.assertIs(accepted["material_claims_authorized"], True)
         for table, field in (
@@ -189,7 +316,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 self.assertNotIn("material_claims_authorized", rejected)
 
         mismatched = json.loads(json.dumps(base, ensure_ascii=False))
-        mismatched["SKUs"][0]["Product ID"] = "P-2"
+        mismatched["SKUs"][0]["Product ID"] = "PROD-000002"
         rejected = module["registry_overlay_for_product"](
             mismatched, product, "1042"
         )
@@ -205,10 +332,20 @@ class VerifiedFactGuardTests(unittest.TestCase):
             with self.subTest(missing_field=missing_field):
                 self.assertNotIn("material_claims_authorized", rejected)
 
+        conflicting_aliases = {
+            **product,
+            "registry_product_id": "PROD-000002",
+            "registry_sku_id": "SKU-000002",
+        }
+        rejected = module["registry_overlay_for_product"](
+            base, conflicting_aliases, "1042"
+        )
+        self.assertNotIn("material_claims_authorized", rejected)
+
         missing_registry_ids = json.loads(json.dumps(base, ensure_ascii=False))
         missing_registry_ids["SKUs"][0].pop("SKU ID")
         rejected = module["registry_overlay_for_product"](
-            missing_registry_ids, {"product_id": "P-1"}, "no-match"
+            missing_registry_ids, {"product_id": "PROD-000001"}, "no-match"
         )
         self.assertIs(rejected["registry_sync"]["sku_verified"], False)
         self.assertNotIn("material_claims_authorized", rejected)
@@ -216,7 +353,9 @@ class VerifiedFactGuardTests(unittest.TestCase):
         mismatched_type = json.loads(json.dumps(base, ensure_ascii=False))
         mismatched_type["SKUs"][0]["SKU ID"] = 1
         rejected = module["registry_overlay_for_product"](
-            mismatched_type, {"product_id": "P-1", "sku_id": "1"}, "1042"
+            mismatched_type,
+            {"product_id": "PROD-000001", "sku_id": "1"},
+            "1042",
         )
         self.assertIs(rejected["registry_sync"]["sku_verified"], False)
         self.assertNotIn("material_claims_authorized", rejected)
@@ -226,7 +365,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
         rejected = module["registry_overlay_for_product"](
             numeric_identity, {"product_id": 0, "sku_id": 1}, "1042"
         )
-        self.assertEqual(rejected["registry_sync"]["product_id"], 0)
+        self.assertIsNone(rejected["registry_sync"]["product_id"])
         self.assertIs(rejected["registry_sync"]["sku_verified"], False)
         self.assertNotIn("material_claims_authorized", rejected)
 
@@ -253,6 +392,383 @@ class VerifiedFactGuardTests(unittest.TestCase):
                     duplicate, product, "1042"
                 )
                 self.assertNotIn("material_claims_authorized", rejected)
+
+    def test_package_contents_require_all_six_exact_linked_skus(self) -> None:
+        module = _load_claim_functions()
+        sizes = [(28, 35), (35, 44), (44, 55), (55, 70), (80, 100), (100, 120)]
+        variants = [
+            {
+                "size": f"{width}\u00d7{height}",
+                "source_size": f"{width}\u0445{height}",
+                "width_cm": width,
+                "height_cm": height,
+                "format": "VERTICAL",
+                "seller_article": f"SYNTH-SELLER-{index}",
+                "wb_article": None,
+                "barcode": None,
+                "sku_id": f"SKU-{index:06d}",
+                "verified": True,
+                "source": data_authority.BOUND_VARIANT_SOURCE,
+                "release_allowed": False,
+            }
+            for index, (width, height) in enumerate(sizes, start=1)
+        ]
+        product = {
+            "artwork_id": "SYNTH-ART",
+            "product_id": "PROD-000001",
+            "binding_contract": dict(data_authority.EXPECTED_BINDING_CONTRACT),
+            "binding_verified": True,
+            "group_profile_id": "SYNTH-PROFILE",
+            "format": "VERTICAL",
+            "artwork_format": "VERTICAL",
+            "orientation": "Portrait",
+            "release_execution_allowed": False,
+            "size_variants": variants,
+            "available_sizes": [item["size"] for item in variants],
+            "selected_size": variants[0]["size"],
+            "seller_article": variants[0]["seller_article"],
+        }
+        contents = "Картина; инструкция; защитная упаковка"
+        registry = {
+            "Products": [
+                {"Product ID": "PROD-000001", "Verification State": "verified"}
+            ],
+            "SKUs": [
+                {
+                    "Product ID": "PROD-000001",
+                    "SKU ID": f"SKU-{index:06d}",
+                    "Passport ID": f"PASS-{index:06d}",
+                    "Size": variants[index - 1]["size"],
+                    "SKU Status": "verified",
+                    "Verification State": "verified",
+                }
+                for index in range(1, 7)
+            ],
+            "Product Passports": [
+                {
+                    "Product ID": "PROD-000001",
+                    "Passport ID": f"PASS-{index:06d}",
+                    "Passport Status": "verified",
+                    "Verification Result": "verified",
+                    "Package Contents": contents,
+                }
+                for index in range(1, 7)
+            ],
+        }
+        accepted = module["registry_overlay_for_product"](
+            registry, product, "SYNTH-ART"
+        )
+        self.assertEqual(
+            {
+                key: accepted[key]
+                for key in (
+                    "package_contents",
+                    "package_contents_verified",
+                    "package_contents_authorized",
+                )
+            },
+            {
+                "package_contents": contents,
+                "package_contents_verified": True,
+                "package_contents_authorized": True,
+            },
+        )
+
+        hostile_cases: list[tuple[str, dict, dict]] = []
+        duplicate_product = json.loads(json.dumps(registry, ensure_ascii=False))
+        pending_product = dict(duplicate_product["Products"][0])
+        pending_product["Verification State"] = "pending"
+        duplicate_product["Products"].append(pending_product)
+        hostile_cases.append(("duplicate_product", duplicate_product, product))
+        for field, value in (
+            ("SKU Status", "blocked"),
+            ("SKU Status", None),
+            ("Verification State", None),
+        ):
+            hostile = json.loads(json.dumps(registry, ensure_ascii=False))
+            if value is None:
+                hostile["SKUs"][0].pop(field)
+            else:
+                hostile["SKUs"][0][field] = value
+            hostile_cases.append((f"sku_{field}_{value}", hostile, product))
+        for field, value in (
+            ("Passport Status", "blocked"),
+            ("Passport Status", None),
+            ("Verification Result", None),
+        ):
+            hostile = json.loads(json.dumps(registry, ensure_ascii=False))
+            if value is None:
+                hostile["Product Passports"][0].pop(field)
+            else:
+                hostile["Product Passports"][0][field] = value
+            hostile_cases.append(
+                (f"passport_{field}_{value}", hostile, product)
+            )
+        missing_sku = json.loads(json.dumps(registry, ensure_ascii=False))
+        missing_sku["SKUs"].pop()
+        hostile_cases.append(("missing_sku", missing_sku, product))
+        duplicate_sku = json.loads(json.dumps(registry, ensure_ascii=False))
+        duplicate_sku["SKUs"].append(dict(duplicate_sku["SKUs"][0]))
+        hostile_cases.append(("duplicate_sku", duplicate_sku, product))
+        wrong_product = json.loads(json.dumps(registry, ensure_ascii=False))
+        wrong_product["SKUs"][2]["Product ID"] = "PROD-000002"
+        hostile_cases.append(("wrong_product", wrong_product, product))
+        unverified = json.loads(json.dumps(registry, ensure_ascii=False))
+        unverified["SKUs"][4]["Verification State"] = "pending"
+        hostile_cases.append(("unverified", unverified, product))
+        differing = json.loads(json.dumps(registry, ensure_ascii=False))
+        differing["SKUs"][5]["Package Contents"] = "Другой комплект"
+        hostile_cases.append(("differing", differing, product))
+        empty_sku_override = json.loads(json.dumps(registry, ensure_ascii=False))
+        empty_sku_override["SKUs"][0]["Package Contents"] = ""
+        hostile_cases.append(
+            ("empty_sku_override", empty_sku_override, product)
+        )
+        duplicate_passport = json.loads(json.dumps(registry, ensure_ascii=False))
+        duplicate_passport["Product Passports"].append(
+            dict(duplicate_passport["Product Passports"][0])
+        )
+        hostile_cases.append(("duplicate_passport", duplicate_passport, product))
+        cross_product_duplicate_passport = json.loads(
+            json.dumps(registry, ensure_ascii=False)
+        )
+        cross_product_passport = dict(
+            cross_product_duplicate_passport["Product Passports"][0]
+        )
+        cross_product_passport["Product ID"] = "PROD-000002"
+        cross_product_duplicate_passport["Product Passports"].append(
+            cross_product_passport
+        )
+        hostile_cases.append(
+            (
+                "cross_product_duplicate_passport",
+                cross_product_duplicate_passport,
+                product,
+            )
+        )
+        non_string = json.loads(json.dumps(registry, ensure_ascii=False))
+        non_string["Product Passports"][0]["Package Contents"] = 1
+        hostile_cases.append(("non_string", non_string, product))
+        padded = json.loads(json.dumps(registry, ensure_ascii=False))
+        padded["Product Passports"][0]["Package Contents"] = f" {contents}"
+        hostile_cases.append(("padded", padded, product))
+        wrong_passport = json.loads(json.dumps(registry, ensure_ascii=False))
+        wrong_passport["SKUs"][0]["Passport ID"] = "PASS-999999"
+        hostile_cases.append(("wrong_passport", wrong_passport, product))
+        missing_passport = json.loads(json.dumps(registry, ensure_ascii=False))
+        missing_passport["SKUs"][0].pop("Passport ID")
+        hostile_cases.append(("missing_passport", missing_passport, product))
+        wrong_size = json.loads(json.dumps(registry, ensure_ascii=False))
+        wrong_size["SKUs"][0]["Size"] = variants[1]["size"]
+        hostile_cases.append(("wrong_size", wrong_size, product))
+        padded_verification = json.loads(json.dumps(registry, ensure_ascii=False))
+        padded_verification["SKUs"][0]["Verification State"] = " verified"
+        hostile_cases.append(
+            ("padded_verification", padded_verification, product)
+        )
+        pending_duplicate = json.loads(json.dumps(registry, ensure_ascii=False))
+        pending_copy = dict(pending_duplicate["SKUs"][0])
+        pending_copy["Verification State"] = "pending"
+        pending_duplicate["SKUs"].append(pending_copy)
+        hostile_cases.append(("pending_duplicate", pending_duplicate, product))
+        pending_passport_duplicate = json.loads(
+            json.dumps(registry, ensure_ascii=False)
+        )
+        pending_passport_copy = dict(
+            pending_passport_duplicate["Product Passports"][0]
+        )
+        pending_passport_copy["Verification Result"] = "pending"
+        pending_passport_duplicate["Product Passports"].append(
+            pending_passport_copy
+        )
+        hostile_cases.append(
+            (
+                "pending_passport_duplicate",
+                pending_passport_duplicate,
+                product,
+            )
+        )
+        changed_binding = json.loads(json.dumps(product, ensure_ascii=False))
+        changed_binding["size_variants"][0]["verified"] = False
+        hostile_cases.append(("unbound_variant", registry, changed_binding))
+        missing_product_identity = json.loads(json.dumps(product, ensure_ascii=False))
+        missing_product_identity.pop("product_id")
+        hostile_cases.append(
+            ("missing_product_identity", registry, missing_product_identity)
+        )
+        for name, candidate_registry, candidate_product in hostile_cases:
+            with self.subTest(name=name):
+                rejected = module["registry_overlay_for_product"](
+                    candidate_registry,
+                    candidate_product,
+                    "no-fuzzy-match",
+                )
+                self.assertNotIn("package_contents_authorized", rejected)
+                self.assertNotIn("package_contents_verified", rejected)
+                self.assertNotIn("package_contents", rejected)
+
+    def test_hmos_preflight_uses_the_same_exact_identity_and_status_contract(self) -> None:
+        module = _load_claim_functions()
+        product = {
+            "product_id": "PROD-000001",
+            "sku_id": "SKU-000001",
+            "category": "Картины",
+            "orientation": "Portrait",
+            "collection_approved": True,
+            "available_sizes": ["28×35"],
+            "size_variants": [
+                {"size": "28×35", "seller_article": "SYNTHETIC"}
+            ],
+            "brand_safe_verified": True,
+        }
+        project = {
+            "category": "Картины",
+            "orientation": "Portrait",
+            "active_controls": [],
+        }
+        registry = {
+            "Products": [
+                {
+                    "Product ID": "PROD-000001",
+                    "Verification State": "verified",
+                }
+            ],
+            "SKUs": [
+                {
+                    "SKU ID": "SKU-000001",
+                    "Product ID": "PROD-000001",
+                    "SKU Status": "verified",
+                    "Verification State": "verified",
+                }
+            ],
+        }
+        self.assertEqual(
+            module["hmos_preflight"](product, registry, project)["status"],
+            "PASS",
+        )
+        hostile_cases = (
+            ({**product, "product_id": 1}, registry),
+            ({**product, "sku_id": " SKU-000001"}, registry),
+            (
+                product,
+                {
+                    **registry,
+                    "SKUs": [
+                        {
+                            **registry["SKUs"][0],
+                            "SKU Status": "blocked",
+                        }
+                    ],
+                },
+            ),
+            (
+                product,
+                {
+                    **registry,
+                    "Products": [
+                        registry["Products"][0],
+                        dict(registry["Products"][0]),
+                    ],
+                },
+            ),
+            (
+                product,
+                {
+                    **registry,
+                    "SKUs": [
+                        {
+                            **registry["SKUs"][0],
+                            "Product ID": "PROD-000002",
+                        }
+                    ],
+                },
+            ),
+            (
+                product,
+                {
+                    **registry,
+                    "Products": [
+                        {
+                            **registry["Products"][0],
+                            "Verification State": " verified",
+                        }
+                    ],
+                },
+            ),
+        )
+        for hostile_product, hostile_registry in hostile_cases:
+            with self.subTest(
+                product_id=repr(hostile_product.get("product_id")),
+                sku_id=repr(hostile_product.get("sku_id")),
+            ):
+                self.assertEqual(
+                    module["hmos_preflight"](
+                        hostile_product, hostile_registry, project
+                    )["status"],
+                    "BLOCKED",
+                )
+
+    def test_guard_helpers_execute_exact_bool_and_text_contract(self) -> None:
+        tree = ast.parse(SOURCE.read_text(encoding="utf-8-sig"), filename=str(SOURCE))
+        names = {
+            "_exact_registry_package_contents",
+            "verified_fact_guard_passes",
+            "expected_slide_texts",
+        }
+        functions = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name in names
+        ]
+        namespace: dict[str, object] = {
+            "re": __import__("re"),
+            "unicodedata": __import__("unicodedata"),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(ast.Module(functions, type_ignores=[])),
+                str(SOURCE),
+                "exec",
+            ),
+            namespace,
+        )
+        guard = namespace["verified_fact_guard_passes"]
+        expected = namespace["expected_slide_texts"]
+        slide = {
+            "renderer": "verified_fact_guard",
+            "verification_fields": ["a", "b"],
+            "verified_value_fields": ["package_contents"],
+            "text_overlays": [{"field": "package_contents"}],
+            "placeholder_title": "PLACEHOLDER",
+        }
+        product = {"a": True, "b": True, "package_contents": "ТОЧНО"}
+        self.assertIs(guard(slide, product), True)
+        self.assertEqual(expected(slide, product), ["ТОЧНО"])
+        for hostile in (
+            {"a": 1, "b": True, "package_contents": "ТОЧНО"},
+            {"a": "true", "b": True, "package_contents": "ТОЧНО"},
+            {"a": True, "b": [], "package_contents": "ТОЧНО"},
+            {"a": True, "package_contents": "ТОЧНО"},
+        ):
+            self.assertIs(guard(slide, hostile), False)
+            self.assertNotIn("ТОЧНО", expected(slide, hostile))
+        for missing_value in (
+            None,
+            "",
+            " ",
+            1,
+            "-",
+            "уточняется",
+            "x" * 301,
+        ):
+            hostile = {"a": True, "b": True, "package_contents": missing_value}
+            self.assertIs(guard(slide, hostile), False)
+            self.assertNotIn(str(missing_value), expected(slide, hostile))
+        for fields in ([], ["a", "a"], ["a", ""], ["a", 1]):
+            candidate = dict(slide)
+            candidate["verification_fields"] = fields
+            self.assertIs(guard(candidate, product), False)
+
 
 
 if __name__ == "__main__":

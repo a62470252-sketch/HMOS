@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-13
+Updated: 2026-08-14
 
 ## Блокирующие или удерживающие Release
 
@@ -25,15 +25,15 @@ Updated: 2026-08-13
    отдельного доказательства; один config-параметр `wrap_thickness` не является
    authority.
 6. Шесть принятых размеров имеют разные полные и видимые пропорции. До renderer
-   unlock семь оставшихся заблокированных shared masters
-   `01/02/03/04/08/09/10` должны быть переработаны в geometry-neutral form и
-   отдельно закреплены review/pin. Точные vertical-конфигурации `05`, `07` и
-   `11` сейчас закреплены как physical-geometry-neutral, а `06` остаётся
+   unlock шесть оставшихся заблокированных shared masters
+   `01/02/03/04/09/10` должны быть переработаны в geometry-neutral form и
+   отдельно закреплены review/pin. Точные vertical-конфигурации `05`, `07`,
+   `08` и `11` сейчас закреплены как physical-geometry-neutral, а `06` остаётся
    exact-size частью принятого `10+1`. Exact-SKU promotion shared ID не
    разрешён без отдельного решения, меняющего ten-shared/sixteen-asset
    architecture; молчаливое использование одной фиксированной формы изделия
    также запрещено. Все nonvertical forms остаются uncertified.
-7. Three narrow shared-slide certificates now exist, but they do not make the
+7. Four narrow shared-slide certificates now exist, but they do not make the
    full project pass. A candidate digest, caller-supplied hash, changed asset,
    or changed config cannot extend or preserve those certificates.
 8. The one-SKU pilot validates only Artwork `1042` at `28 x 35 cm`. Its exact
@@ -48,9 +48,9 @@ Updated: 2026-08-13
    mislabeled as production approval or renderer permission.
 10. Phase 10 binds slide findings to contained template and lighting-template
     hashes. Phase 12 pins `05/vertical` and `11/vertical` as neutral. Phase 15
-    separately pins the historical `07/vertical` and current `08/vertical`
+    separately pins the historical `07/vertical` and `08/vertical`
     bytes as negative geometry-bearing conflicts; the later exact slide-`07`
-    R2 decision supersedes only its old-byte conflict. Changed forms return to
+    R2 and slide-`08` R1 decisions supersede only their old-byte conflicts. Changed forms return to
     unproven. Phase 13 rechecks the same asset bytes at point of use, but its
     decoder remains technically locked and grants no content or visual approval.
 11. The integrated Phase 16 six-size implementation remains unchanged and
@@ -67,8 +67,9 @@ Updated: 2026-08-13
 13. Phase 20 records the fixed neutral-redesign treatment and provides only an
     immutable no-I/O planner. Independent review, the staged gate, controlled
     local integration, and all `346/346` post-integration tests passed at commit
-    `80711852f96a5066d2a0497361b64ffeca9c32a7`, with no push. One of the eight
-    redesigns (`07`) now has exact accepted bytes/pin; seven remain. The
+    `80711852f96a5066d2a0497361b64ffeca9c32a7`, with no push. Two of the eight
+    redesigns (`07` and `08`) now have exact accepted bytes/pins; six remain.
+    The
     planner therefore closes no renderer, content, source, visual-QA, or
     Release blocker by itself.
 14. OpenCV `4.14.0` is available only in the versioned isolated target after

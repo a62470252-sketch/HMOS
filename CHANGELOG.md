@@ -1,11 +1,30 @@
 # Project memory changelog
 
+## 2026-08-14
+
+- Replaced the historical geometry-bearing vertical slide `08` with an exact
+  flat ImageGen asset containing only `Комплектация`, an abstract checklist,
+  and an empty UI panel; added its byte/config neutral certificate while
+  retaining the old slide-`08` negative pins.
+- Made package contents Registry-only and fail-closed: the product catalog
+  cannot inject the value or authorization, all six bound SKU rows must link
+  by exact Product/Size/Passport identities to unique strictly verified
+  records, all corporate IDs and both lifecycle/verification fields are
+  checked exactly, and all six effective contents strings must match exactly.
+- Re-audit all ten shared-slide policy fingerprints after point-of-use asset
+  byte binding; any config mutation between preflight and use now blocks before
+  image or output I/O.
+- Updated the shared-slide treatment to retain `05/07/08/11` and leave
+  `01/02/03/04/09/10` for redesign. Current Approved Registry data still has
+  no SKU rows or Package Contents, so real slide `08` remains placeholder-only.
+- No source image, renderer, WB, publication, push, or Release action occurred.
+
 ## 2026-08-13
 
 - Replaced the vertical slide `07` product-form reference with an exact flat
   ImageGen/C2PA materials asset, added its reviewed geometry-neutral pin, and
   narrowed the fact guard/release requirements to all three baked material
-  statements. The other seven shared-slide redesigns, rendering, and Release
+  statements. At that point the other seven shared-slide redesigns, rendering, and Release
   remain blocked.
 - Added a standard-library runtime binding that verifies the complete frozen
   base/application trees and permits only canonical no-write configuration

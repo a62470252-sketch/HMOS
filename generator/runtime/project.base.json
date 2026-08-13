@@ -162,6 +162,7 @@
         "print_feature_verified"
       ],
       "08": [
+        "package_contents_authorized",
         "package_contents_verified",
         "package_contents"
       ]
@@ -186,7 +187,7 @@
     "usage_penalty": 4.5,
     "minimum_scene_distance": 0.045,
     "candidates": [
-      {
+    {
         "code": "A_REFERENCE",
         "title": "Основной Hero",
         "source_slide": "01",
@@ -3218,28 +3219,59 @@
       "qa_tone_exempt": true,
       "enabled": true
     },
-    {
-      "id": "08",
-      "name": "Completeness",
-      "template": "08_Completeness.png",
-      "renderer": "verified_fact_guard",
-      "verification_field": "package_contents_verified",
-      "placeholder_title": "Комплектация уточняется",
-      "qa_text_regions": [
-        [
-          80,
-          360,
-          820,
-          850
-        ]
-      ],
-      "adaptive_glass_rects": [
-        [
-          60,
-          300,
-          1026,
-          1308
-        ]
+      {
+        "id": "08",
+        "name": "Completeness",
+        "template": "layered_templates/08_Completeness_GEOMETRY_NEUTRAL_AI_R1.png",
+        "template_scope": "local",
+        "renderer": "verified_fact_guard",
+        "geometry_class": "GEOMETRY_NEUTRAL",
+        "verification_fields": [
+          "package_contents_authorized",
+          "package_contents_verified"
+        ],
+        "verified_value_fields": [
+          "package_contents"
+        ],
+        "text_overlays": [
+          {
+            "field": "package_contents",
+            "rect": [
+              150,
+              650,
+              936,
+              1260
+            ],
+            "font": "arial.ttf",
+            "font_size": 48,
+            "min_font_size": 28,
+            "line_spacing": 12,
+            "color": [
+              73,
+              68,
+              63
+            ],
+            "min_contrast_ratio": 4.5,
+            "clean_plate": true,
+            "always_draw": true
+          }
+        ],
+        "placeholder_title": "Комплектация уточняется",
+        "qa_text_regions": [
+          [
+            120,
+            560,
+            966,
+            1300
+          ]
+        ],
+        "adaptive_glass_rects": [
+          [
+            72,
+            530,
+            1014,
+            1380
+          ]
       ],
       "qa_tone_exempt": true,
       "enabled": true

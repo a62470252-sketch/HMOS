@@ -201,16 +201,23 @@ class SizeSlideHandoffTests(unittest.TestCase):
         planned = geometry_set()
         variants = expected_variants(project)
         fingerprints, expected_bindings = prevalidate(project, planned, variants)
+        expected = {
+            **{
+                slide_id: "a" * 64
+                for slide_id in slide_geometry_policy.ACCEPTED_SHARED_SLIDE_IDS
+            },
+            **fingerprints,
+        }
         actual = validate_runtime(
             project,
             physical_plan(),
             planned,
-            fingerprints,
+            expected,
             variants,
         )
         self.assertEqual(actual, expected_bindings)
 
-        changed = dict(fingerprints)
+        changed = dict(expected)
         changed["06-35x44"] = "0" * 64
         with self.assertRaisesRegex(
             runtime_config.ConfigurationError,
@@ -218,7 +225,7 @@ class SizeSlideHandoffTests(unittest.TestCase):
         ):
             validate_runtime(project, physical_plan(), planned, changed, variants)
 
-        forged_value = dict(fingerprints)
+        forged_value = dict(expected)
         forged_value["06-35x44"] = AlwaysEqual()
         with self.assertRaisesRegex(
             runtime_config.ConfigurationError,
@@ -232,12 +239,47 @@ class SizeSlideHandoffTests(unittest.TestCase):
                 variants,
             )
 
+        missing_shared = dict(expected)
+        missing_shared.pop("08")
+        with self.assertRaisesRegex(
+            runtime_config.ConfigurationError,
+            "^runtime six-size slide policy diverges from prevalidation$",
+        ):
+            validate_runtime(
+                project,
+                physical_plan(),
+                planned,
+                missing_shared,
+                variants,
+            )
+
+        extra = dict(expected)
+        extra["SYNTHETIC-EXTRA"] = "a" * 64
+        with self.assertRaisesRegex(
+            runtime_config.ConfigurationError,
+            "^runtime six-size slide policy diverges from prevalidation$",
+        ):
+            validate_runtime(
+                project,
+                physical_plan(),
+                planned,
+                extra,
+                variants,
+            )
+
     def test_runtime_rejects_transport_spoof_and_selected_plan_mismatch(self) -> None:
         prevalidate, validate_runtime = load_helpers()
         project = expanded_project()
         planned = geometry_set()
         variants = expected_variants(project)
         fingerprints, _ = prevalidate(project, planned, variants)
+        expected = {
+            **{
+                slide_id: "a" * 64
+                for slide_id in slide_geometry_policy.ACCEPTED_SHARED_SLIDE_IDS
+            },
+            **fingerprints,
+        }
         forged = replace(planned, plan_digest="0" * 64)
         with self.assertRaisesRegex(
             runtime_config.ConfigurationError,
@@ -247,7 +289,7 @@ class SizeSlideHandoffTests(unittest.TestCase):
                 project,
                 physical_plan(),
                 forged,
-                fingerprints,
+                expected,
                 variants,
             )
 
@@ -264,7 +306,7 @@ class SizeSlideHandoffTests(unittest.TestCase):
                 project,
                 physical_plan(),
                 other_set,
-                fingerprints,
+                expected,
                 variants,
             )
 

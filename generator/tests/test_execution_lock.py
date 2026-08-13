@@ -96,9 +96,13 @@ class ExecutionLockTests(unittest.TestCase):
         process = function_source(PROJECT, "process_artwork")
         lock = process.index("enforce_stabilization_execution_lock")
         binding = process.index("_bind_effective_slide_assets_for_point_of_use")
+        shared_policy = process.index("_validate_runtime_shared_slide_handoff")
         image_read = process.index("hero.load_rgb")
         output_creation = process.index("art_output.mkdir")
         self.assertLess(lock, binding)
+        self.assertLess(binding, shared_policy)
+        self.assertLess(shared_policy, image_read)
+        self.assertLess(shared_policy, output_creation)
         self.assertLess(binding, image_read)
         self.assertLess(binding, output_creation)
 

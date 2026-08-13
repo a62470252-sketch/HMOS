@@ -81,6 +81,9 @@ PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
         ("07", "vertical"): (
             "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51"
         ),
+        ("08", "vertical"): (
+            "a4804e2f7863d6b3f80ec1dc186c98acfb9ea5f830887f75b7dc0584f3c870d8"
+        ),
         ("11", "vertical"): (
             "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9"
         ),

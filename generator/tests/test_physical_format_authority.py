@@ -86,6 +86,12 @@ def load_product_builder():
         "_verified_value",
         "_clean_registry_label",
         "_exact_registry_claims",
+        "_exact_registry_package_contents",
+        "_exact_registry_verified",
+        "_registry_identity",
+        "_same_registry_identity",
+        "_bound_variant_sku_bindings",
+        "_exact_shared_package_contents",
         "_size_from_registry",
         "_first_registry_value",
         "_size_sort_key",
@@ -106,6 +112,7 @@ def load_product_builder():
         "copy": copy,
         "data_authority": data_authority,
         "re": re,
+        "unicodedata": __import__("unicodedata"),
     }
     exec(compile(module, str(PROJECT_GENERATOR), "exec"), namespace)
     return namespace["product_for_artwork"]

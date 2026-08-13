@@ -30,6 +30,7 @@ Read these records before changing the related area:
 - `2026-08-13-phase-28-practical-current-windows-build.md`
 - `2026-08-13-practical-generator-runtime-binding.md`
 - `2026-08-13-vertical-slide-07-neutral-materials.md`
+- `2026-08-14-vertical-slide-08-neutral-completeness.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -172,3 +173,10 @@ visible only when all baked material statements have matching registry-derived
 fact flags; otherwise the existing placeholder remains. This closes only the
 old slide `07` geometry conflict and grants no render, WB, push, or Release
 authority.
+
+The vertical slide `08` decision accepts one exact AI-generated flat
+geometry-neutral completeness shell while retaining the historical negative
+pin. It contains no package-content claim; dynamic contents are allowed only
+after exact identical six-SKU Product/Size/Passport Registry reconciliation.
+Current Registry data cannot satisfy that boundary, so the placeholder remains.
+No render, WB, push, publication, or Release authority is added.

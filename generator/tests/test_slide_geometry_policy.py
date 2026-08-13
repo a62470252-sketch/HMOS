@@ -156,6 +156,24 @@ def load_generator_slide_helpers(root: Path):
     )
 
 
+def load_runtime_shared_handoff():
+    source = PROJECT_GENERATOR_PATH.read_text(encoding="utf-8-sig")
+    tree = ast.parse(source, filename=str(PROJECT_GENERATOR_PATH))
+    node = next(
+        item
+        for item in tree.body
+        if isinstance(item, ast.FunctionDef)
+        and item.name == "_validate_runtime_shared_slide_handoff"
+    )
+    namespace = {
+        "runtime_config": __import__("runtime_config"),
+        "slide_geometry_policy": policy,
+    }
+    module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
+    exec(compile(module, str(PROJECT_GENERATOR_PATH), "exec"), namespace)
+    return namespace["_validate_runtime_shared_slide_handoff"]
+
+
 class SlideGeometryPolicyTests(unittest.TestCase):
     def test_accepted_10_plus_1_contract_is_exact(self) -> None:
         self.assertEqual(len(policy.ACCEPTED_SHARED_SLIDE_IDS), 10)
@@ -180,6 +198,9 @@ class SlideGeometryPolicyTests(unittest.TestCase):
                 ),
                 ("07", "vertical"): (
                     "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51"
+                ),
+                ("08", "vertical"): (
+                    "a4804e2f7863d6b3f80ec1dc186c98acfb9ea5f830887f75b7dc0584f3c870d8"
                 ),
                 ("11", "vertical"): (
                     "a3f5851a3871472f48546b54701a19c9e2b2c2fbd2176e5b39a2597471d8a6e9"
@@ -345,6 +366,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
 
     def test_neutral_candidate_stays_unproven_despite_public_digest(self) -> None:
         slide = neutral_candidate()
+        slide["id"] = "09"
         candidate_digest = policy.canonical_effective_slide_digest(slide)
         capability = policy.classify_slide_geometry_capability(slide)
         self.assertEqual(
@@ -424,7 +446,9 @@ class SlideGeometryPolicyTests(unittest.TestCase):
             policy.PINNED_NEUTRAL_CERTIFICATIONS = original
 
     def test_editorial_crop_quad_is_only_neutral_capable(self) -> None:
-        editorial = policy.classify_slide_geometry_capability(neutral_candidate())
+        candidate = neutral_candidate()
+        candidate["id"] = "09"
+        editorial = policy.classify_slide_geometry_capability(candidate)
         unproven_quad = policy.classify_slide_geometry_capability(
             effective(
                 "05",
@@ -572,7 +596,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
             self.assertEqual(by_id[slide_id].status, "BLOCKED")
             expected = (
                 policy.ERROR_NEUTRAL_CERTIFICATE_INVALID
-                if slide_id in {"05", "07", "11"}
+                if slide_id in {"05", "07", "08", "11"}
                 else policy.ERROR_CLASS_UNPROVEN
             )
             self.assertEqual(by_id[slide_id].blocker_code, expected)
@@ -773,6 +797,56 @@ class SlideGeometryPolicyTests(unittest.TestCase):
                 "0" * 64,
             )
 
+    def test_runtime_shared_handoff_rejects_mutation_after_prevalidation(self) -> None:
+        validate_runtime = load_runtime_shared_handoff()
+        slides = {
+            slide_id: effective(
+                slide_id,
+                "static",
+                declared=policy.GEOMETRY_NEUTRAL,
+                template="synthetic-template.png",
+                template_scope="local",
+                **{policy.RESOLVED_TEMPLATE_SHA256_KEY: "a" * 64},
+            )
+            for slide_id in policy.ACCEPTED_SHARED_SLIDE_IDS
+        }
+        certificates = MappingProxyType(
+            {
+                (slide_id, "vertical"):
+                policy.canonical_effective_slide_digest(slide)
+                for slide_id, slide in slides.items()
+            }
+        )
+        original = policy.PINNED_NEUTRAL_CERTIFICATIONS
+        try:
+            policy.PINNED_NEUTRAL_CERTIFICATIONS = certificates
+            fingerprints = {}
+            point_of_use = {}
+            for slide_id in policy.ACCEPTED_SHARED_SLIDE_IDS:
+                audit = policy.audit_effective_slide(slides[slide_id])
+                self.assertEqual(audit.status, "PASS_NO_RENDER")
+                fingerprints[slide_id] = audit.policy_fingerprint
+                point_of_use[slide_id] = (
+                    slides[slide_id],
+                    {},
+                    object(),
+                    None,
+                    None,
+                )
+            validate_runtime(point_of_use, fingerprints)
+
+            changed = copy.deepcopy(point_of_use)
+            changed["08"][0]["verification_fields"] = [
+                "package_contents_verified"
+            ]
+            with self.assertRaisesRegex(
+                __import__("runtime_config").ConfigurationError,
+                "^runtime shared slide policy diverges from prevalidation$",
+            ):
+                validate_runtime(changed, fingerprints)
+        finally:
+            policy.PINNED_NEUTRAL_CERTIFICATIONS = original
+
     def test_project_handoff_maps_are_plain_paired_and_exact_slide_only(self) -> None:
         project = {
             "slides": [
@@ -835,9 +909,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
                 },
             )
         self.assertEqual(by_id["07"].blocker_code, policy.ERROR_NEUTRAL_CERTIFICATE_INVALID)
-        for slide_id in {"08"}:
-            self.assertEqual(by_id[slide_id].blocker_code, policy.ERROR_CLASS_UNPROVEN)
-        for slide_id in {"05", "11"}:
+        for slide_id in {"05", "08", "11"}:
             self.assertEqual(
                 by_id[slide_id].blocker_code,
                 policy.ERROR_NEUTRAL_CERTIFICATE_INVALID,
@@ -848,6 +920,7 @@ class SlideGeometryPolicyTests(unittest.TestCase):
 
     def test_candidate_fingerprints_are_deterministic_but_not_certificates(self) -> None:
         one = neutral_candidate()
+        one["id"] = "09"
         two = dict(reversed(list(one.items())))
         first = policy.classify_slide_geometry_capability(one)
         second = policy.classify_slide_geometry_capability(two)

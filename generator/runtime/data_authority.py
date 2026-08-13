@@ -314,6 +314,8 @@ PROTECTED_REGISTRY_FACT_FIELDS = frozenset(
         "stretch_feature_verified",
         "print_feature",
         "print_feature_verified",
+        "package_contents",
+        "package_contents_authorized",
         "package_contents_verified",
         "mounting_feature",
         "mounting_feature_verified",

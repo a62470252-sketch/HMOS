@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import traceback
+import unicodedata
 import zipfile
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
@@ -143,6 +144,185 @@ def _exact_registry_claims(material: str | None, description: str) -> dict[str, 
         "stretch_feature_verified": closed_claim_set,
         "print_feature_verified": closed_claim_set,
     }
+
+
+def _exact_registry_package_contents(value: object) -> str | None:
+    """Accept one bounded, printable Registry value without rewriting it."""
+
+    if type(value) is not str:
+        return None
+    if not value or value != value.strip() or len(value) > 300:
+        return None
+    if not value.isprintable():
+        return None
+    normalized = " ".join(value.casefold().split())
+    if normalized in {
+        "-",
+        "—",
+        "none",
+        "null",
+        "не указано",
+        "уточняется",
+        "нет данных",
+    }:
+        return None
+    if not any(unicodedata.category(character).startswith("L") for character in value):
+        return None
+    items = [item.strip() for item in re.split(r"[;,|\u2022]", value)]
+    if any(not item for item in items) or len(items) > 12:
+        return None
+    return value
+
+
+def _exact_registry_verified(value: object) -> bool:
+    return bool(
+        type(value) is str
+        and value
+        and value == value.strip()
+        and value.isprintable()
+        and value.casefold()
+        in {"pass", "проверен", "проверено", "verified", "approved", "активен"}
+    )
+
+
+def _registry_identity(value: object, kind: str) -> str | None:
+    """Return one exact corporate Registry identifier for its object kind."""
+
+    prefixes = {
+        "product": "PROD",
+        "passport": "PASS",
+        "sku": "SKU",
+    }
+    prefix = prefixes.get(kind)
+    if type(value) is not str or prefix is None:
+        return None
+    if value != value.strip() or not value.isprintable():
+        return None
+    return value if re.fullmatch(rf"{prefix}-[0-9]{{6}}", value) else None
+
+
+def _same_registry_identity(left: object, right: object, kind: str) -> bool:
+    left_identity = _registry_identity(left, kind)
+    right_identity = _registry_identity(right, kind)
+    return bool(
+        left_identity is not None
+        and right_identity is not None
+        and type(left_identity) is type(right_identity)
+        and left_identity == right_identity
+    )
+
+
+def _bound_variant_sku_bindings(
+    product: dict,
+) -> tuple[tuple[str, str], ...]:
+    """Return six exact WB-bound SKU/size pairs or no authority."""
+
+    if type(product) is not dict:
+        return ()
+    try:
+        data_authority.plan_physical_format(
+            product,
+            artwork_id=product.get("artwork_id"),
+        )
+    except data_authority.DataAuthorityError:
+        return ()
+    variants = product.get("size_variants")
+    if type(variants) is not list or len(variants) != 6:
+        return ()
+    bindings: list[tuple[str, str]] = []
+    for variant in variants:
+        if (
+            type(variant) is not dict
+            or variant.get("source") != data_authority.BOUND_VARIANT_SOURCE
+            or variant.get("verified") is not True
+        ):
+            return ()
+        identity = _registry_identity(variant.get("sku_id"), "sku")
+        if identity is None or any(
+            _same_registry_identity(identity, existing_identity, "sku")
+            for existing_identity, _ in bindings
+        ):
+            return ()
+        size = variant.get("size")
+        if type(size) is not str:
+            return ()
+        bindings.append((identity, size))
+    return tuple(bindings)
+
+
+def _exact_shared_package_contents(
+    registry: dict[str, list[dict]],
+    product: dict,
+    product_id: object,
+) -> str | None:
+    """Resolve one identical exact contents value across all six linked SKUs."""
+
+    skus = registry.get("SKUs")
+    passports = registry.get("Product Passports")
+    if type(skus) is not list or type(passports) is not list:
+        return None
+    bindings = _bound_variant_sku_bindings(product)
+    if len(bindings) != 6:
+        return None
+    effective: list[str] = []
+    for sku_id, size in bindings:
+        sku_candidates = [
+            row
+            for row in skus
+            if type(row) is dict
+            and _same_registry_identity(row.get("SKU ID"), sku_id, "sku")
+        ]
+        if len(sku_candidates) != 1:
+            return None
+        sku_row = sku_candidates[0]
+        if (
+            not _same_registry_identity(
+                sku_row.get("Product ID"), product_id, "product"
+            )
+            or sku_row.get("Size") != size
+            or not _exact_registry_verified(sku_row.get("Verification State"))
+            or not _exact_registry_verified(sku_row.get("SKU Status"))
+        ):
+            return None
+        passport_id = _registry_identity(
+            sku_row.get("Passport ID"), "passport"
+        )
+        if passport_id is None:
+            return None
+        passport_candidates = [
+            row
+            for row in passports
+            if type(row) is dict
+            and _same_registry_identity(
+                row.get("Passport ID"), passport_id, "passport"
+            )
+        ]
+        if len(passport_candidates) != 1:
+            return None
+        passport_row = passport_candidates[0]
+        if (
+            not _same_registry_identity(
+                passport_row.get("Product ID"), product_id, "product"
+            )
+            or not _exact_registry_verified(
+                passport_row.get("Verification Result")
+            )
+            or not _exact_registry_verified(passport_row.get("Passport Status"))
+        ):
+            return None
+        raw_sku_contents = sku_row.get("Package Contents")
+        raw_contents = (
+            passport_row.get("Package Contents")
+            if raw_sku_contents is None
+            else raw_sku_contents
+        )
+        contents = _exact_registry_package_contents(raw_contents)
+        if contents is None:
+            return None
+        effective.append(contents)
+    if len(set(effective)) != 1:
+        return None
+    return effective[0]
 
 
 def _size_from_registry(value: object) -> str | None:
@@ -304,29 +484,35 @@ def expand_project_for_product(project: dict, product: dict) -> dict:
 
 def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict, artwork_stem: str) -> dict:
     """Resolve verified facts directly from the approved Product Registry."""
-    def exact_identity(value: object) -> str | int | None:
-        if type(value) is str:
-            return value if value and value == value.strip() else None
-        if type(value) is int:
-            return value
-        return None
-
-    def same_identity(left: object, right: object) -> bool:
-        left_identity = exact_identity(left)
-        right_identity = exact_identity(right)
-        return bool(
-            left_identity is not None
-            and right_identity is not None
-            and type(left_identity) is type(right_identity)
-            and left_identity == right_identity
-        )
-
-    requested_product_id = exact_identity(product.get("product_id"))
-    if requested_product_id is None:
-        requested_product_id = exact_identity(product.get("registry_product_id"))
-    requested_sku_id = exact_identity(product.get("sku_id"))
-    if requested_sku_id is None:
-        requested_sku_id = exact_identity(product.get("registry_sku_id"))
+    product_identities = [
+        _registry_identity(product.get(key), "product")
+        for key in ("product_id", "registry_product_id")
+        if key in product and product.get(key) is not None
+    ]
+    invalid_product_identity = bool(
+        any(identity is None for identity in product_identities)
+        or len({identity for identity in product_identities if identity}) > 1
+    )
+    requested_product_id = (
+        product_identities[0]
+        if product_identities and not invalid_product_identity
+        else None
+    )
+    package_product_identity_explicit = requested_product_id is not None
+    sku_identities = [
+        _registry_identity(product.get(key), "sku")
+        for key in ("sku_id", "registry_sku_id")
+        if key in product and product.get(key) is not None
+    ]
+    invalid_sku_identity = bool(
+        any(identity is None for identity in sku_identities)
+        or len({identity for identity in sku_identities if identity}) > 1
+    )
+    requested_sku_id = (
+        sku_identities[0]
+        if sku_identities and not invalid_sku_identity
+        else None
+    )
     claim_identity_explicit = bool(
         requested_product_id is not None and requested_sku_id is not None
     )
@@ -337,13 +523,26 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
     selected_sku_rows = [
         row for row in skus
         if type(row) is dict
-        and same_identity(row.get("SKU ID"), requested_sku_id)
+        and _same_registry_identity(
+            row.get("SKU ID"), requested_sku_id, "sku"
+        )
     ]
     selected_sku = selected_sku_rows[0] if len(selected_sku_rows) == 1 else None
-    if selected_sku and requested_product_id is None:
-        requested_product_id = exact_identity(selected_sku.get("Product ID"))
+    if (
+        selected_sku
+        and requested_product_id is None
+        and not invalid_product_identity
+    ):
+        requested_product_id = _registry_identity(
+            selected_sku.get("Product ID"), "product"
+        )
 
-    if requested_product_id is None and requested_sku_id is None:
+    if (
+        requested_product_id is None
+        and requested_sku_id is None
+        and not invalid_product_identity
+        and not invalid_sku_identity
+    ):
         candidates: list[tuple[str, dict]] = []
         for table_name, rows in (("Products", products), ("SKUs", skus)):
             for row in rows:
@@ -351,42 +550,63 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
                 if re.search(rf"(?<!\d){re.escape(artwork_stem)}(?!\d)", searchable):
                     candidates.append((table_name, row))
         candidate_product_ids = {
-            exact_identity(row.get("Product ID"))
+            _registry_identity(row.get("Product ID"), "product")
             for _, row in candidates
-            if exact_identity(row.get("Product ID")) is not None
+            if _registry_identity(row.get("Product ID"), "product") is not None
         }
         if len(candidate_product_ids) == 1:
             requested_product_id = next(iter(candidate_product_ids))
             sku_candidates = [row for table_name, row in candidates if table_name == "SKUs"]
             if len(sku_candidates) == 1:
                 selected_sku = sku_candidates[0]
-                requested_sku_id = exact_identity(selected_sku.get("SKU ID"))
+                requested_sku_id = _registry_identity(
+                    selected_sku.get("SKU ID"), "sku"
+                )
 
     product_rows = [
         row for row in products
         if type(row) is dict
-        and same_identity(row.get("Product ID"), requested_product_id)
+        and _same_registry_identity(
+            row.get("Product ID"), requested_product_id, "product"
+        )
     ]
     product_row = product_rows[0] if len(product_rows) == 1 else None
     passport_rows = [
         row for row in passports
         if type(row) is dict
-        and same_identity(row.get("Product ID"), requested_product_id)
-        and (
-            _verified_value(row.get("Verification Result"))
-            or _verified_value(row.get("Passport Status"))
+        and _same_registry_identity(
+            row.get("Product ID"), requested_product_id, "product"
         )
     ]
-    passport_row = passport_rows[0] if len(passport_rows) == 1 else None
-    sku_linked = bool(
-        selected_sku
-        and requested_sku_id is not None
-        and same_identity(selected_sku.get("SKU ID"), requested_sku_id)
-        and same_identity(selected_sku.get("Product ID"), requested_product_id)
+    passport_row = (
+        passport_rows[0]
+        if len(passport_rows) == 1
+        and (
+            _exact_registry_verified(passport_rows[0].get("Verification Result"))
+            and _exact_registry_verified(passport_rows[0].get("Passport Status"))
+        )
+        else None
     )
-    product_verified = bool(product_row and _verified_value(product_row.get("Verification State")))
+    sku_linked = bool(
+        not invalid_product_identity
+        and not invalid_sku_identity
+        and selected_sku
+        and requested_sku_id is not None
+        and _same_registry_identity(
+            selected_sku.get("SKU ID"), requested_sku_id, "sku"
+        )
+        and _same_registry_identity(
+            selected_sku.get("Product ID"), requested_product_id, "product"
+        )
+    )
+    product_verified = bool(
+        product_row
+        and _exact_registry_verified(product_row.get("Verification State"))
+    )
     sku_verified = bool(
-        sku_linked and _verified_value(selected_sku.get("Verification State"))
+        sku_linked
+        and _exact_registry_verified(selected_sku.get("Verification State"))
+        and _exact_registry_verified(selected_sku.get("SKU Status"))
     )
     overlay: dict[str, object] = {
         "registry_sync": {
@@ -403,13 +623,28 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
     if sku_verified:
         overlay["sku_id"] = requested_sku_id
 
+    shared_contents = _exact_shared_package_contents(
+        registry,
+        product,
+        requested_product_id,
+    )
+    if (
+        package_product_identity_explicit
+        and not invalid_product_identity
+        and not invalid_sku_identity
+        and product_verified
+        and shared_contents is not None
+    ):
+        overlay["package_contents"] = shared_contents
+        overlay["package_contents_verified"] = True
+        overlay["package_contents_authorized"] = True
+
     if passport_row:
         category = _clean_registry_label(passport_row.get("Category"))
         collection = _clean_registry_label(passport_row.get("Collection"))
         raw_material = passport_row.get("Material")
         raw_description = passport_row.get("Base Description")
         material = _clean_registry_label(raw_material)
-        contents = _clean_registry_label(passport_row.get("Package Contents"))
         description = raw_description if type(raw_description) is str else ""
         if category:
             overlay["category"] = category
@@ -419,10 +654,6 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
         if material:
             overlay["material"] = material
             overlay["materials_verified"] = True
-        if contents:
-            overlay["package_contents"] = contents
-            overlay["package_contents_verified"] = True
-        contents_text = f"{contents or ''} {description}".casefold()
         exact_claims = _exact_registry_claims(
             raw_material if type(raw_material) is str else None,
             description,
@@ -440,8 +671,6 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
             and all(exact_claims.values())
         ):
             overlay["material_claims_authorized"] = True
-        if any(token in contents_text for token in ("креплен", "подвес", "шуруп", "дюбел")):
-            overlay.update({"mounting_feature": "Крепление в комплекте", "mounting_feature_verified": True})
     data_authority.assert_registry_overlay_has_no_variant_authority(overlay)
     return overlay
 
@@ -1297,21 +1526,37 @@ def registry_records(repository: Path, project: dict) -> dict:
 def hmos_preflight(product: dict, registry: dict[str, list[dict]], project: dict) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
-    product_id = product.get("product_id")
-    sku_id = product.get("sku_id")
-    known_products = {
-        str(row.get("Product ID"))
+    product_id = _registry_identity(product.get("product_id"), "product")
+    sku_id = _registry_identity(product.get("sku_id"), "sku")
+    product_candidates = [
+        row
         for row in registry.get("Products", [])
-        if _verified_value(row.get("Verification State"))
-    }
-    known_skus = {
-        str(row.get("SKU ID"))
+        if type(row) is dict
+        and _same_registry_identity(row.get("Product ID"), product_id, "product")
+    ]
+    product_verified = bool(
+        len(product_candidates) == 1
+        and _exact_registry_verified(
+            product_candidates[0].get("Verification State")
+        )
+    )
+    sku_candidates = [
+        row
         for row in registry.get("SKUs", [])
-        if _verified_value(row.get("Verification State"))
-    }
-    if not product_id or str(product_id) not in known_products:
+        if type(row) is dict
+        and _same_registry_identity(row.get("SKU ID"), sku_id, "sku")
+    ]
+    sku_verified = bool(
+        len(sku_candidates) == 1
+        and _same_registry_identity(
+            sku_candidates[0].get("Product ID"), product_id, "product"
+        )
+        and _exact_registry_verified(sku_candidates[0].get("Verification State"))
+        and _exact_registry_verified(sku_candidates[0].get("SKU Status"))
+    )
+    if not product_verified:
         errors.append("product_id_not_verified_in_approved_registry")
-    if not sku_id or str(sku_id) not in known_skus:
+    if not sku_verified:
         errors.append("sku_id_not_verified_in_approved_registry")
     if product.get("category") != project.get("category"):
         errors.append("category_not_approved")
@@ -1360,6 +1605,7 @@ READINESS_FIELD_LABELS = {
     "materials_verified": "Материал подтверждён",
     "material_claims_authorized": "Утверждения о материалах подтверждены связанными Product/SKU/Passport",
     "material": "Материал указан",
+    "package_contents_authorized": "Комплектация одинакова для всех шести связанных SKU",
     "package_contents_verified": "Комплектация подтверждена",
     "package_contents": "Комплектация указана",
     "canvas_feature_verified": "Основа на подрамнике подтверждена",
@@ -1422,7 +1668,11 @@ def slide_data_readiness(slide: dict, product: dict, project: dict) -> dict:
     labels = {**READINESS_FIELD_LABELS, **dict(cfg.get("field_labels", {}))}
     for field in required:
         value = _nested_product_value(readiness_product, field, project)
-        present = _readiness_fact_present(value)
+        present = (
+            value is True
+            if field.endswith("_authorized") or field.endswith("_verified")
+            else _readiness_fact_present(value)
+        )
         item = {
             "field": field,
             "label": str(labels.get(field, field)),
@@ -3826,13 +4076,20 @@ def render_sizes_hmos(
     return np.asarray(result.convert("RGB"), dtype=np.uint8)
 
 
-def render_verified_fact_guard(template: np.ndarray, slide: dict, product: dict) -> np.ndarray:
-    """Hide unverified baked-in claims while keeping a usable preview card."""
+def verified_fact_guard_passes(slide: dict, product: dict) -> bool:
+    """Return true only for an exact, nonempty closed verification contract."""
+
+    if type(slide) is not dict or type(product) is not dict:
+        return False
     raw_fields = slide.get("verification_fields")
     if type(raw_fields) is list:
-        verification_fields = tuple(
-            field for field in raw_fields if type(field) is str and field
-        )
+        if (
+            not raw_fields
+            or any(type(field) is not str or not field for field in raw_fields)
+            or len(set(raw_fields)) != len(raw_fields)
+        ):
+            return False
+        verification_fields = tuple(raw_fields)
     else:
         verification_field = slide.get("verification_field")
         verification_fields = (
@@ -3840,10 +4097,31 @@ def render_verified_fact_guard(template: np.ndarray, slide: dict, product: dict)
             if type(verification_field) is str and verification_field
             else ()
         )
-    if verification_fields and all(
+    if not verification_fields or not all(
         product.get(field) is True for field in verification_fields
     ):
-        return template.copy()
+        return False
+    raw_value_fields = slide.get("verified_value_fields", [])
+    if type(raw_value_fields) is not list or any(
+        type(field) is not str or not field for field in raw_value_fields
+    ) or len(set(raw_value_fields)) != len(raw_value_fields):
+        return False
+    for field in raw_value_fields:
+        value = product.get(field)
+        if field == "package_contents":
+            validated_value = _exact_registry_package_contents(value)
+            if validated_value is None or validated_value != value:
+                return False
+        elif type(value) is not str or not value:
+            return False
+    return True
+
+
+def render_verified_fact_guard(template: np.ndarray, slide: dict, product: dict) -> np.ndarray:
+    """Hide unverified claims and draw dynamic facts only after exact authority."""
+
+    if verified_fact_guard_passes(slide, product):
+        return apply_product_text_overlays(template.copy(), slide, product)
     height, width = template.shape[:2]
     # Build a clean warm plate from a text-free edge sample. This retains the
     # reference's vertical light gradient without leaving blurred baked claims.
@@ -5404,12 +5682,17 @@ def brand_safety_scan(
 def expected_slide_texts(slide: dict, product: dict) -> list[str]:
     """Collect large, publication-relevant phrases that must survive rendering."""
     expected = [str(value).strip() for value in slide.get("qa_expected_texts", []) if str(value).strip()]
-    for overlay in slide.get("text_overlays", []):
-        field = str(overlay.get("field", ""))
-        if field and product.get(field):
-            expected.append(str(product[field]).strip())
-
     renderer = str(slide.get("renderer", ""))
+    guard_passed = (
+        renderer != "verified_fact_guard"
+        or verified_fact_guard_passes(slide, product)
+    )
+    if guard_passed:
+        for overlay in slide.get("text_overlays", []):
+            field = str(overlay.get("field", ""))
+            if field and product.get(field):
+                expected.append(str(product[field]).strip())
+
     if renderer == "hero_uv" and slide.get("feature_overlays"):
         verified = [
             bool(product.get(str(item.get("verified_field", "")), False))
@@ -5425,21 +5708,7 @@ def expected_slide_texts(slide: dict, product: dict) -> list[str]:
         sizes = [str(value) for value in product.get("available_sizes", []) if value]
         expected.extend(sizes[:8] if sizes else ["Размеры уточняются после регистрации SKU"])
     elif renderer == "verified_fact_guard":
-        raw_fields = slide.get("verification_fields")
-        if type(raw_fields) is list:
-            verification_fields = tuple(
-                field for field in raw_fields if type(field) is str and field
-            )
-        else:
-            verification_field = slide.get("verification_field")
-            verification_fields = (
-                (verification_field,)
-                if type(verification_field) is str and verification_field
-                else ()
-            )
-        if not verification_fields or not all(
-            product.get(field) is True for field in verification_fields
-        ):
+        if not guard_passed:
             expected.extend(
                 [
                     str(slide.get("placeholder_title", "Характеристики уточняются")),
@@ -6847,8 +7116,12 @@ def _validate_runtime_size_slide_handoff(
         transported,
         expected_size_variants,
     )
+    expected_keyset = set(slide_geometry_policy.ACCEPTED_SHARED_SLIDE_IDS) | set(
+        actual_fingerprints
+    )
     if (
         type(expected_policy_fingerprints) is not dict
+        or set(expected_policy_fingerprints) != expected_keyset
         or any(
             type(key) is not str
             or type(value) is not str
@@ -6869,6 +7142,48 @@ def _validate_runtime_size_slide_handoff(
             "runtime six-size slide policy diverges from prevalidation"
         )
     return bindings
+
+
+def _validate_runtime_shared_slide_handoff(
+    point_of_use_slides: dict[str, tuple],
+    expected_policy_fingerprints: object,
+) -> None:
+    """Re-audit every shared effective slide after exact asset-byte binding."""
+
+    expected_ids = set(slide_geometry_policy.ACCEPTED_SHARED_SLIDE_IDS)
+    if (
+        type(point_of_use_slides) is not dict
+        or type(expected_policy_fingerprints) is not dict
+        or set(point_of_use_slides) != expected_ids
+        or set(expected_policy_fingerprints).intersection(expected_ids)
+        != expected_ids
+    ):
+        raise runtime_config.ConfigurationError(
+            "runtime shared slide policy diverges from prevalidation"
+        )
+    for slide_id in slide_geometry_policy.ACCEPTED_SHARED_SLIDE_IDS:
+        item = point_of_use_slides.get(slide_id)
+        if type(item) is not tuple or len(item) != 5:
+            raise runtime_config.ConfigurationError(
+                "runtime shared slide policy diverges from prevalidation"
+            )
+        effective, _, _, _, size_binding = item
+        if type(effective) is not dict or size_binding is not None:
+            raise runtime_config.ConfigurationError(
+                "runtime shared slide policy diverges from prevalidation"
+            )
+        audit = slide_geometry_policy.audit_effective_slide(effective)
+        fingerprint = audit.policy_fingerprint
+        if (
+            audit.slide_id != slide_id
+            or audit.status != "PASS_NO_RENDER"
+            or audit.blocker_code is not None
+            or type(fingerprint) is not str
+            or expected_policy_fingerprints.get(slide_id) != fingerprint
+        ):
+            raise runtime_config.ConfigurationError(
+                "runtime shared slide policy diverges from prevalidation"
+            )
 
 
 def _bind_effective_slide_assets_for_point_of_use(
@@ -7054,8 +7369,6 @@ def process_artwork(
         output_id = _slide_output_id(slide)
         if not slide.get("enabled", False):
             continue
-        if selected_ids is not None and output_id not in selected_ids:
-            continue
         size_binding = None
         if slide.get("id") == size_slide_geometry.SIZE_SLIDE_ID:
             try:
@@ -7079,6 +7392,15 @@ def process_artwork(
             ),
             size_binding,
         )
+    shared_point_of_use = {
+        slide_id: point_of_use_slides[slide_id]
+        for slide_id in slide_geometry_policy.ACCEPTED_SHARED_SLIDE_IDS
+        if slide_id in point_of_use_slides
+    }
+    _validate_runtime_shared_slide_handoff(
+        shared_point_of_use,
+        slide_geometry_policy_fingerprints,
+    )
     artwork = hero.load_rgb(art_path)
     composition_profile = analyze_artwork_composition(artwork)
     height, width = artwork.shape[:2]

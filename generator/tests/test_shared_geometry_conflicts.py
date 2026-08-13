@@ -48,20 +48,22 @@ def reviewed_effective(slide_id: str) -> dict[str, object]:
             "_format_key": "vertical",
             policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["07"],
         }
-    project = load_project()
-    slides = project.get("slides")
-    if type(slides) is not list:
-        raise AssertionError("project slides must be a list")
-    slide = next(
-        item
-        for item in slides
-        if type(item) is dict and item.get("id") == slide_id
-    )
-    effective = policy.effective_slide_for_format(slide, "vertical")
-    effective[policy.RESOLVED_TEMPLATE_SHA256_KEY] = EXPECTED_TEMPLATE_HASHES[
-        slide_id
-    ]
-    return effective
+    if slide_id == "08":
+        return {
+            "id": "08",
+            "name": "Completeness",
+            "template": "08_Completeness.png",
+            "renderer": "verified_fact_guard",
+            "verification_field": "package_contents_verified",
+            "placeholder_title": "Комплектация уточняется",
+            "qa_text_regions": [[80, 360, 820, 850]],
+            "adaptive_glass_rects": [[60, 300, 1026, 1308]],
+            "qa_tone_exempt": True,
+            "enabled": True,
+            "_format_key": "vertical",
+            policy.RESOLVED_TEMPLATE_SHA256_KEY: EXPECTED_TEMPLATE_HASHES["08"],
+        }
+    raise AssertionError("unsupported historical slide")
 
 
 class SharedGeometryConflictTests(unittest.TestCase):
@@ -123,26 +125,20 @@ class SharedGeometryConflictTests(unittest.TestCase):
             changed_config["_phase15_synthetic_change"] = True
             for candidate in (changed_hash, changed_config):
                 with self.subTest(slide_id=slide_id):
-                    capability = policy.classify_slide_geometry_capability(candidate)
+                    with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
+                        policy.classify_slide_geometry_capability(candidate)
                     self.assertEqual(
-                        capability.derived_class,
-                        policy.GEOMETRY_CLASS_UNPROVEN,
+                        caught.exception.code,
+                        policy.ERROR_NEUTRAL_CERTIFICATE_INVALID,
                     )
-                    self.assertEqual(capability.trigger_codes, ())
-                    audit = policy.audit_effective_slide(candidate)
-                    self.assertEqual(audit.status, "BLOCKED")
-                    self.assertEqual(audit.blocker_code, policy.ERROR_CLASS_UNPROVEN)
 
     def test_caller_label_cannot_create_or_preserve_a_negative_finding(self) -> None:
         base = reviewed_effective("08")
         candidate = dict(base)
         candidate["reviewed_geometry_conflict"] = True
-        capability = policy.classify_slide_geometry_capability(candidate)
-        self.assertEqual(capability.derived_class, policy.GEOMETRY_CLASS_UNPROVEN)
-        self.assertNotIn(
-            policy.TRIGGER_REVIEWED_ASSET_PRODUCT_GEOMETRY,
-            capability.trigger_codes,
-        )
+        with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
+            policy.classify_slide_geometry_capability(candidate)
+        self.assertEqual(caught.exception.code, policy.ERROR_NEUTRAL_CERTIFICATE_INVALID)
 
     def test_nonvertical_forms_are_not_implicitly_classified(self) -> None:
         project = load_project()
@@ -169,12 +165,9 @@ class SharedGeometryConflictTests(unittest.TestCase):
         candidate = reviewed_effective("08")
         candidate[sentinel] = sentinel
         audit = policy.audit_effective_slide(candidate)
-        rendered = json.dumps(audit.__dict__ if hasattr(audit, "__dict__") else {
-            "blocker_code": audit.blocker_code,
-            "status": audit.status,
-        })
+        rendered = json.dumps({"blocker_code": audit.blocker_code, "status": audit.status})
         self.assertNotIn(sentinel, rendered)
-        self.assertEqual(audit.blocker_code, policy.ERROR_CLASS_UNPROVEN)
+        self.assertEqual(audit.blocker_code, policy.ERROR_NEUTRAL_CERTIFICATE_INVALID)
 
 
 if __name__ == "__main__":
