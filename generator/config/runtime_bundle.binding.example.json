@@ -1,0 +1,15 @@
+{
+  "schema": "hmos.generator.runtime-bundle-binding.v1",
+  "practical_bundle": {
+    "root": "C:\\ABSOLUTE\\EXTERNAL\\phase28-practical-bundle-r1-20260813",
+    "freeze_sha256": "d1c8447e190110adca26a82367c91f55baaff22bb64cce123a4825f94cad696f",
+    "manifest_sha256": "2ddc6526e154b06a2734e68bd807950f97eeeef4a8cec0fd600e08557d31a74d",
+    "tree_sha256": "f47895ded71b5de6ffeb29acaadf13d90c2ef7df942c4b515670857336218986"
+  },
+  "application_site": {
+    "root": "C:\\ABSOLUTE\\EXTERNAL\\generator-application-site\\site-packages",
+    "manifest": "C:\\ABSOLUTE\\EXTERNAL\\generator-application-site\\evidence\\application-site-manifest.json",
+    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "tree_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

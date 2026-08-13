@@ -1,4 +1,8 @@
-opencv-python
-numpy
-Pillow
-openpyxl
+# Exact practical current-Windows runtime verified by
+# decisions/2026-08-13-practical-generator-runtime-binding.md.
+# This file is documentary; use runtime_bundle_entry.py, not pip install.
+opencv-python-headless==4.14.0.94
+numpy==2.3.5
+Pillow==12.3.0
+openpyxl==3.1.5
+et_xmlfile==2.0.0

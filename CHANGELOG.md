@@ -2,6 +2,15 @@
 
 ## 2026-08-13
 
+- Added a standard-library runtime binding that verifies the complete frozen
+  base/application trees and permits only canonical no-write configuration
+  validation. Built an external `326`-file application overlay for exact
+  Pillow `12.3.0`, openpyxl `3.1.5`, and et_xmlfile `2.0.0` wheels without a
+  global/user installation or persistent environment change.
+- Passed the real isolated binding check under CPython `3.13.15` with
+  `-I -S -E -B`; all dependency origins/versions matched, no generator output
+  or real source was used, and the execution lock stayed closed. Independent
+  review passed `P0/P1/P2 = 0/0/0`; safe suites passed `544/544`.
 - Recorded the user's decision to continue a practical isolated dependency
   build on the current Windows computer without treating a clean VM or formal
   closed-module proof as a prerequisite for ordinary development.

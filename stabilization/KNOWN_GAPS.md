@@ -193,7 +193,9 @@ Updated: 2026-08-13
 ## Важные, но не потеря данных
 
 - `verify_full_face_source_wrap.py` восстановлен из backup и подтверждён заголовком активного `.pyc`, но ещё не выполнен как тест и не включён в active source snapshot.
-- `requirements.txt` не закрепляет версии библиотек; lock-файл можно создавать только после проверки рабочего окружения.
+- `requirements.txt` теперь закрепляет версии, фактически проверенные через
+  практический runtime binding. Установка из этого файла по-прежнему не
+  разрешена: операционной authority остаются внешние frozen manifests/trees.
 - GitHub connector сейчас не видит приватный repository; последний remote-state известен только по локальным cached refs.
 - Стабилизационный worktree уже закрывает `.env`, private-key patterns, live
   generator config и `outputs/`. Старые рабочие корни нельзя очищать или bulk-stage,

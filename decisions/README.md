@@ -28,6 +28,7 @@ Read these records before changing the related area:
 - `2026-08-12-phase-27-supervisor-wal-preparation.md`
 - `2026-08-13-phase-28-synthetic-operational-authorization.md`
 - `2026-08-13-phase-28-practical-current-windows-build.md`
+- `2026-08-13-practical-generator-runtime-binding.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -157,3 +158,9 @@ three published archive hashes matched, the CPython SPDX digest observed,
 `1047` bundle files bound by a full manifest, and the isolated
 Python/NumPy/OpenCV synthetic `3 x 2` decode passed. It makes no AppContainer,
 closed-module, real-image, render, WB, publication, push, or Release claim.
+
+The practical generator-runtime binding decision adds a separate ignored
+local binding and a standard-library verifier/launcher for the frozen base and
+application-site trees. It permits only no-write canonical configuration
+validation under the exact isolated interpreter flags. It does not unlock
+source use, rendering, WB, publication, push, or Release.

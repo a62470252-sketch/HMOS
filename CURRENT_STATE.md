@@ -90,6 +90,15 @@ Machine-readable authorities:
 
 ## What already works
 
+- The practical bundle is now connected to the canonical generator through a
+  separate ignored runtime binding. A frozen external application overlay adds
+  Pillow `12.3.0`, openpyxl `3.1.5`, and et_xmlfile `2.0.0` without a global or
+  user install. Both complete trees and manifests are verified before the exact
+  CPython `3.13.15` starts with `-I -S -E -B`. The canonical
+  `project-generator --validate-config-only` path passes with verified module
+  origins/versions, no real source, no output, and no execution unlock.
+  Independent review passed `P0/P1/P2 = 0/0/0`; fresh suites passed
+  `448 + 77 + 19 = 544/544`.
 - A practical self-contained Windows dependency bundle now exists outside the
   repository using the exact official CPython `3.13.15`, NumPy `2.3.5`, and
   headless OpenCV `4.14.0.94` artifacts. All published sizes and archive hashes
@@ -300,6 +309,11 @@ Machine-readable authorities:
 
 ## What is not production-ready
 
+- The runtime binding permits only no-write configuration validation. It does
+  not remove the generator execution lock. Six distinct approved PNG sources
+  and the ignored locator/product-data files are not present; only the
+  historical one-SKU Artwork `1042` source is discoverable. The other five
+  sizes cannot be invented, cropped, stretched, or reused from that file.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary
