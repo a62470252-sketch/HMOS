@@ -62,6 +62,12 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   size, binds the six expanded `06-WxH` records to the unmodified product
   variants, and gives each output its own policy/cache identity before any
   output directory. It performs no I/O and grants no render or Release access.
+- Six-size source/output handoff preparation:
+  `generator/runtime/size_slide_source_handoff.py`. It binds six already
+  validated opaque source handles one-to-one to those six `06-WxH` records and
+  exact geometry/raster commitments without selecting paths or reading bytes.
+  Shared-slide fallback, decoding, worker serialization, render, and Release
+  remain forbidden; `project_generator.py` does not consume this module.
 - Exact raster boundary: `generator/runtime/raster_geometry.py`. It converts the
   accepted centimetre plan into nine half-open source-pixel rectangles only
   when the source has the exact physical aspect. It performs no I/O or render
@@ -106,7 +112,10 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   implementation adds `generator/runtime/source_locator_preflight.py`: a standard-library,
   aggregate-only, no-write CLI that exact-selects the bound product record. It
   is not imported by the render generator and grants no content, QA, render, or
-  Release approval.
+  Release approval. The in-memory plan includes private exact-Artwork and
+  ordered six-handle-set commitments, so it cannot be rebound to another
+  Artwork with the same matrix or assembled from multiple locator roots; those
+  commitments are omitted from repr and safe summaries.
 - User-confirmed one-exact-SKU pilot:
   `decisions/2026-08-11-one-exact-sku-pilot.md`. The exact Artwork `1042` / `28
   x 35 cm` selector and dedicated standard-library source preflight are

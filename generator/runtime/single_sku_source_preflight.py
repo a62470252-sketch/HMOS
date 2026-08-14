@@ -81,6 +81,7 @@ class SingleSkuVerifiedSourceRequest:
         "_physical",
         "_binding_counts",
         "_source_handle",
+        "_source_handle_identity_commitment_sha256",
         "_capability",
     )
 
@@ -382,7 +383,17 @@ def _validate_source(
         raster_geometry.RasterGeometryError,
     ):
         raise _error(SOURCE_GEOMETRY_INCOMPATIBLE) from None
+    try:
+        artwork_identity_sha256 = (
+            source_locator_runtime._artwork_identity_commitment(
+                physical.artwork_id,
+                code=source_locator_runtime.INTERNAL_INVARIANT_FAILED,
+            )
+        )
+    except source_locator_runtime.SourceLocatorError:
+        raise _error(UNEXPECTED_FAILURE) from None
     return source_locator_runtime._new_handle(
+        artwork_identity_sha256=artwork_identity_sha256,
         size_cm=record_size,
         source_sha256=actual_digest,
         source_extent_px=actual_extent,
@@ -405,6 +416,21 @@ def _new_verified_request(
     binding_summary: dict[str, object],
     source_handle: source_locator_runtime.VerifiedSourceHandle,
 ) -> SingleSkuVerifiedSourceRequest:
+    try:
+        expected_artwork_identity_sha256 = (
+            source_locator_runtime._artwork_identity_commitment(
+                artwork_id,
+                code=source_locator_runtime.INTERNAL_INVARIANT_FAILED,
+            )
+        )
+        if (
+            not source_locator_runtime._handle_shape_valid(source_handle)
+            or source_handle._artwork_identity_sha256
+            != expected_artwork_identity_sha256
+        ):
+            raise ValueError
+    except Exception:
+        raise _error(UNEXPECTED_FAILURE) from None
     result = object.__new__(SingleSkuVerifiedSourceRequest)
     values = {
         "version": PREFLIGHT_VERSION,
@@ -422,6 +448,9 @@ def _new_verified_request(
         "_physical": physical,
         "_binding_counts": _binding_counts_tuple(binding_summary),
         "_source_handle": source_handle,
+        "_source_handle_identity_commitment_sha256": (
+            source_handle._identity_commitment_sha256
+        ),
         "_capability": _REQUEST_CAPABILITY,
     }
     for key, value in values.items():
@@ -441,7 +470,13 @@ def validate_single_sku_verified_source_request(
     try:
         physical = data_authority.validate_physical_format_plan(request._physical)
         binding_counts = dict(request._binding_counts)
-    except (AttributeError, TypeError, ValueError, data_authority.DataAuthorityError):
+        expected_artwork_identity_sha256 = (
+            source_locator_runtime._artwork_identity_commitment(
+                physical.artwork_id,
+                code=source_locator_runtime.INTERNAL_INVARIANT_FAILED,
+            )
+        )
+    except Exception:
         raise _error(UNEXPECTED_FAILURE) from None
     try:
         invalid = (
@@ -470,8 +505,18 @@ def validate_single_sku_verified_source_request(
             is not source_locator_runtime._HANDLE_CAPABILITY
             or request._source_handle.size_cm != binding_selector.PILOT_SIZE_CM
             or request._source_handle.source_extent_px != PILOT_SOURCE_EXTENT_PX
+            or not source_locator_runtime._handle_shape_valid(
+                request._source_handle
+            )
+            or request._source_handle._artwork_identity_sha256
+            != expected_artwork_identity_sha256
+            or not source_locator_runtime._valid_sha256(
+                request._source_handle_identity_commitment_sha256
+            )
+            or request._source_handle_identity_commitment_sha256
+            != request._source_handle._identity_commitment_sha256
         )
-    except (AttributeError, TypeError):
+    except Exception:
         raise _error(UNEXPECTED_FAILURE) from None
     if invalid:
         raise _error(UNEXPECTED_FAILURE)

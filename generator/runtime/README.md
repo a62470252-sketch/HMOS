@@ -15,8 +15,11 @@ explicitly selected ignored product catalog, exact locator, and its six PNG
 files to validate identity/hash/geometry without decoding or writing. The exact
 upload-Excel/WB binding, physical-format plan, exact-centimetre geometry, six
 size-specific slide-`06` plans, and point-of-use asset checks otherwise remain
-inside no-write boundaries. Rendering, Preview, Release, OCR, uploads, and mass
-generation remain blocked pending reviewed source content, the four remaining
+inside no-write boundaries. `size_slide_source_handoff.py` can bind six already
+validated opaque handles to six exact `06-WxH` outputs in memory, but it cannot
+select or read a path, decode, render, or enter a worker job, and the active
+generator does not consume it. Rendering, Preview, Release, OCR, uploads, and
+mass generation remain blocked pending reviewed source content, the four remaining
 shared-slide decisions, Hero projection, visual QA, and an explicit execution
 unlock. Exact replacement vertical assets `07`, `08`, `09`, and `10` have
 narrow geometry-neutral pins; their historical product-bearing forms remain

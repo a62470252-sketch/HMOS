@@ -290,7 +290,17 @@ Machine-readable authorities:
 - A separate no-render local locator boundary now exact-matches the bound
   Artwork and six sizes, requires a dedicated external marker root, verifies
   contained regular PNG bytes/hashes/dimensions, and rechecks bytes at point of
-  use. Its safe summaries expose no paths, Artwork identity, or source digests.
+  use. Its plan now retains private Artwork and ordered six-handle-set
+  commitments, so a plan created for one Artwork and one validated source root
+  cannot be rebound to another same-format/same-size Artwork or assembled from
+  handles validated under different roots. Its safe summaries expose no paths,
+  Artwork identity, or source digests.
+- A separate sealed no-I/O source-handoff preparation now binds those six
+  opaque handles one-to-one to the six exact `06-WxH` geometry/output bindings.
+  It rejects shared-slide IDs, cross-Artwork plans, reordered/missing/duplicate
+  entries, and changed geometry/source/raster commitments. Every decode,
+  content, provenance, visual-QA, render, and Release flag remains false; the
+  render generator does not import or consume this handoff.
 - The integrated Phase 16 implementation adds the exact root ignore rule and a
   separate standard-library no-write CLI. It selects one ignored product
   catalog and exact locator, uses the locator Artwork identity to select the
@@ -392,8 +402,10 @@ Machine-readable authorities:
   different size ratios. Before unlock, execution must use one reviewed source
   for the selected exact SKU package or a separately accepted six-size source
   locator; no source transformation may silently fill this gap.
-- The six-size source locator remains unchanged and disconnected from the
-  render generator. The separate one-SKU private locator has been validated in
+- The six-size source locator remains disconnected from the render generator.
+  Its internal Artwork/handle-set commitments and standalone no-I/O `06-WxH`
+  handoff close only in-memory identity/mapping defects; they do not read or
+  approve source content. The separate one-SKU private locator has been validated in
   no-write mode. Usage rights for Artwork `1042` are user-confirmed, while
   source content review and visual QA remain false. Rendering, package
   emission, WB action, publication, push, and Release remain blocked. Phase 11

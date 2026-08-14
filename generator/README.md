@@ -126,6 +126,11 @@ decoder path retains its own stabilization lock.
 The active rendering entry point still supplies one artwork source for six
 sizes whose exact ratios differ. Phase 16 adds a separate standard-library,
 no-write locator preflight; it does not connect source bytes to the renderer.
+The standalone `runtime/size_slide_source_handoff.py` now proves the exact
+one-to-one in-memory mapping from six validated opaque handles to six
+`06-WxH` geometry/output bindings, while performing no path selection, byte
+read, decode, or render. It is deliberately not imported by the rendering
+entry point and grants no execution permission.
 No populated six-size locator or complete six-size source set has been reviewed,
 so those gates must still pass before any source can enter a future
 raster/render adapter.

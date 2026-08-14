@@ -2,6 +2,18 @@
 
 ## 2026-08-14
 
+- Added a sealed, no-I/O `size_slide_source_handoff.py` preparation layer that
+  binds the six already verified opaque source handles one-to-one to the six
+  exact `06-WxH` geometry bindings. It cannot select paths, read bytes, decode,
+  render, serialize handles to workers, or grant content/QA/Release authority;
+  the render generator remains disconnected.
+- Hardened the existing six-size locator plan with private Artwork and ordered
+  six-handle-set commitments. A capability created for one exact Artwork and
+  one validated source root can no longer be rebound to another Artwork or
+  assembled from handles validated under different locator roots. The legacy
+  one-SKU request now binds the same exact per-handle identity. Public summaries
+  and repr output remain identity- and path-free.
+
 - Replaced the old geometry-bearing slide-`10` Closing interior/canvas with
   exact ImageGen asset `10_Closing_GEOMETRY_NEUTRAL_AI_R1.png`, one conservative
   dynamic Artwork crop, and only the brand headline `HOLSTORY`.

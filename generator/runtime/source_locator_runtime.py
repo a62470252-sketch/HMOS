@@ -102,6 +102,8 @@ class VerifiedSourceHandle:
         "_path",
         "_source_root",
         "_repository_root",
+        "_artwork_identity_sha256",
+        "_identity_commitment_sha256",
         "_capability",
     )
 
@@ -137,6 +139,10 @@ class VerifiedSourceHandle:
             and self._path == other._path
             and self._source_root == other._source_root
             and self._repository_root == other._repository_root
+            and self._artwork_identity_sha256
+            == other._artwork_identity_sha256
+            and self._identity_commitment_sha256
+            == other._identity_commitment_sha256
         )
 
     def __deepcopy__(self, _memo: object) -> VerifiedSourceHandle:
@@ -164,6 +170,8 @@ class PerSizeSourceLocatorPlan:
         "visual_qa_passed",
         "render_execution_allowed",
         "release_execution_allowed",
+        "_artwork_identity_sha256",
+        "_handle_set_commitment_sha256",
         "_capability",
     )
 
@@ -220,6 +228,8 @@ class PerSizeSourceLocatorPlan:
             "visual_qa_passed",
             "render_execution_allowed",
             "release_execution_allowed",
+            "_artwork_identity_sha256",
+            "_handle_set_commitment_sha256",
         )
         return all(getattr(self, name) == getattr(other, name) for name in fields)
 
@@ -269,6 +279,135 @@ class VerifiedSourcePayload:
 
 def _error(code: str) -> SourceLocatorError:
     return SourceLocatorError(code)
+
+
+def _artwork_identity_commitment(value: str, *, code: str) -> str:
+    try:
+        encoded = value.encode("utf-8")
+    except (AttributeError, TypeError, UnicodeError):
+        raise _error(code) from None
+    return sha256(encoded).hexdigest()
+
+
+def _valid_sha256(value: object) -> bool:
+    return (
+        type(value) is str
+        and len(value) == 64
+        and value == value.casefold()
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def _handle_identity_commitment(
+    *,
+    artwork_identity_sha256: object,
+    size_cm: object,
+    source_sha256: object,
+    source_extent_px: object,
+    source_role: object,
+    path: object,
+    source_root: object,
+    repository_root: object,
+) -> str:
+    try:
+        payload = json.dumps(
+            {
+                "artwork_identity_sha256": artwork_identity_sha256,
+                "size_cm": list(size_cm),
+                "source_sha256": source_sha256,
+                "source_extent_px": list(source_extent_px),
+                "source_role": source_role,
+                "path": os.fspath(path),
+                "source_root": os.fspath(source_root),
+                "repository_root": os.fspath(repository_root),
+            },
+            ensure_ascii=True,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+    except (AttributeError, TypeError, ValueError, OSError, UnicodeError):
+        raise _error(INTERNAL_INVARIANT_FAILED) from None
+    return sha256(payload).hexdigest()
+
+
+def _handle_shape_valid(value: object) -> bool:
+    if (
+        type(value) is not VerifiedSourceHandle
+        or getattr(value, "_capability", None) is not _HANDLE_CAPABILITY
+    ):
+        return False
+    handle = value
+    try:
+        path_type = type(Path())
+        if (
+            type(handle.size_cm) is not tuple
+            or len(handle.size_cm) != 2
+            or any(type(part) is not int or part <= 0 for part in handle.size_cm)
+            or not _valid_sha256(handle.source_sha256)
+            or type(handle.source_extent_px) is not tuple
+            or len(handle.source_extent_px) != 2
+            or any(
+                type(part) is not int or part <= 0
+                for part in handle.source_extent_px
+            )
+            or type(handle.source_role) is not str
+            or handle.source_role != source_geometry_authority.SOURCE_EVIDENCE_ROLE
+            or not _valid_sha256(handle._artwork_identity_sha256)
+            or type(handle._path) is not path_type
+            or type(handle._source_root) is not path_type
+            or type(handle._repository_root) is not path_type
+            or not _valid_sha256(handle._identity_commitment_sha256)
+        ):
+            return False
+        expected = _handle_identity_commitment(
+            artwork_identity_sha256=handle._artwork_identity_sha256,
+            size_cm=handle.size_cm,
+            source_sha256=handle.source_sha256,
+            source_extent_px=handle.source_extent_px,
+            source_role=handle.source_role,
+            path=handle._path,
+            source_root=handle._source_root,
+            repository_root=handle._repository_root,
+        )
+        return handle._identity_commitment_sha256 == expected
+    except (AttributeError, TypeError, ValueError, OSError, UnicodeError):
+        return False
+
+
+def _handle_set_commitment(
+    *,
+    artwork_identity_sha256: object,
+    handles: object,
+) -> str:
+    try:
+        if (
+            not _valid_sha256(artwork_identity_sha256)
+            or type(handles) is not tuple
+            or len(handles) != 6
+        ):
+            raise ValueError
+        commitments: list[str] = []
+        for handle in handles:
+            if (
+                type(handle) is not VerifiedSourceHandle
+                or not _valid_sha256(handle._identity_commitment_sha256)
+            ):
+                raise ValueError
+            commitments.append(handle._identity_commitment_sha256)
+        payload = json.dumps(
+            {
+                "artwork_identity_sha256": artwork_identity_sha256,
+                "ordered_handle_identity_commitments": commitments,
+            },
+            ensure_ascii=True,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+    except Exception:
+        raise _error(INTERNAL_INVARIANT_FAILED) from None
+    return sha256(payload).hexdigest()
 
 
 def _physical_collision_key(path: Path) -> str:
@@ -729,6 +868,7 @@ def _validated_record_shape(value: object) -> tuple[
 
 def _new_handle(
     *,
+    artwork_identity_sha256: str,
     size_cm: tuple[int, int],
     source_sha256: str,
     source_extent_px: tuple[int, int],
@@ -746,6 +886,17 @@ def _new_handle(
         "_path": path,
         "_source_root": source_root,
         "_repository_root": repository_root,
+        "_artwork_identity_sha256": artwork_identity_sha256,
+        "_identity_commitment_sha256": _handle_identity_commitment(
+            artwork_identity_sha256=artwork_identity_sha256,
+            size_cm=size_cm,
+            source_sha256=source_sha256,
+            source_extent_px=source_extent_px,
+            source_role=source_role,
+            path=path,
+            source_root=source_root,
+            repository_root=repository_root,
+        ),
         "_capability": _HANDLE_CAPABILITY,
     }
     for key, value in values.items():
@@ -773,7 +924,7 @@ def validate_per_size_source_locator(
         physical = data_authority.validate_physical_format_plan(
             physical_format_plan
         )
-    except data_authority.DataAuthorityError:
+    except Exception:
         raise _error(PHYSICAL_PLAN_INVALID) from None
     repository = _resolve_repository_root(repository_root)
     payload = _read_locator(selection)
@@ -789,6 +940,10 @@ def validate_per_size_source_locator(
         or artwork_id != physical.artwork_id
     ):
         raise _error(ARTWORK_ID_MISMATCH)
+    artwork_identity_sha256 = _artwork_identity_commitment(
+        artwork_id,
+        code=ARTWORK_ID_MISMATCH,
+    )
     raw_records = payload["records"]
     if type(raw_records) is not list or len(raw_records) != 6:
         raise _error(RECORD_SET_INVALID)
@@ -838,6 +993,7 @@ def validate_per_size_source_locator(
             raise _error(SOURCE_DIMENSIONS_MISMATCH)
         handles.append(
             _new_handle(
+                artwork_identity_sha256=artwork_identity_sha256,
                 size_cm=size_cm,
                 source_sha256=actual_digest,
                 source_extent_px=actual_extent,
@@ -866,6 +1022,10 @@ def validate_per_size_source_locator(
     ordered_handles = tuple(sorted(handles, key=lambda item: item.size_cm))
     if tuple(item.size_cm for item in ordered_handles) != physical.sizes_cm:
         raise _error(RECORD_SET_INVALID)
+    handle_set_commitment_sha256 = _handle_set_commitment(
+        artwork_identity_sha256=artwork_identity_sha256,
+        handles=ordered_handles,
+    )
     result = _new_plan(
         version=SOURCE_LOCATOR_VERSION,
         status=SOURCE_LOCATOR_STATUS,
@@ -886,6 +1046,8 @@ def validate_per_size_source_locator(
         visual_qa_passed=False,
         render_execution_allowed=False,
         release_execution_allowed=False,
+        _artwork_identity_sha256=artwork_identity_sha256,
+        _handle_set_commitment_sha256=handle_set_commitment_sha256,
     )
     return validate_source_locator_plan(
         result,
@@ -949,56 +1111,97 @@ def validate_source_locator_plan(
         physical = data_authority.validate_physical_format_plan(
             physical_format_plan
         )
-    except data_authority.DataAuthorityError:
+    except Exception:
         raise _error(PHYSICAL_PLAN_INVALID) from None
+    expected_artwork_identity_sha256 = _artwork_identity_commitment(
+        physical.artwork_id,
+        code=INTERNAL_INVARIANT_FAILED,
+    )
     if (
         type(value) is not PerSizeSourceLocatorPlan
-        or value._capability is not _PLAN_CAPABILITY
+        or getattr(value, "_capability", None) is not _PLAN_CAPABILITY
     ):
         raise _error(INTERNAL_INVARIANT_FAILED)
     plan = value
-    if (
-        type(plan.version) is not str
-        or plan.version != SOURCE_LOCATOR_VERSION
-        or type(plan.status) is not str
-        or plan.status != SOURCE_LOCATOR_STATUS
-        or plan.binding_matrix_sha256 != physical.matrix_sha256
-        or plan.format_code != physical.format_code
-        or plan.sizes_cm != physical.sizes_cm
-        or type(plan.handles) is not tuple
-        or len(plan.handles) != 6
-        or tuple(item.size_cm for item in plan.handles) != physical.sizes_cm
-        or plan.exact_artwork_identity_matched is not True
-        or plan.dedicated_source_root_validated is not True
-        or plan.exact_size_set_validated is not True
-        or plan.source_files_hash_validated is not True
-        or plan.source_files_png_container_validated is not True
-        or plan.source_locator_validated is not True
-        or plan.source_content_reviewed is not False
-        or plan.source_provenance_approved is not False
-        or plan.visual_qa_required is not True
-        or plan.visual_qa_passed is not False
-        or plan.render_execution_allowed is not False
-        or plan.release_execution_allowed is not False
-    ):
+    actual_artwork_identity_sha256 = getattr(
+        plan,
+        "_artwork_identity_sha256",
+        None,
+    )
+    actual_handle_set_commitment_sha256 = getattr(
+        plan,
+        "_handle_set_commitment_sha256",
+        None,
+    )
+    try:
+        invalid = (
+            type(plan.version) is not str
+            or plan.version != SOURCE_LOCATOR_VERSION
+            or type(plan.status) is not str
+            or plan.status != SOURCE_LOCATOR_STATUS
+            or type(plan.binding_matrix_sha256) is not str
+            or not _valid_sha256(plan.binding_matrix_sha256)
+            or plan.binding_matrix_sha256 != physical.matrix_sha256
+            or type(plan.format_code) is not str
+            or plan.format_code != physical.format_code
+            or type(plan.sizes_cm) is not tuple
+            or len(plan.sizes_cm) != 6
+            or any(
+                type(size) is not tuple
+                or len(size) != 2
+                or any(type(part) is not int or part <= 0 for part in size)
+                for size in plan.sizes_cm
+            )
+            or plan.sizes_cm != physical.sizes_cm
+            or type(actual_artwork_identity_sha256) is not str
+            or len(actual_artwork_identity_sha256) != 64
+            or actual_artwork_identity_sha256
+            != actual_artwork_identity_sha256.casefold()
+            or any(
+                character not in "0123456789abcdef"
+                for character in actual_artwork_identity_sha256
+            )
+            or actual_artwork_identity_sha256
+            != expected_artwork_identity_sha256
+            or not _valid_sha256(actual_handle_set_commitment_sha256)
+            or type(plan.handles) is not tuple
+            or len(plan.handles) != 6
+            or type(plan.source_geometry_plan)
+            is not source_geometry_authority.PerSizeSourceGeometryPlan
+            or plan.exact_artwork_identity_matched is not True
+            or plan.dedicated_source_root_validated is not True
+            or plan.exact_size_set_validated is not True
+            or plan.source_files_hash_validated is not True
+            or plan.source_files_png_container_validated is not True
+            or plan.source_locator_validated is not True
+            or plan.source_content_reviewed is not False
+            or plan.source_provenance_approved is not False
+            or plan.visual_qa_required is not True
+            or plan.visual_qa_passed is not False
+            or plan.render_execution_allowed is not False
+            or plan.release_execution_allowed is not False
+        )
+    except Exception:
+        raise _error(INTERNAL_INVARIANT_FAILED) from None
+    if invalid:
         raise _error(INTERNAL_INVARIANT_FAILED)
     evidence: list[source_geometry_authority.SourceRasterEvidence] = []
     collision_keys: set[str] = set()
+    source_roots: set[Path] = set()
+    repository_roots: set[Path] = set()
     for handle in plan.handles:
         if (
-            type(handle) is not VerifiedSourceHandle
-            or handle._capability is not _HANDLE_CAPABILITY
-            or type(handle.size_cm) is not tuple
-            or type(handle.source_sha256) is not str
-            or type(handle.source_extent_px) is not tuple
-            or handle.source_role
-            != source_geometry_authority.SOURCE_EVIDENCE_ROLE
+            not _handle_shape_valid(handle)
+            or handle._artwork_identity_sha256
+            != expected_artwork_identity_sha256
         ):
             raise _error(INTERNAL_INVARIANT_FAILED)
         collision_key = _physical_collision_key(handle._path)
         if collision_key in collision_keys:
             raise _error(INTERNAL_INVARIANT_FAILED)
         collision_keys.add(collision_key)
+        source_roots.add(handle._source_root)
+        repository_roots.add(handle._repository_root)
         evidence.append(
             source_geometry_authority.SourceRasterEvidence(
                 size_cm=handle.size_cm,
@@ -1007,6 +1210,21 @@ def validate_source_locator_plan(
                 source_role=handle.source_role,
             )
         )
+    if (
+        tuple(handle.size_cm for handle in plan.handles) != physical.sizes_cm
+        or len(source_roots) != 1
+        or len(repository_roots) != 1
+    ):
+        raise _error(INTERNAL_INVARIANT_FAILED)
+    expected_handle_set_commitment_sha256 = _handle_set_commitment(
+        artwork_identity_sha256=expected_artwork_identity_sha256,
+        handles=plan.handles,
+    )
+    if (
+        actual_handle_set_commitment_sha256
+        != expected_handle_set_commitment_sha256
+    ):
+        raise _error(INTERNAL_INVARIANT_FAILED)
     try:
         rebuilt = source_geometry_authority.plan_per_size_source_geometry(
             physical,
@@ -1014,17 +1232,36 @@ def validate_source_locator_plan(
         )
     except source_geometry_authority.SourceGeometryAuthorityError:
         raise _error(INTERNAL_INVARIANT_FAILED) from None
-    if plan.source_geometry_plan != rebuilt:
-        raise _error(INTERNAL_INVARIANT_FAILED)
-    return plan
+    return _new_plan(
+        version=SOURCE_LOCATOR_VERSION,
+        status=SOURCE_LOCATOR_STATUS,
+        binding_matrix_sha256=physical.matrix_sha256,
+        format_code=physical.format_code,
+        sizes_cm=physical.sizes_cm,
+        handles=plan.handles,
+        source_geometry_plan=rebuilt,
+        exact_artwork_identity_matched=True,
+        dedicated_source_root_validated=True,
+        exact_size_set_validated=True,
+        source_files_hash_validated=True,
+        source_files_png_container_validated=True,
+        source_locator_validated=True,
+        source_content_reviewed=False,
+        source_provenance_approved=False,
+        visual_qa_required=True,
+        visual_qa_passed=False,
+        render_execution_allowed=False,
+        release_execution_allowed=False,
+        _artwork_identity_sha256=expected_artwork_identity_sha256,
+        _handle_set_commitment_sha256=expected_handle_set_commitment_sha256,
+    )
 
 
 def read_verified_source_bytes(handle: VerifiedSourceHandle) -> VerifiedSourcePayload:
     """Recheck one exact file at point of use and return bytes without rendering."""
 
     if (
-        type(handle) is not VerifiedSourceHandle
-        or getattr(handle, "_capability", None) is not _HANDLE_CAPABILITY
+        not _handle_shape_valid(handle)
     ):
         raise _error(INTERNAL_INVARIANT_FAILED)
     try:

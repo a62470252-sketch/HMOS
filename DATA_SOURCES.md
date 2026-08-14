@@ -155,7 +155,18 @@ name is `source_geometry_locator.local.json`; it is distinct from the pipeline
 workbook/profile locator and must be ignored. It may only map the already bound
 Artwork and six sizes to contained files under a dedicated external source root.
 Actual hashes, PNG dimensions and geometry compatibility are revalidated, but
-the result still records content review and provenance approval as false.
+the result still records content review and provenance approval as false. Its
+opaque plan now also carries private commitments to the exact Artwork identity
+and ordered six-handle set created under one validated source root; cross-
+Artwork rebinding and mixed-root handle substitution fail closed without
+exposing identities or paths in public output.
+
+`generator/runtime/size_slide_source_handoff.py` is a later standalone no-I/O
+preparation layer over this accepted boundary. It binds the six opaque handles
+to exactly six `06-WxH` output/geometry/raster records and rejects shared-slide
+fallback. It does not select a locator, open a file, read source bytes, decode,
+render, or authorize content/provenance/visual QA. The active render generator
+remains disconnected pending a separate accepted integration decision.
 
 The integrated Phase 16 implementation adds the exact root ignore rule and a
 standalone no-write preflight. The preflight selects ignored bound product data,

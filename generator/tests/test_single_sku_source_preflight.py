@@ -601,6 +601,64 @@ class SingleSkuSourcePreflightTests(unittest.TestCase):
             if key not in {"version", "status"}:
                 self.assertIs(type(value), int)
 
+    def test_verified_request_rejects_foreign_and_same_artwork_handle_substitution(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, _, locator_path, _ = build_fixture(root)
+            with patched_preflight_binding():
+                request = preflight.prepare_single_sku_verified_source_request(
+                    source_locator=locator_path
+                )
+                original = request._source_handle
+                foreign = source_locator_runtime._new_handle(
+                    artwork_identity_sha256=(
+                        source_locator_runtime._artwork_identity_commitment(
+                            OTHER_ACCEPTED_ARTWORK_ID,
+                            code=source_locator_runtime.INTERNAL_INVARIANT_FAILED,
+                        )
+                    ),
+                    size_cm=original.size_cm,
+                    source_sha256=original.source_sha256,
+                    source_extent_px=original.source_extent_px,
+                    source_role=original.source_role,
+                    path=original._path,
+                    source_root=original._source_root,
+                    repository_root=original._repository_root,
+                )
+                object.__setattr__(request, "_source_handle", foreign)
+                assert_code(
+                    self,
+                    preflight.UNEXPECTED_FAILURE,
+                    lambda: preflight.validate_single_sku_verified_source_request(
+                        request
+                    ),
+                )
+
+                request = preflight.prepare_single_sku_verified_source_request(
+                    source_locator=locator_path
+                )
+                original = request._source_handle
+                substituted = source_locator_runtime._new_handle(
+                    artwork_identity_sha256=original._artwork_identity_sha256,
+                    size_cm=original.size_cm,
+                    source_sha256=original.source_sha256,
+                    source_extent_px=original.source_extent_px,
+                    source_role=original.source_role,
+                    path=original._path.with_name("substituted.png"),
+                    source_root=original._source_root,
+                    repository_root=original._repository_root,
+                )
+                object.__setattr__(request, "_source_handle", substituted)
+                assert_code(
+                    self,
+                    preflight.UNEXPECTED_FAILURE,
+                    lambda: preflight.validate_single_sku_verified_source_request(
+                        request
+                    ),
+                )
+
     def test_assigned_wb_is_blocked_before_source_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)

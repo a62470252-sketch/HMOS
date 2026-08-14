@@ -283,6 +283,144 @@ class SourceLocatorRuntimeTests(unittest.TestCase):
                 lambda: locator.read_verified_source_bytes(handle),
             )
 
+    def test_handle_private_identity_commitment_detects_rebinding(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            repository, _, locator_path, _ = build_fixture(root)
+            physical = physical_plan()
+            plan = locator.validate_per_size_source_locator(
+                locator.select_source_locator_path(locator_path),
+                physical_format_plan=physical,
+                repository_root=repository,
+            )
+            handle = plan.handles[0]
+            commitment = handle._identity_commitment_sha256
+            object.__setattr__(handle, "_source_root", handle._repository_root)
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=physical,
+                ),
+            )
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.read_verified_source_bytes(handle),
+            )
+            self.assertNotIn(commitment, repr(handle))
+
+    def test_hostile_plan_size_values_fail_with_fixed_internal_code(self) -> None:
+        class Boom:
+            def __eq__(self, _other: object) -> bool:
+                raise RuntimeError("must not escape")
+
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            repository, _, locator_path, _ = build_fixture(root)
+            physical = physical_plan()
+            plan = locator.validate_per_size_source_locator(
+                locator.select_source_locator_path(locator_path),
+                physical_format_plan=physical,
+                repository_root=repository,
+            )
+            object.__setattr__(plan, "sizes_cm", (Boom(),) * 6)
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=physical,
+                ),
+            )
+
+    def test_deleted_plan_slots_fail_with_fixed_internal_code(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            repository, _, locator_path, _ = build_fixture(root)
+            physical = physical_plan()
+            plan = locator.validate_per_size_source_locator(
+                locator.select_source_locator_path(locator_path),
+                physical_format_plan=physical,
+                repository_root=repository,
+            )
+            object.__delattr__(plan, "version")
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=physical,
+                ),
+            )
+
+    def test_deleted_physical_plan_slot_fails_with_fixed_code(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            repository, _, locator_path, _ = build_fixture(root)
+            physical = physical_plan()
+            plan = locator.validate_per_size_source_locator(
+                locator.select_source_locator_path(locator_path),
+                physical_format_plan=physical,
+                repository_root=repository,
+            )
+            object.__delattr__(physical, "version")
+            assert_code(
+                self,
+                locator.PHYSICAL_PLAN_INVALID,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=physical,
+                ),
+            )
+
+    def test_plan_cannot_be_revalidated_for_a_different_artwork(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            repository, _, locator_path, _ = build_fixture(root)
+            original = physical_plan(artwork_id="SYNTHETIC-ARTWORK")
+            plan = locator.validate_per_size_source_locator(
+                locator.select_source_locator_path(locator_path),
+                physical_format_plan=original,
+                repository_root=repository,
+            )
+            foreign = physical_plan(artwork_id="SYNTHETIC-FOREIGN-ARTWORK")
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=foreign,
+                ),
+            )
+            rendered = repr(plan)
+            self.assertNotIn(original.artwork_id, rendered)
+            self.assertNotIn(plan._artwork_identity_sha256, rendered)
+            surrogate = physical_plan(artwork_id="\ud800")
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=surrogate,
+                ),
+            )
+
+            class Boom:
+                def __ne__(self, _other: object) -> bool:
+                    raise RuntimeError("must not escape")
+
+            object.__setattr__(plan, "_artwork_identity_sha256", Boom())
+            assert_code(
+                self,
+                locator.INTERNAL_INVARIANT_FAILED,
+                lambda: locator.validate_source_locator_plan(
+                    plan,
+                    physical_format_plan=original,
+                ),
+            )
+
     def test_record_order_is_not_authority(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
