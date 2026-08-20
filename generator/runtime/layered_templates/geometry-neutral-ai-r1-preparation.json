@@ -1,0 +1,74 @@
+{
+  "schema": "hmos.generator.imagegen-png-preparation.v1",
+  "status": "PREPARED_UNPINNED_NO_RENDER",
+  "target": {
+    "width": 1086,
+    "height": 1448,
+    "mode": "RGB8",
+    "resampling": false,
+    "cabx_retained_byte_exact": true
+  },
+  "artifacts": [
+    {
+      "slide_id": "01",
+      "source_artifact_id": "exec-29aa6297-6d0d-4508-ba20-156aa23f78bf.png",
+      "source_width": 1085,
+      "source_height": 1450,
+      "source_bytes": 1657450,
+      "source_sha256": "2ee11e2258640b6022f461f1e9bc70e24763ce41560036a5e3b9bb3312661de9",
+      "source_cabx_bytes": 21824,
+      "output": "01_Hero_GEOMETRY_NEUTRAL_AI_R1.png",
+      "output_bytes": 1597012,
+      "output_sha256": "d15a1c8dfb913bc09db91e13032d738635356eba5a8398f7686795cbff508f20",
+      "width_operation": "DUPLICATE_LAST_SOURCE_COLUMN_ONCE",
+      "height_operation": "KEEP_SOURCE_ROWS_0_THROUGH_1447"
+    },
+    {
+      "slide_id": "02",
+      "source_artifact_id": "exec-cc2ef68e-098f-495f-9841-329df18ae1a9.png",
+      "source_width": 1086,
+      "source_height": 1449,
+      "source_bytes": 1627795,
+      "source_sha256": "e7cef3b5b0c0a0303372119d36d4db78cf92968816b8d1c7f8ddcc2e9863d3fa",
+      "source_cabx_bytes": 29083,
+      "output": "02_Atmosphere_GEOMETRY_NEUTRAL_AI_R1.png",
+      "output_bytes": 1569965,
+      "output_sha256": "24572131b845fbadc4f702563cb969abf1d31e2ea832f8635f2d8d9779274708",
+      "width_operation": "UNCHANGED",
+      "height_operation": "KEEP_SOURCE_ROWS_0_THROUGH_1447"
+    },
+    {
+      "slide_id": "03",
+      "source_artifact_id": "exec-709e1d84-110e-45c2-a814-439bf7ebb782.png",
+      "source_width": 1085,
+      "source_height": 1449,
+      "source_bytes": 1968655,
+      "source_sha256": "90c77a9795bf0659dcb140f1e479b615913cd2180a3640cfdda47cd93782cef1",
+      "source_cabx_bytes": 29083,
+      "output": "03_Interior_GEOMETRY_NEUTRAL_AI_R1.png",
+      "output_bytes": 1919883,
+      "output_sha256": "2a08d986208495132ae00fa6028f8becfbc971b49c22758acbc36be3bdea33d2",
+      "width_operation": "DUPLICATE_LAST_SOURCE_COLUMN_ONCE",
+      "height_operation": "KEEP_SOURCE_ROWS_0_THROUGH_1447"
+    },
+    {
+      "slide_id": "04",
+      "source_artifact_id": "exec-9c7e26d8-90d5-4763-ab59-17496f3d72b7.png",
+      "source_width": 1086,
+      "source_height": 1449,
+      "source_bytes": 1881174,
+      "source_sha256": "ea4766203320a4eff30631a2b2c80f45d6b52d5f8c20a20fb4d4507b2cbfd53c",
+      "source_cabx_bytes": 24914,
+      "output": "04_Palette_GEOMETRY_NEUTRAL_AI_R1.png",
+      "output_bytes": 1826346,
+      "output_sha256": "d08c4cc33484e8236f5af3185ee883f6319f31d2e0ba52520b9a4122d049b670",
+      "width_operation": "UNCHANGED",
+      "height_operation": "KEEP_SOURCE_ROWS_0_THROUGH_1447"
+    }
+  ],
+  "geometry_certified": false,
+  "content_qa_approved": false,
+  "visual_qa_approved": false,
+  "render_execution_allowed": false,
+  "release_execution_allowed": false
+}
