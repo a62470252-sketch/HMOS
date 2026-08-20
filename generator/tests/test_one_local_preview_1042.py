@@ -146,7 +146,7 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         segment = ast.get_source_segment(self.source, main)
         self.assertIsNotNone(segment)
         assert segment is not None
-        prepare = segment.index("_prepare_one_shot_runtime")
+        prepare = segment.index("_prepare_or_resume_one_shot_runtime")
         execute = segment.index("_execute_preview")
         verify = segment.index("_verify_outputs")
         finalize = segment.index("_finalize_marker")
@@ -192,6 +192,22 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertIn("read_verified_shared_artwork_source_bytes", self.source)
         self.assertIn("validate_verified_shared_artwork_source_payload", self.source)
         self.assertIn("authorized_one_local_preview", self.source)
+
+    def test_resume_requires_consumed_state_without_any_output(self) -> None:
+        resume = next(
+            node
+            for node in self.tree.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "_prepare_or_resume_one_shot_runtime"
+        )
+        segment = ast.get_source_segment(self.source, resume)
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        self.assertIn("OUTPUT_ROOT.exists()", segment)
+        self.assertIn("RELEASE_ROOT.exists()", segment)
+        self.assertIn("RECEIPT_PATH.exists()", segment)
+        self.assertIn("_load_consumed_marker()", segment)
+        self.assertIn("_sha256_file(STAGED_SOURCE)", segment)
 
 
 if __name__ == "__main__":

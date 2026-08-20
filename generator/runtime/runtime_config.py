@@ -55,7 +55,12 @@ ONE_LOCAL_PREVIEW_DECISION = (
     / "2026-08-21-artwork-1042-one-local-preview.md"
 )
 ONE_LOCAL_PREVIEW_PRODUCT_DATA = _RUNTIME_DIRECTORY / "product_data.local.json"
+ONE_LOCAL_PREVIEW_PROJECT_OVERLAY = (
+    ONE_LOCAL_PREVIEW_RUNTIME_ROOT / "project.local.json"
+)
 ONE_LOCAL_PREVIEW_ARGUMENTS = (
+    "--project-overlay",
+    str(ONE_LOCAL_PREVIEW_PROJECT_OVERLAY),
     "--product-data",
     str(ONE_LOCAL_PREVIEW_PRODUCT_DATA),
     "--runtime-root",

@@ -39,6 +39,7 @@ PRODUCT_DATA = RUNTIME_DIRECTORY / "product_data.local.json"
 RUNTIME_ROOT = RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35"
 INPUT_DIRECTORY = RUNTIME_ROOT / "input"
 STAGED_SOURCE = INPUT_DIRECTORY / "1042.png"
+PROJECT_OVERLAY = RUNTIME_ROOT / "project.local.json"
 OUTPUT_ROOT = RUNTIME_ROOT / "project_output_preview"
 RELEASE_ROOT = RUNTIME_ROOT / "project_output_release"
 MARKER_PATH = RUNTIME_ROOT / "authorization_state.json"
@@ -263,14 +264,47 @@ def _load_and_reverify_shared_payload() -> tuple[object, dict[str, Any]]:
     return payload, routing
 
 
-def _prepare_one_shot_runtime(
+def _ensure_project_overlay() -> None:
+    expected = b'{"repository_root":"../../../.."}\n'
+    if PROJECT_OVERLAY.exists():
+        try:
+            if PROJECT_OVERLAY.read_bytes() != expected:
+                _fail("OLP_PROJECT_OVERLAY_INVALID")
+        except OSError:
+            _fail("OLP_PROJECT_OVERLAY_INVALID")
+        return
+    _exclusive_json(PROJECT_OVERLAY, {"repository_root": "../../../.."})
+
+
+def _load_consumed_marker() -> dict[str, Any]:
+    try:
+        runtime_config = importlib.import_module("runtime_config")
+        marker, _digest = runtime_config._read_one_local_preview_marker(
+            MARKER_PATH
+        )
+    except Exception:
+        _fail("OLP_CONSUMED_STATE_INVALID")
+    return marker
+
+
+def _prepare_or_resume_one_shot_runtime(
     *,
     source_content: bytes,
     runtime_binding_sha256: str,
     routing: dict[str, Any],
 ) -> dict[str, Any]:
     if RUNTIME_ROOT.exists():
-        _fail("OLP_AUTHORIZATION_ALREADY_CONSUMED")
+        if (
+            OUTPUT_ROOT.exists()
+            or RELEASE_ROOT.exists()
+            or RECEIPT_PATH.exists()
+            or not STAGED_SOURCE.is_file()
+            or _sha256_file(STAGED_SOURCE) != EXPECTED_SHARED_SHA256
+        ):
+            _fail("OLP_AUTHORIZATION_ALREADY_CONSUMED")
+        marker = _load_consumed_marker()
+        _ensure_project_overlay()
+        return marker
     try:
         INPUT_DIRECTORY.mkdir(parents=True, exist_ok=False)
         with STAGED_SOURCE.open("xb") as stream:
@@ -281,6 +315,7 @@ def _prepare_one_shot_runtime(
         _fail("OLP_RUNTIME_PREPARATION_FAILED")
     if _sha256_file(STAGED_SOURCE) != EXPECTED_SHARED_SHA256:
         _fail("OLP_STAGED_SOURCE_CHANGED")
+    _ensure_project_overlay()
     marker = {
         "schema": "hmos.generator.one-local-preview-authorization.v1",
         "status": "CONSUMED_BEFORE_RENDER",
@@ -318,6 +353,8 @@ def _validate_configuration(project_generator: object) -> None:
     try:
         sys.argv = [
             str(RUNTIME_DIRECTORY / "project_generator.py"),
+            "--project-overlay",
+            str(PROJECT_OVERLAY),
             "--product-data",
             str(PRODUCT_DATA),
             "--runtime-root",
@@ -445,7 +482,7 @@ def main() -> int:
         _fail("OLP_GENERATOR_IMPORT_FAILED")
     if project_origin != RUNTIME_DIRECTORY / "project_generator.py":
         _fail("OLP_GENERATOR_ORIGIN_INVALID")
-    marker = _prepare_one_shot_runtime(
+    marker = _prepare_or_resume_one_shot_runtime(
         source_content=payload.content,
         runtime_binding_sha256=verified.binding_sha256,
         routing=routing,
