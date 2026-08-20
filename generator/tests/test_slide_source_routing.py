@@ -71,7 +71,7 @@ class SlideSourceRoutingTests(unittest.TestCase):
             ),
         )
 
-    def test_current_project_has_exact_seven_one_three_partition(self) -> None:
+    def test_current_project_has_exact_source_partition_and_compatible_renderers(self) -> None:
         value = project()
         plan = subject.plan_slide_source_routing(value)
         self.assertIs(
@@ -81,8 +81,8 @@ class SlideSourceRoutingTests(unittest.TestCase):
         self.assertEqual(plan.shared_artwork_consumer_count, 7)
         self.assertEqual(plan.exact_size_evidence_count, 1)
         self.assertEqual(plan.source_independent_count, 3)
-        self.assertEqual(plan.renderer_prerequisite_count, 7)
-        self.assertFalse(plan.renderer_partition_compatible)
+        self.assertEqual(plan.renderer_prerequisite_count, 11)
+        self.assertTrue(plan.renderer_partition_compatible)
         self.assertFalse(plan.routing_integration_ready)
         self.assertEqual(
             tuple(route.slide_id for route in plan.routes),
@@ -246,8 +246,8 @@ class SlideSourceRoutingTests(unittest.TestCase):
             ("plan_digest", "0" * 64),
             ("shared_artwork_consumer_count", True),
             ("exact_size_evidence_count", 2),
-            ("renderer_prerequisite_count", 11),
-            ("renderer_partition_compatible", True),
+            ("renderer_prerequisite_count", 10),
+            ("renderer_partition_compatible", False),
             ("routing_integration_ready", True),
             ("decode_execution_allowed", True),
         ):
@@ -280,7 +280,7 @@ class SlideSourceRoutingTests(unittest.TestCase):
         plan = subject.plan_slide_source_routing(value)
         changed = copy.deepcopy(value)
         by_id = {slide["id"]: slide for slide in changed["slides"]}
-        by_id["02"]["renderer"] = "artwork_crops"
+        by_id["02"]["renderer"] = "artwork_quads"
         assert_code(
             self,
             subject.PLAN_INVALID,

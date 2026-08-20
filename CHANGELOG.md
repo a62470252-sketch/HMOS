@@ -2,6 +2,18 @@
 
 ## 2026-08-20
 
+- Replaced the exact vertical shared-slide `01/02/03/04` configurations with
+  reviewed geometry-neutral ImageGen shells and non-product crop apertures.
+  Exact current config/asset pairs now have positive geometry-only pins, while
+  the former exact configs/assets remain separate negative evidence. The
+  shared treatment is now ten neutral forms and zero redesign-required forms.
+  This does not approve source pixels, composed content/visual QA, rendering,
+  Preview, WB, publication, push, or Release.
+- Preserved slide-`01` Registry fact guards after its renderer change and
+  reduced the visible copy of slides `02/03/04` to the neutral structural
+  titles `Атмосфера`, `Интерьер`, and `Палитра`. The deterministic PNG
+  normalizations retain the embedded provenance chunks byte-for-byte; their
+  signatures were not independently validated.
 - Closed the six held security/contract findings in the standalone shared
   Artwork source boundary. Nonlocal and reparse-parent paths now fail before
   file access; locator selection is bound to exact path/file/byte identity;

@@ -75,6 +75,18 @@ NEUTRAL_CAPABLE_RENDERERS = frozenset(
 # square/horizontal variant.
 PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
     {
+        ("01", "vertical"): (
+            "57f3abeeb4b5546fac176f734ad9a06ffffefd17cd915e96c30163506d79d579"
+        ),
+        ("02", "vertical"): (
+            "33f6079844fb04af7b378a4e74334aad4f5d42f3c274f07824c4172858d6d483"
+        ),
+        ("03", "vertical"): (
+            "f6e005afa5c8c0e423bcd2582ab2e47ea243471d8657f77c2bbed7c09cf1db11"
+        ),
+        ("04", "vertical"): (
+            "331ce538b3c6e026cf0c4be61c0fc5cfaf71b50e4bd20cdf70541d9aed281655"
+        ),
         ("05", "vertical"): (
             "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a"
         ),
@@ -100,15 +112,26 @@ PINNED_NEUTRAL_CERTIFICATIONS = MappingProxyType(
 # decisions/2026-08-10-vertical-shared-slide-asset-conflicts.md
 #
 # These are negative, byte-pinned findings.  The exact reviewed vertical
-# historical effective configurations for slides 07, 08, 09, and 10 visibly
-# contained
-# product form
+# historical effective configurations for slides 01, 02, 03, 04, 07, 08, 09,
+# and 10 visibly contained product form
 # (canvas/subframe/returns or a product back/package).  They therefore cannot
 # satisfy the accepted shared-slide GEOMETRY_NEUTRAL contract.  A changed
 # config or changed asset does not inherit this classification: it returns to
 # GEOMETRY_CLASS_UNPROVEN until separately reviewed.
 PINNED_GEOMETRY_BEARING_CONFLICTS = MappingProxyType(
     {
+        ("01", "vertical"): (
+            "2ce0f849dcecc8f975162032abd8d327dbc0ad7eb7f1ca894b3b6f666361faea"
+        ),
+        ("02", "vertical"): (
+            "da9088a36a3c1e4a75750181cc8e88b25df5b54284ba8b19bb899a3d6f3baaae"
+        ),
+        ("03", "vertical"): (
+            "045e5eb5021c3d058e790100f42dffd2acc32499dc9d51208681b02c1a4cbc07"
+        ),
+        ("04", "vertical"): (
+            "0b73239ad80952e9721b5d6bf652f973d7bd19bc87b2707a52f7287f7f34bbdc"
+        ),
         ("07", "vertical"): (
             "c4dab74b957df36d98140a9df756ab7883170f283ada791bc372f86749848007"
         ),
@@ -125,6 +148,18 @@ PINNED_GEOMETRY_BEARING_CONFLICTS = MappingProxyType(
 )
 PINNED_GEOMETRY_BEARING_ASSET_SHA256 = MappingProxyType(
     {
+        ("01", "vertical"): (
+            "80eb579345cc5b930d874601e6977fd9aa669e1276d2ec7c6d4257c826e3e982"
+        ),
+        ("02", "vertical"): (
+            "33075efb0becf6cf2a69967eacce376dac620dbd0e0fd37d163ff3b2cb0307bd"
+        ),
+        ("03", "vertical"): (
+            "908b783f5cabd36aeb67c998fe191c5d8b6f6ddc629fcf90eb52a00a5c465c06"
+        ),
+        ("04", "vertical"): (
+            "142a15a436272622952cf9fd6c3228044538caad43dabb1ac75144c8fa7f0186"
+        ),
         ("07", "vertical"): (
             "80f2c356a9b89e7c1ac5068ec15164a004eb30c9ac9304cca0ef68d2eb66f1a7"
         ),

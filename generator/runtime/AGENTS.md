@@ -51,6 +51,16 @@ subdirectory under `generator/runtime/`.
   validated. Geometry neutrality does not approve its claims: the bitmap stays
   behind `material_claims_authorized` plus the four exact supporting registry
   facts, and no render/Preview/Release execution is added.
+- The exact vertical slide-`01` to slide-`04` R1 ImageGen shells are
+  geometry-only. Their reviewed non-product apertures may be inspected and
+  hashed, but this does not authorize reading an Artwork, composing a card, or
+  treating an editorial crop as a complete or exact-scale product view. The
+  slide-`01` feature facts remain behind the existing exact Registry guards;
+  slides `02`, `03`, and `04` use only the neutral structural titles
+  `Атмосфера`, `Интерьер`, and `Палитра`. Their embedded manifest markers are
+  retained but not signature-validated. Source provenance, crop integrity,
+  palette/interior adequacy, composed content/visual QA, render, Preview, WB,
+  publication, push, and Release remain blocked.
 - The exact slide-`09` R1 ImageGen shell is geometry-only. It may show dynamic
   Artwork through one circular crop and the neutral title `Подарок`; it cannot
   reintroduce the old slogan, occasion labels, people, boxes, or product form.

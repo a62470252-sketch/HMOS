@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-14
+Updated: 2026-08-20
 
 ## Блокирующие или удерживающие Release
 
@@ -24,18 +24,17 @@ Updated: 2026-08-14
    side/corner projection, camera mapping и visual QA всё ещё требуют
    отдельного доказательства; один config-параметр `wrap_thickness` не является
    authority.
-6. Шесть принятых размеров имеют разные полные и видимые пропорции. До renderer
-   unlock четыре оставшихся заблокированных shared masters
-   `01/02/03/04` должны быть переработаны в geometry-neutral form и
-   отдельно закреплены review/pin. Точные vertical-конфигурации `05`, `07`,
-   `08`, `09`, `10` и `11` сейчас закреплены как physical-geometry-neutral, а `06` остаётся
-   exact-size частью принятого `10+1`. Exact-SKU promotion shared ID не
+6. Шесть принятых размеров имеют разные полные и видимые пропорции. Все десять
+   exact current vertical shared masters `01/02/03/04/05/07/08/09/10/11`
+   теперь отдельно закреплены как physical-geometry-neutral, а `06` остаётся
+   exact-size частью принятого `10+1`. Эти пины не подтверждают composed
+   content/visual QA. Exact-SKU promotion shared ID не
    разрешён без отдельного решения, меняющего ten-shared/sixteen-asset
    architecture; молчаливое использование одной фиксированной формы изделия
    также запрещено. Все nonvertical forms остаются uncertified.
-7. Six narrow shared-slide certificates now exist, but they do not make the
-   full project pass. A candidate digest, caller-supplied hash, changed asset,
-   or changed config cannot extend or preserve those certificates.
+7. Ten narrow shared-slide certificates now exist, but they do not unlock the
+   full project. A candidate digest, caller-supplied hash, changed asset, or
+   changed config cannot extend or preserve those certificates.
 8. The one-SKU pilot validates only Artwork `1042` at `28 x 35 cm`. Its exact
    source cannot be reused for the other five accepted sizes, which remain
    blocked. The six-size locator contract is unchanged; crop, stretch, padding,
@@ -47,12 +46,11 @@ Updated: 2026-08-14
    and visual QA remain false. Compatibility and usage rights cannot be
    mislabeled as production approval or renderer permission.
 10. Phase 10 binds slide findings to contained template and lighting-template
-    hashes. Phase 12 pins `05/vertical` and `11/vertical` as neutral. Phase 15
-    separately pins the historical `07/vertical`, `08/vertical`, and later
-    `09/vertical`
-    bytes as negative geometry-bearing conflicts; the later exact slide-`07`
-    R2, slide-`08` R1, and slide-`09` R1 decisions supersede only their old-byte conflicts. Changed forms return to
-    unproven. Phase 13 rechecks the same asset bytes at point of use, but its
+    hashes. All ten exact current vertical shared forms are now neutral-pinned;
+    historical `01/02/03/04/07/08/09/10` bytes/configs remain negative
+    geometry evidence. Later exact decisions supersede only their respective
+    old-byte conflicts. Changed forms return to unproven. Phase 13 rechecks the
+    same asset bytes at point of use, but its
     decoder remains technically locked and grants no content or visual approval.
 11. The integrated Phase 16 six-size implementation remains unchanged and
     disconnected from rendering. The separate Phase 22 one-SKU selector and
@@ -62,17 +60,16 @@ Updated: 2026-08-14
     pending a reviewed reader.
 12. The selected-SKU-for-all-sizes defect is closed for logical slide `06`: six
     expanded outputs now require six independent exact plans and exact product
-    variants. This does not solve source allocation, Hero projection, visual QA,
-    or the remaining shared-slide conflicts, so renderer and Release remain
-    blocked.
+    variants. This does not solve source allocation, composed content/visual
+    QA, or renderer execution, so renderer and Release remain blocked.
 13. Phase 20 records the fixed neutral-redesign treatment and provides only an
     immutable no-I/O planner. Independent review, the staged gate, controlled
     local integration, and all `346/346` post-integration tests passed at commit
-    `80711852f96a5066d2a0497361b64ffeca9c32a7`, with no push. Four of the eight
-    redesigns (`07`, `08`, `09`, and `10`) now have exact accepted bytes/pins; four remain.
-    The
-    planner therefore closes no renderer, content, source, visual-QA, or
-    Release blocker by itself.
+    `80711852f96a5066d2a0497361b64ffeca9c32a7`, with no push. Later exact
+    decisions complete all eight redesigns; the current planner records ten
+    neutral shared forms and zero redesign-required forms. This geometry-only
+    completion closes no renderer, content, source, visual-QA, or Release
+    blocker by itself.
 14. OpenCV `4.14.0` is available only in the versioned isolated target after
     the exact `opencv-python-headless==4.14.0.94` wheel and four synthetic API
     checks passed. The base Python remains `cv2`-absent, and no persistent path

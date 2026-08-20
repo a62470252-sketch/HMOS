@@ -33,6 +33,7 @@ Read these records before changing the related area:
 - `2026-08-14-vertical-slide-08-neutral-completeness.md`
 - `2026-08-14-vertical-slide-09-neutral-gift.md`
 - `2026-08-14-vertical-slide-10-neutral-closing.md`
+- `2026-08-20-vertical-slides-01-to-04-neutral-shells.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -196,3 +197,9 @@ shell with a large dynamic Artwork crop and only the approved brand headline
 override as negative evidence. Physical-geometry neutrality does not approve
 the composed Closing content, visual QA, render, WB, publication, push, or
 Release.
+
+The later vertical slides `01`–`04` decision accepts four exact ImageGen
+geometry-neutral vertical shells and their byte-bound certificates. It removes
+the final shared-slide redesign requirement while preserving all historical
+negative pins, the accepted `10+1` architecture, and every source, content,
+visual-QA, render, WB, publication, push, and Release lock.

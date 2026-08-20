@@ -99,9 +99,9 @@ plus exact-size slide `06`. Shared slides can pass only when an independently
 reviewed digest of their exact effective configuration is pinned in source. A
 future digest also includes the actual SHA-256 of the contained template and
 optional lighting-template bytes resolved after format merge. Supplied resolved
-hash fields are overwritten. The exact current vertical configurations of
-slides `05`, `07`, `08`, `09`, `10`, and `11` are narrowly pinned for
-physical-geometry independence. Historical `07`, `08`, `09`, and `10` forms
+hash fields are overwritten. The exact current vertical configurations of all
+ten shared slides `01/02/03/04/05/07/08/09/10/11` are narrowly pinned for
+physical-geometry independence. Historical `01/02/03/04/07/08/09/10` forms
 remain separately bound as negative product-geometry or stronger
 legacy-override evidence. A changed byte or config does not inherit either
 finding and blocks again. Callers cannot submit a digest, turn a negative

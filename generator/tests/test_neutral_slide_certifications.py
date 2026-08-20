@@ -21,6 +21,10 @@ import slide_geometry_policy as policy  # noqa: E402
 
 
 EXPECTED_TEMPLATE_HASHES = {
+    "01": "d15a1c8dfb913bc09db91e13032d738635356eba5a8398f7686795cbff508f20",
+    "02": "24572131b845fbadc4f702563cb969abf1d31e2ea832f8635f2d8d9779274708",
+    "03": "2a08d986208495132ae00fa6028f8becfbc971b49c22758acbc36be3bdea33d2",
+    "04": "d08c4cc33484e8236f5af3185ee883f6319f31d2e0ba52520b9a4122d049b670",
     "05": "e178f4cb8dcea793dcb9c75f499a84c0fb73e95fa6e94209db0e5aaeed6ed0e7",
     "07": "1f736a9c16547494336dc1505fee1a092daa57987adafffd2c15f97e9994f1ad",
     "08": "4d127d592161bc033f7df9149fbd5b54947c7a64badb1fb4fcaa140a4a6928ee",
@@ -29,6 +33,10 @@ EXPECTED_TEMPLATE_HASHES = {
     "11": "c4a03442269379ddf934b114a75443a20b618ca0128a65112e79806cab9b2bec",
 }
 EXPECTED_CERTIFICATES = {
+    "01": "57f3abeeb4b5546fac176f734ad9a06ffffefd17cd915e96c30163506d79d579",
+    "02": "33f6079844fb04af7b378a4e74334aad4f5d42f3c274f07824c4172858d6d483",
+    "03": "f6e005afa5c8c0e423bcd2582ab2e47ea243471d8657f77c2bbed7c09cf1db11",
+    "04": "331ce538b3c6e026cf0c4be61c0fc5cfaf71b50e4bd20cdf70541d9aed281655",
     "05": "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a",
     "07": "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51",
     "08": "a4804e2f7863d6b3f80ec1dc186c98acfb9ea5f830887f75b7dc0584f3c870d8",
@@ -71,7 +79,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
                 for slide_id, digest in EXPECTED_CERTIFICATES.items()
             },
         )
-        for slide_id in ("05", "07", "08", "09", "10", "11"):
+        for slide_id in EXPECTED_CERTIFICATES:
             with self.subTest(slide_id=slide_id):
                 effective = certified_effective(slide_id)
                 self.assertEqual(
@@ -90,6 +98,10 @@ class NeutralSlideCertificationTests(unittest.TestCase):
 
     def test_local_template_bytes_match_the_pins(self) -> None:
         templates = {
+            "01": RUNTIME / "layered_templates" / "01_Hero_GEOMETRY_NEUTRAL_AI_R1.png",
+            "02": RUNTIME / "layered_templates" / "02_Atmosphere_GEOMETRY_NEUTRAL_AI_R1.png",
+            "03": RUNTIME / "layered_templates" / "03_Interior_GEOMETRY_NEUTRAL_AI_R1.png",
+            "04": RUNTIME / "layered_templates" / "04_Palette_GEOMETRY_NEUTRAL_AI_R1.png",
             "05": RUNTIME / "layered_templates" / "05_Details_SEMANTIC_CLEAN.png",
             "07": RUNTIME / "layered_templates" / "07_Materials_GEOMETRY_NEUTRAL_AI_R2.png",
             "08": RUNTIME / "layered_templates" / "08_Completeness_GEOMETRY_NEUTRAL_AI_R1.png",
@@ -222,7 +234,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
             self.assertIn(marker, data)
 
     def test_any_certified_config_or_template_change_blocks(self) -> None:
-        for slide_id in ("05", "07", "08", "09", "10", "11"):
+        for slide_id in EXPECTED_CERTIFICATES:
             base = certified_effective(slide_id)
             changed_hash = dict(base)
             changed_hash[policy.RESOLVED_TEMPLATE_SHA256_KEY] = "0" * 64
@@ -247,7 +259,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
             for item in slides
             if type(item) is dict and type(item.get("id")) is str
         }
-        for slide_id in ("05", "07", "08", "09", "10", "11"):
+        for slide_id in EXPECTED_CERTIFICATES:
             for format_key in ("square", "horizontal"):
                 with self.subTest(slide_id=slide_id, format_key=format_key):
                     with self.assertRaises(policy.SlideGeometryPolicyError) as caught:
@@ -325,6 +337,84 @@ class NeutralSlideCertificationTests(unittest.TestCase):
         self.assertNotIn("01|09", constants)
         self.assertNotIn("09|01", constants)
         self.assertNotIn('{"01", "09"}', source)
+
+    def test_slides_01_to_04_use_only_reviewed_vertical_neutral_contracts(self) -> None:
+        project = load_project()
+        by_id = {
+            item["id"]: item
+            for item in project["slides"]
+            if type(item) is dict and item.get("id") in {"01", "02", "03", "04"}
+        }
+        self.assertEqual(set(by_id), {"01", "02", "03", "04"})
+        for slide_id, slide in by_id.items():
+            with self.subTest(slide_id=slide_id):
+                self.assertEqual(slide["renderer"], "artwork_crops")
+                self.assertEqual(slide["geometry_class"], "GEOMETRY_NEUTRAL")
+                self.assertEqual(slide["template_scope"], "local")
+                self.assertNotIn("lighting_template", slide)
+                self.assertNotIn("format_variants", slide)
+                for placement in slide["placements"]:
+                    self.assertEqual(placement["mask"], "rounded_rect")
+                    self.assertIs(placement["smart_crop"], True)
+                    self.assertEqual(placement["source_crop"], [0, 0, 1, 1])
+                    self.assertEqual(placement["bevel_strength"], 0)
+                    for forbidden in (
+                        "right_side_quad",
+                        "top_side_quad",
+                        "bottom_side_quad",
+                        "mount_mode",
+                        "side_source_fraction",
+                        "contact_shadow_opacity",
+                        "cast_shadow_opacity",
+                    ):
+                        self.assertNotIn(forbidden, placement)
+        self.assertEqual(by_id["02"]["qa_expected_texts"], ["Атмосфера"])
+        self.assertEqual(by_id["03"]["qa_expected_texts"], ["Интерьер"])
+        self.assertEqual(by_id["04"]["qa_expected_texts"], ["Палитра"])
+        active = json.dumps(
+            {
+                "slides": by_id,
+                "mobile": {
+                    slide_id: project["mobile_reflow_profiles"][slide_id]
+                    for slide_id in by_id
+                },
+                "desktop": {
+                    slide_id: project["desktop_semantic_profiles"][slide_id]
+                    for slide_id in by_id
+                },
+            },
+            ensure_ascii=False,
+        )
+        for removed in (
+            "Спокойствие в каждой детали",
+            "Искусство, создающее уют и атмосферу.",
+            "Гармонично в любом интерьере",
+            "Изысканный акцент для разных пространств.",
+            "Палитра, созданная для уюта",
+            "Легко сочетается с современными интерьерами.",
+        ):
+            self.assertNotIn(removed, active)
+
+    def test_neutral_hero_retains_the_strict_feature_guard_at_render_wiring(self) -> None:
+        project = load_project()
+        slide = next(item for item in project["slides"] if item.get("id") == "01")
+        self.assertEqual(len(slide["feature_overlays"]), 4)
+        self.assertEqual(
+            {item["verified_field"] for item in slide["feature_overlays"]},
+            {
+                "canvas_feature_verified",
+                "stretch_feature_verified",
+                "print_feature_verified",
+                "mounting_feature_verified",
+            },
+        )
+        source = PROJECT_GENERATOR_PATH.read_text(encoding="utf-8-sig")
+        branch = source.split(
+            'elif effective_slide["renderer"] in {"artwork_quads", "artwork_crops"}:',
+            1,
+        )[1].split('elif effective_slide["renderer"] == "support_hmos":', 1)[0]
+        self.assertIn('if effective_slide.get("feature_overlays"):', branch)
+        self.assertIn("apply_hero_feature_overlays", branch)
 
     def test_slide_09_active_config_contains_only_the_neutral_gift_title(self) -> None:
         project = load_project()

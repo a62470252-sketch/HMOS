@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-14<br>
+Updated: 2026-08-20<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -246,34 +246,34 @@ Machine-readable authorities:
   every source pixel once, excludes product depth from crop math, and grants no
   render or Release permission.
 - A pure slide-geometry guard preserves the accepted `10+1` IDs and prevents
-  shared slides from self-certifying as geometry-neutral. The exact current
-  vertical configurations of slides `05`, `07`, `08`, `09`, `10`, and `11` now have narrow
-  reviewed physical-geometry-neutral pins. The historical `07/vertical`,
-  `08/vertical`, `09/vertical`, and `10/vertical` configs/template bytes retain separate negative pins; the
-  later exact slide pins supersede only their respective historical conflicts.
+  shared slides from self-certifying as geometry-neutral. All ten exact current
+  vertical shared configurations `01/02/03/04/05/07/08/09/10/11` now have
+  narrow reviewed physical-geometry-neutral pins. The historical
+  `01/02/03/04/07/08/09/10` configs/template bytes retain separate negative
+  pins; the later exact slide pins supersede only their respective historical
+  conflicts.
   Slide `08` contains no baked completeness claims. Dynamic contents require
   six exact linked verified SKU/Passport rows with one identical exact value;
   the current Approved Registry has zero SKU rows and zero populated Package
   Contents values, so current real output remains the placeholder.
-  Every other unresolved shared
-  slide and every square/horizontal form remains deliberately blocked.
+  Every square/horizontal form remains deliberately blocked.
 - Each neutral-slide certificate is bound to the exact effective slide
   and to hashes of the contained template and optional lighting-template bytes.
   Caller-supplied hash fields are overwritten by actual file hashes before the
   policy and before output creation. Any byte or config change revokes the
   matching certificate fail-closed.
-- The exact current vertical treatment audit is now explicit. Slides `05`,
-  `07`, `08`, `09`, `10`, and `11` retain only their pinned neutral status, logical slide `06`
-  retains six independent exact-size variants, and
-  `01/02/03/04` require geometry-neutral redesign while the
-  accepted ten-shared architecture remains unchanged.
+- The exact current vertical treatment audit is now explicit. All ten shared
+  slides retain only their pinned neutral status, logical slide `06` retains
+  six independent exact-size variants, and the redesign-required set is empty
+  while the accepted ten-shared architecture remains unchanged.
 - The standard-library Phase 20 treatment planner encodes that fixed map in an
   immutable zero-argument treatment plan and returns aggregate counts/locks
   only. Its focused suite, independent review, staged gate, and controlled
   local integration passed. Exact commit
   `80711852f96a5066d2a0497361b64ffeca9c32a7` has parent
-  `14fafef8690f5041c2eeeb769e978fe46ca9bf8d`; no push occurred. It does not
-  create or approve a redesign.
+  `14fafef8690f5041c2eeeb769e978fe46ca9bf8d`; no push occurred. The later
+  exact slide decisions and current planner update record completion of that
+  geometry-only treatment; they do not approve rendering.
 - The template/lighting point-of-use boundary is now wired behind the execution
   lock. Preflight returns a separate hash-bound project copy; loading requires
   that digest, re-resolves and rereads a contained regular non-reparse PNG, and
@@ -339,12 +339,12 @@ Machine-readable authorities:
 
 ## What is not production-ready
 
-- Four shared vertical slides still require neutral redesign: `01`, `02`,
-  `03`, and `04`. Slides `07`, `08`, `09`, and `10` have accepted exact neutral
-  assets/pins. Slides `07` and `08` retain their recorded Registry guards;
-  claim-free slide `09` still awaits an approved Artwork source and composed
-  content/visual QA; claim-free slide `10` likewise awaits approved source and
-  composed Closing content/visual QA. No rendered-card or Release approval exists.
+- Shared vertical geometry redesign is complete for exact current bytes only.
+  Slides `01`–`04` are geometry-neutral shells, not content-approved composed
+  cards. Slides `07` and `08` retain their recorded Registry guards; slides
+  `09` and `10` remain claim-limited. All shared pixel consumers still await an
+  approved Artwork source and composed content/mobile/visual QA. No
+  rendered-card or Release approval exists.
 - The runtime binding permits only no-write configuration validation. It does
   not remove the generator execution lock. Six distinct approved PNG sources
   and the ignored locator/product-data files are not present; only the
@@ -397,12 +397,11 @@ Machine-readable authorities:
   and visual verification are still incomplete.
 - The six accepted sizes do not all share one full or visible-front ratio.
   Slide `06` now has a separate exact no-render plan for every size, closing the
-  selected-SKU reuse defect there. Before the accepted `10 shared + 1
-  exact-size` composition can render, the four remaining blocked shared slides must be
-  redesigned and separately pinned as geometry-neutral. Exact-SKU promotion of
-  a shared ID is not authorized while the accepted ten-shared/sixteen-asset
-  architecture remains unchanged; the renderer cannot silently reuse one
-  fixed product shape across all six sizes.
+  selected-SKU reuse defect there. All ten shared vertical forms are now
+  separately pinned as geometry-neutral. Exact-SKU promotion of a shared ID is
+  still unauthorized while the accepted ten-shared/sixteen-asset architecture
+  remains unchanged; the renderer cannot silently reuse one fixed product
+  shape across all six sizes.
 - Point-of-use asset verification is connected but remains behind a separate
   technical decoder lock. It closes template-byte races; it does not approve
   asset content, visual QA, Hero projection, or renderer execution.
@@ -463,13 +462,14 @@ Machine-readable authorities:
    still needs the later exact one-shot user unlock.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
    Python or generator path or treating it as the future worker trust anchor.
-5. Create and separately review geometry-neutral redesigns for
-   `01/02/03/04`. `05/vertical`, `07/vertical`, `08/vertical`, `09/vertical`, `10/vertical`, and `11/vertical` remain complete
-   only for physical-geometry independence; all nonvertical forms remain
+5. Preserve all ten exact vertical neutral pins as geometry-only evidence.
+   Review the composed `01/02/03/04` outputs against an approved shared Artwork
+   source before any execution unlock; all nonvertical forms remain
    uncertified. Preserve the accepted `10+1` output composition.
-6. Connect the reviewed raster plan to a new Hero boundary and block every
-   legacy invented, mirrored, stretched, repeated-edge, extrapolated, flat, or
-   full-face-duplication mode.
+6. Populate the ignored shared-master and six-size locators only from
+   user-approved hydrated PNGs, then run their existing no-write identity and
+   geometry preflights. Keep every invented, mirrored, stretched,
+   repeated-edge, extrapolated, and full-face-duplication mode blocked.
 7. Add a locked-to-reviewed transition for emitting the already validated
    `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
 8. After the remaining gates are reviewed, keep progression separated as one

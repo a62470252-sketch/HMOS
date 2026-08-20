@@ -7565,6 +7565,12 @@ def process_artwork(
                 composition_profile,
             )
             result = apply_product_text_overlays(result, effective_slide, product)
+            if effective_slide.get("feature_overlays"):
+                result = apply_hero_feature_overlays(
+                    result,
+                    effective_slide,
+                    product,
+                )
         elif effective_slide["renderer"] == "support_hmos":
             result = render_support_hmos(template)
         elif effective_slide["renderer"] == "sizes_hmos":

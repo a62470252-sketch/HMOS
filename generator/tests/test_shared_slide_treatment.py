@@ -18,13 +18,13 @@ import shared_slide_treatment as subject  # noqa: E402
 
 
 EXPECTED_FINGERPRINT = (
-    "3e63c226a192b73a888d6ba71c4bb40109080b853d1a1349b7de29686b73aaa2"
+    "04c8fe6cce0a5b30486c589b18685588d8a5d208034166b85f92ec86e5b3bece"
 )
 EXPECTED_TREATMENTS = {
-    "01": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
-    "02": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
-    "03": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
-    "04": subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
+    "01": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
+    "02": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
+    "03": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
+    "04": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
     "05": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
     "06": subject.RETAIN_EXACT_SIZE_SLIDE_06,
     "07": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
@@ -34,10 +34,10 @@ EXPECTED_TREATMENTS = {
     "11": subject.RETAIN_PINNED_GEOMETRY_NEUTRAL,
 }
 EXPECTED_EVIDENCE = {
-    "01": subject.CURRENT_GEOMETRY_BEARING_CONFIGURATION,
-    "02": subject.CURRENT_LEGACY_GEOMETRY_OVERRIDE_FORBIDDEN,
-    "03": subject.CURRENT_GEOMETRY_BEARING_CONFIGURATION,
-    "04": subject.CURRENT_LEGACY_GEOMETRY_OVERRIDE_FORBIDDEN,
+    "01": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
+    "02": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
+    "03": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
+    "04": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
     "05": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
     "06": subject.EXISTING_STRICT_EXACT_SIZE_HANDOFF,
     "07": subject.EXISTING_PINNED_VERTICAL_NEUTRAL_CERTIFICATE,
@@ -79,9 +79,12 @@ class SharedSlideTreatmentTests(unittest.TestCase):
         )
         self.assertEqual(
             subject.REDESIGN_REQUIRED_SLIDE_IDS,
-            frozenset({"01", "02", "03", "04"}),
+            frozenset(),
         )
-        self.assertEqual(subject.PINNED_NEUTRAL_SLIDE_IDS, frozenset({"05", "07", "08", "09", "10", "11"}))
+        self.assertEqual(
+            subject.PINNED_NEUTRAL_SLIDE_IDS,
+            frozenset(subject.ACCEPTED_SHARED_SLIDE_IDS),
+        )
 
     def test_current_evidence_matrix_is_fixed(self) -> None:
         self.assertIsInstance(subject.CURRENT_EVIDENCE_BY_SLIDE, MappingProxyType)
@@ -178,7 +181,10 @@ class SharedSlideTreatmentTests(unittest.TestCase):
         changed = replace(
             self.plan,
             treatments=(
-                replace(first, treatment=subject.RETAIN_PINNED_GEOMETRY_NEUTRAL),
+                replace(
+                    first,
+                    treatment=subject.REDESIGN_TO_GEOMETRY_NEUTRAL_REQUIRED,
+                ),
                 *self.plan.treatments[1:],
             ),
         )
@@ -211,10 +217,10 @@ class SharedSlideTreatmentTests(unittest.TestCase):
                 "status": subject.PLAN_STATUS,
                 "accepted_slide_count": 11,
                 "shared_slide_count": 10,
-                "pinned_neutral_count": 6,
+                "pinned_neutral_count": 10,
                 "exact_size_count": 1,
                 "exact_size_variant_count": 6,
-                "redesign_required_count": 4,
+                "redesign_required_count": 0,
                 "mutation_allowed": False,
                 "caller_self_certification_allowed": False,
                 "render_execution_allowed": False,

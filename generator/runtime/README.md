@@ -19,11 +19,12 @@ inside no-write boundaries. `size_slide_source_handoff.py` can bind six already
 validated opaque handles to six exact `06-WxH` outputs in memory, but it cannot
 select or read a path, decode, render, or enter a worker job, and the active
 generator does not consume it. Rendering, Preview, Release, OCR, uploads, and
-mass generation remain blocked pending reviewed source content, the four remaining
-shared-slide decisions, Hero projection, visual QA, and an explicit execution
-unlock. Exact replacement vertical assets `07`, `08`, `09`, and `10` have
-narrow geometry-neutral pins; their historical product-bearing forms remain
-negative evidence. Changed forms block rather than inheriting either result.
+mass generation remain blocked pending approved source content, composed-slide
+content/visual QA, and an explicit execution unlock. All ten exact replacement
+vertical shared forms `01/02/03/04/05/07/08/09/10/11` now have narrow
+geometry-neutral pins; the historical product-bearing forms of
+`01/02/03/04/07/08/09/10` remain negative evidence. Changed forms block rather
+than inheriting either result.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this
