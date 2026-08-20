@@ -49,6 +49,17 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   explicitly selected outputs. Synthetic checks and the full generator suite
   pass, but rendered visual confirmation of these fixes is still pending a
   separately authorized Preview.
+- The later direct authorization for local source preparation now closes the
+  missing local-source preparation gap for the complete accepted matrix. All
+  `15` flat Artwork sources were visually reviewed and byte-pinned; `15` clean
+  shared masters and `90` deterministic exact-aspect size records are
+  prepared. All `45/45` shared/six-size/routing preflights pass with the fixed
+  `7 + 6 + 3` partition. The tracked path-free receipt is
+  `pipeline/all_15_local_source_preparation_receipt_v1.json`, and the pure
+  preparation chain is `SOURCE_PREP_1 -> PROFILE_PREP_5 -> MATRIX_PREP_15`.
+  This records technical local preparation only. All-15 usage-rights and
+  technical provenance approval, composed visual QA, and every new Preview,
+  render, WB, Release, and push flag remain false.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -445,17 +456,19 @@ Machine-readable authorities:
 - Point-of-use asset verification is connected but remains behind a separate
   technical decoder lock. It closes template-byte races; it does not approve
   asset content, visual QA, Hero projection, or renderer execution.
-- The exact continuous-source geometry gap now has one accepted local solution
-  for Artwork `1042`: six deterministic centered crops with exact physical
-  ratios and byte-pinned locator records. This does not authorize using the
-  per-size pixels on slide `06`; the accepted Size QA keeps `06` Artwork-free
-  and uses those records only as exact-size geometry evidence.
-- The populated six-size source locator remains disconnected from the render generator.
-  Its internal Artwork/handle-set commitments and standalone no-I/O `06-WxH`
+- The exact continuous-source geometry gap now has an accepted local
+  preparation solution for all `15` selected Artworks: `90` deterministic
+  centered crops with exact physical ratios and byte-pinned locator records.
+  This does not authorize using the per-size pixels on slide `06`; the accepted
+  Size QA keeps `06` Artwork-free and uses those records only as exact-size
+  geometry evidence.
+- The populated six-size source locators remain disconnected from the ordinary
+  render generator. Their internal Artwork/handle-set commitments and
+  standalone no-I/O `06-WxH`
   handoff close only in-memory identity/mapping defects; they do not read or
   approve source content. The separate one-SKU private locator has been validated in
-  no-write mode. Usage rights for Artwork `1042` are user-confirmed, while
-  source content review and visual QA remain false. Rendering, package
+  no-write mode. Exact Artwork `1042` retains its separate accepted usage-rights
+  decision; no all-15 rights/provenance approval is inferred. Rendering, package
   emission, WB action, publication, push, and Release remain blocked. Phase 11
   intentionally supports only hydrated PNG sources.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
@@ -507,8 +520,9 @@ Machine-readable authorities:
    Review the composed `01/02/03/04` outputs against an approved shared Artwork
    source before any execution unlock; all nonvertical forms remain
    uncertified. Preserve the accepted `10+1` output composition.
-6. Preserve the populated ignored shared-master and six-size locators and their
-   passing no-write preflights. Connect them only through a reviewed no-I/O,
+6. Preserve all `15` populated ignored shared-master and six-size locator pairs,
+   the tracked path-free receipt, and their `45/45` passing no-write preflights.
+   Keep the `1 -> 5 -> 15` scopes preparation-only. Connect them only through a reviewed no-I/O,
    no-decode routing handoff before any execution transition. Keep every
    invented, mirrored, stretched, repeated-edge, extrapolated, and
    full-face-duplication mode blocked.

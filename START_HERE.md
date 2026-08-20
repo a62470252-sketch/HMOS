@@ -308,6 +308,16 @@ exact `10+1` set completed with `11` desktop, `11` master, and `33` mobile
 files, all under the ignored runtime root. It grants no second run and no WB,
 publication, push, or Release. Composed/mobile visual QA remains pending.
 
+The later
+`decisions/2026-08-21-all-15-local-source-preparation.md` authorizes local
+source preparation for the complete accepted 15-Artwork matrix. The path-free
+receipt pins `15` reviewed source images, `15` clean shared masters, `90`
+exact-size records, and `45/45` passing no-render preflights. Its pure
+`1 -> 5 -> 15` chain is preparation only; it establishes no all-15
+rights/provenance certificate and does not revive the consumed Artwork `1042`
+Preview or authorize any new Preview, batch render, WB action, publication,
+Release, or push.
+
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and

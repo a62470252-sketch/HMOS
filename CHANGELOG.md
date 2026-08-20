@@ -2,6 +2,18 @@
 
 ## 2026-08-21
 
+- Accepted the user-selected local artwork bank for technical preparation of
+  all `15` selected Artworks. This records local preparation authority only,
+  not an all-15 rights or provenance certificate.
+- Visually reviewed and byte-pinned all `15` flat Artwork sources, then
+  prepared `15` metadata-clean RGB8 shared masters and `90` deterministic
+  exact-aspect size PNGs without resampling, stretching, padding, mirroring,
+  extrapolation, edge repetition, or source mutation.
+- Completed `45/45` no-render source checks: shared source, six-size source,
+  and complete `7 + 6 + 3` routing for every Artwork. Added the path-free
+  receipt `pipeline/all_15_local_source_preparation_receipt_v1.json` and the
+  pure non-executable `SOURCE_PREP_1 -> PROFILE_PREP_5 -> MATRIX_PREP_15`
+  contract. No Preview, WB, Release, or push action was added.
 - Prepared a no-render remediation for the six warnings from the consumed
   Artwork `1042` pilot. Hero now uses its configured always-draw fallback copy
   when optional product fields are absent; preserve-rendered mobile layouts do

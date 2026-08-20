@@ -36,6 +36,7 @@ Read these records before changing the related area:
 - `2026-08-20-vertical-slides-01-to-04-neutral-shells.md`
 - `2026-08-20-artwork-1042-shared-and-six-size-sources.md`
 - `2026-08-21-artwork-1042-one-local-preview.md`
+- `2026-08-21-all-15-local-source-preparation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -81,6 +82,14 @@ Artwork `1042` at `28 x 35 cm`: the ten shared cards plus `06-28x35`. It is a
 consumable one-run exception through a separate exact entry; the ordinary
 generator entry remains locked. WB, publication, Release, push, other sizes,
 other Artworks, and any second attempt remain unauthorized.
+
+The later all-15 local-source decision extends only authorized local source
+preparation to the complete accepted matrix. It records 15
+shared masters, 90 exact-size records, and `45/45` passing no-render
+preflights, plus pure `1 -> 5 -> 15` preparation scopes. Technical provenance
+and all-15 usage-rights approval remain false, as do every new Preview, render,
+WB, publication, Release, and push permission; the Artwork `1042` one-run
+Preview stays consumed.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

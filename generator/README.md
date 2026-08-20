@@ -131,11 +131,13 @@ one-to-one in-memory mapping from six validated opaque handles to six
 `06-WxH` geometry/output bindings, while performing no path selection, byte
 read, decode, or render. It is deliberately not imported by the rendering
 entry point and grants no execution permission.
-For exact Artwork `1042`, the ignored shared/per-size locators are now populated
-with one reviewed master and six deterministic exact-aspect PNGs, and both
-standalone no-write preflights pass. `runtime/source_routing_handoff.py`
-composes them into the fixed 16-output partition without I/O or decode. It is
-not a raster/render adapter and does not unlock the rendering entry point.
+For all `15` selected Artworks, ignored shared/per-size locator pairs are now
+populated with one reviewed master and six deterministic exact-aspect PNGs per
+Artwork. All `45/45` standalone shared, six-size, and routing preflights pass.
+`runtime/source_routing_handoff.py` composes each pair into the fixed 16-output
+partition without decode or render. The path-free receipt is
+`pipeline/all_15_local_source_preparation_receipt_v1.json`; it is not a
+raster/render adapter and does not unlock the rendering entry point.
 The tracked `runtime/source_routing_preflight.py` command reproduces this
 combined validation from the three ignored local bindings and prints only
 aggregate state; it performs no decode, render, or write.

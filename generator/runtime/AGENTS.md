@@ -80,6 +80,12 @@ subdirectory under `generator/runtime/`.
   provenance, visual QA, render, or Release approval. A later direct user
   confirmation separately establishes usage rights for exact Artwork `1042`
   and does not change the historical preflight counters.
+- The later direct user authority selects the local source bank for technical
+  preparation of all `15` Artworks. Their tracked path-free receipt and
+  `45/45` no-render preflights permit preservation and repeat integrity checks
+  only. The pure `1 -> 5 -> 15` preparation scopes grant no rights/provenance
+  certificate, decode, Preview, batch render, WB, publication, Release, or push
+  authority; the Artwork `1042` one-run Preview remains consumed.
 - The later OpenCV decision authorizes no Pillow or other dependency, real
   source decode, OCR, Hero, Preview, package emission, WB action, further
   network use, push, publication, or Release. Its completed isolated smoke

@@ -15,7 +15,7 @@ Status: accepted for the current card-generator scope
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
-| Source pixels for one exact SKU geometry | User-confirmed one-SKU pilot plus exact ignored shared and six-size locators for Artwork `1042` + `28 x 35 cm`; usage rights are user-confirmed under `decisions/2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`; the exact one-run local Preview authority in `decisions/2026-08-21-artwork-1042-one-local-preview.md` was consumed successfully, while composed content/mobile visual QA and Release remain unapproved |
+| Source pixels for the accepted 15-Artwork vertical matrix | User-selected local artwork bank plus exact ignored shared and six-size locators for all 15 selected Artworks; local preparation is accepted under `decisions/2026-08-21-all-15-local-source-preparation.md`; the separate exact one-run Preview authority for Artwork `1042` was consumed successfully, while all-15 rights/provenance approval, composed content/mobile visual QA, all new Preview/render actions, and Release remain unapproved |
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
@@ -202,6 +202,14 @@ shared master plus six byte-pinned size sources and passing no-write preflights
 without changing the technical locator flags. The user-rights authority is
 separate from those flags; composed-card QA and renderer execution are still
 unapproved.
+
+The later all-15 source-preparation decision supersedes the remaining
+missing-source statement for the other 14 selected Artworks. Its path-free
+receipt `pipeline/all_15_local_source_preparation_receipt_v1.json` binds the
+complete accepted order, source/shared/locator hashes, `90` exact-size records,
+and `45/45` passing no-render preflights. The `1 -> 5 -> 15` scopes are local
+preparation gates, not execution gates. No all-15 rights or provenance
+certificate is inferred from this technical preparation.
 
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was

@@ -35,11 +35,12 @@ Updated: 2026-08-20
 7. Ten narrow shared-slide certificates now exist, but they do not unlock the
    full project. A candidate digest, caller-supplied hash, changed asset, or
    changed config cannot extend or preserve those certificates.
-8. The Artwork `1042` source gap is closed only at the local preparation layer:
-   one shared master and six deterministic centered exact-aspect PNGs now pass
-   the existing no-write locator checks. The locators are still disconnected
-   from renderer execution. Stretch, padding, mirror, extrapolation, edge
-   repetition, and invented completion remain forbidden.
+8. The missing-source gap is closed at the local preparation layer for all
+   `15` selected Artworks: `15` shared masters and `90` deterministic centered
+   exact-aspect PNGs pass `45/45` no-render source/routing checks. The locators
+   are still disconnected from ordinary renderer execution. Stretch, padding,
+   mirror, extrapolation, edge repetition, and invented completion remain
+   forbidden. All-15 rights/provenance approval is still not established.
 9. The actual private one-SKU preflight is `PASS_NO_RENDER`: source integrity
    and exact geometry passed, with one selected and five blocked sizes. Usage
    rights for Artwork `1042` are user-confirmed, while source content review
