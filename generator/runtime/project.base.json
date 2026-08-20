@@ -213,9 +213,9 @@
         {
           "rect": [
             55,
-            1160,
+            1270,
             430,
-            1320
+            1420
           ],
           "align": "left",
           "vertical_align": "center",
@@ -444,9 +444,9 @@
       "zones": [
         {
           "rect": [
-            15,
+            45,
             20,
-            360,
+            420,
             365
           ],
           "align": "left",
@@ -468,40 +468,40 @@
         "320": {
           "zone_rects": [
             [
-              15,
-              18,
-              380,
+              45,
+              20,
+              420,
               380
             ]
           ],
           "role_font_scales": {
-            "heading": 1.08
+            "heading": 0.94
           }
         },
         "375": {
           "zone_rects": [
             [
-              15,
+              45,
               20,
-              370,
+              420,
               375
             ]
           ],
           "role_font_scales": {
-            "heading": 1.05
+            "heading": 0.98
           }
         },
         "430": {
           "zone_rects": [
             [
-              18,
+              45,
               20,
-              365,
+              420,
               370
             ]
           ],
           "role_font_scales": {
-            "heading": 1.03
+            "heading": 1.0
           }
         }
       }
@@ -656,9 +656,9 @@
         {
           "rect": [
             55,
-            1160,
+            1270,
             430,
-            1320
+            1420
           ],
           "align": "left",
           "source_mobile_zone": 0
@@ -845,7 +845,7 @@
           "rect": [
             5,
             5,
-            340,
+            420,
             410
           ],
           "method": "tone",
@@ -858,9 +858,9 @@
       "zones": [
         {
           "rect": [
-            15,
+            45,
             20,
-            360,
+            420,
             365
           ],
           "align": "left",

@@ -945,9 +945,14 @@ def apply_product_text_overlays(image: np.ndarray, slide: dict, product: dict) -
     result = image.copy()
     for overlay in overlays:
         field = overlay.get("field")
-        if not field or field not in product:
+        if not field:
             continue
-        value = str(product[field])
+        if field in product:
+            value = str(product[field])
+        elif overlay.get("always_draw", False) and overlay.get("default_text"):
+            value = str(overlay["default_text"])
+        else:
+            continue
         if value == str(overlay.get("default_text", value)) and not overlay.get("always_draw", False):
             continue
         x0, y0, x1, y1 = [int(value) for value in overlay["rect"]]
@@ -5363,6 +5368,13 @@ def mobile_reflow_artwork_overlap(
 ) -> dict:
     height, width = image.shape[:2]
     profile = _mobile_reflow_profile(project, slide, width=width)
+    if profile.get("preserve_rendered") is True:
+        return {
+            "status": "NOT_APPLICABLE",
+            "issues": [],
+            "maximum_overlap_ratio": 0.0,
+            "reason": "semantic_reflow_not_drawn",
+        }
     if not profile.get("zones") or slide.get("renderer") not in {"hero_uv", "artwork_quads", "artwork_crops"}:
         return {"status": "NOT_APPLICABLE", "issues": [], "maximum_overlap_ratio": 0.0}
     layout_width, layout_height = [int(value) for value in project.get("layout_canvas", [1086, 1448])]
@@ -7643,9 +7655,15 @@ def process_artwork(
         swatch = np.full((120, 360, 3), accent_rgb, dtype=np.uint8)
         hero.save_rgb(art_output / "_palette_swatch.png", swatch)
     if finalize_reports:
+        report_slides = [
+            slide
+            for slide in project["slides"]
+            if slide.get("enabled", False)
+            and (selected_ids is None or _slide_output_id(slide) in selected_ids)
+        ]
         create_contact_sheet_and_report(
             art_output,
-            project["slides"],
+            report_slides,
             art_path.name,
             product,
             run_meta,

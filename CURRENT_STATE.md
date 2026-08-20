@@ -41,6 +41,14 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   at each of `320/375/430` px. The consumed receipt records zero WB, Release,
   and push actions. This is a completed one-run exception only; the ordinary
   generator entry and every other Artwork/size/batch path remain locked.
+- Offline follow-up now corrects the six pilot warning causes without a second
+  render: missing Hero fields use the already configured always-draw fallback
+  copy; preserved mobile layouts no longer report overlap for semantic zones
+  that were not drawn; slide `05` and `10` text zones are moved inside their
+  safe regions; and contact-sheet/report expectations are limited to the
+  explicitly selected outputs. Synthetic checks and the full generator suite
+  pass, but rendered visual confirmation of these fixes is still pending a
+  separately authorized Preview.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.

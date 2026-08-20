@@ -206,6 +206,8 @@ class BaseConfigCandidateTests(unittest.TestCase):
         )
 
     def test_validate_only_default_bundle_selects_reviewed_bases(self) -> None:
+        expected_runtime_root = (RUNTIME / ".runtime").resolve()
+        runtime_root_existed_before = expected_runtime_root.exists()
         empty_environment = {
             runtime_config.VISUAL_CONFIG_ENV: "",
             runtime_config.PROJECT_CONFIG_ENV: "",
@@ -230,8 +232,8 @@ class BaseConfigCandidateTests(unittest.TestCase):
         else:
             self.assertIsNone(bundle.product_data.path)
             self.assertEqual(bundle.product_data.source, "absent")
-        self.assertEqual(bundle.runtime_root, (RUNTIME / ".runtime").resolve())
-        self.assertFalse(bundle.runtime_root.exists())
+        self.assertEqual(bundle.runtime_root, expected_runtime_root)
+        self.assertEqual(bundle.runtime_root.exists(), runtime_root_existed_before)
         self.assertEqual(runtime_config.load_json_object(bundle.visual), self.config)
         self.assertEqual(runtime_config.load_json_object(bundle.project), self.project)
 

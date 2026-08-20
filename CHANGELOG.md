@@ -2,6 +2,18 @@
 
 ## 2026-08-21
 
+- Prepared a no-render remediation for the six warnings from the consumed
+  Artwork `1042` pilot. Hero now uses its configured always-draw fallback copy
+  when optional product fields are absent; preserve-rendered mobile layouts do
+  not claim overlap against semantic zones they never draw; slide `05` text is
+  kept inside the safe left column at all three mobile widths; and slide `10`
+  text is below its Artwork aperture. The final report is now scoped to the
+  exact selected `10+1` outputs, so the five unselected slide-`06` variants are
+  not misreported as missing. No Preview was rerun; visual confirmation remains
+  pending separate authorization.
+- Added pure regression coverage for the fallback, overlap, selection, and
+  zone contracts. Synthetic frozen-runtime checks passed and the full generator
+  suite passed `587/587`.
 - Recorded the user's exact one-run authorization and completed one local
   watermarked Preview for Artwork `1042` at `28 x 35 cm`. The result contains
   the ten shared cards plus exact `06-28x35`: `11` desktop JPGs, `11` master
