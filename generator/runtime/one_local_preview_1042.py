@@ -405,9 +405,14 @@ def _verify_outputs(runtime_binding_sha256: str) -> dict[str, Any]:
     if RELEASE_ROOT.exists() or not art_output.is_dir() or not masters.is_dir():
         _fail("OLP_OUTPUT_SCOPE_INVALID")
     try:
-        desktop = sorted(
+        all_desktop_jpegs = sorted(
             path for path in art_output.glob("*.jpg") if path.is_file()
         )
+        desktop = [
+            path
+            for path in all_desktop_jpegs
+            if any(path.name.startswith(output_id + "_") for output_id in expected_ids)
+        ]
         master_files = sorted(
             path for path in masters.glob("*.png") if path.is_file()
         )
@@ -415,6 +420,10 @@ def _verify_outputs(runtime_binding_sha256: str) -> dict[str, Any]:
         _fail("OLP_OUTPUT_VALIDATION_FAILED")
     if len(desktop) != 11 or len(master_files) != 11:
         _fail("OLP_OUTPUT_COUNT_INVALID")
+    if [path.name for path in all_desktop_jpegs if path not in desktop] != [
+        "00_CONTACT_SHEET.jpg"
+    ]:
+        _fail("OLP_OUTPUT_SCOPE_INVALID")
     for output_id in expected_ids:
         if (
             len([path for path in desktop if path.name.startswith(output_id + "_")])
@@ -482,6 +491,14 @@ def main() -> int:
         _fail("OLP_GENERATOR_IMPORT_FAILED")
     if project_origin != RUNTIME_DIRECTORY / "project_generator.py":
         _fail("OLP_GENERATOR_ORIGIN_INVALID")
+    if OUTPUT_ROOT.exists():
+        if RELEASE_ROOT.exists() or RECEIPT_PATH.exists():
+            _fail("OLP_AUTHORIZATION_ALREADY_CONSUMED")
+        marker = _load_consumed_marker()
+        receipt = _verify_outputs(verified.binding_sha256)
+        _finalize_marker(marker, receipt)
+        _print_receipt_summary(receipt)
+        return 0
     marker = _prepare_or_resume_one_shot_runtime(
         source_content=payload.content,
         runtime_binding_sha256=verified.binding_sha256,
@@ -491,6 +508,11 @@ def main() -> int:
     _execute_preview(project_generator)
     receipt = _verify_outputs(verified.binding_sha256)
     _finalize_marker(marker, receipt)
+    _print_receipt_summary(receipt)
+    return 0
+
+
+def _print_receipt_summary(receipt: dict[str, Any]) -> None:
     print(
         json.dumps(
             {
@@ -509,7 +531,6 @@ def main() -> int:
             separators=(",", ":"),
         )
     )
-    return 0
 
 
 if __name__ == "__main__":

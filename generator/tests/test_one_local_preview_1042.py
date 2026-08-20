@@ -148,8 +148,8 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         assert segment is not None
         prepare = segment.index("_prepare_or_resume_one_shot_runtime")
         execute = segment.index("_execute_preview")
-        verify = segment.index("_verify_outputs")
-        finalize = segment.index("_finalize_marker")
+        verify = segment.index("_verify_outputs", execute)
+        finalize = segment.index("_finalize_marker", verify)
         self.assertLess(prepare, execute)
         self.assertLess(execute, verify)
         self.assertLess(verify, finalize)
@@ -208,6 +208,38 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertIn("RECEIPT_PATH.exists()", segment)
         self.assertIn("_load_consumed_marker()", segment)
         self.assertIn("_sha256_file(STAGED_SOURCE)", segment)
+
+    def test_completed_render_is_finalized_without_a_second_render(self) -> None:
+        main = next(
+            node
+            for node in self.tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        segment = ast.get_source_segment(self.source, main)
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        recovery = segment.index("if OUTPUT_ROOT.exists()")
+        prepare = segment.index("_prepare_or_resume_one_shot_runtime")
+        execute = segment.index("_execute_preview")
+        self.assertLess(recovery, prepare)
+        self.assertLess(recovery, execute)
+        recovery_block = segment[recovery:prepare]
+        self.assertIn("_verify_outputs", recovery_block)
+        self.assertIn("_finalize_marker", recovery_block)
+        self.assertNotIn("_execute_preview", recovery_block)
+
+    def test_contact_sheet_is_not_counted_as_a_card(self) -> None:
+        verify = next(
+            node
+            for node in self.tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_verify_outputs"
+        )
+        segment = ast.get_source_segment(self.source, verify)
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        self.assertIn('"00_CONTACT_SHEET.jpg"', segment)
+        self.assertIn("all_desktop_jpegs", segment)
+        self.assertIn("len(desktop) != 11", segment)
 
 
 if __name__ == "__main__":
