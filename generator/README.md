@@ -131,9 +131,11 @@ one-to-one in-memory mapping from six validated opaque handles to six
 `06-WxH` geometry/output bindings, while performing no path selection, byte
 read, decode, or render. It is deliberately not imported by the rendering
 entry point and grants no execution permission.
-No populated six-size locator or complete six-size source set has been reviewed,
-so those gates must still pass before any source can enter a future
-raster/render adapter.
+For exact Artwork `1042`, the ignored shared/per-size locators are now populated
+with one reviewed master and six deterministic exact-aspect PNGs, and both
+standalone no-write preflights pass. `runtime/source_routing_handoff.py`
+composes them into the fixed 16-output partition without I/O or decode. It is
+not a raster/render adapter and does not unlock the rendering entry point.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

@@ -223,7 +223,13 @@ class BaseConfigCandidateTests(unittest.TestCase):
         self.assertEqual(bundle.project.path, PROJECT_PATH.resolve())
         self.assertEqual(bundle.project.source, "default")
         self.assertIsNone(bundle.project_overlay.path)
-        self.assertIsNone(bundle.product_data.path)
+        local_product = (RUNTIME / "product_data.local.json").resolve()
+        if local_product.is_file():
+            self.assertEqual(bundle.product_data.path, local_product)
+            self.assertEqual(bundle.product_data.source, "default")
+        else:
+            self.assertIsNone(bundle.product_data.path)
+            self.assertEqual(bundle.product_data.source, "absent")
         self.assertEqual(bundle.runtime_root, (RUNTIME / ".runtime").resolve())
         self.assertFalse(bundle.runtime_root.exists())
         self.assertEqual(runtime_config.load_json_object(bundle.visual), self.config)

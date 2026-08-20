@@ -35,11 +35,11 @@ Updated: 2026-08-20
 7. Ten narrow shared-slide certificates now exist, but they do not unlock the
    full project. A candidate digest, caller-supplied hash, changed asset, or
    changed config cannot extend or preserve those certificates.
-8. The one-SKU pilot validates only Artwork `1042` at `28 x 35 cm`. Its exact
-   source cannot be reused for the other five accepted sizes, which remain
-   blocked. The six-size locator contract is unchanged; crop, stretch, padding,
-   mirror, extrapolation, edge repetition, or invented completion cannot
-   substitute for exact source geometry.
+8. The Artwork `1042` source gap is closed only at the local preparation layer:
+   one shared master and six deterministic centered exact-aspect PNGs now pass
+   the existing no-write locator checks. The locators are still disconnected
+   from renderer execution. Stretch, padding, mirror, extrapolation, edge
+   repetition, and invented completion remain forbidden.
 9. The actual private one-SKU preflight is `PASS_NO_RENDER`: source integrity
    and exact geometry passed, with one selected and five blocked sizes. Usage
    rights for Artwork `1042` are user-confirmed, while source content review

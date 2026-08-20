@@ -75,6 +75,13 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   generator now prevents Artwork accent and fast-cache identity from leaking
   into `06/07/08/11`, but the earlier batch preflight can still inspect Artwork;
   this is not an end-to-end no-read or renderer-integration claim.
+- Combined source-routing handoff:
+  `generator/runtime/source_routing_handoff.py`. It composes the logical route,
+  one verified shared-source plan, and the six verified `06-WxH` evidence
+  bindings into 16 path-free output fingerprints. The actual Artwork `1042`
+  local inputs pass this no-I/O/no-decode boundary. The module remains outside
+  renderer execution and grants no content, visual-QA, Preview, or Release
+  permission.
 - Exact raster boundary: `generator/runtime/raster_geometry.py`. It converts the
   accepted centimetre plan into nine half-open source-pixel rectangles only
   when the source has the exact physical aspect. It performs no I/O or render
@@ -286,6 +293,15 @@ isolated local target: OpenCV `4.14.0` imported and four synthetic API checks
 passed, while the base Python remained `cv2`-absent. Content review, visual QA,
 real-image decode, rendering, package emission, WB activity, publication,
 push, and Release remain unapproved or blocked.
+
+The later
+`decisions/2026-08-20-artwork-1042-shared-and-six-size-sources.md`
+supersedes the earlier missing-six-size-source statement for exact Artwork
+`1042`. One accepted shared master and six deterministic exact-aspect PNGs now
+exist under dedicated local roots, and both ignored locator preflights pass.
+The locators remain disconnected from rendering; composed content/mobile/
+visual QA and every Preview/WB/publication/push/Release permission remain
+blocked.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

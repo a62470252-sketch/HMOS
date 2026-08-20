@@ -233,6 +233,11 @@ shared/per-size source set, no-write locator verification, content and visual
 review всех composed cards и отдельная execution boundary. Usage rights are
 confirmed only for Artwork `1042`.
 
+Для Artwork `1042` shared/per-size source set и ignored bindings теперь
+подготовлены, а оба no-write locator preflight прошли. Это закрывает отсутствие
+исходников, но не подключает renderer: composed content/mobile/visual QA и
+отдельная execution boundary по-прежнему обязательны.
+
 Выбранный контур: `HMOS_REPOSITORY`; рабочая ветка: `HMOS_STABILIZATION` /
 `codex/stabilization-20260809`. Исходный reviewed baseline и rescue evidence
 сохраняются, а точный Phase 5–18 payload завершён отдельным локальным commit

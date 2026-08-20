@@ -34,6 +34,7 @@ Read these records before changing the related area:
 - `2026-08-14-vertical-slide-09-neutral-gift.md`
 - `2026-08-14-vertical-slide-10-neutral-closing.md`
 - `2026-08-20-vertical-slides-01-to-04-neutral-shells.md`
+- `2026-08-20-artwork-1042-shared-and-six-size-sources.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -67,6 +68,12 @@ official PyPI plus import/API and synthetic no-render smoke. The exact isolated
 install and four synthetic API checks passed; the base Python remained
 unchanged and `cv2`-absent. Content review, visual QA, real-image decode,
 render, OCR, WB, push, publication, and Release remain blocked.
+
+The 2026-08-20 Artwork-source decision supersedes the earlier absence of a
+complete six-size source set for exact Artwork `1042`. It accepts one reviewed
+shared master plus six deterministic exact-aspect PNGs and records passing
+no-write locator preflights. It does not connect a renderer, approve composed
+cards, or authorize Preview, WB, publication, push, or Release.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

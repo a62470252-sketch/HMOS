@@ -2,6 +2,22 @@
 
 ## 2026-08-20
 
+- Accepted one exact flat RGB8 master for Artwork `1042` and prepared the six
+  accepted physical-aspect PNGs using only deterministic centered pixel crops,
+  lossless RGB re-encoding, and metadata removal. The original hash remained
+  unchanged; no resampling, stretching, padding, mirroring, extrapolation, or
+  invented pixels were used.
+- Populated ignored shared-master, six-size, and product-data bindings under
+  dedicated marked local roots. Both exact no-write preflights passed: one
+  shared source and six per-size sources were identity-, hash-, PNG-, and
+  geometry-validated. Technical content/provenance/visual flags and every
+  decode/render/Release flag remain false.
+- Added a pure combined source-routing handoff for all 16 Media Master outputs.
+  The actual Artwork `1042` local plans bind as seven shared-pixel outputs, six
+  exact-size geometry-evidence outputs, and three source-independent outputs.
+  The result is path-free and no-I/O/no-decode; geometry-policy and point-of-use
+  revalidation remain mandatory, and the render generator stays locked.
+
 - Replaced the exact vertical shared-slide `01/02/03/04` configurations with
   reviewed geometry-neutral ImageGen shells and non-product crop apertures.
   Exact current config/asset pairs now have positive geometry-only pins, while

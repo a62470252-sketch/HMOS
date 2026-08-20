@@ -1103,8 +1103,7 @@ class SingleSkuSourcePreflightTests(unittest.TestCase):
         self.assertIn("does not modify or weaken", normalized_generator_readme)
         self.assertIn("WB_NOT_ASSIGNED", normalized_generator_readme)
         self.assertIn(
-            "No populated six-size locator or complete six-size source set "
-            "has been reviewed",
+            "ignored shared/per-size locators are now populated",
             normalized_generator_readme,
         )
         self.assertNotIn(

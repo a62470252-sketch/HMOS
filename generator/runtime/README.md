@@ -18,7 +18,11 @@ size-specific slide-`06` plans, and point-of-use asset checks otherwise remain
 inside no-write boundaries. `size_slide_source_handoff.py` can bind six already
 validated opaque handles to six exact `06-WxH` outputs in memory, but it cannot
 select or read a path, decode, render, or enter a worker job, and the active
-generator does not consume it. Rendering, Preview, Release, OCR, uploads, and
+generator does not consume it. `source_routing_handoff.py` additionally binds
+one verified shared-source plan, those six exact-size evidence records, and the
+three source-independent slides into 16 path-free output fingerprints. The
+actual local Artwork `1042` plans pass this no-I/O/no-decode mapping. Rendering,
+Preview, Release, OCR, uploads, and
 mass generation remain blocked pending approved source content, composed-slide
 content/visual QA, and an explicit execution unlock. All ten exact replacement
 vertical shared forms `01/02/03/04/05/07/08/09/10/11` now have narrow

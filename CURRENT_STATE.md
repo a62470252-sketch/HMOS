@@ -28,6 +28,13 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
 - The user directly confirms the right to use Artwork `1042` in HOLSTORY
   cards. This removes only the rights/provenance-pending blocker for that exact
   Artwork; content review and visual QA remain unapproved.
+- One exact flat `4000 x 5000` RGB8 master for Artwork `1042` is now accepted
+  for local preparation. A deterministic no-resample process created the full
+  accepted six-size set in dedicated marked local roots. Exact ignored shared,
+  per-size, and product-data bindings are populated, and both no-write source
+  preflights pass. This closes the missing-source-set blocker only; source
+  locator content/provenance/visual flags and every execution/Release flag
+  remain false.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -308,7 +315,13 @@ Machine-readable authorities:
   `06/07/08/11`; their fast fingerprints omit the Artwork filename and digest.
   Output directories/reports still use Artwork identity. This does not bypass
   the earlier batch preflight, which may still inspect candidate Artwork, and
-  does not connect either source locator.
+  does not by itself connect either source locator.
+- A separate pure combined handoff now composes that logical partition with one
+  verified shared-source plan and the six exact `06-WxH` source-evidence
+  bindings. The actual Artwork `1042` local plans pass with `16` path-free
+  outputs (`7 + 6 + 3`) and every decode/render/Release flag false. This closes
+  source mapping before execution only; `project_generator.py`, point-of-use
+  byte reading, composed QA, and renderer execution remain disconnected.
 - The integrated Phase 16 implementation adds the exact root ignore rule and a
   separate standard-library no-write CLI. It selects one ignored product
   catalog and exact locator, uses the locator Artwork identity to select the
@@ -346,10 +359,10 @@ Machine-readable authorities:
   approved Artwork source and composed content/mobile/visual QA. No
   rendered-card or Release approval exists.
 - The runtime binding permits only no-write configuration validation. It does
-  not remove the generator execution lock. Six distinct approved PNG sources
-  and the ignored locator/product-data files are not present; only the
-  historical one-SKU Artwork `1042` source is discoverable. The other five
-  sizes cannot be invented, cropped, stretched, or reused from that file.
+  not remove the generator execution lock. One shared master, six exact-aspect
+  PNGs, and ignored locator/product-data files now exist and pass their
+  standalone no-write preflights. They remain disconnected from renderer
+  execution and do not approve composed content or visual QA.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary
@@ -405,11 +418,12 @@ Machine-readable authorities:
 - Point-of-use asset verification is connected but remains behind a separate
   technical decoder lock. It closes template-byte races; it does not approve
   asset content, visual QA, Hero projection, or renderer execution.
-- One artwork source cannot establish exact continuous-source geometry for six
-  different size ratios. Before unlock, execution must use one reviewed source
-  for the selected exact SKU package or a separately accepted six-size source
-  locator; no source transformation may silently fill this gap.
-- The six-size source locator remains disconnected from the render generator.
+- The exact continuous-source geometry gap now has one accepted local solution
+  for Artwork `1042`: six deterministic centered crops with exact physical
+  ratios and byte-pinned locator records. This does not authorize using the
+  per-size pixels on slide `06`; the accepted Size QA keeps `06` Artwork-free
+  and uses those records only as exact-size geometry evidence.
+- The populated six-size source locator remains disconnected from the render generator.
   Its internal Artwork/handle-set commitments and standalone no-I/O `06-WxH`
   handoff close only in-memory identity/mapping defects; they do not read or
   approve source content. The separate one-SKU private locator has been validated in
@@ -466,10 +480,11 @@ Machine-readable authorities:
    Review the composed `01/02/03/04` outputs against an approved shared Artwork
    source before any execution unlock; all nonvertical forms remain
    uncertified. Preserve the accepted `10+1` output composition.
-6. Populate the ignored shared-master and six-size locators only from
-   user-approved hydrated PNGs, then run their existing no-write identity and
-   geometry preflights. Keep every invented, mirrored, stretched,
-   repeated-edge, extrapolated, and full-face-duplication mode blocked.
+6. Preserve the populated ignored shared-master and six-size locators and their
+   passing no-write preflights. Connect them only through a reviewed no-I/O,
+   no-decode routing handoff before any execution transition. Keep every
+   invented, mirrored, stretched, repeated-edge, extrapolated, and
+   full-face-duplication mode blocked.
 7. Add a locked-to-reviewed transition for emitting the already validated
    `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
 8. After the remaining gates are reviewed, keep progression separated as one

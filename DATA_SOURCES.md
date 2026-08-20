@@ -139,10 +139,12 @@ recheck the contained regular file, and give the decoder the same verified
 bytes. Reopening a path after verification or selecting an artwork-dependent
 template variant is not allowed by the current contract.
 
-The current generator still has one artwork input while the six sizes have
-different exact visible-front ratios. A reviewed selected-SKU or per-size source
-locator is therefore a mandatory pre-render input; the generator must not infer
-or synthesize the missing source mapping.
+The current generator still exposes one logical shared Artwork input while the
+six sizes have different exact visible-front ratios. For Artwork `1042`, one
+reviewed shared master and six deterministic exact-aspect sources now populate
+the ignored shared/per-size locators and pass standalone no-write validation.
+The generator must consume only the reviewed mapping and must not infer or
+synthesize any replacement source.
 
 The path-free Phase 9 contract may prove only that six proposed SHA-256/pixel
 records are geometrically compatible with the six bound sizes. It cannot prove
@@ -193,6 +195,13 @@ usage rights for Artwork `1042` in HOLSTORY cards and supersedes only the prior
 rights/provenance-pending state for that exact Artwork. Source content review
 and visual QA remain false; rendering, package emission, WB activity,
 publication, push, and Release remain blocked.
+
+The later exact local-source preparation is recorded in
+`decisions/2026-08-20-artwork-1042-shared-and-six-size-sources.md`. It adds one
+shared master plus six byte-pinned size sources and passing no-write preflights
+without changing the technical locator flags. The user-rights authority is
+separate from those flags; composed-card QA and renderer execution are still
+unapproved.
 
 The historical pilot preflight's aggregate provenance-approval count remains
 zero by design because that technical check cannot establish rights. The later
