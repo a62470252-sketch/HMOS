@@ -38,6 +38,7 @@ Read these records before changing the related area:
 - `2026-08-21-artwork-1042-one-local-preview.md`
 - `2026-08-21-all-15-local-source-preparation.md`
 - `2026-08-21-all-15-source-provenance-observation.md`
+- `2026-08-21-generator-source-integration-preparation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -97,6 +98,13 @@ inspection result. All 15 source hashes were re-found, but none contains an
 embedded C2PA/JUMBF manifest, so signature validation and provenance approval
 remain false. It grants no new decode, Preview, render, WB, Release, or push
 permission.
+
+The later generator-source integration record accepts only an isolated,
+path-free `16`-output source/geometry-policy binding and shared-byte revalidation
+reader. Policy fingerprints are transport-bound, not independently approved by
+that module. It remains disconnected from `project_generator.py` and the ordinary
+entry. Core runtime connection, decode, Preview, rendering, WB, Release, and
+push are not authorized by that record.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

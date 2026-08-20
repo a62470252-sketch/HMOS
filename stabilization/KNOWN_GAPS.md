@@ -45,6 +45,12 @@ Updated: 2026-08-21
    source hashes and valid JPEG/PNG containers, but no embedded C2PA/JUMBF
    manifest. Signature-backed provenance therefore remains unavailable;
    Artwork `2008` also retains a source filename/container mismatch.
+   A path-free generator-source integration plan now transport-binds all 16
+   source and geometry-policy fingerprints and prepares shared-byte
+   revalidation. It does not independently validate the policy hashes and
+   remains intentionally disconnected from `project_generator.py` and the
+   ordinary entry. Core integration still needs separate explicit authority and
+   compatibility review.
 9. The actual private one-SKU preflight is `PASS_NO_RENDER`: source integrity
    and exact geometry passed, with one selected and five blocked sizes. Usage
    rights for Artwork `1042` are user-confirmed, while source content review

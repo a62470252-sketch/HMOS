@@ -325,6 +325,15 @@ path-redacted exact-hash/container observation for those same 15 sources. All
 no signature-backed provenance approval exists. This does not authorize
 decode, Preview, rendering, WB activity, publication, Release, or push.
 
+The later
+`decisions/2026-08-21-generator-source-integration-preparation.md` accepts only
+the isolated path-free source plus geometry-policy integration plan. Its
+policy hashes are transport-bound but still require independent recomputation;
+its point-of-use reader is prepared and tested, but neither `process_artwork` nor
+the ordinary generator entry consumes it. A direct core-runtime change was not
+applied and requires separate explicit authority; all execution and Release
+flags remain false.
+
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and

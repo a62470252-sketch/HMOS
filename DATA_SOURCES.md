@@ -220,6 +220,14 @@ provenance approval remains false. Artwork `2008` is PNG data under a `.jpg`
 filename; the original is retained unchanged and the prepared shared master is
 a correctly named PNG.
 
+`generator/runtime/generator_source_integration.py` now defines the next
+path-free boundary: it binds each of the fixed 16 source routes to the matching
+transported geometry-policy fingerprint and can reverify the shared payload
+without decode. It does not independently approve those policy hashes, select
+local source paths, or connect to the ordinary
+generator entry. This preserves the current data authorities without turning a
+prepared locator into execution permission.
+
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was
 rehashed at point of use and staged only inside the ignored one-shot runtime

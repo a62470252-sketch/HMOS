@@ -144,6 +144,13 @@ JPEG/PNG structure and embedded provenance containers. Its accepted path-free
 observation found no embedded C2PA/JUMBF manifest in any of the 15 sources, so
 signature validation and provenance approval remain false. It performs no
 pixel decode, write, render, or publication action.
+`runtime/generator_source_integration.py` is the next isolated preparation
+boundary. It binds all `16` path-free source fingerprints to the exact
+transported geometry-policy fingerprints and can reverify shared bytes without
+decoding them. Independent policy recomputation remains required. The plan is
+immutable and non-serializable. It truthfully reports that
+its reader is prepared while `process_artwork` and ordinary-entry source
+selection are not connected; no core runtime behavior is changed.
 The tracked `runtime/source_routing_preflight.py` command reproduces this
 combined validation from the three ignored local bindings and prints only
 aggregate state; it performs no decode, render, or write.

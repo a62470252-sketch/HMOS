@@ -67,6 +67,16 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   unapproved. Artwork `2008` is valid PNG bytes under a `.jpg` source filename;
   its clean prepared shared master remains a correctly named PNG. This is a
   technical observation, not a render or rights/provenance unlock.
+- A separate immutable generator source-integration preparation now binds each
+  of the `16` path-free source-routing entries to its transported
+  geometry-policy fingerprint and provides a strict shared-byte point-of-use
+  reader. Independent policy recomputation remains required. Synthetic
+  hostile tests cover source changes, plan/policy/output mutation, and
+  serialization. This module is not imported by `project_generator.py`:
+  `point_of_use_reader_prepared=true`, but both process-boundary and ordinary
+  entry selection connections remain false. The rejected direct core edit was
+  not applied; it requires separate explicit user authority and compatibility
+  review.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -478,6 +488,11 @@ Machine-readable authorities:
   decision; no all-15 rights/provenance approval is inferred. Rendering, package
   emission, WB action, publication, push, and Release remain blocked. Phase 11
   intentionally supports only hydrated PNG sources.
+- The isolated generator-source preparation closes the path-free source plus
+  geometry-policy composition shape, but not the core integration. The
+  ordinary generator cannot yet select the local stage index or transport the
+  opaque plan; this remains a pre-execution blocker rather than an implicit
+  fallback to input-directory paths.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
   complete. This closes the pending code-transfer risk only; the v2r1 package
   and the historical Phase 17 package grant no production, render, profile-apply,

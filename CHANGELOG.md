@@ -2,6 +2,12 @@
 
 ## 2026-08-21
 
+- Prepared an immutable, path-free generator source-integration plan that
+  transport-binds all `16` output source fingerprints to supplied
+  geometry-policy fingerprints and re-verifies shared bytes without decode.
+  Independent policy recomputation remains required. The module remains
+  deliberately disconnected from `project_generator.py` and the ordinary
+  entry; all execution flags are false pending separate authorization.
 - Added a repeatable, path-redacted all-15 source-provenance observation.
   Every tracked source hash was found in the user-selected local bank and its
   JPEG/PNG container was structurally inspected without pixel decode. No

@@ -92,6 +92,14 @@ subdirectory under `generator/runtime/`.
   marker is evidence, not a rights or provenance conclusion; signature
   validation, decode, render, Preview, WB, publication, Release, and push stay
   outside this command.
+- `generator_source_integration.py` is preparation only. It may bind synthetic
+  or already validated in-memory handoffs and exercise the path-free shared-byte
+  reader. Its policy fingerprints are transport binding only and must be
+  independently recomputed at any future process boundary. It must not be
+  imported into `project_generator.py`, supplied to
+  workers, or treated as execution authority without a later explicit user
+  decision and compatibility review. Its process/ordinary-entry connection and
+  every decode/render/Preview/WB/Release/push flag must remain false.
 - The later OpenCV decision authorizes no Pillow or other dependency, real
   source decode, OCR, Hero, Preview, package emission, WB action, further
   network use, push, publication, or Release. Its completed isolated smoke
