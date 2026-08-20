@@ -86,6 +86,12 @@ subdirectory under `generator/runtime/`.
   only. The pure `1 -> 5 -> 15` preparation scopes grant no rights/provenance
   certificate, decode, Preview, batch render, WB, publication, Release, or push
   authority; the Artwork `1042` one-run Preview remains consumed.
+- The same selected bank may be read by the exact
+  `source_provenance_preflight.py` command for hash/container observation only.
+  Its output must remain path-redacted. Absence or presence of an embedded
+  marker is evidence, not a rights or provenance conclusion; signature
+  validation, decode, render, Preview, WB, publication, Release, and push stay
+  outside this command.
 - The later OpenCV decision authorizes no Pillow or other dependency, real
   source decode, OCR, Hero, Preview, package emission, WB action, further
   network use, push, publication, or Release. Its completed isolated smoke

@@ -318,6 +318,13 @@ rights/provenance certificate and does not revive the consumed Artwork `1042`
 Preview or authorize any new Preview, batch render, WB action, publication,
 Release, or push.
 
+The follow-on
+`decisions/2026-08-21-all-15-source-provenance-observation.md` records a
+path-redacted exact-hash/container observation for those same 15 sources. All
+15 exact hashes were found, but no embedded C2PA/JUMBF manifest was present, so
+no signature-backed provenance approval exists. This does not authorize
+decode, Preview, rendering, WB activity, publication, Release, or push.
+
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and

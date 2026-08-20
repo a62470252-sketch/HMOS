@@ -2,6 +2,12 @@
 
 ## 2026-08-21
 
+- Added a repeatable, path-redacted all-15 source-provenance observation.
+  Every tracked source hash was found in the user-selected local bank and its
+  JPEG/PNG container was structurally inspected without pixel decode. No
+  selected source carries an embedded C2PA/JUMBF manifest, so provenance
+  approval remains false; Artwork `2008` is recorded as PNG bytes under a
+  `.jpg` filename. No source was renamed or changed.
 - Accepted the user-selected local artwork bank for technical preparation of
   all `15` selected Artworks. This records local preparation authority only,
   not an all-15 rights or provenance certificate.

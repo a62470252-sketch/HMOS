@@ -211,6 +211,15 @@ and `45/45` passing no-render preflights. The `1 -> 5 -> 15` scopes are local
 preparation gates, not execution gates. No all-15 rights or provenance
 certificate is inferred from this technical preparation.
 
+The separate path-redacted observation
+`pipeline/all_15_source_provenance_observation_v1.json` re-found every exact
+source hash in the selected bank and structurally inspected the JPEG/PNG
+containers without decoding pixels. No selected source contains an embedded
+C2PA/JUMBF manifest, so signature validation was unavailable and technical
+provenance approval remains false. Artwork `2008` is PNG data under a `.jpg`
+filename; the original is retained unchanged and the prepared shared master is
+a correctly named PNG.
+
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was
 rehashed at point of use and staged only inside the ignored one-shot runtime

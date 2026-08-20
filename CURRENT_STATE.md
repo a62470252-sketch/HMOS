@@ -60,6 +60,13 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   This records technical local preparation only. All-15 usage-rights and
   technical provenance approval, composed visual QA, and every new Preview,
   render, WB, Release, and push flag remain false.
+- The exact 15 source hashes were independently re-found in the selected local
+  bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
+  containers passed, but none carries an embedded C2PA/JUMBF manifest; no
+  signature could therefore be validated and source provenance remains
+  unapproved. Artwork `2008` is valid PNG bytes under a `.jpg` source filename;
+  its clean prepared shared master remains a correctly named PNG. This is a
+  technical observation, not a render or rights/provenance unlock.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -526,6 +533,9 @@ Machine-readable authorities:
    no-decode routing handoff before any execution transition. Keep every
    invented, mirrored, stretched, repeated-edge, extrapolated, and
    full-face-duplication mode blocked.
+   Preserve the path-free provenance observation as a distinct evidence layer:
+   exact source/hash/container matching passed, while embedded-manifest and
+   signature-backed provenance approval remain absent.
 7. Add a locked-to-reviewed transition for emitting the already validated
    `10+1` manifest and package only after Product/SKU, QA, security, and Release gates.
 8. After the remaining gates are reviewed, keep progression separated as one

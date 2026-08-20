@@ -138,6 +138,12 @@ Artwork. All `45/45` standalone shared, six-size, and routing preflights pass.
 partition without decode or render. The path-free receipt is
 `pipeline/all_15_local_source_preparation_receipt_v1.json`; it is not a
 raster/render adapter and does not unlock the rendering entry point.
+The separate standard-library `runtime/source_provenance_preflight.py` re-finds
+those exact source hashes in an explicitly selected bank and inspects only
+JPEG/PNG structure and embedded provenance containers. Its accepted path-free
+observation found no embedded C2PA/JUMBF manifest in any of the 15 sources, so
+signature validation and provenance approval remain false. It performs no
+pixel decode, write, render, or publication action.
 The tracked `runtime/source_routing_preflight.py` command reproduces this
 combined validation from the three ignored local bindings and prints only
 aggregate state; it performs no decode, render, or write.

@@ -1,0 +1,172 @@
+{
+  "schema": "hmos.all-15-source-provenance-observation.v1",
+  "status": "SOURCE_PROVENANCE_OBSERVED_NO_APPROVAL",
+  "date": "2026-08-21",
+  "preparation_receipt_sha256": "6d52215a3758f223a45f3b5f5357e3e2f5a30848a4e4f171f0024ff2bbd4437b",
+  "artwork_count": 15,
+  "exact_hash_match_count": 15,
+  "embedded_manifest_artwork_count": 0,
+  "signature_validation_performed": false,
+  "technical_provenance_observed": true,
+  "source_provenance_approved": false,
+  "source_content_reviewed": true,
+  "composed_visual_qa_passed": false,
+  "records": [
+    {
+      "artwork_id": "518",
+      "source_sha256": "faee7d984c4c912ce14c7d549808ef0df6b9e15768ef4d5912d0a70cf0ae9708",
+      "source_container": "JPEG",
+      "byte_count": 1715899,
+      "exact_local_copy_count": 2,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "510",
+      "source_sha256": "a13caeb6956e5654ff55d0c35a73ce49e5a5cef2530948024ba1e1724027ce10",
+      "source_container": "JPEG",
+      "byte_count": 1430640,
+      "exact_local_copy_count": 5,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "525",
+      "source_sha256": "9498684a51aa7f81da0ccf8586a349d28f175d22d126e93f381fe3bc638a835d",
+      "source_container": "JPEG",
+      "byte_count": 2407518,
+      "exact_local_copy_count": 2,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "512",
+      "source_sha256": "14fe3e71e59bcc7742bf0dce52da87c3da54f3fa7363aaf57b7d56584f4a40b1",
+      "source_container": "JPEG",
+      "byte_count": 1360177,
+      "exact_local_copy_count": 4,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "966",
+      "source_sha256": "f2e1d64c703008527f69560e27591486fa97ec2ed7a69fb4b262ed76ef6cb2ed",
+      "source_container": "JPEG",
+      "byte_count": 3062405,
+      "exact_local_copy_count": 4,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1101",
+      "source_sha256": "1e61f5fcd1f6b1b2555be30b7646e62d6a705b9f50b242d4fdb5f78513f94b8c",
+      "source_container": "JPEG",
+      "byte_count": 1000846,
+      "exact_local_copy_count": 4,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "2008",
+      "source_sha256": "eec246ef0fec12f967f8b5b5328dfe00d87d6e5f0fd7b212cce3d85c682d5cd4",
+      "source_container": "PNG",
+      "byte_count": 22521183,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": false,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1136",
+      "source_sha256": "7caf0b30dc4c79e8cc7efad028f27bc56caef3c0efb5287d748b1fee2a2dfe8b",
+      "source_container": "JPEG",
+      "byte_count": 977875,
+      "exact_local_copy_count": 4,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "396",
+      "source_sha256": "c5e3c771bb37319f77b836cefd2affd19c1b2ccf761bebb6a0661a0a0d04014d",
+      "source_container": "JPEG",
+      "byte_count": 2401824,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "598",
+      "source_sha256": "b6fcc4ffa7b9730f194f8a75665631a92e07665db4ad2880d91c0d0c57fbc90f",
+      "source_container": "JPEG",
+      "byte_count": 1921618,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1048",
+      "source_sha256": "aeae4a81d523265b3022f3c4335661b97248fbd86c59b45122f076141234acdd",
+      "source_container": "JPEG",
+      "byte_count": 1081719,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1042",
+      "source_sha256": "da51831a8d5e7e151d8de2a07662e156d1eeddf17e4948499a184a59482b0fdf",
+      "source_container": "PNG",
+      "byte_count": 26515966,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1047",
+      "source_sha256": "7869fe179a39676cd98466b6ee18ca44651dd4cd08427e21c27ad483fb2f3380",
+      "source_container": "JPEG",
+      "byte_count": 3500605,
+      "exact_local_copy_count": 2,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1050",
+      "source_sha256": "ec00c23af35a32506d9af32c1c0aeb9f76aa10b76382ef7bbb1751d760cadd23",
+      "source_container": "JPEG",
+      "byte_count": 1101613,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    },
+    {
+      "artwork_id": "1043",
+      "source_sha256": "b5475b9e9397bf8007fa8f3777153e6a802d6914dfcb2ff37e446ab77b3b8ea8",
+      "source_container": "JPEG",
+      "byte_count": 1022106,
+      "exact_local_copy_count": 1,
+      "filename_extension_matches_container": true,
+      "embedded_manifest_container_count": 0,
+      "embedded_manifest_present": false
+    }
+  ],
+  "decode_execution_allowed": false,
+  "render_execution_allowed": false,
+  "preview_execution_allowed": false,
+  "wb_action_allowed": false,
+  "release_allowed": false,
+  "push_allowed": false
+}

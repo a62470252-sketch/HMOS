@@ -1,6 +1,6 @@
 # Известные пробелы и дефекты стабилизации
 
-Updated: 2026-08-20
+Updated: 2026-08-21
 
 ## Блокирующие или удерживающие Release
 
@@ -41,6 +41,10 @@ Updated: 2026-08-20
    are still disconnected from ordinary renderer execution. Stretch, padding,
    mirror, extrapolation, edge repetition, and invented completion remain
    forbidden. All-15 rights/provenance approval is still not established.
+   The repeatable path-redacted provenance observation found all 15 exact
+   source hashes and valid JPEG/PNG containers, but no embedded C2PA/JUMBF
+   manifest. Signature-backed provenance therefore remains unavailable;
+   Artwork `2008` also retains a source filename/container mismatch.
 9. The actual private one-SKU preflight is `PASS_NO_RENDER`: source integrity
    and exact geometry passed, with one selected and five blocked sizes. Usage
    rights for Artwork `1042` are user-confirmed, while source content review

@@ -37,6 +37,7 @@ Read these records before changing the related area:
 - `2026-08-20-artwork-1042-shared-and-six-size-sources.md`
 - `2026-08-21-artwork-1042-one-local-preview.md`
 - `2026-08-21-all-15-local-source-preparation.md`
+- `2026-08-21-all-15-source-provenance-observation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -90,6 +91,12 @@ preflights, plus pure `1 -> 5 -> 15` preparation scopes. Technical provenance
 and all-15 usage-rights approval remain false, as do every new Preview, render,
 WB, publication, Release, and push permission; the Artwork `1042` one-run
 Preview stays consumed.
+
+The later all-15 provenance observation accepts only the exact-hash/container
+inspection result. All 15 source hashes were re-found, but none contains an
+embedded C2PA/JUMBF manifest, so signature validation and provenance approval
+remain false. It grants no new decode, Preview, render, WB, Release, or push
+permission.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and
