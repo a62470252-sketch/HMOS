@@ -108,9 +108,44 @@ def load_fast_fingerprint():
         "_fast_slide_dependencies": lambda slide, references: [],
         "_cached_dependency_sha256": lambda path, cache: "SYNTHETIC-HASH",
         "_slide_output_id": lambda slide: str(slide["id"]),
+        "_slide_consumes_artwork_pixels": lambda slide: (
+            type(slide) is not dict
+            or type(slide.get("id")) is not str
+            or slide["id"] not in {"06", "07", "08", "11"}
+        ),
+        "_slide_source_dependency_kind": lambda slide: (
+            "EXACT_SIZE_GEOMETRY_EVIDENCE"
+            if type(slide) is dict
+            and type(slide.get("id")) is str
+            and slide["id"] == "06"
+            else "SOURCE_INDEPENDENT"
+            if type(slide) is dict
+            and type(slide.get("id")) is str
+            and slide["id"] in {"07", "08", "11"}
+            else "SHARED_ARTWORK_PIXELS"
+        ),
     }
     exec(compile(module, str(PROJECT_GENERATOR), "exec"), namespace)
     return namespace["_fast_slide_fingerprint"]
+
+
+def load_source_channel_helpers():
+    nodes = [
+        function_node("_slide_source_dependency_kind"),
+        function_node("_slide_consumes_artwork_pixels"),
+        function_node("_slide_artwork_accent"),
+    ]
+    module = ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[]))
+    namespace = {
+        "np": type("NumpyTypingStub", (), {"ndarray": object}),
+        "NON_ARTWORK_PIXEL_SLIDE_IDS": frozenset({"06", "07", "08", "11"}),
+    }
+    exec(compile(module, str(PROJECT_GENERATOR), "exec"), namespace)
+    return (
+        namespace["_slide_source_dependency_kind"],
+        namespace["_slide_consumes_artwork_pixels"],
+        namespace["_slide_artwork_accent"],
+    )
 
 
 class HeroProbe:
@@ -343,6 +378,201 @@ class GeometryHandoffTests(unittest.TestCase):
                 self.assertNotEqual(first, changed_geometry)
                 self.assertNotEqual(first, changed_selected)
                 self.assertNotEqual(first, changed_policy)
+
+    def test_non_pixel_fingerprints_do_not_inherit_artwork_bytes_or_name(self) -> None:
+        fingerprint = load_fast_fingerprint()
+        _, geometry, product = plans(3)
+        common = {
+            "product": product,
+            "exact_geometry_plan": geometry,
+            "slide_geometry_policy_fingerprint": "b" * 64,
+            "hmos_check": {},
+            "project": {
+                "production_size": [1086, 1448],
+                "mobile_export": {"widths": [320, 375, 430]},
+            },
+            "run_meta": {},
+            "references": Path("synthetic-references"),
+            "cache": {},
+        }
+        for slide_id, renderer in (
+            ("06", "sizes_hmos"),
+            ("07", "verified_fact_guard"),
+            ("08", "verified_fact_guard"),
+            ("11", "support_hmos"),
+        ):
+            with self.subTest(slide_id=slide_id):
+                first = fingerprint(
+                    art_path=Path("SYNTHETIC-A.png"),
+                    slide={"id": slide_id, "renderer": renderer},
+                    artwork_sha256="a" * 64,
+                    **common,
+                )
+                changed_artwork = fingerprint(
+                    art_path=Path("SYNTHETIC-B.png"),
+                    slide={"id": slide_id, "renderer": renderer},
+                    artwork_sha256=None,
+                    **common,
+                )
+                self.assertEqual(first, changed_artwork)
+
+        shared_first = fingerprint(
+            art_path=Path("SYNTHETIC-A.png"),
+            slide={"id": "05", "renderer": "artwork_crops"},
+            artwork_sha256="a" * 64,
+            **common,
+        )
+        shared_changed = fingerprint(
+            art_path=Path("SYNTHETIC-B.png"),
+            slide={"id": "05", "renderer": "artwork_crops"},
+            artwork_sha256="b" * 64,
+            **common,
+        )
+        self.assertNotEqual(shared_first, shared_changed)
+        with self.assertRaises(runtime_config.ConfigurationError):
+            fingerprint(
+                art_path=Path("SYNTHETIC-A.png"),
+                slide={"id": "05", "renderer": "artwork_crops"},
+                artwork_sha256=None,
+                **common,
+            )
+
+    def test_artwork_accent_is_confined_to_pixel_renderers(self) -> None:
+        dependency_kind, consumes_pixels, select_accent = load_source_channel_helpers()
+        first = object()
+        second = object()
+        for slide_id, renderer in (
+            ("06", "sizes_hmos"),
+            ("07", "verified_fact_guard"),
+            ("08", "verified_fact_guard"),
+            ("11", "support_hmos"),
+        ):
+            with self.subTest(slide_id=slide_id):
+                slide = {"id": slide_id, "renderer": renderer}
+                expected_kind = (
+                    "EXACT_SIZE_GEOMETRY_EVIDENCE"
+                    if slide_id == "06"
+                    else "SOURCE_INDEPENDENT"
+                )
+                self.assertEqual(dependency_kind(slide), expected_kind)
+                self.assertFalse(consumes_pixels(slide))
+                self.assertIsNone(select_accent(slide, first))
+                self.assertIsNone(select_accent(slide, second))
+        for slide_id, renderer in (
+            ("01", "hero_uv"),
+            ("04", "artwork_quads"),
+            ("05", "artwork_crops"),
+            ("09", "artwork_crops"),
+            ("10", "artwork_crops"),
+        ):
+            with self.subTest(slide_id=slide_id):
+                slide = {"id": slide_id, "renderer": renderer}
+                self.assertEqual(
+                    dependency_kind(slide),
+                    "SHARED_ARTWORK_PIXELS",
+                )
+                self.assertTrue(consumes_pixels(slide))
+                self.assertIs(select_accent(slide, first), first)
+        for hostile_id in ("6", "7", "8", 6, None, object()):
+            with self.subTest(hostile_id=repr(hostile_id)):
+                slide = {"id": hostile_id, "renderer": "sizes_hmos"}
+                self.assertEqual(
+                    dependency_kind(slide),
+                    "SHARED_ARTWORK_PIXELS",
+                )
+                self.assertTrue(consumes_pixels(slide))
+                self.assertIs(select_accent(slide, first), first)
+
+    def test_full_post_render_chain_uses_only_the_slide_scoped_accent(self) -> None:
+        node = function_node("process_artwork")
+        calls = {
+            call.func.id: call
+            for call in ast.walk(node)
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+        }
+        glass = calls["adapt_glass_card_contrast"]
+        self.assertIsInstance(glass.args[2], ast.Name)
+        self.assertEqual(glass.args[2].id, "slide_accent_rgb")
+        for name in (
+            "apply_desktop_semantic_text_layers",
+            "create_mobile_exports",
+        ):
+            keyword = next(
+                item for item in calls[name].keywords if item.arg == "accent_rgb"
+            )
+            self.assertIsInstance(keyword.value, ast.Name)
+            self.assertEqual(keyword.value.id, "slide_accent_rgb")
+
+        glass_source = ast.get_source_segment(
+            PROJECT_GENERATOR.read_text(encoding="utf-8-sig"),
+            function_node("adapt_glass_card_contrast"),
+        )
+        self.assertIn(
+            "accent_luma = 0.50 if accent_rgb is None",
+            glass_source or "",
+        )
+
+    def test_process_and_fast_cache_artwork_access_are_lazy_by_source_channel(self) -> None:
+        process_node = function_node("process_artwork")
+        parents: dict[ast.AST, ast.AST] = {}
+        for parent in ast.walk(process_node):
+            for child in ast.iter_child_nodes(parent):
+                parents[child] = parent
+
+        def guarded_by_consumes_artwork_pixels(node: ast.AST) -> bool:
+            current = parents.get(node)
+            while current is not None:
+                if isinstance(current, ast.If):
+                    names = {
+                        item.id
+                        for item in ast.walk(current.test)
+                        if isinstance(item, ast.Name)
+                    }
+                    if "consumes_artwork_pixels" in names:
+                        return True
+                current = parents.get(current)
+            return False
+
+        required_calls = {
+            "load_rgb": False,
+            "analyze_artwork_composition": False,
+            "plan_raster_partition": False,
+            "extract_artwork_accent": False,
+        }
+        for call in (item for item in ast.walk(process_node) if isinstance(item, ast.Call)):
+            name = (
+                call.func.id
+                if isinstance(call.func, ast.Name)
+                else call.func.attr
+                if isinstance(call.func, ast.Attribute)
+                else ""
+            )
+            if name == "load_rgb" and not (
+                call.args
+                and isinstance(call.args[0], ast.Name)
+                and call.args[0].id == "art_path"
+            ):
+                continue
+            if name in required_calls:
+                required_calls[name] = True
+                self.assertTrue(
+                    guarded_by_consumes_artwork_pixels(call),
+                    name,
+                )
+        self.assertTrue(all(required_calls.values()), required_calls)
+
+        main_source = ast.get_source_segment(
+            PROJECT_GENERATOR.read_text(encoding="utf-8-sig"),
+            function_node("main"),
+        ) or ""
+        self.assertIn(
+            "if _slide_consumes_artwork_pixels(slide) and artwork_sha256 is None:",
+            main_source,
+        )
+        self.assertIn(
+            "artwork_sha256 = _cached_dependency_sha256(art_path, fast_cache)",
+            main_source,
+        )
 
     def test_fast_fingerprint_rejects_untrusted_policy_digest_before_io(self) -> None:
         fingerprint = load_fast_fingerprint()

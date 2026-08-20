@@ -42,12 +42,13 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.9-deterministic-srgb-fast-bulk"
-# Scheduling changed in v8.8, but the visual renderer did not. Keeping this
-# stable preserves valid v8.7 fingerprints and avoids a needless cold rebuild.
-RENDER_VERSION = "9.2.9-format-scene-packs-v10-deterministic-srgb"
+GENERATOR_VERSION = "9.2.10-source-channel-isolation"
+# Source-channel isolation changes the post-render inputs and intentionally
+# invalidates earlier fingerprints.
+RENDER_VERSION = "9.2.10-source-channel-isolation"
 SIZE_RENDER_VERSION = "9.1-size-series-source-state"
 SIZE_SOURCE_CACHE_VERSION = "9.1-project-size-adapter-v1"
+NON_ARTWORK_PIXEL_SLIDE_IDS = frozenset({"06", "07", "08", "11"})
 _IMAGE_CACHE: dict[tuple[str, str], np.ndarray] = {}
 _SRGB_PROFILE_BYTES: bytes | None = None
 _FAST_WORKER_CONTEXT: dict = {}
@@ -765,14 +766,16 @@ def adaptive_text_color(
 def adapt_glass_card_contrast(
     image: np.ndarray,
     slide: dict,
-    accent_rgb: np.ndarray,
+    accent_rgb: np.ndarray | None,
 ) -> np.ndarray:
     """Stabilize glass surfaces and their gold/dark details for every artwork palette."""
     rects = slide.get("adaptive_glass_rects", [])
     if not rects:
         return image
     result = image.astype(np.float32).copy()
-    accent_luma = _srgb_luminance(accent_rgb)
+    # Source-independent slides use a deterministic neutral midpoint.  Their
+    # pixels must never change merely because another channel's Artwork does.
+    accent_luma = 0.50 if accent_rgb is None else _srgb_luminance(accent_rgb)
     target_luma = float(np.clip(0.805 + (0.50 - accent_luma) * 0.075, 0.775, 0.835))
     max_adjustment = float(slide.get("adaptive_glass_max_adjustment", 0.045))
     height, width = image.shape[:2]
@@ -827,6 +830,32 @@ def adapt_glass_card_contrast(
         region = region * (1.0 - gold_mask[..., None]) + gold_adjusted * gold_mask[..., None]
         result[y0:y1, x0:x1] = region
     return np.clip(result, 0, 255).astype(np.uint8)
+
+
+def _slide_source_dependency_kind(slide: dict) -> str:
+    """Use the fixed logical partition; unknown IDs conservatively need Artwork."""
+
+    if type(slide) is not dict or type(slide.get("id")) is not str:
+        return "SHARED_ARTWORK_PIXELS"
+    logical_id = slide["id"]
+    if logical_id == "06":
+        return "EXACT_SIZE_GEOMETRY_EVIDENCE"
+    if logical_id in NON_ARTWORK_PIXEL_SLIDE_IDS:
+        return "SOURCE_INDEPENDENT"
+    return "SHARED_ARTWORK_PIXELS"
+
+
+def _slide_consumes_artwork_pixels(slide: dict) -> bool:
+    return _slide_source_dependency_kind(slide) == "SHARED_ARTWORK_PIXELS"
+
+
+def _slide_artwork_accent(
+    slide: dict,
+    accent_rgb: np.ndarray | None,
+) -> np.ndarray | None:
+    """Keep Artwork-derived color strictly inside the fixed pixel channel."""
+
+    return accent_rgb if _slide_consumes_artwork_pixels(slide) else None
 
 
 def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, width: int) -> str:
@@ -7401,29 +7430,56 @@ def process_artwork(
         shared_point_of_use,
         slide_geometry_policy_fingerprints,
     )
-    artwork = hero.load_rgb(art_path)
-    composition_profile = analyze_artwork_composition(artwork)
-    height, width = artwork.shape[:2]
-    try:
-        raster_geometry.plan_raster_partition(
-            runtime_geometry_plan,
-            physical_format_plan=runtime_format_plan,
-            source_extent_px=(width, height),
-        )
-    except raster_geometry.RasterGeometryError:
-        raise runtime_config.ConfigurationError(
-            "source raster cannot represent the accepted exact geometry"
-        ) from None
-    format_profile = bound_format_profile(
-        runtime_format_plan,
-        source_aspect_ratio=width / max(1, height),
-        detection_cfg=project.get("artwork_format_detection", {}),
-    )
-    composition_profile["artwork_format"] = format_profile
-    composition_profile["source_artwork_format"] = format_profile[
-        "source_artwork_format"
+    selected_point_of_use = [
+        effective_slide
+        for output_id, (effective_slide, *_rest) in point_of_use_slides.items()
+        if selected_ids is None or output_id in selected_ids
     ]
-    accent_rgb = hero.extract_artwork_accent(artwork, visual_cfg)
+    consumes_artwork_pixels = any(
+        _slide_consumes_artwork_pixels(slide)
+        for slide in selected_point_of_use
+    )
+    artwork: np.ndarray | None = None
+    accent_rgb: np.ndarray | None = None
+    if consumes_artwork_pixels:
+        artwork = hero.load_rgb(art_path)
+        composition_profile = analyze_artwork_composition(artwork)
+        height, width = artwork.shape[:2]
+        try:
+            raster_geometry.plan_raster_partition(
+                runtime_geometry_plan,
+                physical_format_plan=runtime_format_plan,
+                source_extent_px=(width, height),
+            )
+        except raster_geometry.RasterGeometryError:
+            raise runtime_config.ConfigurationError(
+                "source raster cannot represent the accepted exact geometry"
+            ) from None
+        format_profile = bound_format_profile(
+            runtime_format_plan,
+            source_aspect_ratio=width / max(1, height),
+            detection_cfg=project.get("artwork_format_detection", {}),
+        )
+        composition_profile["artwork_format"] = format_profile
+        composition_profile["source_artwork_format"] = format_profile[
+            "source_artwork_format"
+        ]
+        accent_rgb = hero.extract_artwork_accent(artwork, visual_cfg)
+    else:
+        format_profile = {
+            "key": runtime_format_plan.scene_key,
+            "format_code": runtime_format_plan.format_code,
+            "orientation": runtime_format_plan.orientation,
+            "source": "accepted_matrix_binding",
+            "binding_status": runtime_format_plan.status,
+            "source_artwork_format": None,
+            "source_format_matches_binding": None,
+        }
+        composition_profile = {
+            "status": "SOURCE_PIXELS_NOT_CONSUMED",
+            "artwork_format": format_profile,
+            "source_artwork_format": None,
+        }
     if run_meta.get("brand_verified_manual") or run_meta.get("brand_preflight", {}).get("status") == "PASS":
         product["brand_safe_verified"] = True
     safe_artwork_id = runtime_config.safe_filename_component(
@@ -7450,6 +7506,7 @@ def process_artwork(
             lighting_handle,
             size_geometry_binding,
         ) = point_of_use_slides[slide_id]
+        slide_accent_rgb = _slide_artwork_accent(effective_slide, accent_rgb)
         scene_effective, scene_selection = choose_scene_variant(
             effective_slide,
             composition_profile,
@@ -7471,6 +7528,10 @@ def process_artwork(
         crop_analysis = {"status": "NOT_APPLICABLE", "crops": []}
 
         if effective_slide["renderer"] == "hero_uv":
+            if artwork is None or accent_rgb is None:
+                raise runtime_config.ConfigurationError(
+                    "shared Artwork pixels are unavailable for selected slide"
+                )
             hero_visual_cfg = dict(visual_cfg)
             hero_visual_cfg.update(effective_slide.get("visual_config", {}))
             hero_visual_cfg = calibrate_hero_edge_lighting(
@@ -7489,6 +7550,10 @@ def process_artwork(
             result = apply_product_text_overlays(result, effective_slide, product)
             result = apply_hero_feature_overlays(result, effective_slide, product)
         elif effective_slide["renderer"] in {"artwork_quads", "artwork_crops"}:
+            if artwork is None or accent_rgb is None:
+                raise runtime_config.ConfigurationError(
+                    "shared Artwork pixels are unavailable for selected slide"
+                )
             ensure_layer_assets(effective_slide, template)
             result, crop_analysis = render_flat_slide(
                 template,
@@ -7520,7 +7585,11 @@ def process_artwork(
             result = apply_product_text_overlays(template, effective_slide, product)
         else:
             raise ValueError(f"Unknown renderer: {effective_slide['renderer']}")
-        result = adapt_glass_card_contrast(result, effective_slide, accent_rgb)
+        result = adapt_glass_card_contrast(
+            result,
+            effective_slide,
+            slide_accent_rgb,
+        )
         result = resize_production(result, project)
         semantic_base, clean_plate_qa = build_semantic_clean_plate(result, effective_slide, project)
         result, desktop_semantic_qa = apply_desktop_semantic_text_layers(
@@ -7528,7 +7597,7 @@ def process_artwork(
             effective_slide,
             product,
             project,
-            accent_rgb=accent_rgb,
+            accent_rgb=slide_accent_rgb,
         )
         requires_watermark = mode == "preview" or data_readiness.get("status") != "PASS"
         if requires_watermark:
@@ -7543,7 +7612,7 @@ def process_artwork(
             effective_slide,
             product,
             preview_watermark=requires_watermark,
-            accent_rgb=accent_rgb,
+            accent_rgb=slide_accent_rgb,
         )
         composition_status = "WARN" if crop_analysis.get("status") == "WARN" else "PASS"
         composition_results[output_path.name] = {
@@ -7564,7 +7633,7 @@ def process_artwork(
         print(f"Ready: {art_path.name} -> {output_path.name}")
         rendered += 1
 
-    if debug:
+    if debug and accent_rgb is not None:
         swatch = np.full((120, 360, 3), accent_rgb, dtype=np.uint8)
         hero.save_rgb(art_output / "_palette_swatch.png", swatch)
     if finalize_reports:
@@ -8317,7 +8386,7 @@ def _fast_slide_fingerprint(
     run_meta: dict,
     references: Path,
     cache: dict,
-    artwork_sha256: str,
+    artwork_sha256: str | None,
 ) -> str:
     if (
         type(slide_geometry_policy_fingerprint) is not str
@@ -8338,13 +8407,25 @@ def _fast_slide_fingerprint(
             raise FileNotFoundError(f"Fast Bulk dependency not found: {path}")
         dependency_hashes.append({"path": str(path.resolve()), "sha256": _cached_dependency_sha256(path, cache)})
     fingerprint_product = copy.deepcopy(product)
+    consumes_artwork_pixels = _slide_consumes_artwork_pixels(slide)
+    if consumes_artwork_pixels and (
+        type(artwork_sha256) is not str
+        or len(artwork_sha256) != 64
+        or artwork_sha256 != artwork_sha256.casefold()
+        or any(character not in "0123456789abcdef" for character in artwork_sha256)
+    ):
+        raise runtime_config.ConfigurationError(
+            "shared Artwork fingerprint failed validation"
+        )
+    source_dependency_kind = _slide_source_dependency_kind(slide)
     exact_geometry_payload = geometry_authority.canonical_geometry_payload(
         exact_geometry_plan
     )
     payload = {
         "render_version": RENDER_VERSION,
-        "artwork": art_path.name,
-        "artwork_sha256": artwork_sha256,
+        "source_dependency_kind": source_dependency_kind,
+        "artwork": art_path.name if consumes_artwork_pixels else None,
+        "artwork_sha256": artwork_sha256 if consumes_artwork_pixels else None,
         "slide_id": _slide_output_id(slide),
         "size_render_version": SIZE_RENDER_VERSION if slide.get("renderer") == "sizes_hmos" else None,
         "project_sha256": run_meta.get("project_config_sha256"),
@@ -8837,7 +8918,7 @@ def main() -> None:
         requested_slide_ids = requested_slide_ids_by_artwork[art_path.stem]
         if not requested_slide_ids:
             continue
-        artwork_sha256 = _cached_dependency_sha256(art_path, fast_cache)
+        artwork_sha256: str | None = None
         artwork_cache = fast_cache.setdefault("artworks", {}).setdefault(art_path.stem, {"slides": {}})
         cached_slides = artwork_cache.setdefault("slides", {})
         _cleanup_obsolete_size_outputs(output_root, art_path.stem, artwork_project, selected, cached_slides)
@@ -8846,6 +8927,8 @@ def main() -> None:
         changed_ids: set[str] = set()
         for slide_id in requested_slide_ids:
             slide = _fast_slide_definition(artwork_project, slide_id)
+            if _slide_consumes_artwork_pixels(slide) and artwork_sha256 is None:
+                artwork_sha256 = _cached_dependency_sha256(art_path, fast_cache)
             outputs = _fast_expected_outputs(output_root, art_path.stem, slide, artwork_project)
             output_id = _slide_output_id(slide)
             size_binding = size_bindings_by_output.get(output_id)

@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "artwork_id": "<EXACT_ARTWORK_ID>",
+  "format_code": "VERTICAL",
+  "source_root": "<ABSOLUTE_LOCAL_CONTROLLED_SHARED_ARTWORK_ROOT>",
+  "record": {
+    "relative_path": "shared-artwork.png",
+    "sha256": "<64_HEX_SHA256>",
+    "width_px": 1000,
+    "height_px": 1000,
+    "role": "SIZE_INDEPENDENT_SHARED_SLIDE_ARTWORK_CONTENT"
+  }
+}

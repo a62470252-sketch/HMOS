@@ -1,7 +1,29 @@
 # Project memory changelog
 
+## 2026-08-20
+
+- Closed the six held security/contract findings in the standalone shared
+  Artwork source boundary. Nonlocal and reparse-parent paths now fail before
+  file access; locator selection is bound to exact path/file/byte identity;
+  malformed JSON is redacted; schema/runtime limits agree; and the CLI proves
+  no-bytecode behavior even without `-B`.
+- Fresh safe verification passed `47/47` focused shared-source tests,
+  `557/557` generator tests, `77/77` pipeline tests, `19/19` stabilization
+  tests, continuity `PASS_NO_WRITE`, and `git diff --check`. The boundary
+  remains preparation-only and disconnected: no real/private source, decode,
+  render, WB, publication, push, or Release action occurred.
+
 ## 2026-08-14
 
+- Added a held, no-I/O logical source-routing plan:
+  `01/02/03/04/05/09/10` use shared
+  Artwork pixels, `06` uses exact-size geometry evidence only, and `07/08/11`
+  are source-independent. All integration/decode/render/Release flags stay
+  false; current legacy `01-04` renderers keep the plan not integration-ready.
+- Isolated Artwork-derived accent/composition and fast-cache source identity
+  inside the locked generator preparation. `06/07/08/11` no longer inherit the
+  Artwork accent, filename, or digest in that path. The earlier batch preflight
+  can still inspect Artwork, so this is not an end-to-end no-read claim.
 - Added a sealed, no-I/O `size_slide_source_handoff.py` preparation layer that
   binds the six already verified opaque source handles one-to-one to the six
   exact `06-WxH` geometry bindings. It cannot select paths, read bytes, decode,

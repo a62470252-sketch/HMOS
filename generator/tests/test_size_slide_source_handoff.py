@@ -13,6 +13,13 @@ from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "runtime"
 MODULE_PATH = RUNTIME / "size_slide_source_handoff.py"
+SIZE_QA_PATH = (
+    RUNTIME.parents[1]
+    / "HOLSTORY_AI_KNOWLEDGE"
+    / "06_HOLSTORY_QA"
+    / "Approved"
+    / "HOLSTORY_Size_Layout_QA_Checklist_v1.3.md"
+)
 sys.path.insert(0, str(RUNTIME))
 
 import geometry_authority  # noqa: E402
@@ -132,6 +139,7 @@ class SizeSlideSourceHandoffTests(unittest.TestCase):
             self.assertFalse(handoff.source_content_reviewed)
             self.assertFalse(handoff.source_provenance_approved)
             self.assertFalse(handoff.visual_qa_passed)
+            self.assertFalse(handoff.source_pixels_consumed)
             self.assertFalse(handoff.decode_execution_allowed)
             self.assertFalse(handoff.render_execution_allowed)
             self.assertFalse(handoff.release_execution_allowed)
@@ -139,6 +147,10 @@ class SizeSlideSourceHandoffTests(unittest.TestCase):
                 self.assertFalse(entry.decode_execution_allowed)
                 self.assertFalse(entry.render_execution_allowed)
                 self.assertFalse(entry.release_execution_allowed)
+                self.assertEqual(
+                    entry.source_usage_mode,
+                    subject.SOURCE_USAGE_MODE,
+                )
 
     def test_selects_only_one_exact_output_and_returns_path_free_material(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -151,11 +163,36 @@ class SizeSlideSourceHandoffTests(unittest.TestCase):
             )
             self.assertEqual(selected.size_cm, (35, 44))
             material = subject.source_fingerprint_material(selected)
-            self.assertEqual(material["kind"], "EXACT_SIZE_VERIFIED_SOURCE")
+            self.assertEqual(
+                material["kind"],
+                "EXACT_SIZE_GEOMETRY_EVIDENCE",
+            )
+            self.assertEqual(
+                material["source_usage_mode"],
+                subject.SOURCE_USAGE_MODE,
+            )
             self.assertEqual(material["output_id"], "06-35x44")
             self.assertNotIn("path", material)
             self.assertNotIn("content", material)
             self.assertNotIn("artwork", material)
+
+    def test_approved_size_qa_forbids_decoding_sources_into_slide_06(self) -> None:
+        authority = SIZE_QA_PATH.read_text(encoding="utf-8")
+        qa_12 = next(line for line in authority.splitlines() if "QA-SIZE-12" in line)
+        qa_24 = next(line for line in authority.splitlines() if "QA-SIZE-24" in line)
+        for line in (qa_12, qa_24):
+            self.assertIn("Artwork", line)
+            self.assertIn("отсутств", line.casefold())
+        with tempfile.TemporaryDirectory() as raw:
+            _, _, _, _, handoff = build_handoff(Path(raw))
+            self.assertFalse(handoff.source_pixels_consumed)
+            self.assertTrue(
+                all(
+                    entry.source_usage_mode
+                    == "EXACT_SIZE_GEOMETRY_EVIDENCE_ONLY"
+                    for entry in handoff.entries
+                )
+            )
 
     def test_shared_outputs_have_no_size_source_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

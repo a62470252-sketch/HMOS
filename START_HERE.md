@@ -68,6 +68,13 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   exact geometry/raster commitments without selecting paths or reading bytes.
   Shared-slide fallback, decoding, worker serialization, render, and Release
   remain forbidden; `project_generator.py` does not consume this module.
+- Held logical source-routing preparation:
+  `generator/runtime/slide_source_routing.py`. It fixes the partition at seven
+  shared-Artwork pixel consumers, one exact-size geometry-evidence slide, and
+  three source-independent slides, with every execution flag false. The locked
+  generator now prevents Artwork accent and fast-cache identity from leaking
+  into `06/07/08/11`, but the earlier batch preflight can still inspect Artwork;
+  this is not an end-to-end no-read or renderer-integration claim.
 - Exact raster boundary: `generator/runtime/raster_geometry.py`. It converts the
   accepted centimetre plan into nine half-open source-pixel rectangles only
   when the source has the exact physical aspect. It performs no I/O or render

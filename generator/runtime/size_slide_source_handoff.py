@@ -21,6 +21,7 @@ class SizeSlideSourceHandoffError(ValueError):
 
 HANDOFF_VERSION = "1.0"
 HANDOFF_STATUS = "SIX_SIZE_SOURCE_HANDOFF_BOUND_NO_IO_NO_DECODE"
+SOURCE_USAGE_MODE = "EXACT_SIZE_GEOMETRY_EVIDENCE_ONLY"
 
 LOCATOR_PLAN_INVALID = "SSH001_LOCATOR_PLAN_INVALID"
 GEOMETRY_SET_INVALID = "SSH002_GEOMETRY_SET_INVALID"
@@ -77,6 +78,7 @@ class SizeSlideSourceBinding:
         "source_sha256",
         "source_extent_px",
         "raster_partition_payload_sha256",
+        "source_usage_mode",
         "source_handle",
         "decode_execution_allowed",
         "render_execution_allowed",
@@ -120,6 +122,7 @@ class SizeSlideSourceHandoff:
         "source_content_reviewed",
         "source_provenance_approved",
         "visual_qa_passed",
+        "source_pixels_consumed",
         "decode_execution_allowed",
         "render_execution_allowed",
         "release_execution_allowed",
@@ -244,6 +247,7 @@ def _binding_payload(binding: SizeSlideSourceBinding) -> dict[str, object]:
         "raster_partition_payload_sha256": (
             binding.raster_partition_payload_sha256
         ),
+        "source_usage_mode": binding.source_usage_mode,
         "decode_execution_allowed": binding.decode_execution_allowed,
         "render_execution_allowed": binding.render_execution_allowed,
         "release_execution_allowed": binding.release_execution_allowed,
@@ -296,6 +300,7 @@ def _new_expected_entries(
                 raster_partition_payload_sha256=(
                     compatibility.raster_partition_payload_sha256
                 ),
+                source_usage_mode=SOURCE_USAGE_MODE,
                 source_handle=handle,
                 decode_execution_allowed=False,
                 render_execution_allowed=False,
@@ -313,6 +318,7 @@ def _handoff_payload(entries: tuple[SizeSlideSourceBinding, ...]) -> dict[str, o
         "source_content_reviewed": False,
         "source_provenance_approved": False,
         "visual_qa_passed": False,
+        "source_pixels_consumed": False,
         "decode_execution_allowed": False,
         "render_execution_allowed": False,
         "release_execution_allowed": False,
@@ -340,6 +346,7 @@ def bind_size_slide_sources(
         source_content_reviewed=False,
         source_provenance_approved=False,
         visual_qa_passed=False,
+        source_pixels_consumed=False,
         decode_execution_allowed=False,
         render_execution_allowed=False,
         release_execution_allowed=False,
@@ -360,6 +367,7 @@ def _binding_matches(
         "source_sha256",
         "source_extent_px",
         "raster_partition_payload_sha256",
+        "source_usage_mode",
         "decode_execution_allowed",
         "render_execution_allowed",
         "release_execution_allowed",
@@ -395,6 +403,8 @@ def _binding_shape_valid(value: object) -> bool:
             and len(extent) == 2
             and all(type(part) is int and part > 0 for part in extent)
             and _valid_digest(binding.raster_partition_payload_sha256)
+            and type(binding.source_usage_mode) is str
+            and binding.source_usage_mode == SOURCE_USAGE_MODE
             and type(handle) is source_locator_runtime.VerifiedSourceHandle
             and getattr(handle, "_capability", None)
             is source_locator_runtime._HANDLE_CAPABILITY
@@ -465,6 +475,7 @@ def validate_size_slide_source_handoff(
             or handoff.source_content_reviewed is not False
             or handoff.source_provenance_approved is not False
             or handoff.visual_qa_passed is not False
+            or handoff.source_pixels_consumed is not False
             or handoff.decode_execution_allowed is not False
             or handoff.render_execution_allowed is not False
             or handoff.release_execution_allowed is not False
@@ -508,7 +519,7 @@ def source_fingerprint_material(
     if not _binding_shape_valid(binding):
         raise _error(BINDING_INVALID)
     return {
-        "kind": "EXACT_SIZE_VERIFIED_SOURCE",
+        "kind": "EXACT_SIZE_GEOMETRY_EVIDENCE",
         "output_id": binding.output_id,
         "size_cm": list(binding.size_cm),
         "exact_geometry_digest": binding.exact_geometry_digest,
@@ -517,4 +528,5 @@ def source_fingerprint_material(
         "raster_partition_payload_sha256": (
             binding.raster_partition_payload_sha256
         ),
+        "source_usage_mode": binding.source_usage_mode,
     }

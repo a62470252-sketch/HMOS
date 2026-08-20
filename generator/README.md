@@ -135,6 +135,14 @@ No populated six-size locator or complete six-size source set has been reviewed,
 so those gates must still pass before any source can enter a future
 raster/render adapter.
 
+`runtime/slide_source_routing.py` separately records the held logical source
+partition: seven shared Artwork-pixel slides, logical `06` as exact-size
+geometry evidence only, and `07/08/11` as source-independent. It grants no I/O
+or execution authority. The locked generator preparation now keeps Artwork
+accent and fast-cache source identity out of `06/07/08/11`, but batch preflight
+still inspects candidate Artwork before the future locator/routing integration;
+there is no end-to-end no-read claim yet.
+
 For a directly user-authorized one-exact-SKU pilot only,
 `runtime/single_sku_source_preflight.py` is a second, narrower no-write command.
 Its explicitly selected ignored

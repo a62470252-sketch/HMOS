@@ -168,6 +168,16 @@ fallback. It does not select a locator, open a file, read source bytes, decode,
 render, or authorize content/provenance/visual QA. The active render generator
 remains disconnected pending a separate accepted integration decision.
 
+`generator/runtime/slide_source_routing.py` is a held no-I/O partition plan,
+not source authority. It records shared Artwork pixels for
+`01/02/03/04/05/09/10`,
+geometry evidence only for `06`, and no Artwork source for `07/08/11`. The
+locked renderer preparation keeps Artwork-derived accent/composition out of the
+latter four post-processing paths, and their fast fingerprints omit Artwork
+filename/hash. Output directories/reports still use Artwork identity. Batch
+preflight remains source-reading, so end-to-end source-free execution is still
+unproven and blocked.
+
 The integrated Phase 16 implementation adds the exact root ignore rule and a
 standalone no-write preflight. The preflight selects ignored bound product data,
 uses the locator's exact Artwork identity only to select the matching validated

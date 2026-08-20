@@ -54,6 +54,7 @@ Thumbs.db
 **/source_locator.local.json
 **/source_geometry_locator.local.json
 **/single_sku_source_geometry_locator.local.json
+**/shared_artwork_source_locator.local.json
 **/runtime_bundle.local.json
 generator/config/local.*
 generator/**/config.json

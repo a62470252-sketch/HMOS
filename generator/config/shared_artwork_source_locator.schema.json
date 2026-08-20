@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HMOS shared Artwork source locator",
+  "description": "Preparation-only local locator for one size-independent shared-slide Artwork PNG.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "artwork_id",
+    "format_code",
+    "source_root",
+    "record"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "artwork_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "format_code": {
+      "enum": ["VERTICAL", "SQUARE", "HORIZONTAL"]
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relative_path",
+        "sha256",
+        "width_px",
+        "height_px",
+        "role"
+      ],
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!\\s)(?:[\\s\\S]*\\S)?\\.png$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31622
+        },
+        "height_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31622
+        },
+        "role": {
+          "const": "SIZE_INDEPENDENT_SHARED_SLIDE_ARTWORK_CONTENT"
+        }
+      }
+    }
+  }
+}

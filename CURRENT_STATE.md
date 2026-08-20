@@ -301,6 +301,14 @@ Machine-readable authorities:
   entries, and changed geometry/source/raster commitments. Every decode,
   content, provenance, visual-QA, render, and Release flag remains false; the
   render generator does not import or consume this handoff.
+- A separate held logical routing plan now records seven shared-pixel slides,
+  logical `06` as exact-size geometry evidence only, and `07/08/11` as
+  source-independent. Inside the still locked render function,
+  Artwork-derived accent and composition no longer affect post-processing for
+  `06/07/08/11`; their fast fingerprints omit the Artwork filename and digest.
+  Output directories/reports still use Artwork identity. This does not bypass
+  the earlier batch preflight, which may still inspect candidate Artwork, and
+  does not connect either source locator.
 - The integrated Phase 16 implementation adds the exact root ignore rule and a
   separate standard-library no-write CLI. It selects one ignored product
   catalog and exact locator, uses the locator Artwork identity to select the
