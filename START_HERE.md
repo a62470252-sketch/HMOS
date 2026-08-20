@@ -299,9 +299,14 @@ The later
 supersedes the earlier missing-six-size-source statement for exact Artwork
 `1042`. One accepted shared master and six deterministic exact-aspect PNGs now
 exist under dedicated local roots, and both ignored locator preflights pass.
-The locators remain disconnected from rendering; composed content/mobile/
-visual QA and every Preview/WB/publication/push/Release permission remain
-blocked.
+The ordinary generator remains disconnected from these locators.
+
+The later direct
+`decisions/2026-08-21-artwork-1042-one-local-preview.md` authorizes and records
+one consumed local Preview exception for Artwork `1042` at `28 x 35 cm`. The
+exact `10+1` set completed with `11` desktop, `11` master, and `33` mobile
+files, all under the ignored runtime root. It grants no second run and no WB,
+publication, push, or Release. Composed/mobile visual QA remains pending.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

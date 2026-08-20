@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-20<br>
+Updated: 2026-08-21<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -35,6 +35,12 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   preflights pass. This closes the missing-source-set blocker only; source
   locator content/provenance/visual flags and every execution/Release flag
   remain false.
+- The user directly authorized and the project completed exactly one local
+  watermarked Preview for Artwork `1042` at `28 x 35 cm`. The exact `10+1`
+  selection produced `11` desktop JPGs, `11` master PNGs, and `11` mobile JPGs
+  at each of `320/375/430` px. The consumed receipt records zero WB, Release,
+  and push actions. This is a completed one-run exception only; the ordinary
+  generator entry and every other Artwork/size/batch path remain locked.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -201,7 +207,11 @@ Machine-readable authorities:
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
-- Generator execution is fail-closed during stabilization. Only no-write configuration validation is permitted; Preview, Release, OCR, upload, preflight output, and mass generation are blocked before local configuration is read or directories are created.
+- Generator execution remains fail-closed during stabilization. The only
+  exception was the consumed decision-bound local Preview for Artwork `1042`
+  at `28 x 35 cm`; it cannot authorize a second run. Release, OCR, upload, WB,
+  publication, push, other sizes, other Artworks, and mass generation remain
+  blocked before local configuration is read or directories are created.
 - The generator config loader is standard-library-only and fail-closed: CLI overrides named environment variables, examples are never selected automatically, local overlays can change only operational paths, destructive/runtime paths and filenames are contained, repository artifacts cannot escape `repository_root`, and non-empty legacy `size_variant_sources` are blocked.
 - Corporate Registry data is limited to Product/Passport/SKU linkage and verification; it cannot supply or override size or seller-article authority. Same-size conflicting exact identities fail closed.
 - Standalone approval editors route state through an ignored runtime root and reject absolute or traversing output paths; all editor mutation, refresh, cleanup, and server entry points are locked during stabilization.
@@ -320,8 +330,10 @@ Machine-readable authorities:
   verified shared-source plan and the six exact `06-WxH` source-evidence
   bindings. The actual Artwork `1042` local plans pass with `16` path-free
   outputs (`7 + 6 + 3`) and every decode/render/Release flag false. This closes
-  source mapping before execution only; `project_generator.py`, point-of-use
-  byte reading, composed QA, and renderer execution remain disconnected.
+  source mapping before execution. The later exact one-shot entry used this
+  handoff to revalidate and stage only Artwork `1042` for its authorized local
+  Preview; the ordinary `project_generator.py` entry remains disconnected and
+  locked.
 - The integrated Phase 16 implementation adds the exact root ignore rule and a
   separate standard-library no-write CLI. It selects one ignored product
   catalog and exact locator, uses the locator Artwork identity to select the
@@ -358,11 +370,18 @@ Machine-readable authorities:
   `09` and `10` remain claim-limited. All shared pixel consumers still await an
   approved Artwork source and composed content/mobile/visual QA. No
   rendered-card or Release approval exists.
-- The runtime binding permits only no-write configuration validation. It does
-  not remove the generator execution lock. One shared master, six exact-aspect
-  PNGs, and ignored locator/product-data files now exist and pass their
-  standalone no-write preflights. They remain disconnected from renderer
-  execution and do not approve composed content or visual QA.
+- The ordinary runtime binding permits only no-write configuration validation
+  and does not remove the generator execution lock. The exact one-shot entry
+  separately revalidated that frozen runtime and the ignored source bindings,
+  then consumed the user-approved Artwork `1042` / `28 x 35 cm` Preview once.
+  This output is a local candidate, not composed content or visual-QA approval.
+- The generated SKU candidate has `11/11` requested desktop/master cards and
+  complete `320/375/430` mobile exports. Its full-Media contact sheet also
+  shows five `MISSING` slide-`06` cells because those other sizes were
+  intentionally not selected. Mobile QA records six warnings across slides
+  `01/05/10`; `07/08` remain Registry-controlled placeholders. Product
+  readiness and Release remain `BLOCKED`; brand safety is `NOT_TESTABLE`
+  because OCR was not authorized.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary

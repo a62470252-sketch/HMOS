@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-12<br>
+Updated: 2026-08-21<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -15,7 +15,7 @@ Status: accepted for the current card-generator scope
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
-| Source pixels for one exact SKU geometry | User-confirmed one-SKU pilot decision plus a private ignored locator bound to exact Artwork `1042` + `28 x 35 cm`; actual integrity/geometry preflight is `PASS_NO_RENDER`; usage rights for Artwork `1042` are user-confirmed under `decisions/2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`; the Phase 24 preparation boundary decoded nothing, while content review, visual QA, and render remain unapproved |
+| Source pixels for one exact SKU geometry | User-confirmed one-SKU pilot plus exact ignored shared and six-size locators for Artwork `1042` + `28 x 35 cm`; usage rights are user-confirmed under `decisions/2026-08-11-artwork-1042-rights-and-isolated-opencv-smoke.md`; the exact one-run local Preview authority in `decisions/2026-08-21-artwork-1042-one-local-preview.md` was consumed successfully, while composed content/mobile visual QA and Release remain unapproved |
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
@@ -202,6 +202,15 @@ shared master plus six byte-pinned size sources and passing no-write preflights
 without changing the technical locator flags. The user-rights authority is
 separate from those flags; composed-card QA and renderer execution are still
 unapproved.
+
+The later direct one-run Preview authority is recorded in
+`decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was
+rehashed at point of use and staged only inside the ignored one-shot runtime
+root. Seven shared-pixel cards consumed that shared master; `06-28x35` used
+exact-size geometry evidence without Artwork pixels; `07/08/11` remained
+source-independent. This completed local Preview does not convert the locator
+technical review/QA booleans, does not authorize another decode/render, and
+adds no WB, publication, push, or Release authority.
 
 The historical pilot preflight's aggregate provenance-approval count remains
 zero by design because that technical check cannot establish rights. The later

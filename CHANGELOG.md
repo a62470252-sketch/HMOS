@@ -1,5 +1,30 @@
 # Project memory changelog
 
+## 2026-08-21
+
+- Recorded the user's exact one-run authorization and completed one local
+  watermarked Preview for Artwork `1042` at `28 x 35 cm`. The result contains
+  the ten shared cards plus exact `06-28x35`: `11` desktop JPGs, `11` master
+  PNGs, and `11` JPGs at each of `320/375/430` px. The receipt records zero WB,
+  Release, and push actions.
+- Kept the ordinary generator entry fail-closed and added a consumed-marker
+  entry bound to the exact decision hash, frozen runtime, ignored product and
+  source locators, shared-source digest, Preview-only arguments, and one exact
+  `10+1` output set. The source routing was revalidated as `7 + 6 + 3` before
+  the shared master was staged and decoded.
+- The first invocation stopped after consuming the marker because the nested
+  runtime root required one additional relative repository level. No render or
+  output directory existed. A narrow local overlay fix passed no-output config
+  validation and resumed the same consumed attempt. All `11` cards then
+  rendered once; a contact-sheet counting defect was corrected only in receipt
+  finalization and did not rerender any card.
+- Visual inspection confirms the eleven intended cards and mandatory Preview
+  watermark. Fact-guarded slides `07/08` correctly remain placeholders. The
+  full-Media report lists the other five slide-`06` sizes as missing because
+  they were deliberately outside the one-SKU authorization. Six mobile QA
+  warnings remain on `01/05/10`; product readiness and Release remain
+  `BLOCKED`, and brand safety is `NOT_TESTABLE` without OCR.
+
 ## 2026-08-20
 
 - Accepted one exact flat RGB8 master for Artwork `1042` and prepared the six
