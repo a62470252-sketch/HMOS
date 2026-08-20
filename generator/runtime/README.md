@@ -30,6 +30,12 @@ geometry-neutral pins; the historical product-bearing forms of
 `01/02/03/04/07/08/09/10` remain negative evidence. Changed forms block rather
 than inheriting either result.
 
+The reproducible aggregate command is `source_routing_preflight.py`. It accepts
+the ignored product catalog, shared locator, and per-size locator explicitly or
+through their named environment variables, revalidates all seven local PNG
+records, and emits only the `7 + 6 + 3` mapping state. It performs no image
+decode, no render, and no write.
+
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this
 directory's `AGENTS.md` and `LEGACY_FILES_QUARANTINE.md`; their byte-exact

@@ -79,6 +79,12 @@ actual local Artwork `1042` inputs return
 outputs, six exact-size geometry-evidence outputs, and three source-independent
 outputs. The plan contains only path-free fingerprints and aggregate state.
 
+The tracked `generator/runtime/source_routing_preflight.py` command reproduces
+the same result directly from the three ignored local bindings. Its actual
+Artwork `1042` run returned
+`SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER`; no external evidence-only
+script is required for future repetition.
+
 The combined handoff still does not enter `project_generator.py`, read source
 bytes at point of use, decode, or render. Geometry-policy revalidation and
 point-of-use source revalidation remain explicitly required. Any later real

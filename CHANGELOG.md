@@ -17,6 +17,10 @@
   exact-size geometry-evidence outputs, and three source-independent outputs.
   The result is path-free and no-I/O/no-decode; geometry-policy and point-of-use
   revalidation remain mandatory, and the render generator stays locked.
+- Added the tracked aggregate `source_routing_preflight.py` command so the
+  actual `7 + 6 + 3` mapping can be reproduced from the three ignored local
+  bindings without the external evidence script. It reads and hashes PNG
+  containers but performs no image decode, render, or write.
 
 - Replaced the exact vertical shared-slide `01/02/03/04` configurations with
   reviewed geometry-neutral ImageGen shells and non-product crop apertures.

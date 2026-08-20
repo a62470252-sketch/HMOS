@@ -136,6 +136,9 @@ with one reviewed master and six deterministic exact-aspect PNGs, and both
 standalone no-write preflights pass. `runtime/source_routing_handoff.py`
 composes them into the fixed 16-output partition without I/O or decode. It is
 not a raster/render adapter and does not unlock the rendering entry point.
+The tracked `runtime/source_routing_preflight.py` command reproduces this
+combined validation from the three ignored local bindings and prints only
+aggregate state; it performs no decode, render, or write.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size
