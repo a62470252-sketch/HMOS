@@ -3,10 +3,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import stat
 import sys
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterator, Mapping
 
 
 VISUAL_CONFIG_ENV = "HOLSTORY_VISUAL_CONFIG"
@@ -15,6 +18,60 @@ PROJECT_OVERLAY_ENV = "HOLSTORY_PROJECT_OVERLAY"
 PRODUCT_DATA_ENV = "HOLSTORY_PRODUCT_DATA"
 RUNTIME_ROOT_ENV = "HOLSTORY_RUNTIME_ROOT"
 GENERATION_LIFECYCLE = "BLOCKED_PENDING_REVIEWED_GEOMETRY_RENDER_HANDOFF"
+
+ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v1"
+ONE_LOCAL_PREVIEW_STATUS = "CONSUMED_BEFORE_RENDER"
+ONE_LOCAL_PREVIEW_ARTWORK_ID = "1042"
+ONE_LOCAL_PREVIEW_SIZE_CM = (28, 35)
+ONE_LOCAL_PREVIEW_MODE = "preview"
+ONE_LOCAL_PREVIEW_OUTPUT_IDS = (
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06-28x35",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+)
+ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256 = (
+    "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
+)
+ONE_LOCAL_PREVIEW_DECISION_SHA256 = (
+    "95039c9c62ef2ed7b6babe3928f9318e65f7f8358b3d92b5c2e9df7682cf0dcd"
+)
+_RUNTIME_DIRECTORY = Path(__file__).resolve().parent
+_NATIVE_PATH_TYPE = type(Path())
+ONE_LOCAL_PREVIEW_RUNTIME_ROOT = (
+    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35"
+)
+ONE_LOCAL_PREVIEW_MARKER = ONE_LOCAL_PREVIEW_RUNTIME_ROOT / "authorization_state.json"
+ONE_LOCAL_PREVIEW_DECISION = (
+    _RUNTIME_DIRECTORY.parents[1]
+    / "decisions"
+    / "2026-08-21-artwork-1042-one-local-preview.md"
+)
+ONE_LOCAL_PREVIEW_PRODUCT_DATA = _RUNTIME_DIRECTORY / "product_data.local.json"
+ONE_LOCAL_PREVIEW_ARGUMENTS = (
+    "--product-data",
+    str(ONE_LOCAL_PREVIEW_PRODUCT_DATA),
+    "--runtime-root",
+    str(ONE_LOCAL_PREVIEW_RUNTIME_ROOT),
+    "--mode",
+    ONE_LOCAL_PREVIEW_MODE,
+    "--slides",
+    ",".join(ONE_LOCAL_PREVIEW_OUTPUT_IDS),
+    "--artworks",
+    ONE_LOCAL_PREVIEW_ARTWORK_ID,
+)
+_ONE_LOCAL_PREVIEW_CONTEXT: ContextVar[object | None] = ContextVar(
+    "hmos_one_local_preview_context",
+    default=None,
+)
+_ONE_LOCAL_PREVIEW_CAPABILITY = object()
 
 WINDOWS_FORBIDDEN_FILENAME_CHARACTERS = frozenset('<>:"/\\|?*')
 
@@ -41,15 +98,161 @@ def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+@dataclass(frozen=True)
+class _OneLocalPreviewPermit:
+    capability: object
+    marker_path: Path
+    marker_sha256: str
+
+
+def _is_lower_hex64(value: object) -> bool:
+    return (
+        type(value) is str
+        and len(value) == 64
+        and value == value.casefold()
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def _read_one_local_preview_marker(
+    marker_path: Path,
+    *,
+    expected_sha256: str | None = None,
+) -> tuple[dict[str, Any], str]:
+    if (
+        type(marker_path) is not _NATIVE_PATH_TYPE
+        or marker_path != ONE_LOCAL_PREVIEW_MARKER
+    ):
+        raise ConfigurationError("one local Preview authorization is invalid")
+    try:
+        if marker_path.resolve(strict=True) != marker_path:
+            raise ConfigurationError("one local Preview authorization is invalid")
+        status = marker_path.stat(follow_symlinks=False)
+        if (
+            not stat.S_ISREG(status.st_mode)
+            or marker_path.is_symlink()
+            or getattr(status, "st_file_attributes", 0) & 0x400
+            or status.st_size <= 0
+            or status.st_size > 4096
+        ):
+            raise ConfigurationError("one local Preview authorization is invalid")
+        content = marker_path.read_bytes()
+    except ConfigurationError:
+        raise
+    except (OSError, RuntimeError, ValueError):
+        raise ConfigurationError("one local Preview authorization is invalid") from None
+    digest = hashlib.sha256(content).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ConfigurationError("one local Preview authorization changed")
+    try:
+        payload = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=lambda _value: (_ for _ in ()).throw(
+                ConfigurationError("one local Preview authorization is invalid")
+            ),
+        )
+    except ConfigurationError:
+        raise
+    except (UnicodeError, ValueError, RecursionError):
+        raise ConfigurationError("one local Preview authorization is invalid") from None
+    expected_keys = {
+        "schema",
+        "status",
+        "attempt",
+        "decision_sha256",
+        "artwork_id",
+        "size_cm",
+        "mode",
+        "selected_output_ids",
+        "shared_source_sha256",
+        "source_routing_status",
+        "runtime_binding_sha256",
+        "created_at",
+    }
+    if (
+        type(payload) is not dict
+        or set(payload) != expected_keys
+        or payload.get("schema") != ONE_LOCAL_PREVIEW_SCHEMA
+        or payload.get("status") != ONE_LOCAL_PREVIEW_STATUS
+        or payload.get("attempt") != 1
+        or payload.get("decision_sha256") != ONE_LOCAL_PREVIEW_DECISION_SHA256
+        or payload.get("artwork_id") != ONE_LOCAL_PREVIEW_ARTWORK_ID
+        or payload.get("size_cm") != list(ONE_LOCAL_PREVIEW_SIZE_CM)
+        or payload.get("mode") != ONE_LOCAL_PREVIEW_MODE
+        or payload.get("selected_output_ids")
+        != list(ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+        or payload.get("shared_source_sha256")
+        != ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256
+        or payload.get("source_routing_status")
+        != "SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER"
+        or not _is_lower_hex64(payload.get("runtime_binding_sha256"))
+        or type(payload.get("created_at")) is not str
+        or not payload["created_at"]
+        or payload["created_at"] != payload["created_at"].strip()
+    ):
+        raise ConfigurationError("one local Preview authorization is invalid")
+    try:
+        decision_digest = hashlib.sha256(
+            ONE_LOCAL_PREVIEW_DECISION.read_bytes()
+        ).hexdigest()
+    except OSError:
+        raise ConfigurationError("one local Preview decision is unavailable") from None
+    if decision_digest != ONE_LOCAL_PREVIEW_DECISION_SHA256:
+        raise ConfigurationError("one local Preview decision changed")
+    return payload, digest
+
+
+@contextmanager
+def authorized_one_local_preview(marker_path: Path) -> Iterator[None]:
+    """Activate only the consumed exact Artwork-1042 Preview capability."""
+
+    if _ONE_LOCAL_PREVIEW_CONTEXT.get() is not None:
+        raise ConfigurationError("one local Preview authorization is already active")
+    try:
+        target = Path(sys.argv[0]).resolve(strict=True)
+    except (OSError, RuntimeError, ValueError):
+        raise ConfigurationError("one local Preview target is invalid") from None
+    if (
+        target != _RUNTIME_DIRECTORY / "project_generator.py"
+        or tuple(sys.argv[1:]) != ONE_LOCAL_PREVIEW_ARGUMENTS
+    ):
+        raise ConfigurationError("one local Preview arguments are invalid")
+    _payload, marker_sha256 = _read_one_local_preview_marker(marker_path)
+    permit = _OneLocalPreviewPermit(
+        capability=_ONE_LOCAL_PREVIEW_CAPABILITY,
+        marker_path=marker_path,
+        marker_sha256=marker_sha256,
+    )
+    token = _ONE_LOCAL_PREVIEW_CONTEXT.set(permit)
+    try:
+        yield
+    finally:
+        _ONE_LOCAL_PREVIEW_CONTEXT.reset(token)
+
+
 def enforce_stabilization_execution_lock(*, validate_config_only: bool) -> None:
     """Permit validation while blocking every output-producing entry point."""
 
-    if not validate_config_only:
-        raise ConfigurationError(
-            "generator execution is blocked until exact geometry, per-size "
-            "source allocation, slide geometry certification, and independent "
-            "visual QA are accepted"
+    if validate_config_only:
+        return
+    permit = _ONE_LOCAL_PREVIEW_CONTEXT.get()
+    if (
+        type(permit) is _OneLocalPreviewPermit
+        and permit.capability is _ONE_LOCAL_PREVIEW_CAPABILITY
+        and permit.marker_path == ONE_LOCAL_PREVIEW_MARKER
+        and _is_lower_hex64(permit.marker_sha256)
+    ):
+        _read_one_local_preview_marker(
+            permit.marker_path,
+            expected_sha256=permit.marker_sha256,
         )
+        return
+    raise ConfigurationError(
+        "generator execution is blocked until exact geometry, per-size "
+        "source allocation, slide geometry certification, and independent "
+        "visual QA are accepted"
+    )
 
 
 def run_cli_safely(main_function: Callable[[], None]) -> int:

@@ -35,6 +35,7 @@ Read these records before changing the related area:
 - `2026-08-14-vertical-slide-10-neutral-closing.md`
 - `2026-08-20-vertical-slides-01-to-04-neutral-shells.md`
 - `2026-08-20-artwork-1042-shared-and-six-size-sources.md`
+- `2026-08-21-artwork-1042-one-local-preview.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -74,6 +75,12 @@ complete six-size source set for exact Artwork `1042`. It accepts one reviewed
 shared master plus six deterministic exact-aspect PNGs and records passing
 no-write locator preflights. It does not connect a renderer, approve composed
 cards, or authorize Preview, WB, publication, push, or Release.
+
+The direct 2026-08-21 decision authorizes exactly one local Preview for
+Artwork `1042` at `28 x 35 cm`: the ten shared cards plus `06-28x35`. It is a
+consumable one-run exception through a separate exact entry; the ordinary
+generator entry remains locked. WB, publication, Release, push, other sizes,
+other Artworks, and any second attempt remain unauthorized.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

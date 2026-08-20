@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+
+GENERATOR = Path(__file__).resolve().parents[1]
+RUNTIME = GENERATOR / "runtime"
+ENTRY = RUNTIME / "one_local_preview_1042.py"
+PROJECT_GENERATOR = RUNTIME / "project_generator.py"
+if str(RUNTIME) not in sys.path:
+    sys.path.insert(0, str(RUNTIME))
+
+import runtime_config
+
+
+def marker_payload() -> dict[str, object]:
+    return {
+        "schema": runtime_config.ONE_LOCAL_PREVIEW_SCHEMA,
+        "status": runtime_config.ONE_LOCAL_PREVIEW_STATUS,
+        "attempt": 1,
+        "decision_sha256": runtime_config.ONE_LOCAL_PREVIEW_DECISION_SHA256,
+        "artwork_id": runtime_config.ONE_LOCAL_PREVIEW_ARTWORK_ID,
+        "size_cm": list(runtime_config.ONE_LOCAL_PREVIEW_SIZE_CM),
+        "mode": runtime_config.ONE_LOCAL_PREVIEW_MODE,
+        "selected_output_ids": list(
+            runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS
+        ),
+        "shared_source_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256
+        ),
+        "source_routing_status": (
+            "SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER"
+        ),
+        "runtime_binding_sha256": "1" * 64,
+        "created_at": "2026-08-21T00:00:00+00:00",
+    }
+
+
+class OneLocalPreviewLockTests(unittest.TestCase):
+    def test_default_execution_remains_locked(self) -> None:
+        runtime_config.enforce_stabilization_execution_lock(
+            validate_config_only=True
+        )
+        with self.assertRaises(runtime_config.ConfigurationError):
+            runtime_config.enforce_stabilization_execution_lock(
+                validate_config_only=False
+            )
+
+    def test_exact_consumed_marker_grants_only_scoped_context(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            marker = Path(directory) / "authorization_state.json"
+            marker.write_text(
+                json.dumps(marker_payload(), sort_keys=True, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            argv = [
+                str(PROJECT_GENERATOR),
+                *runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS,
+            ]
+            with (
+                mock.patch.object(
+                    runtime_config,
+                    "ONE_LOCAL_PREVIEW_MARKER",
+                    marker,
+                ),
+                mock.patch.object(sys, "argv", argv),
+            ):
+                with runtime_config.authorized_one_local_preview(marker):
+                    runtime_config.enforce_stabilization_execution_lock(
+                        validate_config_only=False
+                    )
+                with self.assertRaises(runtime_config.ConfigurationError):
+                    runtime_config.enforce_stabilization_execution_lock(
+                        validate_config_only=False
+                    )
+
+    def test_argument_or_marker_mutation_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            marker = Path(directory) / "authorization_state.json"
+            marker.write_text(
+                json.dumps(marker_payload(), sort_keys=True, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            with mock.patch.object(
+                runtime_config,
+                "ONE_LOCAL_PREVIEW_MARKER",
+                marker,
+            ):
+                with mock.patch.object(
+                    sys,
+                    "argv",
+                    [str(PROJECT_GENERATOR), "--mode", "preview"],
+                ):
+                    with self.assertRaises(runtime_config.ConfigurationError):
+                        with runtime_config.authorized_one_local_preview(marker):
+                            pass
+
+                argv = [
+                    str(PROJECT_GENERATOR),
+                    *runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS,
+                ]
+                with mock.patch.object(sys, "argv", argv):
+                    with runtime_config.authorized_one_local_preview(marker):
+                        changed = marker_payload()
+                        changed["status"] = "COMPLETED_ONE_LOCAL_PREVIEW"
+                        marker.write_text(
+                            json.dumps(changed, sort_keys=True),
+                            encoding="utf-8",
+                        )
+                        with self.assertRaises(runtime_config.ConfigurationError):
+                            runtime_config.enforce_stabilization_execution_lock(
+                                validate_config_only=False
+                            )
+
+
+class OneLocalPreviewEntryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.source = ENTRY.read_text(encoding="utf-8-sig")
+        cls.tree = ast.parse(cls.source, filename=str(ENTRY))
+
+    def test_entry_is_exact_one_artwork_one_size_and_ten_plus_one(self) -> None:
+        self.assertIn('EXPECTED_SHARED_SHA256 = (', self.source)
+        self.assertIn('RUNTIME_ROOT = RUNTIME_DIRECTORY / ".runtime"', self.source)
+        self.assertIn('"06-28x35"', self.source)
+        self.assertEqual(
+            runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS[-2:],
+            ("--artworks", "1042"),
+        )
+        self.assertIn("--mode", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS)
+        self.assertIn("preview", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS)
+        self.assertNotIn('"--mode",\n            "release"', self.source)
+
+    def test_authority_is_consumed_before_render_and_finalized_after(self) -> None:
+        main = next(
+            node
+            for node in self.tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        segment = ast.get_source_segment(self.source, main)
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        prepare = segment.index("_prepare_one_shot_runtime")
+        execute = segment.index("_execute_preview")
+        verify = segment.index("_verify_outputs")
+        finalize = segment.index("_finalize_marker")
+        self.assertLess(prepare, execute)
+        self.assertLess(execute, verify)
+        self.assertLess(verify, finalize)
+
+    def test_no_network_process_or_wb_release_write_surface(self) -> None:
+        imports = {
+            alias.name.split(".", 1)[0]
+            for node in ast.walk(self.tree)
+            if isinstance(node, ast.Import)
+            for alias in node.names
+        }
+        imports.update(
+            node.module.split(".", 1)[0]
+            for node in ast.walk(self.tree)
+            if isinstance(node, ast.ImportFrom) and node.module
+        )
+        self.assertTrue(
+            imports.isdisjoint(
+                {
+                    "socket",
+                    "urllib",
+                    "requests",
+                    "httpx",
+                    "subprocess",
+                    "winreg",
+                }
+            )
+        )
+        self.assertNotIn("os.system", self.source)
+        self.assertNotIn("Popen", self.source)
+        self.assertIn('"wb_actions": 0', self.source)
+        self.assertIn('"release_actions": 0', self.source)
+        self.assertIn('"push_actions": 0', self.source)
+
+    def test_entry_requires_isolated_frozen_runtime_and_exact_sources(self) -> None:
+        self.assertIn("_assert_isolated_interpreter", self.source)
+        self.assertIn("verify_binding", self.source)
+        self.assertIn("_assert_distribution", self.source)
+        self.assertIn("run_source_routing_preflight", self.source)
+        self.assertIn("read_verified_shared_artwork_source_bytes", self.source)
+        self.assertIn("validate_verified_shared_artwork_source_payload", self.source)
+        self.assertIn("authorized_one_local_preview", self.source)
+
+
+if __name__ == "__main__":
+    unittest.main()
