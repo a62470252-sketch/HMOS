@@ -134,8 +134,10 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   composed visual-QA verdict remain separately unauthorized and unperformed.
   Fresh safe verification passes `649/649 + 77/77 + 19/19`; continuity returns
   `PASS_NO_WRITE`, and the frozen runtime passes ordinary no-write validation.
-  The external ignored `stage15.local.json` is currently absent, so the frozen
-  all-15 stage validation cannot be repeated until that local index is rebuilt.
+  The external ignored `stage15.local.json` was re-located at its exact
+  accepted SHA-256. The frozen all-15 validation was repeated successfully:
+  `15` Artworks / `240` routes / `PASS_NO_DECODE_NO_RENDER`, with
+  `outputs_written=false` and `execution_unlocked=false`.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no

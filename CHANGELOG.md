@@ -5,9 +5,10 @@
 - Final safe verification after the source-authority and visual-correction
   changes passed `649/649` generator tests, `77/77` pipeline tests, `19/19`
   stabilization tests, the official `PASS_NO_WRITE` continuity validator, and
-  frozen ordinary no-write runtime validation. The previously accepted ignored
-  `stage15.local.json` is no longer present, so no current all-15 frozen-stage
-  rerun is claimed.
+  frozen ordinary no-write runtime validation. The exact accepted ignored
+  `stage15.local.json` was subsequently re-located and the frozen all-15 stage
+  rerun passed `15` Artworks / `240` routes / `PASS_NO_DECODE_NO_RENDER`, with
+  no output write or execution unlock.
 - Accepted direct user source-use authority for the exact `15` byte-pinned
   local sources. Controlled readiness now reports source authority `15/15`
   while preserving technical signature verification at `0/15` and external
