@@ -42,6 +42,7 @@ Read these records before changing the related area:
 - `2026-08-21-all-15-batch-source-stage-preflight.md`
 - `2026-08-21-core-source-stage-validation-connection.md`
 - `2026-08-21-frozen-runtime-source-stage-validation.md`
+- `2026-08-21-locked-process-source-integration.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -129,6 +130,14 @@ envelope after full frozen-tree verification and records one successful
 `15`-Artwork / `240`-route `PASS_NO_DECODE_NO_RENDER` run. The batch plan still
 does not reach `process_artwork`; Preview, render, WB, Release, publication,
 and push remain unauthorized.
+
+The later locked-process source-integration decision supersedes only the
+statement that the reviewed integration module must remain entirely unimported
+by the core. `process_artwork` now accepts and purely revalidates an exact
+in-memory 16-output plan before the still-closed execution lock. The ordinary
+entry does not construct or pass that plan, its shared-byte reader is not
+called, fast workers receive nothing new, and decode, Preview, render, WB,
+Release, publication, and push remain unauthorized.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

@@ -72,15 +72,17 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   geometry-policy fingerprint and provides a strict shared-byte point-of-use
   reader. Independent policy recomputation remains required. Synthetic
   hostile tests cover source changes, plan/policy/output mutation, and
-  serialization. `generator_source_integration` remains unimported by
-  `project_generator.py`: `point_of_use_reader_prepared=true`, but the
-  process-boundary connection remains false.
+  serialization. The user-authorized core now imports this module and
+  `process_artwork` purely revalidates an exact in-memory plan against freshly
+  derived geometry and policy inputs before the closed execution lock. It does
+  not call the point-of-use reader or enable the integration object's
+  process/ordinary-entry execution flags.
 - The exact ignored all-15 stage index now passes the tracked batch source-stage
   preflight: `15` Artworks produce `240` path-free routes (`105` shared, `90`
   exact-size evidence, `45` source-independent) under aggregate digest
   `7113f9dc...db534`. This proves the standalone batch selection and locator
-  mapping only. `project_generator.py` still does not pass the plan into
-  `process_artwork`;
+  mapping only. The ordinary entry still does not construct or pass the plan
+  into `process_artwork`;
   provenance approval, composed visual QA, decode, render, new Preview, WB,
   Release, and push remain false.
 - The user-authorized core change now adds an exact
@@ -89,16 +91,18 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   Release mode, filters, OCR, debug, baseline approval, and every render-like
   option. It also requires the exact tracked base visual/project/runtime bundle
   with no overlay or second product catalog. This closes core parser selection
-  for no-write validation only;
-  `generator_source_integration`, `process_artwork`, decode, render, Preview,
-  WB, Release, and push remain disconnected or false.
+  for no-write validation only. A later narrow connection lets
+  `process_artwork` purely revalidate an already-built integration plan before
+  its lock; this stage entry still does not build or pass that plan, and decode,
+  render, Preview, WB, Release, and push remain disconnected or false.
   The later user-authorized frozen-runtime change now forwards only the exact
   `--validate-config-only --source-stage-index` envelope after full bundle,
   manifest, tree, interpreter, and module-origin verification. One live
   no-write validation passed for all `15` Artworks and `240` routes with
   `PASS_NO_DECODE_NO_RENDER`; execution stayed locked and outputs remained
-  unwritten. The plan still does not reach `process_artwork`, decode, render,
-  Preview, WB, Release, publication, or push.
+  unwritten. The launcher still does not pass a plan to `process_artwork`; the
+  later pure process-boundary validator performs no decode, render, Preview,
+  WB, Release, publication, or push.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -511,11 +515,11 @@ Machine-readable authorities:
   emission, WB action, publication, push, and Release remain blocked. Phase 11
   intentionally supports only hydrated PNG sources.
 - The isolated generator-source preparation closes the path-free source plus
-  geometry-policy composition shape, but not the core integration. The
-  core can now select the exact local stage only for locked no-write validation,
-  but it cannot transport that plan into `process_artwork`; this remains a
-  pre-execution blocker rather than an implicit fallback to input-directory
-  paths.
+  geometry-policy composition shape. The core now has a narrow pure validator
+  for an already-built plan at the `process_artwork` boundary, but the ordinary
+  stage entry still cannot construct or transport that plan and the prepared
+  payload reader remains unused. This is a pre-execution blocker rather than an
+  implicit fallback to input-directory paths.
 - The standalone all-15 stage command now closes that selection at the
   preflight boundary and records the exact `240`-route plan. The later core
   flag reaches this same validation only; it deliberately stops before the

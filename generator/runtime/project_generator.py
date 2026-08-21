@@ -33,6 +33,7 @@ import hero_approval_editor
 import card_approval_editor
 import batch_source_stage_preflight
 import data_authority
+import generator_source_integration
 import geometry_authority
 import raster_geometry
 import runtime_config
@@ -43,7 +44,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.11-source-stage-validation"
+GENERATOR_VERSION = "9.2.12-source-integration-boundary"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -7228,6 +7229,62 @@ def _validate_runtime_shared_slide_handoff(
             )
 
 
+def _validate_runtime_generator_source_integration(
+    value: object,
+    *,
+    expanded_project: dict,
+    runtime_format_plan: data_authority.PhysicalFormatPlan,
+    geometry_set: size_slide_geometry.SizeSlideGeometrySet,
+    expanded_bindings: tuple[
+        size_slide_geometry.ExpandedSizeSlideBinding, ...
+    ],
+    expected_policy_fingerprints: object,
+) -> generator_source_integration.GeneratorSourceIntegrationPlan:
+    """Validate the prepared source map at the process boundary without I/O."""
+
+    try:
+        if type(expected_policy_fingerprints) is not dict:
+            raise TypeError("policy fingerprints must be an exact mapping")
+        validated = (
+            generator_source_integration.validate_generator_source_integration(
+                value,
+                project=expanded_project,
+                physical_format_plan=runtime_format_plan,
+                geometry_set=geometry_set,
+                expanded_bindings=expanded_bindings,
+                geometry_policy_fingerprints=expected_policy_fingerprints,
+            )
+        )
+        expected_ids = set(expected_policy_fingerprints)
+        actual_ids = {entry.output_id for entry in validated.entries}
+        valid = (
+            len(expected_ids) == 16
+            and actual_ids == expected_ids
+            and validated.source_mapping_complete is True
+            and validated.geometry_policy_fingerprints_transport_bound is True
+            and validated.geometry_policy_validation_required is True
+            and validated.point_of_use_reader_prepared is True
+            and validated.process_artwork_boundary_connected is False
+            and validated.ordinary_entry_source_selection_connected is False
+            and validated.point_of_use_reverification_required is True
+            and validated.decode_execution_allowed is False
+            and validated.render_execution_allowed is False
+            and validated.preview_execution_allowed is False
+            and validated.wb_action_allowed is False
+            and validated.release_execution_allowed is False
+            and validated.push_allowed is False
+        )
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "generator source integration failed process boundary validation"
+        ) from None
+    if not valid:
+        raise runtime_config.ConfigurationError(
+            "generator source integration failed process boundary validation"
+        )
+    return validated
+
+
 def _bind_effective_slide_assets_for_point_of_use(
     slide: dict,
     *,
@@ -7342,6 +7399,7 @@ def process_artwork(
     mode: str,
     approve_baseline: bool,
     run_ocr: bool,
+    source_integration_plan: object = None,
     finalize_reports: bool = True,
 ) -> int:
     product = copy.deepcopy(product)
@@ -7393,6 +7451,14 @@ def process_artwork(
         size_geometry_set,
         slide_geometry_policy_fingerprints,
         product.get("size_variants"),
+    )
+    _validate_runtime_generator_source_integration(
+        source_integration_plan,
+        expanded_project=project,
+        runtime_format_plan=runtime_format_plan,
+        geometry_set=size_geometry_set,
+        expanded_bindings=runtime_size_bindings,
+        expected_policy_fingerprints=slide_geometry_policy_fingerprints,
     )
     runtime_config.enforce_stabilization_execution_lock(
         validate_config_only=False

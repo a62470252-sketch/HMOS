@@ -149,8 +149,10 @@ boundary. It binds all `16` path-free source fingerprints to the exact
 transported geometry-policy fingerprints and can reverify shared bytes without
 decoding them. Independent policy recomputation remains required. The plan is
 immutable and non-serializable. It truthfully reports that
-its reader is prepared while `process_artwork` and ordinary-entry source
-selection are not connected; no core runtime behavior is changed.
+its reader is prepared while ordinary-entry source selection and execution are
+not connected. The later user-authorized core boundary imports the module and
+lets `process_artwork` purely revalidate one exact already-built plan before
+the closed execution lock; it does not call the reader or decode source bytes.
 The tracked `runtime/source_routing_preflight.py` command reproduces this
 combined validation from the three ignored local bindings and prints only
 aggregate state; it performs no decode, render, or write.
@@ -159,8 +161,10 @@ accepted ignored all-15 stage index and revalidates all fifteen locator pairs
 into `240` path-free routes. `project_generator.py` may invoke it only through
 the explicit `--source-stage-index --validate-config-only` envelope, after its
 execution lock. Fast workers and every render-like option are rejected; the
-plan does not reach `process_artwork` and grants no decode, render, Preview, WB,
-Release, or push authority.
+stage plan is not passed to `process_artwork` and grants no decode, render,
+Preview, WB, Release, or push authority. A separate in-memory process argument
+now exists only for pure validation before the lock; the ordinary entry does
+not construct it and fast workers do not receive it.
 The frozen runtime launcher now permits exactly that same no-write source-stage
 envelope after complete dependency-tree and module-origin verification. One
 local run passed for all `15` Artworks / `240` routes; no plan is passed to

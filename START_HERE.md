@@ -356,6 +356,16 @@ tree, manifest, isolated-interpreter, and module-origin checks remain active.
 One complete local no-write run passed for `15` Artworks and `240` routes with
 no decode, render, output, or execution unlock.
 
+The later
+`decisions/2026-08-21-locked-process-source-integration.md` accepts the narrow
+core validation connection requested by the user. `process_artwork` can now
+revalidate one exact in-memory 16-output integration plan against its freshly
+derived geometry and policy map before the still-closed execution lock. It
+does not read source bytes, call the prepared payload reader, decode, render,
+create outputs, or pass the plan to fast workers. The ordinary entry still does
+not construct or supply this plan; Preview, WB, Release, publication, and push
+remain blocked.
+
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and

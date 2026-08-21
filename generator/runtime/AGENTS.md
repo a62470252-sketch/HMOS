@@ -95,11 +95,13 @@ subdirectory under `generator/runtime/`.
 - `generator_source_integration.py` is preparation only. It may bind synthetic
   or already validated in-memory handoffs and exercise the path-free shared-byte
   reader. Its policy fingerprints are transport binding only and must be
-  independently recomputed at any future process boundary. It must not be
-  imported into `project_generator.py`, supplied to
-  workers, or treated as execution authority without a later explicit user
-  decision and compatibility review. Its process/ordinary-entry connection and
-  every decode/render/Preview/WB/Release/push flag must remain false.
+  independently recomputed at the process boundary. Under the later explicit
+  user decision, `project_generator.py` may import it and `process_artwork` may
+  purely revalidate one exact already-built plan before the closed execution
+  lock. Do not call its payload reader, supply it to workers, construct it in
+  the ordinary entry, or treat it as execution authority. Its
+  process/ordinary-entry execution flags and every
+  decode/render/Preview/WB/Release/push flag must remain false.
 - `batch_source_stage_preflight.py` may read only the explicitly selected exact
   all-15 stage/product/locator preparation and emit a path-redacted aggregate
   plan. It must not decode pixels, render, write outputs, import
@@ -108,8 +110,8 @@ subdirectory under `generator/runtime/`.
 - `project_generator.py --source-stage-index` is limited to the exact
   `--validate-config-only` envelope. The stabilization lock must remain before
   stage selection; fast workers, decode, render, Preview, WB, Release, and push
-  must stay unreachable. Passing the batch plan into `process_artwork` requires
-  a later explicit decision.
+  must stay unreachable. The accepted pure `process_artwork` validator does not
+  permit this stage entry to pass or consume the batch plan.
 - `runtime_bundle_entry.py` may forward only bare `--validate-config-only` or
   the exact accepted `--validate-config-only --source-stage-index
   ABSOLUTE_LOCAL_PATH` envelope. Preserve all bundle/tree/module checks and the

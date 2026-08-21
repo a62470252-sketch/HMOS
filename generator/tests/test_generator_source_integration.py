@@ -310,7 +310,7 @@ class GeneratorSourceIntegrationTests(unittest.TestCase):
             ):
                 assert_code(self, subject.INTEGRATION_PLAN_INVALID, operation)
 
-    def test_preparation_remains_separate_from_core_execution(self) -> None:
+    def test_core_connection_remains_closed_before_source_io_or_execution(self) -> None:
         integration_source = (
             RUNTIME / "generator_source_integration.py"
         ).read_text(encoding="utf-8")
@@ -332,7 +332,23 @@ class GeneratorSourceIntegrationTests(unittest.TestCase):
         )
         core_source = PROJECT_GENERATOR_PATH.read_text(encoding="utf-8")
         self.assertIn("batch_source_stage_preflight", core_source)
-        self.assertNotIn("generator_source_integration", core_source)
+        self.assertIn("import generator_source_integration", core_source)
+        core_tree = ast.parse(core_source)
+        process = next(
+            node
+            for node in core_tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "process_artwork"
+        )
+        worker = next(
+            node
+            for node in core_tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_fast_render_worker"
+        )
+        process_source = ast.get_source_segment(core_source, process) or ""
+        worker_source = ast.get_source_segment(core_source, worker) or ""
+        self.assertIn("_validate_runtime_generator_source_integration", process_source)
+        self.assertNotIn("read_verified_shared_artwork_payload", process_source)
+        self.assertNotIn("source_integration_plan", worker_source)
 
 
 if __name__ == "__main__":

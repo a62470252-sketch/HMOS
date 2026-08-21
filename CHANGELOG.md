@@ -2,6 +2,12 @@
 
 ## 2026-08-21
 
+- Added the user-authorized closed `process_artwork` source-integration
+  validator. It revalidates one exact already-built 16-output plan against
+  freshly derived geometry and policy inputs before the unchanged execution
+  lock. The ordinary entry does not construct or pass the plan, the shared-byte
+  reader is not called, fast workers receive no plan, and no source read,
+  decode, Preview, render, WB, Release, publication, or push occurred.
 - Extended the frozen runtime's closed target allowlist by exactly one accepted
   envelope: `--validate-config-only --source-stage-index ABSOLUTE_LOCAL_PATH`.
   Both the public and child parsers reject every other new argument, while all

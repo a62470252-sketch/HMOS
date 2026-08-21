@@ -103,8 +103,140 @@ class ExecutionLockTests(unittest.TestCase):
 
         project_source = PROJECT.read_text(encoding="utf-8-sig")
         self.assertIn("import batch_source_stage_preflight", project_source)
+        self.assertIn("import generator_source_integration", project_source)
         self.assertIn('"--source-stage-index"', project_source)
-        self.assertNotIn("import generator_source_integration", project_source)
+
+    def test_process_source_integration_is_closed_and_precedes_execution(self) -> None:
+        helper_source = function_source(
+            PROJECT,
+            "_validate_runtime_generator_source_integration",
+        )
+        helper_node = ast.parse(helper_source).body[0]
+
+        class IntegrationError(ValueError):
+            pass
+
+        entries = tuple(
+            types.SimpleNamespace(output_id=f"OUT-{index:02d}")
+            for index in range(16)
+        )
+        valid_plan = types.SimpleNamespace(
+            entries=entries,
+            source_mapping_complete=True,
+            geometry_policy_fingerprints_transport_bound=True,
+            geometry_policy_validation_required=True,
+            point_of_use_reader_prepared=True,
+            process_artwork_boundary_connected=False,
+            ordinary_entry_source_selection_connected=False,
+            point_of_use_reverification_required=True,
+            decode_execution_allowed=False,
+            render_execution_allowed=False,
+            preview_execution_allowed=False,
+            wb_action_allowed=False,
+            release_execution_allowed=False,
+            push_allowed=False,
+        )
+        integration = types.SimpleNamespace(
+            GeneratorSourceIntegrationPlan=object,
+            validate_generator_source_integration=lambda value, **_kwargs: value,
+        )
+        namespace = {
+            "generator_source_integration": integration,
+            "data_authority": types.SimpleNamespace(PhysicalFormatPlan=object),
+            "size_slide_geometry": types.SimpleNamespace(
+                SizeSlideGeometrySet=object,
+                ExpandedSizeSlideBinding=object,
+            ),
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=IntegrationError,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(
+                    ast.Module(body=[helper_node], type_ignores=[])
+                ),
+                str(PROJECT),
+                "exec",
+            ),
+            namespace,
+        )
+        validate = namespace["_validate_runtime_generator_source_integration"]
+        fingerprints = {
+            entry.output_id: f"{index:064x}"
+            for index, entry in enumerate(entries, start=1)
+        }
+        self.assertIs(
+            validate(
+                valid_plan,
+                expanded_project={},
+                runtime_format_plan=object(),
+                geometry_set=object(),
+                expanded_bindings=(),
+                expected_policy_fingerprints=fingerprints,
+            ),
+            valid_plan,
+        )
+        with self.assertRaisesRegex(
+            IntegrationError,
+            "generator source integration failed process boundary validation",
+        ):
+            validate(
+                None,
+                expanded_project={},
+                runtime_format_plan=object(),
+                geometry_set=object(),
+                expanded_bindings=(),
+                expected_policy_fingerprints=fingerprints,
+            )
+        valid_plan.render_execution_allowed = True
+        with self.assertRaisesRegex(
+            IntegrationError,
+            "generator source integration failed process boundary validation",
+        ):
+            validate(
+                valid_plan,
+                expanded_project={},
+                runtime_format_plan=object(),
+                geometry_set=object(),
+                expanded_bindings=(),
+                expected_policy_fingerprints=fingerprints,
+            )
+        valid_plan.render_execution_allowed = False
+        integration.validate_generator_source_integration = (
+            lambda _value, **_kwargs: (_ for _ in ()).throw(
+                RuntimeError("private locator must not escape")
+            )
+        )
+        with self.assertRaises(IntegrationError) as captured:
+            validate(
+                valid_plan,
+                expanded_project={},
+                runtime_format_plan=object(),
+                geometry_set=object(),
+                expanded_bindings=(),
+                expected_policy_fingerprints=fingerprints,
+            )
+        self.assertEqual(
+            str(captured.exception),
+            "generator source integration failed process boundary validation",
+        )
+        self.assertNotIn("private locator", str(captured.exception))
+
+        process = function_source(PROJECT, "process_artwork")
+        source_validation = process.index(
+            "_validate_runtime_generator_source_integration"
+        )
+        lock = process.index("enforce_stabilization_execution_lock")
+        image_read = process.index("hero.load_rgb")
+        output_creation = process.index("art_output.mkdir")
+        self.assertLess(source_validation, lock)
+        self.assertLess(lock, image_read)
+        self.assertLess(lock, output_creation)
+        self.assertNotIn("read_verified_shared_artwork_payload", process)
+        self.assertNotIn("read_verified_shared_artwork_payload", helper_source)
+        self.assertNotIn(".open(", helper_source)
+        self.assertNotIn("mkdir(", helper_source)
 
     def test_source_stage_requires_exact_tracked_base_bundle(self) -> None:
         source = function_source(PROJECT, "_validate_source_stage_bundle")

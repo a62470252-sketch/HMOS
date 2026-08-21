@@ -260,7 +260,15 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
         self.assertIn("import batch_source_stage_preflight", core)
         self.assertIn("prepare_batch_source_stage", core)
         self.assertIn("safe_batch_source_stage_summary", core)
-        self.assertNotIn("import generator_source_integration", core)
+        self.assertIn("import generator_source_integration", core)
+        core_tree = ast.parse(core)
+        main_node = next(
+            node
+            for node in core_tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        main_source = ast.get_source_segment(core, main_node) or ""
+        self.assertNotIn("source_integration_plan", main_source)
 
 
 if __name__ == "__main__":

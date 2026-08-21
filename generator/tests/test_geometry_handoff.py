@@ -175,6 +175,7 @@ def load_process_artwork(hero_probe: HeroProbe):
         "size_slide_geometry": size_slide_geometry,
         "hero": hero_probe,
         "_validate_runtime_size_slide_handoff": lambda *args: (),
+        "_validate_runtime_generator_source_integration": lambda *args, **kwargs: object(),
     }
     exec(compile(module, str(PROJECT_GENERATOR), "exec"), namespace)
     return namespace["process_artwork"]
