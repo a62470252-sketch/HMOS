@@ -107,6 +107,16 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   is `pipeline/artwork_1042_size_slide_candidate_v1.json`. The active template,
   renderer, project configuration, and geometry evidence remain unchanged;
   activation and another Preview still require separate direct permission.
+- A requirement-by-requirement completion audit now binds the exact current
+  tracked evidence in `pipeline/hmos_mass_generator_completion_audit_v1.json`.
+  Four requirements are complete at their claimed no-render scope: all `15`
+  local sources, direct source-use authority, exact shared/SKU geometry, and
+  `240`-route stage projections. Four remain blocked: slide `06` is only a
+  candidate, corporate Product/Passport/SKU identities are missing, pilot
+  visual QA still fails one slide, and controlled execution is `0/3`. WB,
+  Release, publication, and push remain a separate prohibited gate. The
+  verifier returns `BLOCKED_OBJECTIVE_NOT_COMPLETE` without reading pixels,
+  decoding, rendering, or writing outputs.
 - The latest manual visual-QA observation is now an immutable blocked-only input
   to the exact frozen no-write validation. The isolated CPython `3.13.15`
   result reports `11/11` reviewed slides and one blocker alongside the

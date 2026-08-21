@@ -2,6 +2,15 @@
 
 ## 2026-08-22
 
+- Added a path-free completion audit for the full mass-generator objective.
+  It hash-binds the exact source preparation, user source authority, geometry,
+  `1/5/15` projections, Registry readiness, R3 visual QA, active project, and
+  non-active slide-`06` candidate. The truthful result is four completed
+  no-render requirements, four blocked requirements, controlled stages `0/3`,
+  and one separately prohibited WB/Release/publication/push gate. Its verifier
+  performs no pixel read, decode, render, process launch, network, or write.
+  Fresh pipeline verification passes `82/82`; continuity remains
+  `PASS_NO_WRITE`.
 - Prepared a non-active text-free slide-`06` ImageGen background and an exact
   no-render layout candidate. The byte-pinned `1086 x 1448` RGB8 PNG retains
   its embedded provenance markers; its signature was not independently

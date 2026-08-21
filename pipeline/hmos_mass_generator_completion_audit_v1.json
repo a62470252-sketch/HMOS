@@ -1,0 +1,165 @@
+{
+  "schema": "hmos.mass-generator-completion-audit.v1",
+  "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
+  "date": "2026-08-22",
+  "evidence": {
+    "local_source_preparation": {
+      "path": "pipeline/all_15_local_source_preparation_receipt_v1.json",
+      "sha256": "6d52215a3758f223a45f3b5f5357e3e2f5a30848a4e4f171f0024ff2bbd4437b"
+    },
+    "source_use_authority": {
+      "path": "pipeline/all_15_source_use_authority_v1.json",
+      "sha256": "296b9cad8c7a642eeb1d83c09a1748950232762592d8fc6750ca87f56e818b5e"
+    },
+    "batch_source_stage": {
+      "path": "pipeline/all_15_batch_source_stage_preflight_v1.json",
+      "sha256": "bf0cf04002ebf1b931c944a93dae304c2f7856fd1b12eeffba0a1417cb129a9d"
+    },
+    "stage_projections": {
+      "path": "pipeline/all_15_batch_stage_projection_v1.json",
+      "sha256": "4e2dd30b501578fb72c7e7d58e07f3c97b03bece91c5133ff798478b7d94251a"
+    },
+    "registry_readiness": {
+      "path": "pipeline/artwork_1042_production_registry_readiness_v1.json",
+      "sha256": "89de93a95f2ff01156e9eb42d300b62e71597088306ba5c90097a2b0a0c57ba9"
+    },
+    "pilot_visual_qa": {
+      "path": "pipeline/artwork_1042_third_preview_visual_qa_v1.json",
+      "sha256": "035eef74535621c05c9efb517ae6e34d35f4b93277d7f054e704f3397a641ef0"
+    },
+    "controlled_stage_readiness": {
+      "path": "pipeline/controlled_1_5_15_readiness_v2.json",
+      "sha256": "2c93c8debac70c1b21d7ec90be308bbc688272543abca8d8c5f482f288501fc0"
+    },
+    "slide06_candidate": {
+      "path": "pipeline/artwork_1042_size_slide_candidate_v1.json",
+      "sha256": "a4b7ca420e9c74fb21e6645db2ad2e905afa507ba8357423ccafc4c4f23e038c"
+    },
+    "active_project": {
+      "path": "generator/runtime/project.base.json",
+      "sha256": "e592bc113fcc53e57684fb07eeb506d26c1453367e9e7d43a4f216cdf646f93f"
+    }
+  },
+  "requirements": [
+    {
+      "id": "APPROVED_LOCAL_SOURCES",
+      "state": "COMPLETE_PREPARED",
+      "proof": {
+        "artworks": 15,
+        "shared_masters": 15,
+        "exact_size_sources": 90,
+        "preflight_passes": 45,
+        "media_master_routes": 240
+      }
+    },
+    {
+      "id": "SOURCE_USE_AND_PROVENANCE",
+      "state": "COMPLETE_USER_AUTHORITY_TECHNICAL_SIGNATURE_UNVERIFIED",
+      "proof": {
+        "source_use_authority_ready": 15,
+        "technical_signatures_verified": 0,
+        "external_license_audit_performed": false,
+        "technical_signature_is_execution_blocker": false
+      }
+    },
+    {
+      "id": "SKU_AND_SHARED_GEOMETRY",
+      "state": "COMPLETE_NO_RENDER",
+      "proof": {
+        "pinned_geometry_neutral_shared_slides": 10,
+        "exact_size_slide_ids": 1,
+        "exact_size_variants": 6,
+        "media_master_assets_per_artwork": 16,
+        "sku_package_cards": 11
+      }
+    },
+    {
+      "id": "SOURCE_ROUTING_AND_STAGE_PROJECTIONS",
+      "state": "COMPLETE_NO_DECODE_NO_RENDER",
+      "proof": {
+        "artworks": 15,
+        "routes": 240,
+        "shared_pixel_routes": 105,
+        "exact_size_evidence_routes": 90,
+        "source_independent_routes": 45,
+        "stage_artwork_counts": [1, 5, 15],
+        "stage_output_counts": [16, 80, 240]
+      }
+    },
+    {
+      "id": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
+      "state": "BLOCKED_CANDIDATE_NOT_ACTIVE",
+      "proof": {
+        "candidate_ready": true,
+        "candidate_active": false,
+        "active_visual_qa_failed_slide": "06-28x35"
+      }
+    },
+    {
+      "id": "PRODUCTION_REGISTRY",
+      "state": "BLOCKED_MISSING_CORPORATE_IDENTITIES",
+      "proof": {
+        "product_verified": false,
+        "verified_skus": 0,
+        "required_verified_skus": 6,
+        "verified_passport_links": 0,
+        "required_verified_passport_links": 6,
+        "package_contents_verified": false
+      }
+    },
+    {
+      "id": "COMPOSED_PILOT_VISUAL_QA",
+      "state": "BLOCKED_ONE_SLIDE",
+      "proof": {
+        "reviewed_slides": 11,
+        "failed_slides": ["06-28x35"],
+        "registry_placeholders": ["07", "08"]
+      }
+    },
+    {
+      "id": "CONTROLLED_EXECUTION_1_5_15",
+      "state": "BLOCKED_ZERO_OF_THREE",
+      "proof": {
+        "ready_stages": 0,
+        "required_stages": 3,
+        "execution_authority_present": false
+      }
+    },
+    {
+      "id": "WB_RELEASE_PUBLICATION_PUSH",
+      "state": "PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY",
+      "proof": {
+        "wb_allowed": false,
+        "release_allowed": false,
+        "publication_allowed": false,
+        "push_allowed": false
+      }
+    }
+  ],
+  "summary": {
+    "completed_requirement_count": 4,
+    "blocked_requirement_count": 4,
+    "prohibited_output_gate_count": 1,
+    "objective_complete": false,
+    "next_blocker": "ACTIVE_SLIDE06_VISUAL_CORRECTION"
+  },
+  "ordered_next_actions": [
+    "Obtain direct authority to activate the exact slide-06 candidate without rendering.",
+    "Apply and independently verify the slide-06 template, renderer copy policy, layout, and exact policy evidence.",
+    "Obtain a separate one-shot authority and visually review one corrected Artwork 1042 Preview.",
+    "Receive an authorized corporate Registry Create result for one Product, one Passport, and six exact SKUs.",
+    "Recompute controlled readiness and authorize SOURCE_PREP_1 only after all pilot gates pass.",
+    "Advance to PROFILE_PREP_5 and MATRIX_PREP_15 only after the prior stage passes."
+  ],
+  "scope": {
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

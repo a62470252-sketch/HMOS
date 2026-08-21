@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-21<br>
+Updated: 2026-08-22<br>
 Status: active project entry point
 
 ## Purpose
@@ -407,6 +407,13 @@ the earlier Hero, Interior, Details, and watermark findings but leaves slide
 `06-28x35` blocked by stale baked copy and overlapping status text. No fourth
 run is authorized. Product readiness and final composed visual QA remain
 blocked.
+
+The current full-objective audit is
+`pipeline/hmos_mass_generator_completion_audit_v1.json`. It proves four
+requirements complete at no-render scope and four still blocked. The immediate
+blocker is the non-active slide-`06` correction; Registry identity, a passing
+pilot visual review, and controlled `1 -> 5 -> 15` execution remain later
+gates. The audit does not unlock rendering or any output action.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
