@@ -2,6 +2,11 @@
 
 ## 2026-08-21
 
+- Prepared a non-integrated slide `03` R2 ImageGen candidate that removes the
+  photorealistic rooms, furniture, mounting, and scale cues responsible for the
+  round-product illusion. The exact `1086 x 1448` RGB8 PNG is byte-pinned in a
+  path-free candidate receipt; active config/certificates remain unchanged and
+  no Preview or render ran.
 - Connected the accepted blocked manual visual-QA observation to the exact
   frozen no-write source-stage validation. The immutable path-free record binds
   the consumed Artwork `1042` Preview receipt, `11/11` reviewed slides, and

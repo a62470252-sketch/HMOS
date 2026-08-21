@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "status": "CANDIDATE_NOT_INTEGRATED",
+  "observation_date": "2026-08-21",
+  "slide_id": "03",
+  "candidate": {
+    "filename": "03_Interior_GEOMETRY_NEUTRAL_FLAT_EDITORIAL_AI_R2_CANDIDATE.png",
+    "bytes": 1935953,
+    "sha256": "6139b12183fb2c664f919d10ef9aa64aa35432ea0fe7e2d9c7ce030003e7268d",
+    "width": 1086,
+    "height": 1448,
+    "rgb8": true,
+    "png_crc_valid": true,
+    "png_end_exact": true
+  },
+  "visual_observation": {
+    "photorealistic_rooms_removed": true,
+    "furniture_removed": true,
+    "wall_mounting_and_product_scale_cues_removed": true,
+    "flat_editorial_panel_count": 4,
+    "flat_aperture_count": 4,
+    "content_visual_qa_approved": false
+  },
+  "provenance_observation": {
+    "cabx_length": 21824,
+    "openai_marker_present": true,
+    "trained_algorithmic_media_marker_present": true,
+    "c2pa_created_marker_present": true,
+    "signature_independently_validated": false
+  },
+  "scope": {
+    "active_template_replaced": false,
+    "project_config_changed": false,
+    "geometry_certificate_replaced": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "ocr_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

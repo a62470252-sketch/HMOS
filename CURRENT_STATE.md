@@ -92,6 +92,12 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   independent source-stage and Registry states. Its module performs no file or
   pixel access and cannot accept caller-authored approval. A real validation
   again passed `15` Artworks / `240` routes with outputs and execution false.
+- A separate ImageGen R2 candidate now addresses slide `03`'s round-product
+  illusion by replacing photorealistic rooms and furniture with four flat
+  editorial material panels and four flush crop apertures. Exact candidate
+  facts are recorded in `pipeline/slide03_flat_editorial_candidate_r2_v1.json`.
+  It remains external evidence only: the active template, project config, and
+  geometry certificate are unchanged, and no Preview was run.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no
