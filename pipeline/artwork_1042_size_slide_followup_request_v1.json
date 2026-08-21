@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "status": "PROPOSED_NOT_APPLIED",
+  "date": "2026-08-21",
+  "artwork_id": "1042",
+  "size_cm": [
+    28,
+    35
+  ],
+  "source_visual_qa_record": "pipeline/artwork_1042_third_preview_visual_qa_v1.json",
+  "preview_receipt_sha256": "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90",
+  "slide_id": "06",
+  "finding": "VQ1042-R3-01_SIZE_SLIDE_STALE_COPY_AND_COLLISION",
+  "required_changes": [
+    "Replace the baked-text template with an exact reviewed text-free size shell while preserving the six exact-size card geometry.",
+    "Draw only the heading Шесть размеров in the reviewed heading zone.",
+    "Move the missing-SKU status outside every size card and prove desktop plus 320-pixel legibility without overlap.",
+    "Do not display a seller article, WB article, barcode, or article-like fallback until an exact verified SKU identity exists.",
+    "Retain exact-size selection for 28×35 and keep all other execution and Release gates closed."
+  ],
+  "approval_required_for": [
+    "ACTIVE_SLIDE_06_TEMPLATE_OR_RENDERER_CHANGE",
+    "REPLACEMENT_EXACT_GEOMETRY_EVIDENCE_IF_REQUIRED",
+    "ANOTHER_LOCAL_PREVIEW"
+  ],
+  "scope": {
+    "changes_applied": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

@@ -55,6 +55,8 @@ Read these records before changing the related area:
 - `2026-08-21-artwork-1042-visual-correction-request.md`
 - `2026-08-21-all-15-source-use-authority.md`
 - `2026-08-21-artwork-1042-visual-corrections-applied.md`
+- `2026-08-21-artwork-1042-third-local-preview.md`
+- `2026-08-21-artwork-1042-third-preview-visual-qa.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 

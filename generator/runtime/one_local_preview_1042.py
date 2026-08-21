@@ -24,7 +24,7 @@ if _INSERTED_RUNTIME_PATH:
     sys.path.remove(str(RUNTIME_DIRECTORY))
 
 
-ENTRY_STATUS = "ONE_LOCAL_PREVIEW_1042_28X35_R2_COMPLETE"
+ENTRY_STATUS = "ONE_LOCAL_PREVIEW_1042_28X35_R3_COMPLETE"
 BLOCKED_STATUS = "ONE_LOCAL_PREVIEW_BLOCKED"
 EXPECTED_SHARED_SHA256 = (
     "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
@@ -40,7 +40,7 @@ SOURCE_STAGE_BINDING = (
     RUNTIME_DIRECTORY / "one_local_preview_source_stage.local.json"
 )
 RUNTIME_ROOT = (
-    RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r2"
+    RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r3"
 )
 INPUT_DIRECTORY = RUNTIME_ROOT / "input"
 STAGED_SOURCE = INPUT_DIRECTORY / "1042.png"
@@ -368,11 +368,11 @@ def _prepare_or_resume_one_shot_runtime(
         _fail("OLP_STAGED_SOURCE_CHANGED")
     _ensure_project_overlay()
     marker = {
-        "schema": "hmos.generator.one-local-preview-authorization.v2",
+        "schema": "hmos.generator.one-local-preview-authorization.v3",
         "status": "CONSUMED_BEFORE_RENDER",
-        "attempt": 2,
+        "attempt": 3,
         "decision_sha256": (
-            "5b0cde2290e02cd186a7fa40a368fbb0b408904966d8e4213331811e8d0cf1e5"
+            "5a8624693d1d02d7b106ebdc5ac2aec9aef9223c51f4cafe0428eea5a700420a"
         ),
         "artwork_id": "1042",
         "size_cm": [28, 35],

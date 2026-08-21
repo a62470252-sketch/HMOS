@@ -26,11 +26,11 @@ class ManualVisualQaTests(unittest.TestCase):
                 "manual_status": "BLOCKED_MANUAL_VISUAL_QA",
                 "artwork_id": "1042",
                 "preview_receipt_sha256": (
-                    "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111"
+                    "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90"
                 ),
                 "reviewed_slides": 11,
                 "required_slides": 11,
-                "blocker_count": 5,
+                "blocker_count": 1,
                 "configuration_changes_applied": True,
                 "new_preview_executed": False,
                 "render_executed": False,
@@ -51,7 +51,9 @@ class ManualVisualQaTests(unittest.TestCase):
             "preview_receipt_sha256": "0" * 64,
             "reviewed_slides": 10,
             "required_slides": True,
-            "blocker_codes": visual_qa.BLOCKER_CODES[:-1],
+            "blocker_codes": (
+                "VQ1042-R3-99_UNREVIEWED_HOSTILE_VALUE",
+            ),
             "configuration_changes_applied": False,
             "new_preview_executed": True,
             "render_executed": True,

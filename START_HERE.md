@@ -401,9 +401,12 @@ consumed. The result record
 new run completed with `11` desktop, `11` master, and `33` mobile cards. The
 exact source-stage plan reached `process_artwork`, its point-of-use reader
 returned the verified shared bytes to the in-memory decoder, and fast workers,
-WB, Release, and push remained zero. Both Preview capabilities are now
-consumed; no third run is authorized. Product readiness, OCR/brand safety, and
-final composed/mobile visual QA remain blocked.
+WB, Release, and push remained zero. A later third one-run Preview tested the
+accepted correction package and is also consumed. Its manual review closes
+the earlier Hero, Interior, Details, and watermark findings but leaves slide
+`06-28x35` blocked by stale baked copy and overlapping status text. No fourth
+run is authorized. Product readiness and final composed visual QA remain
+blocked.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

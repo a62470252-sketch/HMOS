@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "status": "BLOCKED_ONE_SLIDE_CORRECTION_REQUIRED",
+  "artwork_id": "1042",
+  "size_cm": [
+    28,
+    35
+  ],
+  "observation_date": "2026-08-21",
+  "preview_receipt": {
+    "sha256": "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90",
+    "status": "ONE_LOCAL_PREVIEW_1042_28X35_R3_COMPLETE",
+    "desktop_count": 11,
+    "master_count": 11,
+    "mobile_320_count": 11,
+    "mobile_375_count": 11,
+    "mobile_430_count": 11,
+    "fast_workers_used": false,
+    "wb_actions": 0,
+    "release_actions": 0,
+    "push_actions": 0
+  },
+  "manual_inspection_scope": {
+    "desktop_inspected": 11,
+    "mobile_320_inspected": 11,
+    "ocr_executed": false
+  },
+  "closed_previous_findings": [
+    "VQ1042-01_HERO_COPY_FALSE",
+    "VQ1042-02_INTERIOR_PRODUCT_FORM_ILLUSION",
+    "VQ1042-03_DETAILS_UNSUPPORTED_CLAIM",
+    "VQ1042-05_EXACT_320_WATERMARK_CLIPPED"
+  ],
+  "findings": [
+    {
+      "code": "VQ1042-R3-01_SIZE_SLIDE_STALE_COPY_AND_COLLISION",
+      "slide": "06-28x35",
+      "severity": "BLOCKER",
+      "finding": "The old baked heading leaves a large orphaned text fragment, the unsupported old suitability sentence remains visible, the new registration-status sentence overlaps the six size cards, and article-like labels are shown although no verified SKU identities exist.",
+      "next_change": "Use a truly text-free size shell, place the registration status outside the cards, and suppress article labels until exact verified SKU identities exist."
+    },
+    {
+      "code": "VQ1042-R3-02_REGISTRY_PLACEHOLDERS",
+      "slide": "07,08",
+      "severity": "EXPECTED_BLOCK",
+      "finding": "Materials and package contents correctly remain explicit placeholders because Registry authority is absent.",
+      "next_change": "Keep the guards closed until exact Product, SKU, Passport, material, and package-content authority exists."
+    },
+    {
+      "code": "VQ1042-R3-03_GIFT_CONTENT_REVIEW",
+      "slide": "09",
+      "severity": "CONTENT_REVIEW_REQUIRED",
+      "finding": "The corrected geometry is clean, but this Preview alone does not approve the complete Gift content role.",
+      "next_change": "Retain the geometry result and perform content approval only after authoritative product data is connected."
+    }
+  ],
+  "visually_acceptable_with_limits": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "09",
+    "10",
+    "11"
+  ],
+  "expected_registry_placeholders": [
+    "07",
+    "08"
+  ],
+  "failed_slides": [
+    "06-28x35"
+  ],
+  "configuration_changes_applied": true,
+  "new_geometry_certificates_applied": true,
+  "scope": {
+    "additional_preview_executed_by_this_review": false,
+    "additional_render_executed_by_this_review": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

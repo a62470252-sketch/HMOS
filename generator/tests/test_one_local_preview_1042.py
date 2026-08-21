@@ -24,7 +24,7 @@ def marker_payload(source_stage_sha256: str = "2" * 64) -> dict[str, object]:
     return {
         "schema": runtime_config.ONE_LOCAL_PREVIEW_SCHEMA,
         "status": runtime_config.ONE_LOCAL_PREVIEW_STATUS,
-        "attempt": 2,
+        "attempt": 3,
         "decision_sha256": runtime_config.ONE_LOCAL_PREVIEW_DECISION_SHA256,
         "artwork_id": runtime_config.ONE_LOCAL_PREVIEW_ARTWORK_ID,
         "size_cm": list(runtime_config.ONE_LOCAL_PREVIEW_SIZE_CM),
@@ -188,7 +188,12 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
 
     def test_entry_is_exact_one_artwork_one_size_and_ten_plus_one(self) -> None:
         self.assertIn('EXPECTED_SHARED_SHA256 = (', self.source)
-        self.assertIn('"one-local-preview-1042-28x35-r2"', self.source)
+        self.assertIn('"one-local-preview-1042-28x35-r3"', self.source)
+        self.assertNotIn('"one-local-preview-1042-28x35-r2"', self.source)
+        self.assertEqual(
+            runtime_config.ONE_LOCAL_PREVIEW_DECISION.name,
+            "2026-08-21-artwork-1042-third-local-preview.md",
+        )
         self.assertIn('"06-28x35"', self.source)
         self.assertEqual(
             runtime_config.ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX[-2:],

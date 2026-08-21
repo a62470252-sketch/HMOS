@@ -15,7 +15,7 @@ Status: accepted for the current card-generator scope
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
-| Source pixels for the accepted 15-Artwork vertical matrix | User-selected local artwork bank plus exact ignored shared and six-size locators for all 15 selected Artworks; local preparation is accepted under `decisions/2026-08-21-all-15-local-source-preparation.md`, and direct source-use authority for those exact bytes is accepted under `decisions/2026-08-21-all-15-source-use-authority.md`; technical digital signatures and external license audit remain unverified; two exact one-run Preview authorities for Artwork `1042` were consumed, while composed content/mobile visual QA, every additional Preview/render action, and Release remain unapproved |
+| Source pixels for the accepted 15-Artwork vertical matrix | User-selected local artwork bank plus exact ignored shared and six-size locators for all 15 selected Artworks; local preparation is accepted under `decisions/2026-08-21-all-15-local-source-preparation.md`, and direct source-use authority for those exact bytes is accepted under `decisions/2026-08-21-all-15-source-use-authority.md`; technical digital signatures and external license audit remain unverified; three exact one-run Preview authorities for Artwork `1042` were consumed, while composed visual QA remains blocked by slide `06` and every additional Preview/render action and Release remain unapproved |
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
@@ -286,7 +286,10 @@ run revalidated the all-15 stage and Artwork `1042` integration plan, rehashed
 the shared source at point of use, and supplied the verified bytes directly to
 the in-memory decoder without reopening the source path. It produced the same
 exact `10+1` set with zero fast-worker, WB, Release, and push actions. Both
-one-run Preview capabilities are now consumed; no third Preview is authorized.
+historical one-run Preview capabilities are consumed. A later third one-run
+authority was also consumed; its path-free manual result is
+`pipeline/artwork_1042_third_preview_visual_qa_v1.json`. No fourth Preview is
+authorized, and slide `06` remains blocked.
 
 The historical pilot preflight's aggregate provenance-approval count remains
 zero by design because that technical check cannot establish rights. The later

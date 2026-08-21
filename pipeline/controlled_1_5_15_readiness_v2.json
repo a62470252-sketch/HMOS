@@ -4,7 +4,7 @@
   "date": "2026-08-21",
   "parent_source_plan_digest": "7113f9dc64fea6d2dd386719860c5b681581de467c55bc356ecd8aa14c2db534",
   "source_use_authority_record": "pipeline/all_15_source_use_authority_v1.json",
-  "manual_visual_qa_receipt_sha256": "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111",
+  "manual_visual_qa_receipt_sha256": "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90",
   "ready_stage_count": 0,
   "required_stage_count": 3,
   "source_ready_artwork_count": 15,

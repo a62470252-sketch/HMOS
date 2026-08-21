@@ -2,6 +2,21 @@
 
 ## 2026-08-21
 
+- Consumed the separately authorized third local Preview for Artwork `1042`
+  at `28 x 35 cm`. The frozen sequential run produced `11` desktop, `11`
+  master, and `33` mobile cards with fast workers false and zero WB, Release,
+  or push actions. Manual inspection closes the earlier Hero, Interior,
+  Details, and clipped-watermark findings, while slide `06-28x35` remains a
+  blocker because stale baked text survives and the missing-SKU sentence
+  overlaps the size cards. The exact path-free result and a non-active
+  follow-up request are now recorded; no fourth Preview is authorized.
+- Updated the frozen blocked-only manual visual-QA evidence from the consumed
+  R2 receipt/five-blocker state to the consumed R3 receipt/one-blocker state.
+  Controlled `1 -> 5 -> 15` readiness remains `0/3`; no execution unlock was
+  added. Post-update safe verification passed `649/649` generator tests,
+  `77/77` pipeline tests, `19/19` stabilization tests, the official
+  `PASS_NO_WRITE` continuity validator, and the frozen `15/240`
+  `PASS_NO_DECODE_NO_RENDER` validation.
 - Final safe verification after the source-authority and visual-correction
   changes passed `649/649` generator tests, `77/77` pipeline tests, `19/19`
   stabilization tests, the official `PASS_NO_WRITE` continuity validator, and

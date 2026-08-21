@@ -86,20 +86,21 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   reproduces this request; no Approved workbook row or local product value is
   changed. Fresh safe verification passes `637/637 + 77/77 + 19/19`, and
   continuity remains `PASS_NO_WRITE`.
-- Manual visual inspection of the exact consumed second Preview is now recorded
-  path-free in `pipeline/artwork_1042_second_preview_visual_qa_v1.json`.
-  Machine QA found zero raster warnings, but all `11` cards remain unapproved
-  and there is no visual baseline. Manual blockers are a false flowering Hero
-  subtitle for the urban source, a round-product illusion on Interior,
-  unsupported evaluative/universal copy on Details and Sizes, small secondary
-  Size copy at `320 px`, and the clipped warning in the exact consumed
-  `320 px` bytes. Slides `07/08` correctly remain placeholders. The exact
-  offline corrections and three replacement geometry certificates are now
-  applied, but no third Preview was run, so the old findings remain pending
-  visual confirmation rather than being marked passed.
-- The same manual visual-QA observation is now an immutable blocked-only input
+- The separately authorized third local Preview for Artwork `1042` at
+  `28 x 35 cm` completed exactly once. It produced `11` desktop cards, `11`
+  master PNGs, and `11` mobile cards at each of `320/375/430` px, with fast
+  workers false and zero WB, Release, and push actions. Manual inspection of
+  all desktop and all `320 px` cards closes the former Hero, Interior, Details,
+  and clipped-watermark findings in the exact R3 bytes. Slides `07/08`
+  correctly remain Registry placeholders. One blocker remains on
+  `06-28x35`: stale baked copy is still visible, a large orphaned heading
+  fragment remains, the new status overlaps the size cards, and article-like
+  labels appear without verified SKU identities. The path-free result is
+  `pipeline/artwork_1042_third_preview_visual_qa_v1.json`; the non-active
+  follow-up is `pipeline/artwork_1042_size_slide_followup_request_v1.json`.
+- The latest manual visual-QA observation is now an immutable blocked-only input
   to the exact frozen no-write validation. The isolated CPython `3.13.15`
-  result reports `11/11` reviewed slides and five blockers alongside the
+  result reports `11/11` reviewed slides and one blocker alongside the
   independent source-stage and Registry states. Its module performs no file or
   pixel access and cannot accept caller-authored approval. A real validation
   again passed `15` Artworks / `240` routes with outputs and execution false.
@@ -130,8 +131,9 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   The user later approved the exact request. Slide `01/03/05` certificate
   digests, the slide `03` template, and slide `06` semantic configuration are
   now active. The exact result is
-  `pipeline/artwork_1042_visual_corrections_applied_v1.json`. A new Preview and
-  composed visual-QA verdict remain separately unauthorized and unperformed.
+  `pipeline/artwork_1042_visual_corrections_applied_v1.json`. The later third
+  Preview tested these changes; its manual result remains blocked only by the
+  slide `06` composition defect recorded above.
   Fresh safe verification passes `649/649 + 77/77 + 19/19`; continuity returns
   `PASS_NO_WRITE`, and the frozen runtime passes ordinary no-write validation.
   The external ignored `stage15.local.json` was re-located at its exact
@@ -165,9 +167,10 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   mapping. The later locked validation entry now exact-selects Artwork `1042`
   from that plan and passes only its recomputed 16-output integration through
   `process_artwork`'s no-render branch;
-  The second exact Artwork `1042` Preview later consumed this prepared route
-  once; provenance approval, composed visual QA, any additional Preview, WB,
-  Release, and push remain false.
+  The second and third exact Artwork `1042` Previews later consumed separately
+  authorized one-shot routes. The third run is now the latest evidence;
+  composed visual QA remains blocked by slide `06`, and any additional Preview,
+  WB, Release, and push remain unauthorized.
 - The user-authorized core change now adds an exact
   `--source-stage-index` validation entry. It is accepted only with
   `--validate-config-only`, after the execution lock, and rejects fast workers,
@@ -517,22 +520,21 @@ Machine-readable authorities:
   approved Artwork source and composed content/mobile/visual QA. No
   rendered-card or Release approval exists.
 - The ordinary runtime binding permits only no-write configuration validation
-  and does not remove the generator execution lock. The second exact one-shot
-  entry separately revalidated the frozen runtime, all-15 stage, Artwork
+  and does not remove the generator execution lock. Three exact one-shot
+  entries separately revalidated the frozen runtime, all-15 stage, Artwork
   `1042` source plan, policy fingerprints, and point-of-use bytes, then decoded
-  those bytes in memory for one consumed Preview. This output is a local
-  candidate, not composed content or visual-QA approval.
-- The second generated SKU candidate has `11/11` requested desktop/master
+  those bytes in memory for consumed local Previews. These outputs are local
+  candidates, not composed-content or Release approval.
+- The third generated SKU candidate has `11/11` requested desktop/master
   cards and complete `320/375/430` mobile exports. Selected-output missing and
   raster-warning counts are zero; mobile set rhythm is `PASS`; `07/08` remain
   Registry-controlled placeholders. Product readiness and Release remain
   `BLOCKED`, and brand safety is `NOT_TESTABLE` because OCR was not authorized.
-  Manual review also found the start of the Preview watermark clipped at the
-  left edge on all inspected 320 px cards. The generator now wraps and fits
-  that service text with pixel-level 320/1200 px regression coverage, but the
-  consumed R2 files were not rewritten or rerendered. A future separately
-  authorized Preview must confirm the corrected composed output; final mobile
-  visual QA remains open.
+  The wrapped Preview warning is now fully visible at `320 px`. Manual review
+  closes the earlier Hero, Interior, Details, and watermark findings, but
+  slide `06-28x35` still fails because stale baked text remains and the new
+  missing-SKU sentence overlaps the size cards. Final visual QA therefore
+  remains blocked.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary
@@ -657,7 +659,7 @@ Machine-readable authorities:
    operational backend and calibration; then the final synthetic no-real-image
    run with cleanup/residual proof. Authorization is recorded, but every
    technical gate remains fail-closed until its evidence passes. Any further
-   real decode needs a new exact one-shot user unlock; both Artwork `1042`
+   real decode needs a new exact one-shot user unlock; all three Artwork `1042`
    Preview capabilities are already consumed.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
    Python or generator path or treating it as the future worker trust anchor.

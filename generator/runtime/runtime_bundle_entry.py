@@ -37,7 +37,7 @@ REGISTRY_READINESS_LINE = (
 )
 MANUAL_VISUAL_QA_LINE = (
     "Manual visual QA BLOCKED "
-    "(artwork=1042, reviewed_slides=11/11, blockers=5, "
+    "(artwork=1042, reviewed_slides=11/11, blockers=1, "
     "config_changes=true, new_preview=false, render=false, "
     "wb=false, release=false, push=false)."
 )
@@ -869,11 +869,11 @@ def _run_verified_target(
             "status": "BLOCKED",
             "artwork_id": "1042",
             "preview_receipt_sha256": (
-                "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111"
+                "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90"
             ),
             "reviewed_slides": 11,
             "required_slides": 11,
-            "blocker_count": 5,
+            "blocker_count": 1,
             "configuration_changes_applied": True,
         }
         response["controlled_stages"] = {
@@ -989,11 +989,11 @@ def _run_public(argv: Sequence[str]) -> int:
             "status": "BLOCKED",
             "artwork_id": "1042",
             "preview_receipt_sha256": (
-                "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111"
+                "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90"
             ),
             "reviewed_slides": 11,
             "required_slides": 11,
-            "blocker_count": 5,
+            "blocker_count": 1,
             "configuration_changes_applied": True,
         }
         if expected_source_stage is not None

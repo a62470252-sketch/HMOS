@@ -19,7 +19,7 @@ PRODUCT_DATA_ENV = "HOLSTORY_PRODUCT_DATA"
 RUNTIME_ROOT_ENV = "HOLSTORY_RUNTIME_ROOT"
 GENERATION_LIFECYCLE = "BLOCKED_PENDING_REVIEWED_GEOMETRY_RENDER_HANDOFF"
 
-ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v2"
+ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v3"
 ONE_LOCAL_PREVIEW_STATUS = "CONSUMED_BEFORE_RENDER"
 ONE_LOCAL_PREVIEW_ARTWORK_ID = "1042"
 ONE_LOCAL_PREVIEW_SIZE_CM = (28, 35)
@@ -41,18 +41,18 @@ ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256 = (
     "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
 )
 ONE_LOCAL_PREVIEW_DECISION_SHA256 = (
-    "5b0cde2290e02cd186a7fa40a368fbb0b408904966d8e4213331811e8d0cf1e5"
+    "5a8624693d1d02d7b106ebdc5ac2aec9aef9223c51f4cafe0428eea5a700420a"
 )
 _RUNTIME_DIRECTORY = Path(__file__).resolve().parent
 _NATIVE_PATH_TYPE = type(Path())
 ONE_LOCAL_PREVIEW_RUNTIME_ROOT = (
-    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r2"
+    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r3"
 )
 ONE_LOCAL_PREVIEW_MARKER = ONE_LOCAL_PREVIEW_RUNTIME_ROOT / "authorization_state.json"
 ONE_LOCAL_PREVIEW_DECISION = (
     _RUNTIME_DIRECTORY.parents[1]
     / "decisions"
-    / "2026-08-21-artwork-1042-second-local-preview.md"
+    / "2026-08-21-artwork-1042-third-local-preview.md"
 )
 ONE_LOCAL_PREVIEW_PRODUCT_DATA = _RUNTIME_DIRECTORY / "product_data.local.json"
 ONE_LOCAL_PREVIEW_PROJECT_OVERLAY = (
@@ -193,7 +193,7 @@ def _read_one_local_preview_marker(
         or set(payload) != expected_keys
         or payload.get("schema") != ONE_LOCAL_PREVIEW_SCHEMA
         or payload.get("status") != ONE_LOCAL_PREVIEW_STATUS
-        or payload.get("attempt") != 2
+        or payload.get("attempt") != 3
         or payload.get("decision_sha256") != ONE_LOCAL_PREVIEW_DECISION_SHA256
         or payload.get("artwork_id") != ONE_LOCAL_PREVIEW_ARTWORK_ID
         or payload.get("size_cm") != list(ONE_LOCAL_PREVIEW_SIZE_CM)
