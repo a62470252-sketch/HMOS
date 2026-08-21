@@ -37,6 +37,7 @@ import data_authority
 import generator_source_integration
 import geometry_authority
 import manual_visual_qa
+import registry_registration_request
 import raster_geometry
 import runtime_config
 import slide_asset_runtime
@@ -47,7 +48,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.18-controlled-stage-readiness"
+GENERATOR_VERSION = "9.2.19-registry-registration-request"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -9344,6 +9345,7 @@ def main() -> None:
             references=references,
         )
     registry_readiness_summary = None
+    registry_registration_summary = None
     if source_stage_mode == "validation":
         try:
             stage_product = (
@@ -9367,6 +9369,16 @@ def main() -> None:
             approved_registry,
             stage_product,
         )
+        try:
+            registry_registration_summary = (
+                registry_registration_request.safe_registry_registration_request_summary(
+                    registry_registration_request.artwork_1042_registration_request()
+                )
+            )
+        except registry_registration_request.RegistryRegistrationRequestError:
+            raise runtime_config.ConfigurationError(
+                "registry registration request failed validation"
+            ) from None
     manual_visual_qa_plan = None
     manual_visual_qa_summary = None
     if source_stage_mode == "validation":
@@ -9436,6 +9448,17 @@ def main() -> None:
                 f"package_contents={str(registry_readiness_summary['shared_package_contents_verified']).lower()}, "
                 "decode=false, render=false, preview=false, "
                 "wb=false, release=false, push=false)."
+            )
+        if registry_registration_summary is not None:
+            print(
+                "Registry registration request WAITING "
+                f"(artwork={registry_registration_summary['artwork_id']}, "
+                f"product={registry_registration_summary['product_records_required']}, "
+                f"passport={registry_registration_summary['passport_records_required']}, "
+                f"skus={registry_registration_summary['sku_records_required']}, "
+                f"ids={registry_registration_summary['corporate_identifiers_allocated']}/8, "
+                f"variants={registry_registration_summary['variant_codes_allocated']}/6, "
+                "create_event=false, registry_write=false)."
             )
         if manual_visual_qa_summary is not None:
             print(

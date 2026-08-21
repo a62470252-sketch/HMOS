@@ -47,6 +47,11 @@ CONTROLLED_STAGES_LINE = (
     "registry=0/15, visual=0/15, preview=false, wb=false, "
     "release=false, push=false)."
 )
+REGISTRY_REGISTRATION_LINE = (
+    "Registry registration request WAITING "
+    "(artwork=1042, product=1, passport=1, skus=6, ids=0/8, "
+    "variants=0/6, create_event=false, registry_write=false)."
+)
 
 GENERATOR_RUNTIME = Path(__file__).resolve().parent
 REPOSITORY_ROOT = GENERATOR_RUNTIME.parents[1]
@@ -752,6 +757,9 @@ def _run_verified_target(
         controlled_stages_origin = Path(
             project_generator.controlled_stage_readiness.__file__
         ).resolve(strict=True)
+        registry_request_origin = Path(
+            project_generator.registry_registration_request.__file__
+        ).resolve(strict=True)
     except BaseException:
         fail("RBI_TARGET_IMPORT_FAILED")
     if (
@@ -759,6 +767,8 @@ def _run_verified_target(
         or visual_qa_origin != GENERATOR_RUNTIME / "manual_visual_qa.py"
         or controlled_stages_origin
         != GENERATOR_RUNTIME / "controlled_stage_readiness.py"
+        or registry_request_origin
+        != GENERATOR_RUNTIME / "registry_registration_request.py"
     ):
         fail("RBI_TARGET_ORIGIN_INVALID")
     saved_argv = sys.argv[:]
@@ -775,7 +785,7 @@ def _run_verified_target(
     output = standard_output.getvalue()
     error = standard_error.getvalue()
     lines = output.splitlines()
-    expected_line_count = 5 if source_stage_requested else 1
+    expected_line_count = 6 if source_stage_requested else 1
     if (
         result != 0
         or error
@@ -794,8 +804,9 @@ def _run_verified_target(
                     "release=false, push=false)."
                 )
                 or lines[2] != REGISTRY_READINESS_LINE
-                or lines[3] != MANUAL_VISUAL_QA_LINE
-                or lines[4] != CONTROLLED_STAGES_LINE
+                or lines[3] != REGISTRY_REGISTRATION_LINE
+                or lines[4] != MANUAL_VISUAL_QA_LINE
+                or lines[5] != CONTROLLED_STAGES_LINE
             )
         )
     ):
@@ -825,6 +836,28 @@ def _run_verified_target(
             "verified_passport_links": 0,
             "required_verified_passport_links": 6,
             "shared_package_contents_verified": False,
+        }
+        response["registry_registration_request"] = {
+            "status": "WAITING_FOR_AUTHORIZED_REGISTRY_CREATE_EVENT",
+            "artwork_id": "1042",
+            "product_records_required": 1,
+            "passport_records_required": 1,
+            "sku_records_required": 6,
+            "canonical_sizes": [
+                "28×35",
+                "35×44",
+                "44×55",
+                "55×70",
+                "80×100",
+                "100×120",
+            ],
+            "corporate_identifiers_required": 8,
+            "corporate_identifiers_allocated": 0,
+            "variant_codes_required": 6,
+            "variant_codes_allocated": 0,
+            "unresolved_authoritative_input_count": 15,
+            "authorized_create_event_present": False,
+            "registry_write_allowed": False,
         }
         response["manual_visual_qa"] = {
             "status": "BLOCKED",
@@ -918,6 +951,32 @@ def _run_public(argv: Sequence[str]) -> int:
         if expected_source_stage is not None
         else None
     )
+    expected_registry_registration_request = (
+        {
+            "status": "WAITING_FOR_AUTHORIZED_REGISTRY_CREATE_EVENT",
+            "artwork_id": "1042",
+            "product_records_required": 1,
+            "passport_records_required": 1,
+            "sku_records_required": 6,
+            "canonical_sizes": [
+                "28×35",
+                "35×44",
+                "44×55",
+                "55×70",
+                "80×100",
+                "100×120",
+            ],
+            "corporate_identifiers_required": 8,
+            "corporate_identifiers_allocated": 0,
+            "variant_codes_required": 6,
+            "variant_codes_allocated": 0,
+            "unresolved_authoritative_input_count": 15,
+            "authorized_create_event_present": False,
+            "registry_write_allowed": False,
+        }
+        if expected_source_stage is not None
+        else None
+    )
     expected_manual_visual_qa = (
         {
             "status": "BLOCKED",
@@ -959,6 +1018,8 @@ def _run_public(argv: Sequence[str]) -> int:
         or result.get("execution_unlocked") is not False
         or result.get("source_stage") != expected_source_stage
         or result.get("registry_readiness") != expected_registry_readiness
+        or result.get("registry_registration_request")
+        != expected_registry_registration_request
         or result.get("manual_visual_qa") != expected_manual_visual_qa
         or result.get("controlled_stages") != expected_controlled_stages
         or set(result) != {
@@ -968,6 +1029,7 @@ def _run_public(argv: Sequence[str]) -> int:
                 {
                     "source_stage",
                     "registry_readiness",
+                    "registry_registration_request",
                     "manual_visual_qa",
                     "controlled_stages",
                 }

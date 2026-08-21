@@ -77,6 +77,15 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   `BLOCKED`, recorded path-free in
   `pipeline/artwork_1042_production_registry_readiness_v1.json`. No Registry
   workbook or source/output byte was changed.
+- That diagnosis now has one exact non-registering completion request:
+  `pipeline/artwork_1042_registry_registration_request_v1.json`. It asks the
+  authorized corporate process for one Product, one Product Passport, and six
+  SKU rows for the accepted sizes. It allocates `0/8` corporate identifiers and
+  `0/6` Variant Codes because the Approved Registration Definition forbids the
+  generator from inventing or reserving them. The frozen no-write runtime
+  reproduces this request; no Approved workbook row or local product value is
+  changed. Fresh safe verification passes `637/637 + 77/77 + 19/19`, and
+  continuity remains `PASS_NO_WRITE`.
 - Manual visual inspection of the exact consumed second Preview is now recorded
   path-free in `pipeline/artwork_1042_second_preview_visual_qa_v1.json`.
   Machine QA found zero raster warnings, but all `11` cards remain unapproved

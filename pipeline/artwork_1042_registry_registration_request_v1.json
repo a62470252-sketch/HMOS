@@ -1,0 +1,57 @@
+{
+  "schema": "hmos.artwork-1042-registry-registration-request.v1",
+  "status": "AWAITING_AUTHORIZED_REGISTRY_CREATE_EVENT",
+  "date": "2026-08-21",
+  "artwork_id": "1042",
+  "authority_bindings": {
+    "registration_definition_sha256": "459672a9b8585cf5b5ce40415be078316536ce5d3d4f204d973e95ed5e5417cc",
+    "approved_registry_sha256": "1674501347df754746d3b54ea1450fe265b6dd5ba2bf1dcc99eed4ffb286d9ca",
+    "source_stage_product_data_sha256": "e16bdb4bd7870efd2c80cad7cb83db17bd788fced36f40083c48bab0864feb3c"
+  },
+  "records_required": {
+    "product": 1,
+    "product_passport": 1,
+    "skus": 6,
+    "canonical_sizes": [
+      "28×35",
+      "35×44",
+      "44×55",
+      "55×70",
+      "80×100",
+      "100×120"
+    ]
+  },
+  "allocation_state": {
+    "corporate_identifiers_required": 8,
+    "corporate_identifiers_allocated": 0,
+    "variant_codes_required": 6,
+    "variant_codes_allocated": 0,
+    "authorized_create_event_present": false
+  },
+  "unresolved_authoritative_inputs": [
+    "AUTHORIZED_CREATE_EVENT",
+    "AUTHORIZATION_REFERENCE",
+    "PRODUCT_ID",
+    "PASSPORT_ID",
+    "SIX_SKU_IDS",
+    "SIX_VARIANT_CODES",
+    "INTERNAL_NAMES",
+    "LIFECYCLE_STATUSES",
+    "CREATION_AND_MODIFICATION_DATES",
+    "RECORD_VERSIONS",
+    "CHANGE_BASIS",
+    "DATA_OWNER",
+    "PASSPORT_SOURCE_EVIDENCE",
+    "VERIFICATION_DATE_AND_RESULTS",
+    "AUTHORITATIVE_PACKAGE_CONTENTS"
+  ],
+  "scope": {
+    "registry_write_allowed": false,
+    "decode_execution_allowed": false,
+    "render_execution_allowed": false,
+    "preview_execution_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "push_allowed": false
+  }
+}

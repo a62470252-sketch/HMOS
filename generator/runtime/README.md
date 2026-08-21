@@ -75,6 +75,14 @@ manual visual QA are each `0/15`. `controlled_stage_readiness.py` is a
 path-free no-effect traffic light; it cannot read a source, change a slide, or
 start Preview/render/WB/Release/push.
 
+`registry_registration_request.py` turns the current Artwork `1042` Registry
+gaps into a precise non-registering request: one Product, one Passport, and six
+SKU rows for the exact accepted sizes. It intentionally keeps corporate IDs at
+`0/8`, Variant Codes at `0/6`, and the Create-event flag false. The Approved
+Registration Definition does not authorize the generator to allocate those
+values, so this module can describe the missing official work but cannot edit
+the Registry or make the readiness gate pass.
+
 A later exact one-shot entry is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,
 revalidated the 16-output plan and point-of-use shared bytes, and passed those

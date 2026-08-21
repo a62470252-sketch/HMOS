@@ -2,6 +2,13 @@
 
 ## 2026-08-21
 
+- Converted Artwork `1042`'s blocked Registry diagnosis into an exact
+  non-registering request for one Product, one Product Passport, and six
+  size-specific SKU records. The request allocates no corporate identifier or
+  Variant Code and writes no workbook; the frozen validation reports the
+  missing authorized Create event and `0/8` identifiers explicitly.
+  Fresh safe verification passed `637/637 + 77/77 + 19/19`; continuity returned
+  `PASS_NO_WRITE`.
 - Added one fail-closed readiness view for the controlled `1 -> 5 -> 15`
   sequence. It keeps exact source preparation (`15/15`) separate from
   provenance (`0/15`), Registry (`0/15`), manual visual QA (`0/15`), and stage

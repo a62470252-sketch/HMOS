@@ -93,6 +93,11 @@ subdirectory under `generator/runtime/`.
   stages blocked until new exact accepted evidence closes every prerequisite,
   and it may never read files or pixels, decode, render, launch a process, or
   grant Preview, WB, publication, Release, or push.
+- `registry_registration_request.py` is a non-registering requirements record,
+  not a second Registry. It must keep Product/Passport/SKU IDs and Variant Codes
+  unallocated until an authorized corporate Create event supplies them. It may
+  never infer identifiers, modify the Approved workbook, read source pixels,
+  or grant execution, Preview, WB, publication, Release, or push.
 - The same selected bank may be read by the exact
   `source_provenance_preflight.py` command for hash/container observation only.
   Its output must remain path-redacted. Absence or presence of an embedded
