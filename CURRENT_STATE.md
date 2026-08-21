@@ -61,6 +61,14 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   This records technical local preparation only. All-15 usage-rights and
   technical provenance approval, composed visual QA, and every new Preview,
   render, WB, Release, and push flag remain false.
+- The actual immutable all-15 parent plan now passes exact path-free stage
+  projections for `1`, `5`, and `15` Artworks. Their `16/80/240` routes and
+  independent commitments are tracked in
+  `pipeline/all_15_batch_stage_projection_v1.json`. This closes only the
+  no-I/O/no-decode stage-selection handoff; all execution and Release flags
+  remain false. Fresh safe verification passes `622/622 + 77/77 + 19/19`, the
+  official continuity validator returns `PASS_NO_WRITE`, and the frozen runtime
+  repeats the all-15 `PASS_NO_DECODE_NO_RENDER` validation with no output.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no
@@ -450,7 +458,11 @@ Machine-readable authorities:
   Registry-controlled placeholders. Product readiness and Release remain
   `BLOCKED`, and brand safety is `NOT_TESTABLE` because OCR was not authorized.
   Manual review also found the start of the Preview watermark clipped at the
-  left edge on inspected 320 px cards, so final mobile visual QA remains open.
+  left edge on all inspected 320 px cards. The generator now wraps and fits
+  that service text with pixel-level 320/1200 px regression coverage, but the
+  consumed R2 files were not rewritten or rerendered. A future separately
+  authorized Preview must confirm the corrected composed output; final mobile
+  visual QA remains open.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary
@@ -573,8 +585,9 @@ Machine-readable authorities:
    Phase 28 gates: Stage A exact official-artifact observation; Stage B reviewed
    operational backend and calibration; then the final synthetic no-real-image
    run with cleanup/residual proof. Authorization is recorded, but every
-   technical gate remains fail-closed until its evidence passes. A real decode
-   still needs the later exact one-shot user unlock.
+   technical gate remains fail-closed until its evidence passes. Any further
+   real decode needs a new exact one-shot user unlock; both Artwork `1042`
+   Preview capabilities are already consumed.
 4. Preserve the passing isolated OpenCV evidence without adding it to the base
    Python or generator path or treating it as the future worker trust anchor.
 5. Preserve all ten exact vertical neutral pins as geometry-only evidence.
@@ -583,8 +596,10 @@ Machine-readable authorities:
    uncertified. Preserve the accepted `10+1` output composition.
 6. Preserve all `15` populated ignored shared-master and six-size locator pairs,
    the tracked path-free receipt, and their `45/45` passing no-write preflights.
-   Keep the `1 -> 5 -> 15` scopes preparation-only. Connect them only through a reviewed no-I/O,
-   no-decode routing handoff before any execution transition. Keep every
+   Keep the `1 -> 5 -> 15` scopes preparation-only. Their reviewed no-I/O,
+   no-decode projections now bind the exact `16/80/240` routes; preserve those
+   commitments and require a new reviewed permission before any execution
+   transition. Keep every
    invented, mirrored, stretched, repeated-edge, extrapolated, and
    full-face-duplication mode blocked.
    Preserve the path-free provenance observation as a distinct evidence layer:

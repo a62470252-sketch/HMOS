@@ -43,6 +43,9 @@ render, or write outputs. The core may select it only through
 `--source-stage-index --validate-config-only`; the execution lock stays first,
 fast workers are rejected, and the full returned batch plan is not passed to
 `process_artwork`.
+Its standalone optional `--scope` argument accepts only `SOURCE_PREP_1`,
+`PROFILE_PREP_5`, or `MATRIX_PREP_15`. Those projections bind exact
+`16/80/240` route subsets of the same parent plan and do not grant execution.
 `process_artwork` separately accepts one already-built integration plan for
 pure exact-16 validation before its still-closed execution lock. The ordinary
 entry does not build or pass it, the payload reader is not called, and fast

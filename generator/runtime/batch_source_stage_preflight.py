@@ -25,6 +25,7 @@ import source_routing_preflight
 
 VERSION = "1.0"
 STATUS = "BATCH_SOURCE_STAGE_PASS_NO_DECODE_NO_RENDER"
+STAGE_PROJECTION_STATUS = "BATCH_SOURCE_STAGE_PROJECTION_PASS_NO_DECODE_NO_RENDER"
 LOCAL_STAGE_FILENAME = "stage15.local.json"
 LOCAL_STAGE_STATUS = "PREPARED_LOCAL_NO_RENDER"
 LOCAL_STAGE_NAME = "FIFTEEN_ARTWORK_ACCEPTED_MATRIX"
@@ -481,6 +482,72 @@ def prepared_routing_for_artwork(
     return matches[0]
 
 
+def prepared_routings_for_stage(
+    value: object,
+    *,
+    stage: str,
+) -> tuple[source_routing_preflight.PreparedSourceRouting, ...]:
+    """Project the immutable all-15 plan into the exact 1, 5, or 15 scope."""
+
+    if not _shape_valid(value):
+        raise _error(PLAN_INVALID)
+    try:
+        stage_plan = batch_preparation_stages.plan_batch_preparation_stage(stage)
+    except batch_preparation_stages.BatchPreparationStageError:
+        raise _error(STAGE_SELECTION_INVALID) from None
+    by_artwork = {item.artwork_id: item for item in value._prepared}
+    if (
+        len(by_artwork) != len(value._prepared)
+        or any(artwork_id not in by_artwork for artwork_id in stage_plan.artwork_ids)
+    ):
+        raise _error(PLAN_INVALID)
+    selected = tuple(by_artwork[artwork_id] for artwork_id in stage_plan.artwork_ids)
+    if tuple(item.artwork_id for item in selected) != stage_plan.artwork_ids:
+        raise _error(PLAN_INVALID)
+    return selected
+
+
+def safe_batch_source_stage_projection_summary(
+    value: object,
+    *,
+    stage: str,
+) -> dict[str, object]:
+    """Return path-free evidence for the exact closed 1 -> 5 -> 15 scope."""
+
+    selected = prepared_routings_for_stage(value, stage=stage)
+    stage_plan = batch_preparation_stages.plan_batch_preparation_stage(stage)
+    projection_digest = _digest(
+        {
+            "parent_plan_digest": value.plan_digest,
+            "stage": stage,
+            "routes": _plan_material(selected),
+        }
+    )
+    return {
+        "version": VERSION,
+        "status": STAGE_PROJECTION_STATUS,
+        "stage": stage,
+        "projection_digest": projection_digest,
+        "parent_plan_digest": value.plan_digest,
+        "artwork_count": stage_plan.artwork_count,
+        "output_count": stage_plan.media_master_asset_count,
+        "shared_artwork_output_count": stage_plan.artwork_count * 7,
+        "exact_size_evidence_output_count": stage_plan.artwork_count * 6,
+        "source_independent_output_count": stage_plan.artwork_count * 3,
+        "source_mapping_complete": True,
+        "source_content_reviewed": True,
+        "source_provenance_approved": False,
+        "composed_visual_qa_passed": False,
+        "point_of_use_reverification_required": True,
+        "decode_execution_allowed": False,
+        "render_execution_allowed": False,
+        "preview_execution_allowed": False,
+        "wb_action_allowed": False,
+        "release_allowed": False,
+        "push_allowed": False,
+    }
+
+
 def validated_product_for_artwork(
     value: object,
     *,
@@ -588,6 +655,14 @@ def _parser() -> RedactedArgumentParser:
         allow_abbrev=False,
     )
     parser.add_argument("--stage-index", required=True, type=Path)
+    parser.add_argument(
+        "--scope",
+        choices=(
+            batch_preparation_stages.STAGE_SOURCE_PREP_1,
+            batch_preparation_stages.STAGE_PROFILE_PREP_5,
+            batch_preparation_stages.STAGE_MATRIX_PREP_15,
+        ),
+    )
     return parser
 
 
@@ -595,9 +670,17 @@ def main(argv: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argv)
         plan = prepare_batch_source_stage(args.stage_index)
+        result = (
+            safe_batch_source_stage_summary(plan)
+            if args.scope is None
+            else safe_batch_source_stage_projection_summary(
+                plan,
+                stage=args.scope,
+            )
+        )
         print(
             json.dumps(
-                safe_batch_source_stage_summary(plan),
+                result,
                 ensure_ascii=True,
                 sort_keys=True,
                 separators=(",", ":"),

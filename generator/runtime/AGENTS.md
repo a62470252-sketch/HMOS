@@ -120,7 +120,8 @@ subdirectory under `generator/runtime/`.
   all-15 stage/product/locator preparation and emit a path-redacted aggregate
   plan. It must not decode pixels, render, write outputs, import
   `project_generator.py`, or turn the standalone result into execution
-  authority.
+  authority. Its optional `--scope` may select only the accepted `1`, `5`, or
+  `15` preparation projection; every execution flag must remain false.
 - Ordinary `project_generator.py --source-stage-index` use is limited to the
   exact `--validate-config-only` envelope. The stabilization lock must remain
   before stage selection; fast workers, decode, render, Preview, WB, Release,

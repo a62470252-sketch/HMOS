@@ -40,6 +40,7 @@ Read these records before changing the related area:
 - `2026-08-21-all-15-source-provenance-observation.md`
 - `2026-08-21-generator-source-integration-preparation.md`
 - `2026-08-21-all-15-batch-source-stage-preflight.md`
+- `2026-08-21-closed-1-5-15-stage-projections.md`
 - `2026-08-21-core-source-stage-validation-connection.md`
 - `2026-08-21-frozen-runtime-source-stage-validation.md`
 - `2026-08-21-locked-process-source-integration.md`
@@ -120,6 +121,13 @@ routes. Its tracked result is no-decode/no-render and remains disconnected from
 `project_generator.py`. It adds no new Preview, WB, Release, publication, or
 push authority; core connection still requires a separate explicit user
 decision and compatibility review.
+
+The follow-on closed-stage projection record exact-selects `1`, `5`, and `15`
+Artwork scopes from that same immutable parent plan. The actual path-free
+projections contain `16/80/240` Media Master routes and have independent
+commitment digests. This closes no-I/O stage selection only; composed visual
+QA and every decode, render, Preview, WB, Release, publication, and push flag
+remain false.
 
 The later direct core-source-stage decision supersedes only the statement that
 the core parser cannot select the exact batch stage. It adds

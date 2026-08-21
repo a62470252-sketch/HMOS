@@ -248,6 +248,13 @@ re-verifying both frozen trees and dependency origins. Its observed aggregate
 result is `15` Artworks / `240` routes with `PASS_NO_DECODE_NO_RENDER`; no
 source plan is handed to the renderer.
 
+That immutable parent plan now also passes exact path-free projections for
+`SOURCE_PREP_1`, `PROFILE_PREP_5`, and `MATRIX_PREP_15`. Their counts are
+`1/5/15` Artworks and `16/80/240` Media Master routes. The tracked result is
+`pipeline/all_15_batch_stage_projection_v1.json`; it exposes no locator and
+keeps provenance approval, composed visual QA, decode, render, Preview, WB,
+Release, and push false.
+
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was
 rehashed at point of use and staged only inside the ignored one-shot runtime

@@ -25,6 +25,32 @@ def _function_source(name: str) -> str:
     return ast.unparse(node)
 
 
+def _load_preview_watermark():
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    tree = ast.parse(
+        SOURCE_PATH.read_text(encoding="utf-8-sig"),
+        filename=str(SOURCE_PATH),
+    )
+    required = {"load_font", "apply_preview_watermark"}
+    nodes = [
+        item
+        for item in tree.body
+        if isinstance(item, ast.FunctionDef) and item.name in required
+    ]
+    namespace = {
+        "Path": Path,
+        "Image": Image,
+        "ImageDraw": ImageDraw,
+        "ImageFont": ImageFont,
+        "np": np,
+    }
+    module = ast.Module(body=nodes, type_ignores=[])
+    exec(compile(ast.fix_missing_locations(module), str(SOURCE_PATH), "exec"), namespace)
+    return namespace["apply_preview_watermark"]
+
+
 class PilotPreviewQaFixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -83,6 +109,24 @@ class PilotPreviewQaFixTests(unittest.TestCase):
         self.assertEqual(mobile_rect, [55, 1270, 430, 1420])
         self.assertEqual(desktop_rect, mobile_rect)
         self.assertGreater(mobile_rect[1], artwork_y1)
+
+    def test_preview_watermark_text_is_not_clipped_on_mobile_or_desktop(self) -> None:
+        import numpy as np
+
+        apply_preview_watermark = _load_preview_watermark()
+        for width, height in ((320, 427), (1200, 1600)):
+            with self.subTest(width=width):
+                image = np.zeros((height, width, 3), dtype=np.uint8)
+                watermarked = apply_preview_watermark(image)
+                self.assertEqual(watermarked.shape, image.shape)
+                self.assertEqual(watermarked.dtype, np.uint8)
+                lower_band = watermarked[-max(64, height // 20) :, :, :]
+                light_text = np.all(lower_band >= 190, axis=2)
+                _ys, xs = np.nonzero(light_text)
+                self.assertGreater(xs.size, 0)
+                margin = max(8, int(round(width * 0.025)))
+                self.assertGreaterEqual(int(xs.min()), margin - 1)
+                self.assertLessEqual(int(xs.max()), width - margin)
 
 
 if __name__ == "__main__":

@@ -343,6 +343,13 @@ This closes batch source selection only at the standalone no-decode/no-render
 boundary. The core generator remains disconnected and no new Preview, WB,
 Release, publication, or push permission is added.
 
+The follow-on
+`decisions/2026-08-21-closed-1-5-15-stage-projections.md` closes the missing
+path-free stage-selection handoff. The actual parent plan now projects exactly
+to `1/5/15` Artworks and `16/80/240` Media Master routes with independent
+commitment hashes. All three projections still report composed visual QA,
+decode, render, Preview, WB, Release, and push false.
+
 The later direct
 `decisions/2026-08-21-core-source-stage-validation-connection.md` permits the
 core parser to select that exact batch stage only under

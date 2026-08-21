@@ -45,7 +45,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.14-artwork-1042-stage-bound-second-preview"
+GENERATOR_VERSION = "9.2.15-closed-stage-projections-watermark-fit"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -5594,13 +5594,56 @@ def apply_preview_watermark(image: np.ndarray) -> np.ndarray:
     pil = Image.fromarray(image).convert("RGBA")
     overlay = Image.new("RGBA", pil.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
-    band_h = max(24, int(round(pil.height * 0.021)))
-    draw.rectangle((0, pil.height - band_h, pil.width, pil.height), fill=(64, 56, 50, 138))
-    font = load_font(max(12, int(round(pil.height * 0.011))), "arial.ttf")
     label = "PREVIEW • ДАННЫЕ НЕ ПОДТВЕРЖДЕНЫ • НЕ ДЛЯ ПУБЛИКАЦИИ"
-    bbox = draw.textbbox((0, 0), label, font=font)
-    text_y = pil.height - band_h + max(3, (band_h - (bbox[3] - bbox[1])) / 2 - 1)
-    draw.text(((pil.width - (bbox[2] - bbox[0])) / 2, text_y), label, fill=(255, 249, 238, 238), font=font)
+    wrapped_label = (
+        "PREVIEW • ДАННЫЕ НЕ ПОДТВЕРЖДЕНЫ",
+        "НЕ ДЛЯ ПУБЛИКАЦИИ",
+    )
+    margin = max(8, int(round(pil.width * 0.025)))
+    available_width = max(1, pil.width - 2 * margin)
+    font_size = max(12, int(round(pil.height * 0.011)))
+    font = load_font(font_size, "arial.ttf")
+    lines = (label,)
+
+    def line_boxes() -> list[tuple[int, int, int, int]]:
+        return [draw.textbbox((0, 0), line, font=font) for line in lines]
+
+    boxes = line_boxes()
+    if max(box[2] - box[0] for box in boxes) > available_width:
+        lines = wrapped_label
+        boxes = line_boxes()
+    while (
+        max(box[2] - box[0] for box in boxes) > available_width
+        and font_size > 8
+    ):
+        font_size -= 1
+        font = load_font(font_size, "arial.ttf")
+        boxes = line_boxes()
+
+    line_gap = max(1, int(round(font_size * 0.15))) if len(lines) > 1 else 0
+    text_height = sum(box[3] - box[1] for box in boxes) + line_gap * (
+        len(lines) - 1
+    )
+    vertical_pad = max(3, int(round(pil.height * 0.004)))
+    band_h = max(
+        24,
+        int(round(pil.height * 0.021)),
+        text_height + 2 * vertical_pad,
+    )
+    band_top = pil.height - band_h
+    draw.rectangle((0, band_top, pil.width, pil.height), fill=(64, 56, 50, 138))
+    cursor_y = band_top + (band_h - text_height) / 2
+    for line, box in zip(lines, boxes):
+        text_width = box[2] - box[0]
+        text_x = (pil.width - text_width) / 2 - box[0]
+        text_y = cursor_y - box[1]
+        draw.text(
+            (text_x, text_y),
+            line,
+            fill=(255, 249, 238, 238),
+            font=font,
+        )
+        cursor_y += box[3] - box[1] + line_gap
     return np.asarray(Image.alpha_composite(pil, overlay).convert("RGB"), dtype=np.uint8)
 
 

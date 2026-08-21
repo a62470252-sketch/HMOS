@@ -2,6 +2,21 @@
 
 ## 2026-08-21
 
+- Projected the exact accepted all-15 source-stage plan into closed
+  `SOURCE_PREP_1`, `PROFILE_PREP_5`, and `MATRIX_PREP_15` scopes. The actual
+  path-free results bind `1/5/15` Artworks and `16/80/240` routes with separate
+  SHA-256 commitments. No pixels were decoded and every render, Preview, WB,
+  Release, publication, and push flag remains false.
+- Reworked the Preview watermark layout so the full service warning wraps and
+  remains inside both 320 px mobile and 1200 px desktop frames. Synthetic
+  pixel-level tests prove that light text no longer reaches either horizontal
+  edge. No consumed Preview was rerun; the existing R2 files remain unchanged.
+- Fresh safe verification passed `622/622` generator tests, `77/77` pipeline
+  tests, `19/19` stabilization tests, and the official `PASS_NO_WRITE`
+  continuity check. The frozen CPython `3.13.15` runtime also repeated both
+  ordinary no-write configuration validation and the exact all-15
+  `PASS_NO_DECODE_NO_RENDER` source-stage validation with outputs and execution
+  false.
 - Recorded and consumed a second, separately authorized one-run local Preview
   for Artwork `1042` at `28 x 35 cm`. The exact source-stage plan reached
   `process_artwork`, point-of-use bytes were reverified and decoded in memory,

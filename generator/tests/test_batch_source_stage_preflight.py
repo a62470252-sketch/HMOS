@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import ast
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from copy import copy
 from hashlib import sha256
 from io import StringIO
@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 
 RUNTIME = Path(__file__).resolve().parents[1] / "runtime"
+PIPELINE = Path(__file__).resolve().parents[2] / "pipeline"
 sys.path.insert(0, str(RUNTIME))
 
 import batch_preparation_stages  # noqa: E402
@@ -205,6 +206,122 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             with self.assertRaises(subject.BatchSourceStagePreflightError) as invalid:
                 subject.safe_batch_source_stage_summary(plan)
             self.assertEqual(invalid.exception.code, subject.PLAN_INVALID)
+
+    def test_exact_1_5_15_projections_are_path_free_and_execution_locked(self) -> None:
+        expected = (
+            (batch_preparation_stages.STAGE_SOURCE_PREP_1, 1),
+            (batch_preparation_stages.STAGE_PROFILE_PREP_5, 5),
+            (batch_preparation_stages.STAGE_MATRIX_PREP_15, 15),
+        )
+        with tempfile.TemporaryDirectory() as raw:
+            plan = self._prepare(Path(raw))
+            for stage, artwork_count in expected:
+                with self.subTest(stage=stage):
+                    selected = subject.prepared_routings_for_stage(
+                        plan,
+                        stage=stage,
+                    )
+                    stage_plan = batch_preparation_stages.plan_batch_preparation_stage(
+                        stage
+                    )
+                    self.assertEqual(
+                        tuple(item.artwork_id for item in selected),
+                        stage_plan.artwork_ids,
+                    )
+                    summary = subject.safe_batch_source_stage_projection_summary(
+                        plan,
+                        stage=stage,
+                    )
+                    rendered = json.dumps(summary, sort_keys=True)
+                    self.assertEqual(summary["status"], subject.STAGE_PROJECTION_STATUS)
+                    self.assertEqual(summary["artwork_count"], artwork_count)
+                    self.assertEqual(summary["output_count"], artwork_count * 16)
+                    self.assertEqual(
+                        summary["shared_artwork_output_count"], artwork_count * 7
+                    )
+                    self.assertEqual(
+                        summary["exact_size_evidence_output_count"], artwork_count * 6
+                    )
+                    self.assertEqual(
+                        summary["source_independent_output_count"], artwork_count * 3
+                    )
+                    self.assertRegex(summary["projection_digest"], r"^[0-9a-f]{64}$")
+                    self.assertNotIn(str(Path(raw)).casefold(), rendered.casefold())
+                    for key in (
+                        "decode_execution_allowed",
+                        "render_execution_allowed",
+                        "preview_execution_allowed",
+                        "wb_action_allowed",
+                        "release_allowed",
+                        "push_allowed",
+                    ):
+                        self.assertFalse(summary[key])
+            with self.assertRaises(subject.BatchSourceStagePreflightError) as invalid:
+                subject.prepared_routings_for_stage(plan, stage="PROFILE_PREP_6")
+            self.assertEqual(invalid.exception.code, subject.STAGE_SELECTION_INVALID)
+
+    def test_cli_emits_only_selected_path_free_projection(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            plan = self._prepare(Path(raw))
+            output = StringIO()
+            with patch.object(
+                subject,
+                "prepare_batch_source_stage",
+                return_value=plan,
+            ), redirect_stdout(output):
+                code = subject.main(
+                    [
+                        "--stage-index",
+                        str(self._stage_path),
+                        "--scope",
+                        batch_preparation_stages.STAGE_PROFILE_PREP_5,
+                    ]
+                )
+            result = json.loads(output.getvalue())
+            self.assertEqual(code, 0)
+            self.assertEqual(result["stage"], "PROFILE_PREP_5")
+            self.assertEqual(result["artwork_count"], 5)
+            self.assertEqual(result["output_count"], 80)
+            self.assertNotIn(str(Path(raw)).casefold(), output.getvalue().casefold())
+
+    def test_tracked_actual_projection_records_exact_closed_stage_chain(self) -> None:
+        value = json.loads(
+            (PIPELINE / "all_15_batch_stage_projection_v1.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(value["status"], "PASS_NO_DECODE_NO_RENDER")
+        self.assertEqual(
+            value["parent_plan_digest"],
+            "7113f9dc64fea6d2dd386719860c5b681581de467c55bc356ecd8aa14c2db534",
+        )
+        self.assertEqual(
+            [item["stage"] for item in value["projections"]],
+            ["SOURCE_PREP_1", "PROFILE_PREP_5", "MATRIX_PREP_15"],
+        )
+        self.assertEqual(
+            [item["artwork_count"] for item in value["projections"]],
+            [1, 5, 15],
+        )
+        self.assertEqual(
+            [item["output_count"] for item in value["projections"]],
+            [16, 80, 240],
+        )
+        for item in value["projections"]:
+            self.assertRegex(item["projection_digest"], r"^[0-9a-f]{64}$")
+        self.assertTrue(value["source_mapping_complete"])
+        self.assertTrue(value["source_content_reviewed"])
+        self.assertFalse(value["source_provenance_approved"])
+        self.assertFalse(value["composed_visual_qa_passed"])
+        for key in (
+            "decode_execution_allowed",
+            "render_execution_allowed",
+            "preview_execution_allowed",
+            "wb_action_allowed",
+            "release_allowed",
+            "push_allowed",
+        ):
+            self.assertFalse(value[key])
 
     def test_exact_product_is_reselected_from_unchanged_stage_only(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

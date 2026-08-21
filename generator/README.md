@@ -173,6 +173,11 @@ envelope after complete dependency-tree and module-origin verification. One
 local run passed for all `15` Artworks / `240` routes; no plan reaches the
 renderer and no output is created. The later run also passed the exact
 Artwork `1042` plan through the locked process validator without decode.
+The standalone preflight also accepts one exact optional `--scope` value:
+`SOURCE_PREP_1`, `PROFILE_PREP_5`, or `MATRIX_PREP_15`. It projects the same
+sealed parent plan into `16/80/240` path-free routes and keeps every execution
+flag false; the tracked actual result is
+`pipeline/all_15_batch_stage_projection_v1.json`.
 
 One later decision-hash-bound one-shot entry was an exact exception to those
 ordinary no-decode rules. For the second Artwork `1042` / `28 x 35 cm` local
