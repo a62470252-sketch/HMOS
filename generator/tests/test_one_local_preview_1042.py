@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -19,11 +20,11 @@ if str(RUNTIME) not in sys.path:
 import runtime_config
 
 
-def marker_payload() -> dict[str, object]:
+def marker_payload(source_stage_sha256: str = "2" * 64) -> dict[str, object]:
     return {
         "schema": runtime_config.ONE_LOCAL_PREVIEW_SCHEMA,
         "status": runtime_config.ONE_LOCAL_PREVIEW_STATUS,
-        "attempt": 1,
+        "attempt": 2,
         "decision_sha256": runtime_config.ONE_LOCAL_PREVIEW_DECISION_SHA256,
         "artwork_id": runtime_config.ONE_LOCAL_PREVIEW_ARTWORK_ID,
         "size_cm": list(runtime_config.ONE_LOCAL_PREVIEW_SIZE_CM),
@@ -37,6 +38,7 @@ def marker_payload() -> dict[str, object]:
         "source_routing_status": (
             "SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER"
         ),
+        "source_stage_index_sha256": source_stage_sha256,
         "runtime_binding_sha256": "1" * 64,
         "created_at": "2026-08-21T00:00:00+00:00",
     }
@@ -55,13 +57,20 @@ class OneLocalPreviewLockTests(unittest.TestCase):
     def test_exact_consumed_marker_grants_only_scoped_context(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             marker = Path(directory) / "authorization_state.json"
+            stage = Path(directory) / "stage15.local.json"
+            stage.write_text('{"stage":"synthetic"}', encoding="utf-8")
+            stage_sha256 = hashlib.sha256(stage.read_bytes()).hexdigest()
             marker.write_text(
-                json.dumps(marker_payload(), sort_keys=True, separators=(",", ":")),
+                json.dumps(
+                    marker_payload(stage_sha256),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
                 encoding="utf-8",
             )
             argv = [
                 str(PROJECT_GENERATOR),
-                *runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS,
+                *runtime_config.one_local_preview_arguments(stage),
             ]
             with (
                 mock.patch.object(
@@ -71,7 +80,15 @@ class OneLocalPreviewLockTests(unittest.TestCase):
                 ),
                 mock.patch.object(sys, "argv", argv),
             ):
-                with runtime_config.authorized_one_local_preview(marker):
+                with runtime_config.authorized_one_local_preview(
+                    marker,
+                    source_stage_index=stage,
+                ):
+                    self.assertTrue(
+                        runtime_config.one_local_preview_source_stage_active(
+                            stage
+                        )
+                    )
                     runtime_config.enforce_stabilization_execution_lock(
                         validate_config_only=False
                     )
@@ -83,8 +100,15 @@ class OneLocalPreviewLockTests(unittest.TestCase):
     def test_argument_or_marker_mutation_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             marker = Path(directory) / "authorization_state.json"
+            stage = Path(directory) / "stage15.local.json"
+            stage.write_text('{"stage":"synthetic"}', encoding="utf-8")
+            stage_sha256 = hashlib.sha256(stage.read_bytes()).hexdigest()
             marker.write_text(
-                json.dumps(marker_payload(), sort_keys=True, separators=(",", ":")),
+                json.dumps(
+                    marker_payload(stage_sha256),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
                 encoding="utf-8",
             )
             with mock.patch.object(
@@ -98,16 +122,22 @@ class OneLocalPreviewLockTests(unittest.TestCase):
                     [str(PROJECT_GENERATOR), "--mode", "preview"],
                 ):
                     with self.assertRaises(runtime_config.ConfigurationError):
-                        with runtime_config.authorized_one_local_preview(marker):
+                        with runtime_config.authorized_one_local_preview(
+                            marker,
+                            source_stage_index=stage,
+                        ):
                             pass
 
                 argv = [
                     str(PROJECT_GENERATOR),
-                    *runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS,
+                    *runtime_config.one_local_preview_arguments(stage),
                 ]
                 with mock.patch.object(sys, "argv", argv):
-                    with runtime_config.authorized_one_local_preview(marker):
-                        changed = marker_payload()
+                    with runtime_config.authorized_one_local_preview(
+                        marker,
+                        source_stage_index=stage,
+                    ):
+                        changed = marker_payload(stage_sha256)
                         changed["status"] = "COMPLETED_ONE_LOCAL_PREVIEW"
                         marker.write_text(
                             json.dumps(changed, sort_keys=True),
@@ -118,6 +148,37 @@ class OneLocalPreviewLockTests(unittest.TestCase):
                                 validate_config_only=False
                             )
 
+    def test_source_stage_mutation_revokes_decoder_connection(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            marker = Path(directory) / "authorization_state.json"
+            stage = Path(directory) / "stage15.local.json"
+            stage.write_text('{"stage":"synthetic"}', encoding="utf-8")
+            stage_sha256 = hashlib.sha256(stage.read_bytes()).hexdigest()
+            marker.write_text(
+                json.dumps(
+                    marker_payload(stage_sha256),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
+                encoding="utf-8",
+            )
+            argv = [
+                str(PROJECT_GENERATOR),
+                *runtime_config.one_local_preview_arguments(stage),
+            ]
+            with (
+                mock.patch.object(runtime_config, "ONE_LOCAL_PREVIEW_MARKER", marker),
+                mock.patch.object(sys, "argv", argv),
+                runtime_config.authorized_one_local_preview(
+                    marker,
+                    source_stage_index=stage,
+                ),
+            ):
+                stage.write_text('{"stage":"changed"}', encoding="utf-8")
+                self.assertFalse(
+                    runtime_config.one_local_preview_source_stage_active(stage)
+                )
+
 
 class OneLocalPreviewEntryTests(unittest.TestCase):
     @classmethod
@@ -127,14 +188,15 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
 
     def test_entry_is_exact_one_artwork_one_size_and_ten_plus_one(self) -> None:
         self.assertIn('EXPECTED_SHARED_SHA256 = (', self.source)
-        self.assertIn('RUNTIME_ROOT = RUNTIME_DIRECTORY / ".runtime"', self.source)
+        self.assertIn('"one-local-preview-1042-28x35-r2"', self.source)
         self.assertIn('"06-28x35"', self.source)
         self.assertEqual(
-            runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS[-2:],
+            runtime_config.ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX[-2:],
             ("--artworks", "1042"),
         )
-        self.assertIn("--mode", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS)
-        self.assertIn("preview", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS)
+        self.assertIn("--mode", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX)
+        self.assertIn("preview", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX)
+        self.assertIn("one_local_preview_source_stage.local.json", self.source)
         self.assertNotIn('"--mode",\n            "release"', self.source)
 
     def test_authority_is_consumed_before_render_and_finalized_after(self) -> None:
@@ -192,6 +254,7 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertIn("read_verified_shared_artwork_source_bytes", self.source)
         self.assertIn("validate_verified_shared_artwork_source_payload", self.source)
         self.assertIn("authorized_one_local_preview", self.source)
+        self.assertIn("one_local_preview_arguments", self.source)
 
     def test_resume_requires_consumed_state_without_any_output(self) -> None:
         resume = next(

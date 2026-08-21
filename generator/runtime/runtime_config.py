@@ -19,7 +19,7 @@ PRODUCT_DATA_ENV = "HOLSTORY_PRODUCT_DATA"
 RUNTIME_ROOT_ENV = "HOLSTORY_RUNTIME_ROOT"
 GENERATION_LIFECYCLE = "BLOCKED_PENDING_REVIEWED_GEOMETRY_RENDER_HANDOFF"
 
-ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v1"
+ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v2"
 ONE_LOCAL_PREVIEW_STATUS = "CONSUMED_BEFORE_RENDER"
 ONE_LOCAL_PREVIEW_ARTWORK_ID = "1042"
 ONE_LOCAL_PREVIEW_SIZE_CM = (28, 35)
@@ -41,24 +41,24 @@ ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256 = (
     "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
 )
 ONE_LOCAL_PREVIEW_DECISION_SHA256 = (
-    "95039c9c62ef2ed7b6babe3928f9318e65f7f8358b3d92b5c2e9df7682cf0dcd"
+    "5b0cde2290e02cd186a7fa40a368fbb0b408904966d8e4213331811e8d0cf1e5"
 )
 _RUNTIME_DIRECTORY = Path(__file__).resolve().parent
 _NATIVE_PATH_TYPE = type(Path())
 ONE_LOCAL_PREVIEW_RUNTIME_ROOT = (
-    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35"
+    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r2"
 )
 ONE_LOCAL_PREVIEW_MARKER = ONE_LOCAL_PREVIEW_RUNTIME_ROOT / "authorization_state.json"
 ONE_LOCAL_PREVIEW_DECISION = (
     _RUNTIME_DIRECTORY.parents[1]
     / "decisions"
-    / "2026-08-21-artwork-1042-one-local-preview.md"
+    / "2026-08-21-artwork-1042-second-local-preview.md"
 )
 ONE_LOCAL_PREVIEW_PRODUCT_DATA = _RUNTIME_DIRECTORY / "product_data.local.json"
 ONE_LOCAL_PREVIEW_PROJECT_OVERLAY = (
     ONE_LOCAL_PREVIEW_RUNTIME_ROOT / "project.local.json"
 )
-ONE_LOCAL_PREVIEW_ARGUMENTS = (
+ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX = (
     "--project-overlay",
     str(ONE_LOCAL_PREVIEW_PROJECT_OVERLAY),
     "--product-data",
@@ -108,6 +108,18 @@ class _OneLocalPreviewPermit:
     capability: object
     marker_path: Path
     marker_sha256: str
+    source_stage_index: Path
+    source_stage_index_sha256: str
+
+
+def one_local_preview_arguments(source_stage_index: Path) -> tuple[str, ...]:
+    if type(source_stage_index) is not _NATIVE_PATH_TYPE:
+        raise ConfigurationError("one local Preview source stage is invalid")
+    return (
+        *ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX,
+        "--source-stage-index",
+        str(source_stage_index),
+    )
 
 
 def _is_lower_hex64(value: object) -> bool:
@@ -172,6 +184,7 @@ def _read_one_local_preview_marker(
         "selected_output_ids",
         "shared_source_sha256",
         "source_routing_status",
+        "source_stage_index_sha256",
         "runtime_binding_sha256",
         "created_at",
     }
@@ -180,7 +193,7 @@ def _read_one_local_preview_marker(
         or set(payload) != expected_keys
         or payload.get("schema") != ONE_LOCAL_PREVIEW_SCHEMA
         or payload.get("status") != ONE_LOCAL_PREVIEW_STATUS
-        or payload.get("attempt") != 1
+        or payload.get("attempt") != 2
         or payload.get("decision_sha256") != ONE_LOCAL_PREVIEW_DECISION_SHA256
         or payload.get("artwork_id") != ONE_LOCAL_PREVIEW_ARTWORK_ID
         or payload.get("size_cm") != list(ONE_LOCAL_PREVIEW_SIZE_CM)
@@ -191,6 +204,7 @@ def _read_one_local_preview_marker(
         != ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256
         or payload.get("source_routing_status")
         != "SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER"
+        or not _is_lower_hex64(payload.get("source_stage_index_sha256"))
         or not _is_lower_hex64(payload.get("runtime_binding_sha256"))
         or type(payload.get("created_at")) is not str
         or not payload["created_at"]
@@ -208,8 +222,48 @@ def _read_one_local_preview_marker(
     return payload, digest
 
 
+def _validated_preview_source_stage(
+    source_stage_index: Path,
+    *,
+    expected_sha256: str,
+) -> tuple[Path, str]:
+    if type(source_stage_index) is not _NATIVE_PATH_TYPE or not _is_lower_hex64(
+        expected_sha256
+    ):
+        raise ConfigurationError("one local Preview source stage is invalid")
+    try:
+        resolved = source_stage_index.resolve(strict=True)
+        status = resolved.stat(follow_symlinks=False)
+        if (
+            resolved != source_stage_index
+            or not resolved.is_absolute()
+            or resolved.is_symlink()
+            or not stat.S_ISREG(status.st_mode)
+            or getattr(status, "st_file_attributes", 0) & 0x400
+            or status.st_size <= 0
+            or status.st_size > 1024 * 1024
+        ):
+            raise ConfigurationError(
+                "one local Preview source stage is invalid"
+            )
+        digest = hashlib.sha256(resolved.read_bytes()).hexdigest()
+    except ConfigurationError:
+        raise
+    except (OSError, RuntimeError, ValueError):
+        raise ConfigurationError(
+            "one local Preview source stage is invalid"
+        ) from None
+    if digest != expected_sha256:
+        raise ConfigurationError("one local Preview source stage changed")
+    return resolved, digest
+
+
 @contextmanager
-def authorized_one_local_preview(marker_path: Path) -> Iterator[None]:
+def authorized_one_local_preview(
+    marker_path: Path,
+    *,
+    source_stage_index: Path,
+) -> Iterator[None]:
     """Activate only the consumed exact Artwork-1042 Preview capability."""
 
     if _ONE_LOCAL_PREVIEW_CONTEXT.get() is not None:
@@ -218,22 +272,67 @@ def authorized_one_local_preview(marker_path: Path) -> Iterator[None]:
         target = Path(sys.argv[0]).resolve(strict=True)
     except (OSError, RuntimeError, ValueError):
         raise ConfigurationError("one local Preview target is invalid") from None
+    payload, marker_sha256 = _read_one_local_preview_marker(marker_path)
+    stage_path, stage_sha256 = _validated_preview_source_stage(
+        source_stage_index,
+        expected_sha256=payload["source_stage_index_sha256"],
+    )
     if (
         target != _RUNTIME_DIRECTORY / "project_generator.py"
-        or tuple(sys.argv[1:]) != ONE_LOCAL_PREVIEW_ARGUMENTS
+        or tuple(sys.argv[1:]) != one_local_preview_arguments(stage_path)
     ):
         raise ConfigurationError("one local Preview arguments are invalid")
-    _payload, marker_sha256 = _read_one_local_preview_marker(marker_path)
     permit = _OneLocalPreviewPermit(
         capability=_ONE_LOCAL_PREVIEW_CAPABILITY,
         marker_path=marker_path,
         marker_sha256=marker_sha256,
+        source_stage_index=stage_path,
+        source_stage_index_sha256=stage_sha256,
     )
     token = _ONE_LOCAL_PREVIEW_CONTEXT.set(permit)
     try:
         yield
     finally:
         _ONE_LOCAL_PREVIEW_CONTEXT.reset(token)
+
+
+def one_local_preview_source_stage_active(
+    source_stage_index: Path | None = None,
+) -> bool:
+    """Confirm the exact stage-bound one-shot capability without exposing paths."""
+
+    permit = _ONE_LOCAL_PREVIEW_CONTEXT.get()
+    if (
+        type(permit) is not _OneLocalPreviewPermit
+        or permit.capability is not _ONE_LOCAL_PREVIEW_CAPABILITY
+        or permit.marker_path != ONE_LOCAL_PREVIEW_MARKER
+        or (
+            source_stage_index is not None
+            and (
+                type(source_stage_index) is not _NATIVE_PATH_TYPE
+                or source_stage_index != permit.source_stage_index
+            )
+        )
+    ):
+        return False
+    try:
+        payload, marker_sha256 = _read_one_local_preview_marker(
+            permit.marker_path,
+            expected_sha256=permit.marker_sha256,
+        )
+        _stage, stage_sha256 = _validated_preview_source_stage(
+            permit.source_stage_index,
+            expected_sha256=permit.source_stage_index_sha256,
+        )
+        return (
+            marker_sha256 == permit.marker_sha256
+            and stage_sha256 == permit.source_stage_index_sha256
+            and payload["source_stage_index_sha256"] == stage_sha256
+            and tuple(sys.argv[1:])
+            == one_local_preview_arguments(permit.source_stage_index)
+        )
+    except ConfigurationError:
+        return False
 
 
 def enforce_stabilization_execution_lock(*, validate_config_only: bool) -> None:

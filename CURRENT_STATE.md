@@ -35,20 +35,21 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   preflights pass. This closes the missing-source-set blocker only; source
   locator content/provenance/visual flags and every execution/Release flag
   remain false.
-- The user directly authorized and the project completed exactly one local
+- The user directly authorized and the project completed the first local
   watermarked Preview for Artwork `1042` at `28 x 35 cm`. The exact `10+1`
   selection produced `11` desktop JPGs, `11` master PNGs, and `11` mobile JPGs
   at each of `320/375/430` px. The consumed receipt records zero WB, Release,
   and push actions. This is a completed one-run exception only; the ordinary
-  generator entry and every other Artwork/size/batch path remain locked.
+  generator entry and every other Artwork/size/batch path remained locked.
 - Offline follow-up now corrects the six pilot warning causes without a second
   render: missing Hero fields use the already configured always-draw fallback
   copy; preserved mobile layouts no longer report overlap for semantic zones
   that were not drawn; slide `05` and `10` text zones are moved inside their
   safe regions; and contact-sheet/report expectations are limited to the
   explicitly selected outputs. Synthetic checks and the full generator suite
-  pass, but rendered visual confirmation of these fixes is still pending a
-  separately authorized Preview.
+  pass. The later separately authorized second Preview rendered those fixes:
+  all `11` selected outputs exist, raster warnings are zero, and mobile set
+  rhythm passes. Final visual/Release approval is still not granted.
 - The later direct authorization for local source preparation now closes the
   missing local-source preparation gap for the complete accepted matrix. All
   `15` flat Artwork sources were visually reviewed and byte-pinned; `15` clean
@@ -74,9 +75,11 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   hostile tests cover source changes, plan/policy/output mutation, and
   serialization. The user-authorized core now imports this module and
   `process_artwork` purely revalidates an exact in-memory plan against freshly
-  derived geometry and policy inputs before the closed execution lock. It does
-  not call the point-of-use reader or enable the integration object's
-  process/ordinary-entry execution flags.
+  derived geometry and policy inputs before the closed execution lock. The
+  ordinary entry does not call the point-of-use reader or enable the
+  integration object's execution flags. The later exact second-Preview
+  capability is the only consumed exception: it revalidated the plan again and
+  passed the returned shared bytes to the in-memory decoder.
 - The exact ignored all-15 stage index now passes the tracked batch source-stage
   preflight: `15` Artworks produce `240` path-free routes (`105` shared, `90`
   exact-size evidence, `45` source-independent) under aggregate digest
@@ -84,7 +87,8 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   mapping. The later locked validation entry now exact-selects Artwork `1042`
   from that plan and passes only its recomputed 16-output integration through
   `process_artwork`'s no-render branch;
-  provenance approval, composed visual QA, decode, render, new Preview, WB,
+  The second exact Artwork `1042` Preview later consumed this prepared route
+  once; provenance approval, composed visual QA, any additional Preview, WB,
   Release, and push remain false.
 - The user-authorized core change now adds an exact
   `--source-stage-index` validation entry. It is accepted only with
@@ -271,11 +275,11 @@ Machine-readable authorities:
 - Its `.gitignore` now protects secrets, local generator overlays, controlled inputs and generated outputs. A reviewed 365-file import matches the evidence workspace byte-for-byte and remains local.
 - Its `.gitattributes` keeps all rescue evidence byte-exact even with Windows `core.autocrlf=true`, preserving future manifest verification.
 - A separate canonical active-development HeroGenerator source now exists under `generator/`; the immutable rescue remains untouched. The old external candidate is superseded evidence only.
-- Generator execution remains fail-closed during stabilization. The only
-  exception was the consumed decision-bound local Preview for Artwork `1042`
-  at `28 x 35 cm`; it cannot authorize a second run. Release, OCR, upload, WB,
-  publication, push, other sizes, other Artworks, and mass generation remain
-  blocked before local configuration is read or directories are created.
+- Generator execution remains fail-closed during stabilization. The two exact
+  decision-bound local Preview capabilities for Artwork `1042` at
+  `28 x 35 cm` were each consumed once. Neither authorizes a third run.
+  Release, OCR, upload, WB, publication, push, other sizes, other Artworks, and
+  mass generation remain blocked.
 - The generator config loader is standard-library-only and fail-closed: CLI overrides named environment variables, examples are never selected automatically, local overlays can change only operational paths, destructive/runtime paths and filenames are contained, repository artifacts cannot escape `repository_root`, and non-empty legacy `size_variant_sources` are blocked.
 - Corporate Registry data is limited to Product/Passport/SKU linkage and verification; it cannot supply or override size or seller-article authority. Same-size conflicting exact identities fail closed.
 - Standalone approval editors route state through an ignored runtime root and reject absolute or traversing output paths; all editor mutation, refresh, cleanup, and server entry points are locked during stabilization.
@@ -435,17 +439,18 @@ Machine-readable authorities:
   approved Artwork source and composed content/mobile/visual QA. No
   rendered-card or Release approval exists.
 - The ordinary runtime binding permits only no-write configuration validation
-  and does not remove the generator execution lock. The exact one-shot entry
-  separately revalidated that frozen runtime and the ignored source bindings,
-  then consumed the user-approved Artwork `1042` / `28 x 35 cm` Preview once.
-  This output is a local candidate, not composed content or visual-QA approval.
-- The generated SKU candidate has `11/11` requested desktop/master cards and
-  complete `320/375/430` mobile exports. Its full-Media contact sheet also
-  shows five `MISSING` slide-`06` cells because those other sizes were
-  intentionally not selected. Mobile QA records six warnings across slides
-  `01/05/10`; `07/08` remain Registry-controlled placeholders. Product
-  readiness and Release remain `BLOCKED`; brand safety is `NOT_TESTABLE`
-  because OCR was not authorized.
+  and does not remove the generator execution lock. The second exact one-shot
+  entry separately revalidated the frozen runtime, all-15 stage, Artwork
+  `1042` source plan, policy fingerprints, and point-of-use bytes, then decoded
+  those bytes in memory for one consumed Preview. This output is a local
+  candidate, not composed content or visual-QA approval.
+- The second generated SKU candidate has `11/11` requested desktop/master
+  cards and complete `320/375/430` mobile exports. Selected-output missing and
+  raster-warning counts are zero; mobile set rhythm is `PASS`; `07/08` remain
+  Registry-controlled placeholders. Product readiness and Release remain
+  `BLOCKED`, and brand safety is `NOT_TESTABLE` because OCR was not authorized.
+  Manual review also found the start of the Preview watermark clipped at the
+  left edge on inspected 320 px cards, so final mobile visual QA remains open.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary

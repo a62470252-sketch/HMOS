@@ -306,7 +306,9 @@ The later direct
 one consumed local Preview exception for Artwork `1042` at `28 x 35 cm`. The
 exact `10+1` set completed with `11` desktop, `11` master, and `33` mobile
 files, all under the ignored runtime root. It grants no second run and no WB,
-publication, push, or Release. Composed/mobile visual QA remains pending.
+publication, push, or Release under that decision. A later decision below
+supersedes only the second-run prohibition. Composed/mobile visual QA remains
+pending.
 
 The later
 `decisions/2026-08-21-all-15-local-source-preparation.md` authorizes local
@@ -314,9 +316,9 @@ source preparation for the complete accepted 15-Artwork matrix. The path-free
 receipt pins `15` reviewed source images, `15` clean shared masters, `90`
 exact-size records, and `45/45` passing no-render preflights. Its pure
 `1 -> 5 -> 15` chain is preparation only; it establishes no all-15
-rights/provenance certificate and does not revive the consumed Artwork `1042`
-Preview or authorize any new Preview, batch render, WB action, publication,
-Release, or push.
+rights/provenance certificate and by itself does not revive the consumed
+Artwork `1042` Preview or authorize any new Preview, batch render, WB action,
+publication, Release, or push.
 
 The follow-on
 `decisions/2026-08-21-all-15-source-provenance-observation.md` records a
@@ -376,6 +378,18 @@ before source-byte access, decode, output creation, or rendering. One frozen
 runtime run passed with execution and output flags false. The other fourteen
 Artworks, fast workers, ordinary rendering, Preview, WB, Release, publication,
 and push remain blocked.
+
+The later direct
+`decisions/2026-08-21-artwork-1042-second-local-preview.md` authorizes exactly
+one new Artwork `1042` / `28 x 35 cm` Preview after the first capability was
+consumed. The result record
+`decisions/2026-08-21-artwork-1042-second-local-preview-result.md` confirms the
+new run completed with `11` desktop, `11` master, and `33` mobile cards. The
+exact source-stage plan reached `process_artwork`, its point-of-use reader
+returned the verified shared bytes to the in-memory decoder, and fast workers,
+WB, Release, and push remained zero. Both Preview capabilities are now
+consumed; no third run is authorized. Product readiness, OCR/brand safety, and
+final composed/mobile visual QA remain blocked.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

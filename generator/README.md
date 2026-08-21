@@ -174,6 +174,14 @@ local run passed for all `15` Artworks / `240` routes; no plan reaches the
 renderer and no output is created. The later run also passed the exact
 Artwork `1042` plan through the locked process validator without decode.
 
+One later decision-hash-bound one-shot entry was an exact exception to those
+ordinary no-decode rules. For the second Artwork `1042` / `28 x 35 cm` local
+Preview only, it revalidated the stage-selected plan and point-of-use source
+bytes, passed those bytes directly to the in-memory decoder, and kept fast
+workers disabled. The resulting `10+1` set completed once with zero WB,
+Release, publication, and push actions. That capability is consumed; the
+ordinary generator remains locked and no third Preview is authorized.
+
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size
 geometry evidence only, and `07/08/11` as source-independent. It grants no I/O

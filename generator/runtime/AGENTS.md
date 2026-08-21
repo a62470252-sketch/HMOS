@@ -85,7 +85,8 @@ subdirectory under `generator/runtime/`.
   `45/45` no-render preflights permit preservation and repeat integrity checks
   only. The pure `1 -> 5 -> 15` preparation scopes grant no rights/provenance
   certificate, decode, Preview, batch render, WB, publication, Release, or push
-  authority; the Artwork `1042` one-run Preview remains consumed.
+  authority. Two later separate exact Artwork `1042` one-run Preview
+  capabilities were each consumed once; no further Preview is authorized.
 - The same selected bank may be read by the exact
   `source_provenance_preflight.py` command for hash/container observation only.
   Its output must remain path-redacted. Absence or presence of an embedded
@@ -102,6 +103,12 @@ subdirectory under `generator/runtime/`.
   the ordinary entry, or treat it as execution authority. Its
   process/ordinary-entry execution flags and every
   decode/render/Preview/WB/Release/push flag must remain false.
+- The only later exception was the exact decision-hash-bound second local
+  Preview for Artwork `1042` at `28 x 35 cm`. Its one-shot entry revalidated
+  the selected plan and point-of-use bytes, passed those bytes directly to the
+  in-memory decoder, prohibited fast workers, and completed with zero WB,
+  Release, publication, and push actions. The capability is consumed. Do not
+  generalize that path to another Artwork, size, entry, or run.
 - The exact locked `--validate-config-only --source-stage-index` envelope may
   select Artwork `1042`, recompute its logical 11-slide and expanded 16-output
   contracts, and pass one immutable plan to `process_artwork` only with
@@ -114,12 +121,12 @@ subdirectory under `generator/runtime/`.
   plan. It must not decode pixels, render, write outputs, import
   `project_generator.py`, or turn the standalone result into execution
   authority.
-- `project_generator.py --source-stage-index` is limited to the exact
-  `--validate-config-only` envelope. The stabilization lock must remain before
-  stage selection; fast workers, decode, render, Preview, WB, Release, and push
-  must stay unreachable. The accepted pure `process_artwork` validator may
-  receive only the exact Artwork `1042` in-memory plan described above; it may
-  not consume source bytes or the other fourteen plans.
+- Ordinary `project_generator.py --source-stage-index` use is limited to the
+  exact `--validate-config-only` envelope. The stabilization lock must remain
+  before stage selection; fast workers, decode, render, Preview, WB, Release,
+  and push must stay unreachable. The consumed one-shot exception above may
+  receive and decode only the exact Artwork `1042` bytes bound by its permit;
+  it may not consume the other fourteen plans or authorize another run.
 - `runtime_bundle_entry.py` may forward only bare `--validate-config-only` or
   the exact accepted `--validate-config-only --source-stage-index
   ABSOLUTE_LOCAL_PATH` envelope. Preserve all bundle/tree/module checks and the

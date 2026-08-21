@@ -57,6 +57,14 @@ It verifies both frozen trees before child creation and re-verifies them inside
 the isolated child. Missing, relative, UNC, reordered, duplicated, and extra
 arguments fail closed.
 
+A later exact one-shot entry is the only consumed render exception to the
+ordinary rules above. It selected Artwork `1042` from the verified stage,
+revalidated the 16-output plan and point-of-use shared bytes, and passed those
+bytes directly to the in-memory decoder for one local `28 x 35 cm` Preview.
+Fast workers stayed disabled and WB, Release, publication, and push stayed at
+zero. The ordinary entry and frozen validation launcher remain no-write; both
+Artwork `1042` Preview capabilities are consumed and no third is authorized.
+
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this
 directory's `AGENTS.md` and `LEGACY_FILES_QUARANTINE.md`; their byte-exact

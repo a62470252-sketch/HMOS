@@ -39,12 +39,13 @@ import raster_geometry
 import runtime_config
 import slide_asset_runtime
 import slide_geometry_policy
+import slide_source_routing
 import size_slide_geometry
 
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.13-artwork-1042-source-stage-process-validation"
+GENERATOR_VERSION = "9.2.14-artwork-1042-stage-bound-second-preview"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -7508,6 +7509,22 @@ def process_artwork(
     runtime_config.enforce_stabilization_execution_lock(
         validate_config_only=False
     )
+    source_stage_preview_active = (
+        source_integration_plan is not None
+        and runtime_config.one_local_preview_source_stage_active()
+    )
+    if source_integration_plan is not None and not source_stage_preview_active:
+        raise runtime_config.ConfigurationError(
+            "source-stage payload decoding is outside the one-shot Preview"
+        )
+    if source_stage_preview_active and (
+        type(selected_ids) is not set
+        or selected_ids != set(runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+        or source_integration_logical_project is None
+    ):
+        raise runtime_config.ConfigurationError(
+            "one-shot Preview source-stage selection is invalid"
+        )
     point_of_use_slides: dict[
         str,
         tuple[
@@ -7566,7 +7583,36 @@ def process_artwork(
     artwork: np.ndarray | None = None
     accent_rgb: np.ndarray | None = None
     if consumes_artwork_pixels:
-        artwork = hero.load_rgb(art_path)
+        if source_stage_preview_active:
+            shared_output_ids = sorted(
+                set(selected_ids)
+                & set(slide_source_routing.SHARED_ARTWORK_CONSUMER_IDS)
+            )
+            if not shared_output_ids:
+                raise runtime_config.ConfigurationError(
+                    "one-shot Preview shared source selection is missing"
+                )
+            try:
+                verified_payload = (
+                    generator_source_integration.read_verified_shared_artwork_payload(
+                        source_integration_plan,
+                        output_id=shared_output_ids[0],
+                        project=source_integration_logical_project,
+                        physical_format_plan=runtime_format_plan,
+                        geometry_set=size_geometry_set,
+                        expanded_bindings=runtime_size_bindings,
+                        geometry_policy_fingerprints=(
+                            slide_geometry_policy_fingerprints
+                        ),
+                    )
+                )
+                artwork = hero.load_rgb_bytes(verified_payload.content)
+            except Exception:
+                raise runtime_config.ConfigurationError(
+                    "one-shot Preview point-of-use source decode failed"
+                ) from None
+        else:
+            artwork = hero.load_rgb(art_path)
         composition_profile = analyze_artwork_composition(artwork)
         height, width = artwork.shape[:2]
         try:
@@ -7652,6 +7698,10 @@ def process_artwork(
         crop_analysis = {"status": "NOT_APPLICABLE", "crops": []}
 
         if effective_slide["renderer"] == "hero_uv":
+            if source_stage_preview_active:
+                raise runtime_config.ConfigurationError(
+                    "one-shot Preview source-stage path reopen is forbidden"
+                )
             if artwork is None or accent_rgb is None:
                 raise runtime_config.ConfigurationError(
                     "shared Artwork pixels are unavailable for selected slide"
@@ -8737,15 +8787,47 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _validate_source_stage_request(args: argparse.Namespace) -> bool:
-    """Keep the new core entry read-only and incompatible with fast workers."""
+def _validate_source_stage_request(args: argparse.Namespace) -> str | None:
+    """Allow only locked validation or the exact stage-bound one-shot Preview."""
 
     if args.source_stage_index is None:
-        return False
-    if not args.validate_config_only:
+        return None
+    if args.fast_bulk or args.fast_force or args.workers != 0:
         raise runtime_config.ConfigurationError(
-            "--source-stage-index is validation-only while execution is locked"
+            "--source-stage-index cannot be combined with fast workers"
         )
+    if not args.validate_config_only:
+        if not runtime_config.one_local_preview_source_stage_active(
+            args.source_stage_index
+        ):
+            raise runtime_config.ConfigurationError(
+                "--source-stage-index is validation-only while execution is locked"
+            )
+        if (
+            args.mode != "preview"
+            or args.preflight_only
+            or args.ocr
+            or args.approve_baseline
+            or args.debug
+            or args.brand_verified
+            or args.limit != 0
+            or args.product_data is None
+            or args.project_overlay is None
+            or args.runtime_root is None
+            or args.visual_config is not None
+            or args.project_config is not None
+            or args.artworks != SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID
+            or {
+                item.strip()
+                for item in args.slides.split(",")
+                if item.strip()
+            }
+            != set(runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+        ):
+            raise runtime_config.ConfigurationError(
+                "--source-stage-index one-shot Preview envelope is invalid"
+            )
+        return "one-local-preview"
     if args.fast_bulk or args.fast_force or args.workers != 0:
         raise runtime_config.ConfigurationError(
             "--source-stage-index cannot be combined with fast workers"
@@ -8769,7 +8851,7 @@ def _validate_source_stage_request(args: argparse.Namespace) -> bool:
         raise runtime_config.ConfigurationError(
             "--source-stage-index accepts only the exact no-render validation envelope"
         )
-    return True
+    return "validation"
 
 
 def _validate_source_stage_bundle(bundle: runtime_config.ConfigBundle) -> None:
@@ -8914,7 +8996,8 @@ def main() -> None:
     runtime_config.enforce_stabilization_execution_lock(
         validate_config_only=args.validate_config_only
     )
-    source_stage_requested = _validate_source_stage_request(args)
+    source_stage_mode = _validate_source_stage_request(args)
+    source_stage_requested = source_stage_mode is not None
     started_at = datetime.now().isoformat(timespec="seconds")
     started_timer = time.perf_counter()
     if args.fast_bulk and args.mode != "preview":
@@ -8936,7 +9019,7 @@ def main() -> None:
         runtime_root=args.runtime_root,
         require_product_data=not args.validate_config_only,
     )
-    if source_stage_requested:
+    if source_stage_mode == "validation":
         _validate_source_stage_bundle(bundle)
     RUNTIME_ROOT = bundle.runtime_root
     project = runtime_config.load_project(bundle)
@@ -8973,7 +9056,7 @@ def main() -> None:
         raise runtime_config.ConfigurationError(
             "visual configuration failed geometry validation"
         ) from None
-    if source_stage_requested:
+    if source_stage_mode == "validation":
         _validate_artwork_1042_source_stage_at_process_boundary(
             stage_plan=source_stage_plan,
             stage_index=args.source_stage_index,
@@ -8982,7 +9065,7 @@ def main() -> None:
             references=references,
         )
     product_catalog = None
-    if not source_stage_requested and bundle.product_data.path is not None:
+    if source_stage_mode != "validation" and bundle.product_data.path is not None:
         product_catalog = load_product_catalog(bundle.product_data.path)
     if args.validate_config_only:
         product_data_source = (
@@ -9055,6 +9138,14 @@ def main() -> None:
     ] = {}
     slide_geometry_policy_fingerprints: dict[str, dict[str, str]] = {}
     prevalidated_projects_by_artwork: dict[str, dict] = {}
+    source_integration_plans_by_artwork: dict[str, object] = {}
+    source_integration_logical_projects_by_artwork: dict[str, dict] = {}
+    if source_stage_mode == "one-local-preview" and (
+        len(files) != 1 or files[0].stem != SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID
+    ):
+        raise runtime_config.ConfigurationError(
+            "one-shot Preview source-stage Artwork selection is invalid"
+        )
     for art_path in files:
         if art_path.stem in physical_format_plans:
             raise runtime_config.ConfigurationError(
@@ -9102,6 +9193,44 @@ def main() -> None:
                 None,
             )
             policy_fingerprints.update(size_policy_fingerprints)
+            if source_stage_mode == "one-local-preview":
+                prepared = batch_source_stage_preflight.prepared_routing_for_artwork(
+                    source_stage_plan,
+                    artwork_id=art_path.stem,
+                )
+                stage_product = (
+                    batch_source_stage_preflight.validated_product_for_artwork(
+                        source_stage_plan,
+                        stage_index=args.source_stage_index,
+                        artwork_id=art_path.stem,
+                    )
+                )
+                stage_physical = data_authority.plan_physical_format(
+                    stage_product,
+                    artwork_id=art_path.stem,
+                )
+                if (
+                    stage_physical != physical_format_plan
+                    or prepared.physical_format_plan != physical_format_plan
+                    or prepared.geometry_set != size_geometry_set
+                    or prepared.expanded_bindings != size_bindings
+                ):
+                    raise runtime_config.ConfigurationError(
+                        "one-shot Preview source-stage plan diverged"
+                    )
+                source_integration_plans_by_artwork[art_path.stem] = (
+                    generator_source_integration.bind_generator_source_integration(
+                        prepared.source_handoff,
+                        project=prevalidated_project,
+                        physical_format_plan=physical_format_plan,
+                        geometry_set=size_geometry_set,
+                        expanded_bindings=size_bindings,
+                        geometry_policy_fingerprints=policy_fingerprints,
+                    )
+                )
+                source_integration_logical_projects_by_artwork[
+                    art_path.stem
+                ] = copy.deepcopy(prevalidated_project)
             physical_format_plans[art_path.stem] = physical_format_plan
             geometry_plans[art_path.stem] = exact_geometry_plan
             size_geometry_sets[art_path.stem] = size_geometry_set
@@ -9124,6 +9253,13 @@ def main() -> None:
         except size_slide_geometry.SizeSlideGeometryError:
             raise runtime_config.ConfigurationError(
                 "product six-size geometry failed before generator output"
+            ) from None
+        except (
+            batch_source_stage_preflight.BatchSourceStagePreflightError,
+            generator_source_integration.GeneratorSourceIntegrationError,
+        ):
+            raise runtime_config.ConfigurationError(
+                "one-shot Preview source-stage integration failed"
             ) from None
     output_root.mkdir(parents=True, exist_ok=True)
     batch_preflight = run_batch_preflight(
@@ -9359,6 +9495,14 @@ def main() -> None:
             args.mode,
             bool(args.approve_baseline),
             run_ocr,
+            source_integration_plan=(
+                source_integration_plans_by_artwork.get(art_path.stem)
+            ),
+            source_integration_logical_project=(
+                source_integration_logical_projects_by_artwork.get(
+                    art_path.stem
+                )
+            ),
             finalize_reports=not args.fast_bulk,
         )
         total += rendered_count

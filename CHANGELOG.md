@@ -2,6 +2,18 @@
 
 ## 2026-08-21
 
+- Recorded and consumed a second, separately authorized one-run local Preview
+  for Artwork `1042` at `28 x 35 cm`. The exact source-stage plan reached
+  `process_artwork`, point-of-use bytes were reverified and decoded in memory,
+  source-path reopening was forbidden, and fast workers stayed disabled. The
+  result contains `11` desktop JPGs, `11` master PNGs, and `11` JPGs at each of
+  `320/375/430` px, with zero WB, Release, publication, and push actions.
+- The second Preview's scoped QA reports zero selected-output omissions, zero
+  raster warnings, and `PASS` mobile-set rhythm. Slides `07/08` correctly stay
+  Registry-controlled placeholders. Product readiness and Release remain
+  `BLOCKED`, OCR/brand safety is `NOT_TESTABLE`, and manual inspection found
+  the start of the Preview watermark clipped on inspected 320 px cards. Both
+  exact Preview capabilities are consumed; no third run is authorized.
 - Connected the exact Artwork `1042` plan selected by the locked
   `--validate-config-only --source-stage-index` envelope to
   `process_artwork`'s new internal no-render validation branch. The logical

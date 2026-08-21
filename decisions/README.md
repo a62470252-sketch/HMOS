@@ -44,6 +44,8 @@ Read these records before changing the related area:
 - `2026-08-21-frozen-runtime-source-stage-validation.md`
 - `2026-08-21-locked-process-source-integration.md`
 - `2026-08-21-artwork-1042-locked-stage-to-process-validation.md`
+- `2026-08-21-artwork-1042-second-local-preview.md`
+- `2026-08-21-artwork-1042-second-local-preview-result.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -87,16 +89,17 @@ cards, or authorize Preview, WB, publication, push, or Release.
 The direct 2026-08-21 decision authorizes exactly one local Preview for
 Artwork `1042` at `28 x 35 cm`: the ten shared cards plus `06-28x35`. It is a
 consumable one-run exception through a separate exact entry; the ordinary
-generator entry remains locked. WB, publication, Release, push, other sizes,
-other Artworks, and any second attempt remain unauthorized.
+generator entry remains locked. At that point WB, publication, Release, push,
+other sizes, other Artworks, and any second attempt remained unauthorized; a
+later exact decision below superseded only that second-attempt prohibition.
 
 The later all-15 local-source decision extends only authorized local source
 preparation to the complete accepted matrix. It records 15
 shared masters, 90 exact-size records, and `45/45` passing no-render
 preflights, plus pure `1 -> 5 -> 15` preparation scopes. Technical provenance
 and all-15 usage-rights approval remain false, as do every new Preview, render,
-WB, publication, Release, and push permission; the Artwork `1042` one-run
-Preview stays consumed.
+WB, publication, Release, and push permission; by itself it did not revive the
+consumed Artwork `1042` Preview.
 
 The later all-15 provenance observation accepts only the exact-hash/container
 inspection result. All 15 source hashes were re-found, but none contains an
@@ -148,6 +151,16 @@ plan through `process_artwork`'s no-render validation branch. It returns before
 source-byte access, decode, output creation, or render. The other fourteen
 Artworks, fast workers, the ordinary render entry, Preview, WB, Release,
 publication, and push remain disconnected or unauthorized.
+
+The later direct second-Preview decision supersedes only the earlier ban on a
+second attempt for exact Artwork `1042` at `28 x 35 cm`. Its separate
+decision-hash-bound one-shot entry revalidated the frozen runtime, exact stage,
+source integration, policy fingerprints, and point-of-use bytes; then it
+supplied those verified bytes directly to the in-memory decoder. The result
+record confirms `11` desktop, `11` master, and `33` mobile cards, with no fast
+worker, WB, Release, publication, or push action. Both exact Preview
+capabilities are consumed; no third Preview is authorized. Product readiness,
+OCR/brand safety, and final composed/mobile visual QA remain blocked.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

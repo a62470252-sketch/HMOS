@@ -24,7 +24,7 @@ if _INSERTED_RUNTIME_PATH:
     sys.path.remove(str(RUNTIME_DIRECTORY))
 
 
-ENTRY_STATUS = "ONE_LOCAL_PREVIEW_1042_28X35_COMPLETE"
+ENTRY_STATUS = "ONE_LOCAL_PREVIEW_1042_28X35_R2_COMPLETE"
 BLOCKED_STATUS = "ONE_LOCAL_PREVIEW_BLOCKED"
 EXPECTED_SHARED_SHA256 = (
     "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
@@ -36,7 +36,12 @@ LOCAL_BINDING = RUNTIME_DIRECTORY / "runtime_bundle.local.json"
 SHARED_LOCATOR = RUNTIME_DIRECTORY / "shared_artwork_source_locator.local.json"
 SIZE_LOCATOR = RUNTIME_DIRECTORY / "source_geometry_locator.local.json"
 PRODUCT_DATA = RUNTIME_DIRECTORY / "product_data.local.json"
-RUNTIME_ROOT = RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35"
+SOURCE_STAGE_BINDING = (
+    RUNTIME_DIRECTORY / "one_local_preview_source_stage.local.json"
+)
+RUNTIME_ROOT = (
+    RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r2"
+)
 INPUT_DIRECTORY = RUNTIME_ROOT / "input"
 STAGED_SOURCE = INPUT_DIRECTORY / "1042.png"
 PROJECT_OVERLAY = RUNTIME_ROOT / "project.local.json"
@@ -69,6 +74,51 @@ def _sha256_file(path: Path) -> str:
                 digest.update(chunk)
     except OSError:
         _fail("OLP_FILE_HASH_FAILED")
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            _fail("OLP_SOURCE_STAGE_BINDING_INVALID")
+        result[key] = value
+    return result
+
+
+def _load_source_stage_index() -> tuple[Path, str]:
+    try:
+        content = SOURCE_STAGE_BINDING.read_bytes()
+        if not content or len(content) > 4096:
+            _fail("OLP_SOURCE_STAGE_BINDING_INVALID")
+        payload = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=lambda _value: (_ for _ in ()).throw(
+                OneLocalPreviewError("OLP_SOURCE_STAGE_BINDING_INVALID")
+            ),
+        )
+        if (
+            type(payload) is not dict
+            or set(payload) != {"schema", "source_stage_index"}
+            or payload.get("schema")
+            != "hmos.generator.one-local-preview-source-stage-binding.v1"
+            or type(payload.get("source_stage_index")) is not str
+            or not payload["source_stage_index"]
+            or payload["source_stage_index"]
+            != payload["source_stage_index"].strip()
+        ):
+            _fail("OLP_SOURCE_STAGE_BINDING_INVALID")
+        source_stage_index = Path(payload["source_stage_index"])
+        if not source_stage_index.is_absolute():
+            _fail("OLP_SOURCE_STAGE_BINDING_INVALID")
+        resolved = source_stage_index.resolve(strict=True)
+        if resolved != source_stage_index or not resolved.is_file():
+            _fail("OLP_SOURCE_STAGE_BINDING_INVALID")
+    except OneLocalPreviewError:
+        raise
+    except (OSError, RuntimeError, UnicodeError, ValueError, RecursionError):
+        _fail("OLP_SOURCE_STAGE_BINDING_INVALID")
+    return resolved, _sha256_file(resolved)
 
 
 def _exclusive_json(path: Path, payload: dict[str, Any]) -> str:
@@ -291,6 +341,7 @@ def _prepare_or_resume_one_shot_runtime(
     *,
     source_content: bytes,
     runtime_binding_sha256: str,
+    source_stage_index_sha256: str,
     routing: dict[str, Any],
 ) -> dict[str, Any]:
     if RUNTIME_ROOT.exists():
@@ -317,11 +368,11 @@ def _prepare_or_resume_one_shot_runtime(
         _fail("OLP_STAGED_SOURCE_CHANGED")
     _ensure_project_overlay()
     marker = {
-        "schema": "hmos.generator.one-local-preview-authorization.v1",
+        "schema": "hmos.generator.one-local-preview-authorization.v2",
         "status": "CONSUMED_BEFORE_RENDER",
-        "attempt": 1,
+        "attempt": 2,
         "decision_sha256": (
-            "95039c9c62ef2ed7b6babe3928f9318e65f7f8358b3d92b5c2e9df7682cf0dcd"
+            "5b0cde2290e02cd186a7fa40a368fbb0b408904966d8e4213331811e8d0cf1e5"
         ),
         "artwork_id": "1042",
         "size_cm": [28, 35],
@@ -341,6 +392,7 @@ def _prepare_or_resume_one_shot_runtime(
         ],
         "shared_source_sha256": EXPECTED_SHARED_SHA256,
         "source_routing_status": routing["status"],
+        "source_stage_index_sha256": source_stage_index_sha256,
         "runtime_binding_sha256": runtime_binding_sha256,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -370,15 +422,22 @@ def _validate_configuration(project_generator: object) -> None:
         _fail("OLP_CONFIGURATION_INVALID")
 
 
-def _execute_preview(project_generator: object) -> None:
+def _execute_preview(
+    project_generator: object,
+    *,
+    source_stage_index: Path,
+) -> None:
     runtime_config = project_generator.runtime_config
     saved = sys.argv[:]
     try:
         sys.argv = [
             str(RUNTIME_DIRECTORY / "project_generator.py"),
-            *runtime_config.ONE_LOCAL_PREVIEW_ARGUMENTS,
+            *runtime_config.one_local_preview_arguments(source_stage_index),
         ]
-        with runtime_config.authorized_one_local_preview(MARKER_PATH):
+        with runtime_config.authorized_one_local_preview(
+            MARKER_PATH,
+            source_stage_index=source_stage_index,
+        ):
             result = runtime_config.run_cli_safely(project_generator.main)
     finally:
         sys.argv = saved
@@ -386,7 +445,11 @@ def _execute_preview(project_generator: object) -> None:
         _fail("OLP_RENDER_FAILED")
 
 
-def _verify_outputs(runtime_binding_sha256: str) -> dict[str, Any]:
+def _verify_outputs(
+    runtime_binding_sha256: str,
+    *,
+    source_stage_index_sha256: str,
+) -> dict[str, Any]:
     art_output = OUTPUT_ROOT / "1042"
     masters = art_output / "masters"
     expected_ids = (
@@ -449,7 +512,7 @@ def _verify_outputs(runtime_binding_sha256: str) -> dict[str, Any]:
             _fail("OLP_MOBILE_OUTPUT_COUNT_INVALID")
         mobile_counts[str(width)] = count
     receipt = {
-        "schema": "hmos.generator.one-local-preview-receipt.v1",
+        "schema": "hmos.generator.one-local-preview-receipt.v2",
         "status": ENTRY_STATUS,
         "artwork_id": "1042",
         "size_cm": [28, 35],
@@ -457,6 +520,10 @@ def _verify_outputs(runtime_binding_sha256: str) -> dict[str, Any]:
         "selected_output_ids": list(expected_ids),
         "shared_source_sha256": EXPECTED_SHARED_SHA256,
         "runtime_binding_sha256": runtime_binding_sha256,
+        "source_stage_index_sha256": source_stage_index_sha256,
+        "source_stage_process_connected": True,
+        "point_of_use_payload_decoded": True,
+        "fast_workers_used": False,
         "desktop_output_count": 11,
         "master_output_count": 11,
         "mobile_output_counts": mobile_counts,
@@ -481,6 +548,7 @@ def _finalize_marker(marker: dict[str, Any], receipt: dict[str, Any]) -> None:
 def main() -> int:
     verified, stable_paths = _configure_frozen_runtime()
     _minimalize_environment(verified)
+    source_stage_index, source_stage_index_sha256 = _load_source_stage_index()
     payload, routing = _load_and_reverify_shared_payload()
     if tuple(sys.path) != stable_paths:
         _fail("OLP_RUNTIME_PATH_MUTATED")
@@ -495,18 +563,28 @@ def main() -> int:
         if RELEASE_ROOT.exists() or RECEIPT_PATH.exists():
             _fail("OLP_AUTHORIZATION_ALREADY_CONSUMED")
         marker = _load_consumed_marker()
-        receipt = _verify_outputs(verified.binding_sha256)
+        receipt = _verify_outputs(
+            verified.binding_sha256,
+            source_stage_index_sha256=source_stage_index_sha256,
+        )
         _finalize_marker(marker, receipt)
         _print_receipt_summary(receipt)
         return 0
     marker = _prepare_or_resume_one_shot_runtime(
         source_content=payload.content,
         runtime_binding_sha256=verified.binding_sha256,
+        source_stage_index_sha256=source_stage_index_sha256,
         routing=routing,
     )
     _validate_configuration(project_generator)
-    _execute_preview(project_generator)
-    receipt = _verify_outputs(verified.binding_sha256)
+    _execute_preview(
+        project_generator,
+        source_stage_index=source_stage_index,
+    )
+    receipt = _verify_outputs(
+        verified.binding_sha256,
+        source_stage_index_sha256=source_stage_index_sha256,
+    )
     _finalize_marker(marker, receipt)
     _print_receipt_summary(receipt)
     return 0
@@ -522,6 +600,9 @@ def _print_receipt_summary(receipt: dict[str, Any]) -> None:
                 "desktop_output_count": receipt["desktop_output_count"],
                 "master_output_count": receipt["master_output_count"],
                 "mobile_output_counts": receipt["mobile_output_counts"],
+                "source_stage_process_connected": True,
+                "point_of_use_payload_decoded": True,
+                "fast_workers_used": False,
                 "wb_actions": 0,
                 "release_actions": 0,
                 "push_actions": 0,

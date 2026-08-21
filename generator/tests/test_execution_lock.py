@@ -46,7 +46,10 @@ class ExecutionLockTests(unittest.TestCase):
         node = ast.parse(source).body[0]
         namespace = {
             "argparse": types.SimpleNamespace(Namespace=object),
-            "runtime_config": types.SimpleNamespace(ConfigurationError=ValueError),
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=ValueError,
+                one_local_preview_source_stage_active=lambda *_args: False,
+            ),
         }
         exec(
             compile(
@@ -83,8 +86,8 @@ class ExecutionLockTests(unittest.TestCase):
             values.update(changes)
             return types.SimpleNamespace(**values)
 
-        self.assertTrue(validate(request()))
-        self.assertFalse(validate(request(source_stage_index=None)))
+        self.assertEqual(validate(request()), "validation")
+        self.assertIsNone(validate(request(source_stage_index=None)))
         for changes in (
             {"validate_config_only": False},
             {"fast_bulk": True},
@@ -100,6 +103,61 @@ class ExecutionLockTests(unittest.TestCase):
         ):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 validate(request(**changes))
+
+        one_shot_namespace = {
+            "argparse": types.SimpleNamespace(Namespace=object),
+            "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": "1042",
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=ValueError,
+                ONE_LOCAL_PREVIEW_OUTPUT_IDS=(
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06-28x35",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                ),
+                one_local_preview_source_stage_active=lambda *_args: True,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(
+                    ast.Module(body=[node], type_ignores=[])
+                ),
+                str(PROJECT),
+                "exec",
+            ),
+            one_shot_namespace,
+        )
+        validate_one_shot = one_shot_namespace[
+            "_validate_source_stage_request"
+        ]
+        one_shot = request(
+            validate_config_only=False,
+            product_data=object(),
+            project_overlay=object(),
+            runtime_root=object(),
+            artworks="1042",
+            slides="01,02,03,04,05,06-28x35,07,08,09,10,11",
+        )
+        self.assertEqual(validate_one_shot(one_shot), "one-local-preview")
+        with self.assertRaises(ValueError):
+            validate_one_shot(
+                request(
+                    validate_config_only=False,
+                    product_data=object(),
+                    project_overlay=object(),
+                    runtime_root=object(),
+                    artworks="1042",
+                    slides="01,02",
+                )
+            )
 
         project_source = PROJECT.read_text(encoding="utf-8-sig")
         self.assertIn("import batch_source_stage_preflight", project_source)
@@ -231,13 +289,16 @@ class ExecutionLockTests(unittest.TestCase):
         validation_return = process.index("return 0", validation_lock)
         lock = process.index("validate_config_only=False")
         image_read = process.index("hero.load_rgb")
+        payload_read = process.index("read_verified_shared_artwork_payload")
+        payload_decode = process.index("hero.load_rgb_bytes")
         output_creation = process.index("art_output.mkdir")
         self.assertLess(source_validation, validation_lock)
         self.assertLess(validation_lock, validation_return)
         self.assertLess(validation_return, lock)
+        self.assertLess(lock, payload_read)
+        self.assertLess(payload_read, payload_decode)
         self.assertLess(lock, image_read)
         self.assertLess(lock, output_creation)
-        self.assertNotIn("read_verified_shared_artwork_payload", process)
         self.assertNotIn("read_verified_shared_artwork_payload", helper_source)
         self.assertNotIn(".open(", helper_source)
         self.assertNotIn("mkdir(", helper_source)
@@ -439,7 +500,12 @@ class ExecutionLockTests(unittest.TestCase):
         worker = function_source(PROJECT, "_fast_render_worker")
         self.assertIn("prevalidated_products_by_artwork", main)
         self.assertIn("prevalidated_projects_by_artwork", main)
-        self.assertEqual(main.count("product_for_artwork("), 1)
+        self.assertEqual(
+            main.count(
+                "product_for_artwork(product_catalog, art_path.stem, registry)"
+            ),
+            1,
+        )
         self.assertIn('"product": copy.deepcopy(product)', main)
         self.assertIn('"physical_format_plan": physical_format_plans[art_path.stem]', main)
         self.assertIn('"exact_geometry_plan": geometry_plans[art_path.stem]', main)
