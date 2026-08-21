@@ -1,0 +1,23 @@
+{
+  "schema": "hmos.all-15-source-use-authority.v1",
+  "status": "USER_SOURCE_USE_AUTHORITY_ACCEPTED",
+  "date": "2026-08-21",
+  "preparation_receipt_sha256": "6d52215a3758f223a45f3b5f5357e3e2f5a30848a4e4f171f0024ff2bbd4437b",
+  "provenance_observation_sha256": "b85456b94e699fbca73913ffb959613aec4ba9346f84993f1e72720ef09c4e7c",
+  "artwork_count": 15,
+  "source_use_authority_ready_artwork_count": 15,
+  "user_source_use_authority": true,
+  "embedded_manifest_artwork_count": 0,
+  "technical_signature_verified_artwork_count": 0,
+  "external_license_audit_performed": false,
+  "point_of_use_reverification_required": true,
+  "composed_content_visual_qa_approved": false,
+  "scope": {
+    "decode_execution_allowed": false,
+    "render_execution_allowed": false,
+    "preview_execution_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "push_allowed": false
+  }
+}

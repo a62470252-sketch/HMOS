@@ -38,12 +38,13 @@ REGISTRY_READINESS_LINE = (
 MANUAL_VISUAL_QA_LINE = (
     "Manual visual QA BLOCKED "
     "(artwork=1042, reviewed_slides=11/11, blockers=5, "
-    "config_changes=false, new_preview=false, render=false, "
+    "config_changes=true, new_preview=false, render=false, "
     "wb=false, release=false, push=false)."
 )
 CONTROLLED_STAGES_LINE = (
     "Controlled stages BLOCKED "
-    "(ready_stages=0/3, source=15/15, provenance=0/15, "
+    "(ready_stages=0/3, source=15/15, source_authority=15/15, "
+    "signatures=0/15, "
     "registry=0/15, visual=0/15, preview=false, wb=false, "
     "release=false, push=false)."
 )
@@ -760,6 +761,9 @@ def _run_verified_target(
         registry_request_origin = Path(
             project_generator.registry_registration_request.__file__
         ).resolve(strict=True)
+        source_use_authority_origin = Path(
+            project_generator.source_use_authority.__file__
+        ).resolve(strict=True)
     except BaseException:
         fail("RBI_TARGET_IMPORT_FAILED")
     if (
@@ -769,6 +773,8 @@ def _run_verified_target(
         != GENERATOR_RUNTIME / "controlled_stage_readiness.py"
         or registry_request_origin
         != GENERATOR_RUNTIME / "registry_registration_request.py"
+        or source_use_authority_origin
+        != GENERATOR_RUNTIME / "source_use_authority.py"
     ):
         fail("RBI_TARGET_ORIGIN_INVALID")
     saved_argv = sys.argv[:]
@@ -868,7 +874,7 @@ def _run_verified_target(
             "reviewed_slides": 11,
             "required_slides": 11,
             "blocker_count": 5,
-            "configuration_changes_applied": False,
+            "configuration_changes_applied": True,
         }
         response["controlled_stages"] = {
             "status": "BLOCKED",
@@ -876,7 +882,8 @@ def _run_verified_target(
             "required_stage_count": 3,
             "source_ready_artwork_count": 15,
             "required_artwork_count": 15,
-            "provenance_ready_artwork_count": 0,
+            "source_use_authority_ready_artwork_count": 15,
+            "technical_signature_verified_artwork_count": 0,
             "registry_ready_artwork_count": 0,
             "manual_visual_ready_artwork_count": 0,
             "stage_artwork_counts": [1, 5, 15],
@@ -987,7 +994,7 @@ def _run_public(argv: Sequence[str]) -> int:
             "reviewed_slides": 11,
             "required_slides": 11,
             "blocker_count": 5,
-            "configuration_changes_applied": False,
+            "configuration_changes_applied": True,
         }
         if expected_source_stage is not None
         else None
@@ -999,7 +1006,8 @@ def _run_public(argv: Sequence[str]) -> int:
             "required_stage_count": 3,
             "source_ready_artwork_count": 15,
             "required_artwork_count": 15,
-            "provenance_ready_artwork_count": 0,
+            "source_use_authority_ready_artwork_count": 15,
+            "technical_signature_verified_artwork_count": 0,
             "registry_ready_artwork_count": 0,
             "manual_visual_ready_artwork_count": 0,
             "stage_artwork_counts": [1, 5, 15],

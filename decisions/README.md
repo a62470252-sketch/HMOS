@@ -53,6 +53,8 @@ Read these records before changing the related area:
 - `2026-08-21-controlled-1-5-15-readiness-gate.md`
 - `2026-08-21-artwork-1042-registry-registration-request.md`
 - `2026-08-21-artwork-1042-visual-correction-request.md`
+- `2026-08-21-all-15-source-use-authority.md`
+- `2026-08-21-artwork-1042-visual-corrections-applied.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -113,6 +115,19 @@ inspection result. All 15 source hashes were re-found, but none contains an
 embedded C2PA/JUMBF manifest, so signature validation and provenance approval
 remain false. It grants no new decode, Preview, render, WB, Release, or push
 permission.
+
+The later direct all-15 source-use decision binds the exact prepared source
+receipt and accepts the user's authority to use those exact bytes. Missing
+C2PA/JUMBF manifests are no longer an independent source-use blocker. Digital
+signature verification and external license-audit evidence remain explicitly
+absent, and the decision grants no Preview, render, WB, Release, or push.
+
+The later Artwork `1042` correction decision applies the exact prepared
+slide `01/03/05/06` changes without rendering. It replaces three shared-slide
+certificate pins, copies the byte-pinned flat slide `03` template, and updates
+slide `06` text while leaving exact-SKU geometry unchanged. A separately
+authorized Preview is still required to verify the composed result and wrapped
+watermark.
 
 The later generator-source integration record accepts only an isolated,
 path-free `16`-output source/geometry-policy binding and shared-byte revalidation

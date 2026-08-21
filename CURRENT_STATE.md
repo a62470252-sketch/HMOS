@@ -93,8 +93,10 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   subtitle for the urban source, a round-product illusion on Interior,
   unsupported evaluative/universal copy on Details and Sizes, small secondary
   Size copy at `320 px`, and the clipped warning in the exact consumed
-  `320 px` bytes. Slides `07/08` correctly remain placeholders. No active
-  geometry certificate was replaced and no third Preview was run.
+  `320 px` bytes. Slides `07/08` correctly remain placeholders. The exact
+  offline corrections and three replacement geometry certificates are now
+  applied, but no third Preview was run, so the old findings remain pending
+  visual confirmation rather than being marked passed.
 - The same manual visual-QA observation is now an immutable blocked-only input
   to the exact frozen no-write validation. The isolated CPython `3.13.15`
   result reports `11/11` reviewed slides and five blockers alongside the
@@ -103,10 +105,13 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   again passed `15` Artworks / `240` routes with outputs and execution false.
 - The locked validation now also combines the existing source, Registry, and
   manual-review facts into one controlled `1 -> 5 -> 15` readiness view.
-  Source preparation is ready for `15/15`, but provenance, production Registry,
-  and manual visual QA are each ready for `0/15`; therefore ready stages remain
-  `0/3`. Exact stage sizes are still `1/5/15` Artworks and `16/80/240` routes.
-  The path-free receipt is `pipeline/controlled_1_5_15_readiness_v1.json`.
+  Source preparation and direct source-use authority are ready for `15/15`.
+  Technical signature verification remains `0/15`; it is recorded evidence,
+  not an independent blocker. Production Registry and manual visual QA remain
+  ready for `0/15`, so ready stages remain `0/3`. Exact stage sizes are still
+  `1/5/15` Artworks and `16/80/240` routes.
+  The current path-free receipt is `pipeline/controlled_1_5_15_readiness_v2.json`;
+  `v1` remains the immutable historical state before direct source-use authority.
   This is a diagnostic traffic light only: no pixel read, render, Preview, WB,
   Release, push, or execution unlock was added. Fresh safe verification passes
   `633/633 + 77/77 + 19/19`, and continuity remains `PASS_NO_WRITE`.
@@ -114,24 +119,31 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   illusion by replacing photorealistic rooms and furniture with four flat
   editorial material panels and four flush crop apertures. Exact candidate
   facts are recorded in `pipeline/slide03_flat_editorial_candidate_r2_v1.json`.
-  It remains external evidence only: the active template, project config, and
-  geometry certificate are unchanged, and no Preview was run.
+  Its exact bytes are now the active slide `03` template under the separately
+  approved correction request. The replacement proves geometry neutrality
+  only; no Preview or composed visual-QA pass was run.
 - The five accepted manual findings now have one exact non-active correction
   request: `pipeline/artwork_1042_visual_correction_request_v1.json`. It binds
   `Название уточняется` for slide `01`, the exact flat editorial slide `03` R2
   candidate, `Детали` for slide `05`, claim-free/larger semantic copy for slide
   `06`, and later verification of the already-implemented wrapped watermark.
-  Proposed slide `01/03/05` certificate digests are independently recomputed by
-  tests, while the active project, templates, and certificates remain byte-
-  unchanged pending separate direct approval. Fresh safe verification passes
-  `643/643 + 77/77 + 19/19`, and continuity remains `PASS_NO_WRITE`.
+  The user later approved the exact request. Slide `01/03/05` certificate
+  digests, the slide `03` template, and slide `06` semantic configuration are
+  now active. The exact result is
+  `pipeline/artwork_1042_visual_corrections_applied_v1.json`. A new Preview and
+  composed visual-QA verdict remain separately unauthorized and unperformed.
+  Fresh safe verification passes `649/649 + 77/77 + 19/19`; continuity returns
+  `PASS_NO_WRITE`, and the frozen runtime passes ordinary no-write validation.
+  The external ignored `stage15.local.json` is currently absent, so the frozen
+  all-15 stage validation cannot be repeated until that local index is rebuilt.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no
-  signature could therefore be validated and source provenance remains
-  unapproved. Artwork `2008` is valid PNG bytes under a `.jpg` source filename;
+  signature could therefore be validated. The later direct user decision now
+  supplies source-use authority for the exact 15 records without claiming a
+  digital signature or external license audit. Artwork `2008` is valid PNG bytes under a `.jpg` source filename;
   its clean prepared shared master remains a correctly named PNG. This is a
-  technical observation, not a render or rights/provenance unlock.
+  technical observation and user authority still grant no render or Release.
 - A separate immutable generator source-integration preparation now binds each
   of the `16` path-free source-routing entries to its transported
   geometry-policy fingerprint and provides a strict shared-byte point-of-use
@@ -585,8 +597,9 @@ Machine-readable authorities:
   standalone no-I/O `06-WxH`
   handoff close only in-memory identity/mapping defects; they do not read or
   approve source content. The separate one-SKU private locator has been validated in
-  no-write mode. Exact Artwork `1042` retains its separate accepted usage-rights
-  decision; no all-15 rights/provenance approval is inferred. Rendering, package
+  no-write mode. The exact all-15 set now has separate direct user source-use
+  authority, while digital signatures and external license audit remain
+  unverified. Rendering, package
   emission, WB action, publication, push, and Release remain blocked. Phase 11
   intentionally supports only hydrated PNG sources.
 - The isolated generator-source preparation closes the path-free source plus

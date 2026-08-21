@@ -70,8 +70,9 @@ turn a blocked record into approval.
 The same locked request additionally composes those accepted facts into a pure
 controlled-stage readiness plan. It reports exact `1/5/15` Artwork scopes and
 `16/80/240` route scopes, while keeping ready stages at `0/3`: source
-preparation is `15/15`, but provenance, production Registry readiness, and
-manual visual QA are each `0/15`. `controlled_stage_readiness.py` is a
+preparation and direct source-use authority are `15/15`, technical signature
+verification is `0/15`, and production Registry readiness plus manual visual
+QA are each `0/15`. `controlled_stage_readiness.py` is a
 path-free no-effect traffic light; it cannot read a source, change a slide, or
 start Preview/render/WB/Release/push.
 
@@ -83,12 +84,13 @@ Registration Definition does not authorize the generator to allocate those
 values, so this module can describe the missing official work but cannot edit
 the Registry or make the readiness gate pass.
 
-The exact Artwork `1042` visual correction request is preparation only. It
-binds the proposed slide `01/03/05` certificate digests, a claim-free larger
-slide `06` semantic profile, and later verification of the existing watermark
-fix. Until a separate direct approval accepts those exact changes,
-`project.base.json`, active template bytes, and the pinned certificate map must
-remain unchanged.
+The exact Artwork `1042` visual correction request is now applied under direct
+user authority. It binds the active slide `01/03/05` certificate digests, the
+flat editorial slide `03` R2 template, and the claim-free larger slide `06`
+semantic profile. The application receipt is
+`pipeline/artwork_1042_visual_corrections_applied_v1.json`. No Preview was run,
+so composed visual confirmation and the existing watermark fix remain pending
+separate authority.
 
 A later exact one-shot entry is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,

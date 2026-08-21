@@ -194,19 +194,19 @@ class SlideGeometryPolicyTests(unittest.TestCase):
             dict(policy.PINNED_NEUTRAL_CERTIFICATIONS),
             {
                 ("01", "vertical"): (
-                    "57f3abeeb4b5546fac176f734ad9a06ffffefd17cd915e96c30163506d79d579"
+                    "dce6ea4f27caeef6c4884a073ba61d9a8cf91e290a3c3f0a630b5eadcf50938d"
                 ),
                 ("02", "vertical"): (
                     "33f6079844fb04af7b378a4e74334aad4f5d42f3c274f07824c4172858d6d483"
                 ),
                 ("03", "vertical"): (
-                    "f6e005afa5c8c0e423bcd2582ab2e47ea243471d8657f77c2bbed7c09cf1db11"
+                    "e0e2f7ad3b1ea88fce2e701737333b41b059ab18b3f71530a1f1aafc277f3d9f"
                 ),
                 ("04", "vertical"): (
                     "331ce538b3c6e026cf0c4be61c0fc5cfaf71b50e4bd20cdf70541d9aed281655"
                 ),
                 ("05", "vertical"): (
-                    "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a"
+                    "18b37264674f17ffe77327d417b4cfe5c4dddd7dad5d0090494ca35c17821dfb"
                 ),
                 ("07", "vertical"): (
                     "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51"

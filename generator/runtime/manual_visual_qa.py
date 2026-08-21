@@ -8,7 +8,7 @@ import json
 import re
 
 
-VERSION = "1.0"
+VERSION = "2.0"
 STATUS_BLOCKED = "BLOCKED_MANUAL_VISUAL_QA"
 ARTWORK_ID = "1042"
 PREVIEW_RECEIPT_SHA256 = (
@@ -93,7 +93,7 @@ def accepted_artwork_1042_visual_qa() -> ManualVisualQaPlan:
         "reviewed_slides": REVIEWED_SLIDES,
         "required_slides": REQUIRED_SLIDES,
         "blocker_codes": BLOCKER_CODES,
-        "configuration_changes_applied": False,
+        "configuration_changes_applied": True,
         "new_preview_executed": False,
         "render_executed": False,
         "ocr_executed": False,
@@ -133,7 +133,7 @@ def validate_manual_visual_qa_plan(
             and all(type(code) is str for code in plan.blocker_codes)
             and plan.blocker_codes == BLOCKER_CODES
             and type(plan.configuration_changes_applied) is bool
-            and plan.configuration_changes_applied is False
+            and plan.configuration_changes_applied is True
             and type(plan.new_preview_executed) is bool
             and plan.new_preview_executed is False
             and type(plan.render_executed) is bool
@@ -171,7 +171,7 @@ def safe_manual_visual_qa_summary(
         "reviewed_slides": validated.reviewed_slides,
         "required_slides": validated.required_slides,
         "blocker_count": len(validated.blocker_codes),
-        "configuration_changes_applied": False,
+        "configuration_changes_applied": True,
         "new_preview_executed": False,
         "render_executed": False,
         "ocr_executed": False,

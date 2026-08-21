@@ -40,10 +40,12 @@ Updated: 2026-08-21
    exact-aspect PNGs pass `45/45` no-render source/routing checks. The locators
    are still disconnected from ordinary renderer execution. Stretch, padding,
    mirror, extrapolation, edge repetition, and invented completion remain
-   forbidden. All-15 rights/provenance approval is still not established.
+   forbidden. Direct source-use authority is now established for the exact
+   byte-pinned all-15 set, but no changed bytes inherit it.
    The repeatable path-redacted provenance observation found all 15 exact
    source hashes and valid JPEG/PNG containers, but no embedded C2PA/JUMBF
-   manifest. Signature-backed provenance therefore remains unavailable;
+   manifest. Signature-backed provenance and external license-audit evidence
+   therefore remain unavailable;
    Artwork `2008` also retains a source filename/container mismatch.
    A path-free generator-source integration plan now transport-binds all 16
    source and geometry-policy fingerprints and prepares shared-byte

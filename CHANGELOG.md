@@ -2,6 +2,25 @@
 
 ## 2026-08-21
 
+- Final safe verification after the source-authority and visual-correction
+  changes passed `649/649` generator tests, `77/77` pipeline tests, `19/19`
+  stabilization tests, the official `PASS_NO_WRITE` continuity validator, and
+  frozen ordinary no-write runtime validation. The previously accepted ignored
+  `stage15.local.json` is no longer present, so no current all-15 frozen-stage
+  rerun is claimed.
+- Accepted direct user source-use authority for the exact `15` byte-pinned
+  local sources. Controlled readiness now reports source authority `15/15`
+  while preserving technical signature verification at `0/15` and external
+  license audit as false. The stage gate remains blocked by Registry, manual
+  visual QA, point-of-use revalidation, and absent execution authority.
+- Applied the exact Artwork `1042` visual correction request without running a
+  Preview or renderer: slide `01` now uses the neutral unknown-title fallback,
+  slide `03` uses the byte-pinned flat editorial R2 template, slide `05` uses
+  `Детали`, and slide `06` uses claim-free larger semantic copy. The three
+  changed shared-slide certificates are replaced by their approved exact
+  digests. The immutable application result is
+  `pipeline/artwork_1042_visual_corrections_applied_v1.json`; visual
+  confirmation remains pending a separate Preview authority.
 - Bound all five Artwork `1042` manual visual-QA corrections into one exact
   non-active request. Offline tests recompute the proposed slide `01/03/05`
   certificate digests, specify the claim-free and larger slide `06` semantic

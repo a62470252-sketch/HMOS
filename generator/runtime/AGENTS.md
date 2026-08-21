@@ -83,9 +83,11 @@ subdirectory under `generator/runtime/`.
 - The later direct user authority selects the local source bank for technical
   preparation of all `15` Artworks. Their tracked path-free receipt and
   `45/45` no-render preflights permit preservation and repeat integrity checks
-  only. The pure `1 -> 5 -> 15` preparation scopes grant no rights/provenance
-  certificate, decode, Preview, batch render, WB, publication, Release, or push
-  authority. Two later separate exact Artwork `1042` one-run Preview
+  only. A later exact direct decision separately grants source-use authority
+  for the same 15 byte-pinned records without claiming digital signatures or
+  external license audit. The pure `1 -> 5 -> 15` preparation scopes grant no
+  decode, Preview, batch render, WB, publication, Release, or push authority.
+  Two later separate exact Artwork `1042` one-run Preview
   capabilities were each consumed once; no further Preview is authorized.
 - `controlled_stage_readiness.py` may only compose the exact accepted blocked
   source-stage, Registry, and manual visual-QA summaries. It is a no-effect
@@ -93,15 +95,18 @@ subdirectory under `generator/runtime/`.
   stages blocked until new exact accepted evidence closes every prerequisite,
   and it may never read files or pixels, decode, render, launch a process, or
   grant Preview, WB, publication, Release, or push.
+- `source_use_authority.py` may only bind the exact all-15 preparation receipt
+  and provenance observation to the user's direct source-use permission. It
+  must preserve technical signatures at `0/15`, external license audit false,
+  point-of-use revalidation true, and every execution/output flag false.
 - `registry_registration_request.py` is a non-registering requirements record,
   not a second Registry. It must keep Product/Passport/SKU IDs and Variant Codes
   unallocated until an authorized corporate Create event supplies them. It may
   never infer identifiers, modify the Approved workbook, read source pixels,
   or grant execution, Preview, WB, publication, Release, or push.
-- `pipeline/artwork_1042_visual_correction_request_v1.json` is an exact
-  non-active proposal. Do not apply its copy, slide `03` template, slide `06`
-  semantic profile, or replacement certificate digests without a later direct
-  approval that identifies the exact request. Preparing or testing the request
+- `pipeline/artwork_1042_visual_correction_request_v1.json` is now the exact
+  applied no-render correction record. Its slide `01/03/05` pins and slide `06`
+  semantic profile may change only under a later exact decision. Application
   does not authorize another Preview or any render/output action.
 - The same selected bank may be read by the exact
   `source_provenance_preflight.py` command for hash/container observation only.

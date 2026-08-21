@@ -220,7 +220,7 @@ class RuntimeBundleBindingTests(unittest.TestCase):
                 "reviewed_slides": 11,
                 "required_slides": 11,
                 "blocker_count": 5,
-                "configuration_changes_applied": False,
+                "configuration_changes_applied": True,
             },
             "controlled_stages": {
                 "status": "BLOCKED",
@@ -228,7 +228,8 @@ class RuntimeBundleBindingTests(unittest.TestCase):
                 "required_stage_count": 3,
                 "source_ready_artwork_count": 15,
                 "required_artwork_count": 15,
-                "provenance_ready_artwork_count": 0,
+                "source_use_authority_ready_artwork_count": 15,
+                "technical_signature_verified_artwork_count": 0,
                 "registry_ready_artwork_count": 0,
                 "manual_visual_ready_artwork_count": 0,
                 "stage_artwork_counts": [1, 5, 15],

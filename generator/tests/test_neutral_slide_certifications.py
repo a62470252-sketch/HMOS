@@ -23,7 +23,7 @@ import slide_geometry_policy as policy  # noqa: E402
 EXPECTED_TEMPLATE_HASHES = {
     "01": "d15a1c8dfb913bc09db91e13032d738635356eba5a8398f7686795cbff508f20",
     "02": "24572131b845fbadc4f702563cb969abf1d31e2ea832f8635f2d8d9779274708",
-    "03": "2a08d986208495132ae00fa6028f8becfbc971b49c22758acbc36be3bdea33d2",
+    "03": "6139b12183fb2c664f919d10ef9aa64aa35432ea0fe7e2d9c7ce030003e7268d",
     "04": "d08c4cc33484e8236f5af3185ee883f6319f31d2e0ba52520b9a4122d049b670",
     "05": "e178f4cb8dcea793dcb9c75f499a84c0fb73e95fa6e94209db0e5aaeed6ed0e7",
     "07": "1f736a9c16547494336dc1505fee1a092daa57987adafffd2c15f97e9994f1ad",
@@ -33,11 +33,11 @@ EXPECTED_TEMPLATE_HASHES = {
     "11": "c4a03442269379ddf934b114a75443a20b618ca0128a65112e79806cab9b2bec",
 }
 EXPECTED_CERTIFICATES = {
-    "01": "57f3abeeb4b5546fac176f734ad9a06ffffefd17cd915e96c30163506d79d579",
+    "01": "dce6ea4f27caeef6c4884a073ba61d9a8cf91e290a3c3f0a630b5eadcf50938d",
     "02": "33f6079844fb04af7b378a4e74334aad4f5d42f3c274f07824c4172858d6d483",
-    "03": "f6e005afa5c8c0e423bcd2582ab2e47ea243471d8657f77c2bbed7c09cf1db11",
+    "03": "e0e2f7ad3b1ea88fce2e701737333b41b059ab18b3f71530a1f1aafc277f3d9f",
     "04": "331ce538b3c6e026cf0c4be61c0fc5cfaf71b50e4bd20cdf70541d9aed281655",
-    "05": "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a",
+    "05": "18b37264674f17ffe77327d417b4cfe5c4dddd7dad5d0090494ca35c17821dfb",
     "07": "3020a53053fa7234763844a0cf0f2b30d2b996dba6019ab5ee531617db893d51",
     "08": "a4804e2f7863d6b3f80ec1dc186c98acfb9ea5f830887f75b7dc0584f3c870d8",
     "09": "04250b93aa3ae0fe82ae96e499f6e5642902704f9a1d7630b124a12f8a880f60",
@@ -100,7 +100,7 @@ class NeutralSlideCertificationTests(unittest.TestCase):
         templates = {
             "01": RUNTIME / "layered_templates" / "01_Hero_GEOMETRY_NEUTRAL_AI_R1.png",
             "02": RUNTIME / "layered_templates" / "02_Atmosphere_GEOMETRY_NEUTRAL_AI_R1.png",
-            "03": RUNTIME / "layered_templates" / "03_Interior_GEOMETRY_NEUTRAL_AI_R1.png",
+            "03": RUNTIME / "layered_templates" / "03_Interior_GEOMETRY_NEUTRAL_FLAT_EDITORIAL_AI_R2.png",
             "04": RUNTIME / "layered_templates" / "04_Palette_GEOMETRY_NEUTRAL_AI_R1.png",
             "05": RUNTIME / "layered_templates" / "05_Details_SEMANTIC_CLEAN.png",
             "07": RUNTIME / "layered_templates" / "07_Materials_GEOMETRY_NEUTRAL_AI_R2.png",

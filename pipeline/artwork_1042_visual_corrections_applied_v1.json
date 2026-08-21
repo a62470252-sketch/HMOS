@@ -1,0 +1,30 @@
+{
+  "schema": "hmos.artwork-1042-visual-corrections-applied.v1",
+  "status": "USER_APPROVED_APPLIED_NO_RENDER",
+  "date": "2026-08-21",
+  "artwork_id": "1042",
+  "request_sha256": "9d6d37eeb8d79510fe61065efa124a8183c01417e9e5cf467ff02529e7ac886f",
+  "previous_project_base_sha256": "fd904f967a50e1fe04f6dfe65367021b4af594bb53724c6465c51b13f0440cd4",
+  "applied_project_base_sha256": "e592bc113fcc53e57684fb07eeb506d26c1453367e9e7d43a4f216cdf646f93f",
+  "applied_changes": [
+    "SLIDE_01_COPY_AND_CERTIFICATE",
+    "SLIDE_03_TEMPLATE_AND_CERTIFICATE",
+    "SLIDE_05_COPY_AND_CERTIFICATE",
+    "SLIDE_06_SEMANTIC_PROFILE"
+  ],
+  "slide_03_template_sha256": "6139b12183fb2c664f919d10ef9aa64aa35432ea0fe7e2d9c7ce030003e7268d",
+  "active_shared_slide_certificates": {
+    "01": "dce6ea4f27caeef6c4884a073ba61d9a8cf91e290a3c3f0a630b5eadcf50938d",
+    "03": "e0e2f7ad3b1ea88fce2e701737333b41b059ab18b3f71530a1f1aafc277f3d9f",
+    "05": "18b37264674f17ffe77327d417b4cfe5c4dddd7dad5d0090494ca35c17821dfb"
+  },
+  "configuration_changes_applied": true,
+  "new_preview_executed": false,
+  "composed_visual_qa_passed": false,
+  "render_executed": false,
+  "ocr_executed": false,
+  "fast_worker_executed": false,
+  "wb_action_executed": false,
+  "release_executed": false,
+  "push_executed": false
+}

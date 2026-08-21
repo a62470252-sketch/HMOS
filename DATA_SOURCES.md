@@ -15,7 +15,7 @@ Status: accepted for the current card-generator scope
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
-| Source pixels for the accepted 15-Artwork vertical matrix | User-selected local artwork bank plus exact ignored shared and six-size locators for all 15 selected Artworks; local preparation is accepted under `decisions/2026-08-21-all-15-local-source-preparation.md`; two separate exact one-run Preview authorities for Artwork `1042` were each consumed successfully, while all-15 rights/provenance approval, composed content/mobile visual QA, every additional Preview/render action, and Release remain unapproved |
+| Source pixels for the accepted 15-Artwork vertical matrix | User-selected local artwork bank plus exact ignored shared and six-size locators for all 15 selected Artworks; local preparation is accepted under `decisions/2026-08-21-all-15-local-source-preparation.md`, and direct source-use authority for those exact bytes is accepted under `decisions/2026-08-21-all-15-source-use-authority.md`; technical digital signatures and external license audit remain unverified; two exact one-run Preview authorities for Artwork `1042` were consumed, while composed content/mobile visual QA, every additional Preview/render action, and Release remain unapproved |
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
@@ -214,8 +214,10 @@ missing-source statement for the other 14 selected Artworks. Its path-free
 receipt `pipeline/all_15_local_source_preparation_receipt_v1.json` binds the
 complete accepted order, source/shared/locator hashes, `90` exact-size records,
 and `45/45` passing no-render preflights. The `1 -> 5 -> 15` scopes are local
-preparation gates, not execution gates. No all-15 rights or provenance
-certificate is inferred from this technical preparation.
+preparation gates, not execution gates. No all-15 source-use authority is
+inferred from technical preparation alone. The later direct user decision
+supplies that authority for the exact byte-pinned set without claiming a
+digital signature or external license audit.
 
 The separate path-redacted observation
 `pipeline/all_15_source_provenance_observation_v1.json` re-found every exact
@@ -225,6 +227,12 @@ C2PA/JUMBF manifest, so signature validation was unavailable and technical
 provenance approval remains false. Artwork `2008` is PNG data under a `.jpg`
 filename; the original is retained unchanged and the prepared shared master is
 a correctly named PNG.
+
+The separate path-free record
+`pipeline/all_15_source_use_authority_v1.json` binds the exact preparation and
+observation files. It permits use of the exact 15 sources on direct user
+authority while retaining `0/15` technical signature verification and a false
+external-license-audit flag. Changed source bytes do not inherit that authority.
 
 `generator/runtime/generator_source_integration.py` now defines the next
 path-free boundary: it binds each of the fixed 16 source routes to the matching

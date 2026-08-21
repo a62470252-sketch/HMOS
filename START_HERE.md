@@ -327,6 +327,13 @@ path-redacted exact-hash/container observation for those same 15 sources. All
 no signature-backed provenance approval exists. This does not authorize
 decode, Preview, rendering, WB activity, publication, Release, or push.
 
+The later direct
+`decisions/2026-08-21-all-15-source-use-authority.md` accepts the user's
+source-use authority for those exact 15 byte-pinned records. Missing
+C2PA/JUMBF manifests no longer block source use by themselves. This is not a
+digital-signature or external-license-audit claim; both remain explicitly
+unverified, and all execution/output permissions remain false.
+
 The later
 `decisions/2026-08-21-generator-source-integration-preparation.md` accepts only
 the isolated path-free source plus geometry-policy integration plan. Its

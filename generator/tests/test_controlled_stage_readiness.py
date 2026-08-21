@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 from copy import copy
+import json
 from pathlib import Path
 import pickle
 import sys
@@ -10,11 +11,13 @@ from unittest import mock
 
 
 RUNTIME = Path(__file__).resolve().parents[1] / "runtime"
+ROOT = RUNTIME.parents[1]
 sys.path.insert(0, str(RUNTIME))
 
 import batch_source_stage_preflight  # noqa: E402
 import controlled_stage_readiness as subject  # noqa: E402
 import manual_visual_qa  # noqa: E402
+import source_use_authority  # noqa: E402
 
 
 PLAN_DIGEST = "1" * 64
@@ -83,6 +86,7 @@ class ControlledStageReadinessTests(unittest.TestCase):
         *,
         source_summary: dict[str, object] | None = None,
         registry_summary: dict[str, object] | None = None,
+        source_authority_plan: object | None = None,
     ) -> subject.ControlledStageReadinessPlan:
         source = _source_summary() if source_summary is None else source_summary
 
@@ -103,6 +107,11 @@ class ControlledStageReadinessTests(unittest.TestCase):
         ):
             return subject.plan_controlled_stage_readiness(
                 object(),
+                source_use_authority_plan=(
+                    source_use_authority.accepted_all_15_source_use_authority()
+                    if source_authority_plan is None
+                    else source_authority_plan
+                ),
                 registry_readiness=(
                     _registry_summary()
                     if registry_summary is None
@@ -123,6 +132,15 @@ class ControlledStageReadinessTests(unittest.TestCase):
             tuple(PROJECTION_DIGESTS[item.stage] for item in plan.stages),
         )
         self.assertTrue(all(item.source_ready_count == item.artwork_count for item in plan.stages))
+        self.assertTrue(
+            all(
+                item.source_use_authority_ready_count == item.artwork_count
+                for item in plan.stages
+            )
+        )
+        self.assertTrue(
+            all(item.technical_signature_verified_count == 0 for item in plan.stages)
+        )
         self.assertTrue(all(item.registry_observed_count == 1 for item in plan.stages))
         self.assertTrue(all(item.manual_visual_reviewed_count == 1 for item in plan.stages))
         self.assertTrue(all(item.blockers == subject.BLOCKERS for item in plan.stages))
@@ -138,7 +156,8 @@ class ControlledStageReadinessTests(unittest.TestCase):
                 "required_stage_count": 3,
                 "source_ready_artwork_count": 15,
                 "required_artwork_count": 15,
-                "provenance_ready_artwork_count": 0,
+                "source_use_authority_ready_artwork_count": 15,
+                "technical_signature_verified_artwork_count": 0,
                 "registry_ready_artwork_count": 0,
                 "manual_visual_ready_artwork_count": 0,
                 "stage_artwork_counts": [1, 5, 15],
@@ -154,6 +173,26 @@ class ControlledStageReadinessTests(unittest.TestCase):
         rendered = repr(summary)
         self.assertNotIn("\\", rendered)
         self.assertNotIn("C:/", rendered)
+
+    def test_tracked_v2_receipt_matches_current_authority_counts(self) -> None:
+        receipt = json.loads(
+            (ROOT / "pipeline" / "controlled_1_5_15_readiness_v2.json").read_text(
+                encoding="utf-8-sig"
+            )
+        )
+        summary = subject.safe_controlled_stage_readiness_summary(self._plan())
+        for key in (
+            "ready_stage_count",
+            "source_ready_artwork_count",
+            "required_artwork_count",
+            "source_use_authority_ready_artwork_count",
+            "technical_signature_verified_artwork_count",
+            "registry_ready_artwork_count",
+            "manual_visual_ready_artwork_count",
+        ):
+            self.assertEqual(summary[key], receipt[key])
+        self.assertEqual(receipt["schema"], "hmos.controlled-1-5-15-readiness.v2")
+        self.assertNotIn("SOURCE_PROVENANCE_UNAPPROVED", receipt["blockers"])
 
     def test_ready_or_mutated_evidence_fails_with_fixed_code(self) -> None:
         hostile_inputs: list[tuple[dict[str, object], dict[str, object]]] = []
@@ -200,6 +239,15 @@ class ControlledStageReadinessTests(unittest.TestCase):
             "^CSR001_READINESS_INVALID$",
         ):
             subject.validate_controlled_stage_readiness(plan)
+
+    def test_mutated_source_use_authority_cannot_enter_readiness(self) -> None:
+        authority = source_use_authority.accepted_all_15_source_use_authority()
+        object.__setattr__(authority, "artwork_count", 1)
+        with self.assertRaisesRegex(
+            subject.ControlledStageReadinessError,
+            "^CSR001_READINESS_INVALID$",
+        ):
+            self._plan(source_authority_plan=authority)
 
     def test_module_has_no_file_decode_render_network_or_process_calls(self) -> None:
         tree = ast.parse((RUNTIME / "controlled_stage_readiness.py").read_text(encoding="utf-8"))

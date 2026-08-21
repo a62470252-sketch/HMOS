@@ -507,7 +507,6 @@
       }
     },
     "06": {
-      "preserve_rendered": true,
       "zones": [
         {
           "rect": [
@@ -526,13 +525,6 @@
               "font_size": 21,
               "min_font_size": 16,
               "divider_after": true
-            },
-            {
-              "expected_index": 1,
-              "role": "body",
-              "priority": "secondary",
-              "font_size": 11,
-              "min_font_size": 9
             }
           ]
         },
@@ -548,11 +540,11 @@
           "panel_opacity": 0.92,
           "blocks": [
             {
-              "text": "Размеры уточняются после регистрации SKU",
+              "text": "Артикул выбранного размера появится после регистрации SKU",
               "role": "status",
               "priority": "secondary",
-              "font_size": 10,
-              "min_font_size": 8
+              "font_size": 14,
+              "min_font_size": 12
             }
           ]
         }
@@ -870,7 +862,6 @@
       ]
     },
     "06": {
-      "preserve_rendered": true,
       "clean_regions": [
         {
           "rect": [
@@ -1034,7 +1025,7 @@
         },
         {
           "field": "hero_subtitle",
-          "default_text": "Грация цветения",
+          "default_text": "Название уточняется",
           "clean_plate": true,
           "always_draw": true,
           "rect": [
@@ -1249,7 +1240,7 @@
     {
       "id": "03",
       "name": "Interior",
-      "template": "layered_templates/03_Interior_GEOMETRY_NEUTRAL_AI_R1.png",
+      "template": "layered_templates/03_Interior_GEOMETRY_NEUTRAL_FLAT_EDITORIAL_AI_R2.png",
       "template_scope": "local",
       "renderer": "artwork_crops",
       "geometry_class": "GEOMETRY_NEUTRAL",
@@ -1558,7 +1549,7 @@
       "geometry_class": "GEOMETRY_NEUTRAL",
       "palette_strength": 0.12,
       "qa_expected_texts": [
-        "Каждая деталь — совершенство"
+        "Детали"
       ],
       "qa_text_regions": [
         [
@@ -1744,8 +1735,7 @@
       "renderer": "sizes_hmos",
       "geometry_class": "EXACT_SKU_GEOMETRY",
       "qa_expected_texts": [
-        "Выберите подходящий размер",
-        "Для любого пространства"
+        "Шесть размеров"
       ],
       "qa_text_regions": [
         [

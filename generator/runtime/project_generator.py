@@ -44,11 +44,12 @@ import slide_asset_runtime
 import slide_geometry_policy
 import slide_source_routing
 import size_slide_geometry
+import source_use_authority
 
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.19-registry-registration-request"
+GENERATOR_VERSION = "9.2.20-source-authority-visual-corrections"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -9401,6 +9402,9 @@ def main() -> None:
             controlled_stages_plan = (
                 controlled_stage_readiness.plan_controlled_stage_readiness(
                     source_stage_plan,
+                    source_use_authority_plan=(
+                        source_use_authority.accepted_all_15_source_use_authority()
+                    ),
                     registry_readiness=registry_readiness_summary,
                     manual_visual_plan=manual_visual_qa_plan,
                 )
@@ -9467,7 +9471,7 @@ def main() -> None:
                 f"(artwork={manual_visual_qa_summary['artwork_id']}, "
                 f"reviewed_slides={manual_visual_qa_summary['reviewed_slides']}/11, "
                 f"blockers={manual_visual_qa_summary['blocker_count']}, "
-                "config_changes=false, new_preview=false, render=false, "
+                "config_changes=true, new_preview=false, render=false, "
                 "wb=false, release=false, push=false)."
             )
         if controlled_stages_summary is not None:
@@ -9476,7 +9480,10 @@ def main() -> None:
                 f"{controlled_stages_summary['status']} "
                 f"(ready_stages={controlled_stages_summary['ready_stage_count']}/3, "
                 f"source={controlled_stages_summary['source_ready_artwork_count']}/15, "
-                f"provenance={controlled_stages_summary['provenance_ready_artwork_count']}/15, "
+                "source_authority="
+                f"{controlled_stages_summary['source_use_authority_ready_artwork_count']}/15, "
+                "signatures="
+                f"{controlled_stages_summary['technical_signature_verified_artwork_count']}/15, "
                 f"registry={controlled_stages_summary['registry_ready_artwork_count']}/15, "
                 f"visual={controlled_stages_summary['manual_visual_ready_artwork_count']}/15, "
                 "preview=false, wb=false, release=false, push=false)."

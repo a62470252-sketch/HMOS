@@ -1,0 +1,74 @@
+{
+  "schema": "hmos.controlled-1-5-15-readiness.v2",
+  "status": "BLOCKED",
+  "date": "2026-08-21",
+  "parent_source_plan_digest": "7113f9dc64fea6d2dd386719860c5b681581de467c55bc356ecd8aa14c2db534",
+  "source_use_authority_record": "pipeline/all_15_source_use_authority_v1.json",
+  "manual_visual_qa_receipt_sha256": "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111",
+  "ready_stage_count": 0,
+  "required_stage_count": 3,
+  "source_ready_artwork_count": 15,
+  "required_artwork_count": 15,
+  "source_use_authority_ready_artwork_count": 15,
+  "technical_signature_verified_artwork_count": 0,
+  "registry_ready_artwork_count": 0,
+  "manual_visual_ready_artwork_count": 0,
+  "stages": [
+    {
+      "stage": "SOURCE_PREP_1",
+      "projection_digest": "8068da1be1513bdc59d49a01ae4da0af7a8617b33a22dd1aa10934fe176195ea",
+      "artwork_count": 1,
+      "output_count": 16,
+      "source_ready_count": 1,
+      "source_use_authority_ready_count": 1,
+      "technical_signature_verified_count": 0,
+      "registry_observed_count": 1,
+      "registry_ready_count": 0,
+      "manual_visual_reviewed_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false
+    },
+    {
+      "stage": "PROFILE_PREP_5",
+      "projection_digest": "4fcfc1bb68e1d3ded15da37073ca11ddbece426aa81d91322e2fb3ab8b18d5b2",
+      "artwork_count": 5,
+      "output_count": 80,
+      "source_ready_count": 5,
+      "source_use_authority_ready_count": 5,
+      "technical_signature_verified_count": 0,
+      "registry_observed_count": 1,
+      "registry_ready_count": 0,
+      "manual_visual_reviewed_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false
+    },
+    {
+      "stage": "MATRIX_PREP_15",
+      "projection_digest": "50784bbfa9b8de27806bc729480031891374e6cf74c4858f9cd71ade7b6ead9c",
+      "artwork_count": 15,
+      "output_count": 240,
+      "source_ready_count": 15,
+      "source_use_authority_ready_count": 15,
+      "technical_signature_verified_count": 0,
+      "registry_observed_count": 1,
+      "registry_ready_count": 0,
+      "manual_visual_reviewed_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false
+    }
+  ],
+  "blockers": [
+    "PRODUCT_REGISTRY_INCOMPLETE",
+    "MANUAL_VISUAL_QA_BLOCKED",
+    "POINT_OF_USE_REVERIFICATION_REQUIRED",
+    "EXECUTION_AUTHORITY_ABSENT"
+  ],
+  "scope": {
+    "decode_execution_allowed": false,
+    "render_execution_allowed": false,
+    "preview_execution_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "push_allowed": false
+  }
+}

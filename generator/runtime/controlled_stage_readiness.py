@@ -10,9 +10,10 @@ import re
 import batch_preparation_stages
 import batch_source_stage_preflight
 import manual_visual_qa
+import source_use_authority
 
 
-VERSION = "1.0"
+VERSION = "2.0"
 STATUS = "CONTROLLED_STAGES_BLOCKED"
 STAGES = (
     batch_preparation_stages.STAGE_SOURCE_PREP_1,
@@ -20,7 +21,6 @@ STAGES = (
     batch_preparation_stages.STAGE_MATRIX_PREP_15,
 )
 BLOCKERS = (
-    "SOURCE_PROVENANCE_UNAPPROVED",
     "PRODUCT_REGISTRY_INCOMPLETE",
     "MANUAL_VISUAL_QA_BLOCKED",
     "POINT_OF_USE_REVERIFICATION_REQUIRED",
@@ -48,7 +48,8 @@ class StageReadiness:
     artwork_count: int
     output_count: int
     source_ready_count: int
-    provenance_ready_count: int
+    source_use_authority_ready_count: int
+    technical_signature_verified_count: int
     registry_observed_count: int
     registry_ready_count: int
     manual_visual_reviewed_count: int
@@ -66,7 +67,8 @@ class ControlledStageReadinessPlan:
     ready_stage_count: int
     source_ready_artwork_count: int
     required_artwork_count: int
-    provenance_ready_artwork_count: int
+    source_use_authority_ready_artwork_count: int
+    technical_signature_verified_artwork_count: int
     registry_ready_artwork_count: int
     manual_visual_ready_artwork_count: int
     decode_execution_allowed: bool
@@ -153,7 +155,8 @@ def _stage_payload(stage: StageReadiness) -> dict[str, object]:
         "artwork_count": stage.artwork_count,
         "output_count": stage.output_count,
         "source_ready_count": stage.source_ready_count,
-        "provenance_ready_count": stage.provenance_ready_count,
+        "source_use_authority_ready_count": stage.source_use_authority_ready_count,
+        "technical_signature_verified_count": stage.technical_signature_verified_count,
         "registry_observed_count": stage.registry_observed_count,
         "registry_ready_count": stage.registry_ready_count,
         "manual_visual_reviewed_count": stage.manual_visual_reviewed_count,
@@ -172,7 +175,12 @@ def _plan_payload(plan: ControlledStageReadinessPlan) -> dict[str, object]:
         "ready_stage_count": plan.ready_stage_count,
         "source_ready_artwork_count": plan.source_ready_artwork_count,
         "required_artwork_count": plan.required_artwork_count,
-        "provenance_ready_artwork_count": plan.provenance_ready_artwork_count,
+        "source_use_authority_ready_artwork_count": (
+            plan.source_use_authority_ready_artwork_count
+        ),
+        "technical_signature_verified_artwork_count": (
+            plan.technical_signature_verified_artwork_count
+        ),
         "registry_ready_artwork_count": plan.registry_ready_artwork_count,
         "manual_visual_ready_artwork_count": plan.manual_visual_ready_artwork_count,
         "decode_execution_allowed": plan.decode_execution_allowed,
@@ -197,6 +205,7 @@ def _digest(payload: dict[str, object]) -> str:
 def plan_controlled_stage_readiness(
     source_plan: object,
     *,
+    source_use_authority_plan: object,
     registry_readiness: object,
     manual_visual_plan: object,
 ) -> ControlledStageReadinessPlan:
@@ -208,6 +217,9 @@ def plan_controlled_stage_readiness(
         )
         visual_plan = manual_visual_qa.validate_manual_visual_qa_plan(
             manual_visual_plan
+        )
+        use_authority = source_use_authority.validate_source_use_authority(
+            source_use_authority_plan
         )
         if (
             source_summary.get("status")
@@ -254,7 +266,8 @@ def plan_controlled_stage_readiness(
                     artwork_count=stage_plan.artwork_count,
                     output_count=stage_plan.media_master_asset_count,
                     source_ready_count=stage_plan.artwork_count,
-                    provenance_ready_count=0,
+                    source_use_authority_ready_count=stage_plan.artwork_count,
+                    technical_signature_verified_count=0,
                     registry_observed_count=1,
                     registry_ready_count=0,
                     manual_visual_reviewed_count=1,
@@ -271,7 +284,8 @@ def plan_controlled_stage_readiness(
             "ready_stage_count": 0,
             "source_ready_artwork_count": 15,
             "required_artwork_count": 15,
-            "provenance_ready_artwork_count": 0,
+            "source_use_authority_ready_artwork_count": use_authority.artwork_count,
+            "technical_signature_verified_artwork_count": 0,
             "registry_ready_artwork_count": 0,
             "manual_visual_ready_artwork_count": 0,
             "decode_execution_allowed": False,
@@ -321,8 +335,10 @@ def validate_controlled_stage_readiness(
                 and _HEX64.fullmatch(item.projection_digest) is not None
                 and type(item.source_ready_count) is int
                 and item.source_ready_count == item.artwork_count
-                and type(item.provenance_ready_count) is int
-                and item.provenance_ready_count == 0
+                and type(item.source_use_authority_ready_count) is int
+                and item.source_use_authority_ready_count == item.artwork_count
+                and type(item.technical_signature_verified_count) is int
+                and item.technical_signature_verified_count == 0
                 and type(item.registry_observed_count) is int
                 and item.registry_observed_count == 1
                 and type(item.registry_ready_count) is int
@@ -343,8 +359,10 @@ def validate_controlled_stage_readiness(
             and plan.source_ready_artwork_count == 15
             and type(plan.required_artwork_count) is int
             and plan.required_artwork_count == 15
-            and type(plan.provenance_ready_artwork_count) is int
-            and plan.provenance_ready_artwork_count == 0
+            and type(plan.source_use_authority_ready_artwork_count) is int
+            and plan.source_use_authority_ready_artwork_count == 15
+            and type(plan.technical_signature_verified_artwork_count) is int
+            and plan.technical_signature_verified_artwork_count == 0
             and type(plan.registry_ready_artwork_count) is int
             and plan.registry_ready_artwork_count == 0
             and type(plan.manual_visual_ready_artwork_count) is int
@@ -384,7 +402,12 @@ def safe_controlled_stage_readiness_summary(
         "required_stage_count": len(value.stages),
         "source_ready_artwork_count": value.source_ready_artwork_count,
         "required_artwork_count": value.required_artwork_count,
-        "provenance_ready_artwork_count": value.provenance_ready_artwork_count,
+        "source_use_authority_ready_artwork_count": (
+            value.source_use_authority_ready_artwork_count
+        ),
+        "technical_signature_verified_artwork_count": (
+            value.technical_signature_verified_artwork_count
+        ),
         "registry_ready_artwork_count": value.registry_ready_artwork_count,
         "manual_visual_ready_artwork_count": value.manual_visual_ready_artwork_count,
         "stage_artwork_counts": [item.artwork_count for item in value.stages],
