@@ -100,6 +100,11 @@ subdirectory under `generator/runtime/`.
   workers, or treated as execution authority without a later explicit user
   decision and compatibility review. Its process/ordinary-entry connection and
   every decode/render/Preview/WB/Release/push flag must remain false.
+- `batch_source_stage_preflight.py` may read only the explicitly selected exact
+  all-15 stage/product/locator preparation and emit a path-redacted aggregate
+  plan. It must not decode pixels, render, write outputs, import
+  `project_generator.py`, or turn the standalone result into execution
+  authority.
 - The later OpenCV decision authorizes no Pillow or other dependency, real
   source decode, OCR, Hero, Preview, package emission, WB action, further
   network use, push, publication, or Release. Its completed isolated smoke

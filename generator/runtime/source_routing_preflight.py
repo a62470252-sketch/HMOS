@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from copy import deepcopy
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import sys
@@ -47,6 +48,50 @@ SHARED_SOURCE_INVALID = "SRP004_SHARED_SOURCE_INVALID"
 SIZE_SOURCE_INVALID = "SRP005_SIZE_SOURCE_INVALID"
 ROUTING_INVALID = "SRP006_ROUTING_INVALID"
 UNEXPECTED_FAILURE = "SRP007_UNEXPECTED_FAILURE"
+
+
+def _deny_serialization(*_args: object, **_kwargs: object) -> object:
+    raise SourceRoutingPreflightError(ROUTING_INVALID)
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PreparedSourceRouting:
+    """Opaque prepared routing objects for one exact Artwork."""
+
+    artwork_id: str
+    physical_format_plan: data_authority.PhysicalFormatPlan
+    shared_authority: (
+        shared_artwork_source_authority.SharedArtworkIdentityAuthority
+    )
+    shared_locator_plan: (
+        shared_artwork_source_locator.SharedArtworkSourceLocatorPlan
+    )
+    geometry_set: size_slide_geometry.SizeSlideGeometrySet
+    expanded_bindings: tuple[
+        size_slide_geometry.ExpandedSizeSlideBinding, ...
+    ]
+    size_handoff: size_slide_source_handoff.SizeSlideSourceHandoff
+    source_handoff: source_routing_handoff.SourceRoutingHandoff
+    shared_locator_source: str
+    size_locator_source: str
+
+    __copy__ = _deny_serialization
+    __reduce__ = _deny_serialization
+    __reduce_ex__ = _deny_serialization
+    __getstate__ = _deny_serialization
+
+    def __deepcopy__(self, _memo: object) -> PreparedSourceRouting:
+        return self
+
+    def __repr__(self) -> str:
+        return (
+            "PreparedSourceRouting("
+            "output_count=16, "
+            "source_mapping_complete=True, "
+            "decode_execution_allowed=False, "
+            "render_execution_allowed=False, "
+            "release_execution_allowed=False)"
+        )
 
 
 def _error(code: str) -> SourceRoutingPreflightError:
@@ -153,16 +198,18 @@ def _expanded_size_bindings(
         raise _error(PROJECT_INVALID) from None
 
 
-def run_source_routing_preflight(
+def prepare_source_routing_for_product(
     *,
-    product_data: str | Path | None,
-    shared_source_locator: str | Path | None,
-    size_source_locator: str | Path | None,
-) -> dict[str, object]:
-    """Validate both local source channels and bind all outputs without decode."""
+    artwork_id: str,
+    product: dict[str, object],
+    project: dict[str, object],
+    shared_source_locator: str | Path,
+    size_source_locator: str | Path,
+) -> PreparedSourceRouting:
+    """Build the exact opaque 16-output routing for one validated product."""
 
-    selection = _product_selection(product_data)
-    _catalog, artwork_id, product = _load_product_catalog(selection)
+    if type(artwork_id) is not str or type(product) is not dict:
+        raise _error(PRODUCT_DATA_INVALID)
     try:
         physical = data_authority.plan_physical_format(
             product,
@@ -170,8 +217,6 @@ def run_source_routing_preflight(
         )
     except Exception:
         raise _error(PRODUCT_DATA_INVALID) from None
-    project = _load_project()
-
     authority = shared_artwork_source_authority.plan_shared_artwork_identity(
         physical
     )
@@ -191,7 +236,6 @@ def run_source_routing_preflight(
         )
     except Exception:
         raise _error(SHARED_SOURCE_INVALID) from None
-
     try:
         size_selection = source_locator_runtime.select_source_locator_path(
             size_source_locator
@@ -220,7 +264,6 @@ def run_source_routing_preflight(
         raise
     except Exception:
         raise _error(SIZE_SOURCE_INVALID) from None
-
     try:
         handoff = source_routing_handoff.bind_source_routing_handoff(
             project=project,
@@ -241,14 +284,47 @@ def run_source_routing_preflight(
         )
     except Exception:
         raise _error(ROUTING_INVALID) from None
+    return PreparedSourceRouting(
+        artwork_id=artwork_id,
+        physical_format_plan=physical,
+        shared_authority=authority,
+        shared_locator_plan=shared_plan,
+        geometry_set=geometry_set,
+        expanded_bindings=expanded,
+        size_handoff=size_handoff,
+        source_handoff=handoff,
+        shared_locator_source=shared_selection.source,
+        size_locator_source=size_selection.source,
+    )
 
-    summary = source_routing_handoff.safe_source_routing_summary(handoff)
+
+def run_source_routing_preflight(
+    *,
+    product_data: str | Path | None,
+    shared_source_locator: str | Path | None,
+    size_source_locator: str | Path | None,
+) -> dict[str, object]:
+    """Validate both local source channels and bind all outputs without decode."""
+
+    selection = _product_selection(product_data)
+    _catalog, artwork_id, product = _load_product_catalog(selection)
+    project = _load_project()
+    prepared = prepare_source_routing_for_product(
+        artwork_id=artwork_id,
+        product=product,
+        project=project,
+        shared_source_locator=shared_source_locator,
+        size_source_locator=size_source_locator,
+    )
+    summary = source_routing_handoff.safe_source_routing_summary(
+        prepared.source_handoff
+    )
     return {
         "version": PREFLIGHT_VERSION,
         "status": PREFLIGHT_STATUS,
         "product_data_source": selection.source,
-        "shared_source_locator_source": shared_selection.source,
-        "size_source_locator_source": size_selection.source,
+        "shared_source_locator_source": prepared.shared_locator_source,
+        "size_source_locator_source": prepared.size_locator_source,
         **{
             key: summary[key]
             for key in (

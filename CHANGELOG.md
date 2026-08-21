@@ -2,6 +2,11 @@
 
 ## 2026-08-21
 
+- Added and executed the exact all-15 batch source-stage preflight. It
+  revalidated the accepted stage/product hashes and all 15 locator pairs into
+  `240` path-free routes (`105 + 90 + 45`) with aggregate digest
+  `7113f9dc...db534`. No pixels were decoded and all execution flags remained
+  false; the core generator is still disconnected.
 - Prepared an immutable, path-free generator source-integration plan that
   transport-binds all `16` output source fingerprints to supplied
   geometry-policy fingerprints and re-verifies shared bytes without decode.

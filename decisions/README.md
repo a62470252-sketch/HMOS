@@ -39,6 +39,7 @@ Read these records before changing the related area:
 - `2026-08-21-all-15-local-source-preparation.md`
 - `2026-08-21-all-15-source-provenance-observation.md`
 - `2026-08-21-generator-source-integration-preparation.md`
+- `2026-08-21-all-15-batch-source-stage-preflight.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -105,6 +106,13 @@ reader. Policy fingerprints are transport-bound, not independently approved by
 that module. It remains disconnected from `project_generator.py` and the ordinary
 entry. Core runtime connection, decode, Preview, rendering, WB, Release, and
 push are not authorized by that record.
+
+The later all-15 batch source-stage record accepts the exact standalone
+selection of all fifteen ignored local locator pairs into `240` path-free
+routes. Its tracked result is no-decode/no-render and remains disconnected from
+`project_generator.py`. It adds no new Preview, WB, Release, publication, or
+push authority; core connection still requires a separate explicit user
+decision and compatibility review.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

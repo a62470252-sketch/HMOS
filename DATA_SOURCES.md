@@ -228,6 +228,15 @@ local source paths, or connect to the ordinary
 generator entry. This preserves the current data authorities without turning a
 prepared locator into execution permission.
 
+`generator/runtime/batch_source_stage_preflight.py` now exact-selects the
+ignored all-15 stage index and revalidates every accepted locator pair into one
+sealed `240`-route batch plan. Its path-free result is pinned in
+`pipeline/all_15_batch_source_stage_preflight_v1.json`. It reads only the
+already authorized local preparation inputs and performs no pixel decode or
+render. The plan is not consumed by `project_generator.py`; it does not approve
+provenance, composed visual quality, Preview, WB, Release, publication, or
+push.
+
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was
 rehashed at point of use and staged only inside the ignored one-shot runtime

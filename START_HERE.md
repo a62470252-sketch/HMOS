@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-13<br>
+Updated: 2026-08-21<br>
 Status: active project entry point
 
 ## Purpose
@@ -333,6 +333,14 @@ its point-of-use reader is prepared and tested, but neither `process_artwork` no
 the ordinary generator entry consumes it. A direct core-runtime change was not
 applied and requires separate explicit authority; all execution and Release
 flags remain false.
+
+The follow-on
+`decisions/2026-08-21-all-15-batch-source-stage-preflight.md` accepts the exact
+all-15 local stage preflight. It revalidates all `15` locator pairs into `240`
+path-free output routes and pins aggregate plan digest `7113f9dc...db534`.
+This closes batch source selection only at the standalone no-decode/no-render
+boundary. The core generator remains disconnected and no new Preview, WB,
+Release, publication, or push permission is added.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

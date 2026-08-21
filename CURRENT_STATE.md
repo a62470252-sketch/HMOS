@@ -77,6 +77,13 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   entry selection connections remain false. The rejected direct core edit was
   not applied; it requires separate explicit user authority and compatibility
   review.
+- The exact ignored all-15 stage index now passes the tracked batch source-stage
+  preflight: `15` Artworks produce `240` path-free routes (`105` shared, `90`
+  exact-size evidence, `45` source-independent) under aggregate digest
+  `7113f9dc...db534`. This proves the standalone batch selection and locator
+  mapping only. `project_generator.py` still does not consume the plan;
+  provenance approval, composed visual QA, decode, render, new Preview, WB,
+  Release, and push remain false.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -493,6 +500,10 @@ Machine-readable authorities:
   ordinary generator cannot yet select the local stage index or transport the
   opaque plan; this remains a pre-execution blocker rather than an implicit
   fallback to input-directory paths.
+- The standalone all-15 stage command now closes that selection at the
+  preflight boundary and records the exact `240`-route plan, but it deliberately
+  stops before the core process boundary. A separately authorized core change
+  is still required before any controlled render can consume the plan.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
   complete. This closes the pending code-transfer risk only; the v2r1 package
   and the historical Phase 17 package grant no production, render, profile-apply,

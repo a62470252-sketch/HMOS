@@ -1,0 +1,264 @@
+from __future__ import annotations
+
+import ast
+from contextlib import redirect_stderr
+from copy import copy
+from hashlib import sha256
+from io import StringIO
+import json
+from pathlib import Path
+import pickle
+from types import SimpleNamespace
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+RUNTIME = Path(__file__).resolve().parents[1] / "runtime"
+sys.path.insert(0, str(RUNTIME))
+
+import batch_preparation_stages  # noqa: E402
+import batch_source_stage_preflight as subject  # noqa: E402
+import source_routing_preflight  # noqa: E402
+
+
+def _write_json(path: Path, value: object) -> bytes:
+    content = (
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=False,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+    path.write_bytes(content)
+    return content
+
+
+def _prepared(artwork_id: str):
+    routing_digest = sha256(f"routing:{artwork_id}".encode("ascii")).hexdigest()
+    return source_routing_preflight.PreparedSourceRouting(
+        artwork_id=artwork_id,
+        physical_format_plan=None,
+        shared_authority=None,
+        shared_locator_plan=None,
+        geometry_set=None,
+        expanded_bindings=(),
+        size_handoff=None,
+        source_handoff=SimpleNamespace(plan_digest=routing_digest),
+        shared_locator_source="explicit",
+        size_locator_source="explicit",
+    )
+
+
+def _stage_fixture(root: Path):
+    product_path = root / "product_data.local.json"
+    product_value = {
+        "artworks": {
+            artwork_id: {"artwork_id": artwork_id}
+            for artwork_id in sorted(batch_preparation_stages.MATRIX_ARTWORK_IDS)
+        },
+        "default": {},
+    }
+    product_content = _write_json(product_path, product_value)
+    product_sha = sha256(product_content).hexdigest()
+    entries = [
+        {
+            "artwork_id": artwork_id,
+            "format_code": "VERTICAL",
+            "group_profile_id": subject._expected_profile(artwork_id),
+            "per_size_locator": str(root / f"{artwork_id}-size.local.json"),
+            "preview_execution_allowed": False,
+            "release_allowed": False,
+            "selected_size_cm": [28, 35],
+            "shared_locator": str(root / f"{artwork_id}-shared.local.json"),
+            "wb_action_allowed": False,
+        }
+        for artwork_id in batch_preparation_stages.MATRIX_ARTWORK_IDS
+    ]
+    stage_value = {
+        "artwork_ids": list(batch_preparation_stages.MATRIX_ARTWORK_IDS),
+        "composed_visual_qa_passed": False,
+        "entries": entries,
+        "preview_execution_allowed": False,
+        "product_data": str(product_path),
+        "product_data_sha256": product_sha,
+        "push_allowed": False,
+        "release_allowed": False,
+        "selected_size_cm": [28, 35],
+        "source_content_reviewed": True,
+        "source_provenance_approved": False,
+        "stage": subject.LOCAL_STAGE_NAME,
+        "status": subject.LOCAL_STAGE_STATUS,
+        "version": "1.0",
+        "wb_action_allowed": False,
+    }
+    stage_path = root / subject.LOCAL_STAGE_FILENAME
+    stage_content = _write_json(stage_path, stage_value)
+    stage_sha = sha256(stage_content).hexdigest()
+    return stage_path, product_value, product_sha, stage_sha
+
+
+class BatchSourceStagePreflightTests(unittest.TestCase):
+    def _prepare(self, root: Path):
+        stage_path, product_value, product_sha, stage_sha = _stage_fixture(root)
+
+        def physical(_product: object, *, artwork_id: str):
+            return SimpleNamespace(
+                artwork_id=artwork_id,
+                format_code="VERTICAL",
+                group_profile_id=subject._expected_profile(artwork_id),
+                selected_size_cm=(28, 35),
+            )
+
+        def prepared(**kwargs: object):
+            return _prepared(str(kwargs["artwork_id"]))
+
+        patches = (
+            patch.object(
+                subject,
+                "_tracked_identities",
+                return_value=(product_sha, stage_sha),
+            ),
+            patch.object(
+                subject.data_authority,
+                "validate_product_catalog",
+                return_value=product_value,
+            ),
+            patch.object(
+                subject.data_authority,
+                "plan_physical_format",
+                side_effect=physical,
+            ),
+            patch.object(
+                subject.runtime_config,
+                "load_json_object",
+                return_value={"slides": []},
+            ),
+            patch.object(
+                subject.source_routing_preflight,
+                "prepare_source_routing_for_product",
+                side_effect=prepared,
+            ),
+            patch.object(
+                subject.source_routing_handoff,
+                "safe_source_routing_summary",
+                return_value={"output_count": 16},
+            ),
+        )
+        for current in patches:
+            current.start()
+            self.addCleanup(current.stop)
+        return subject.prepare_batch_source_stage(stage_path)
+
+    def test_exact_stage_builds_path_free_closed_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            plan = self._prepare(Path(raw))
+            summary = subject.safe_batch_source_stage_summary(plan)
+            rendered = json.dumps(summary, sort_keys=True)
+        self.assertEqual(summary["status"], subject.STATUS)
+        self.assertEqual(summary["artwork_count"], 15)
+        self.assertEqual(summary["output_count"], 240)
+        self.assertEqual(summary["shared_artwork_output_count"], 105)
+        self.assertEqual(summary["exact_size_evidence_output_count"], 90)
+        self.assertEqual(summary["source_independent_output_count"], 45)
+        self.assertTrue(summary["source_mapping_complete"])
+        self.assertTrue(summary["source_content_reviewed"])
+        self.assertFalse(summary["source_provenance_approved"])
+        self.assertFalse(summary["composed_visual_qa_passed"])
+        self.assertFalse(summary["process_artwork_boundary_connected"])
+        self.assertFalse(summary["ordinary_entry_source_selection_connected"])
+        self.assertFalse(summary["decode_execution_allowed"])
+        self.assertFalse(summary["render_execution_allowed"])
+        self.assertFalse(summary["preview_execution_allowed"])
+        self.assertFalse(summary["wb_action_allowed"])
+        self.assertFalse(summary["release_allowed"])
+        self.assertFalse(summary["push_allowed"])
+        self.assertRegex(summary["plan_digest"], r"^[0-9a-f]{64}$")
+        self.assertNotIn(str(Path(raw)).casefold(), rendered.casefold())
+        self.assertNotIn("1042", rendered)
+
+    def test_plan_lookup_mutation_and_serialization_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            plan = self._prepare(Path(raw))
+            selected = subject.prepared_routing_for_artwork(
+                plan,
+                artwork_id="1042",
+            )
+            self.assertEqual(selected.artwork_id, "1042")
+            with self.assertRaises(subject.BatchSourceStagePreflightError) as missing:
+                subject.prepared_routing_for_artwork(plan, artwork_id="9999")
+            self.assertEqual(missing.exception.code, subject.ARTWORK_NOT_FOUND)
+            with self.assertRaises(subject.BatchSourceStagePreflightError):
+                copy(plan)
+            with self.assertRaises(subject.BatchSourceStagePreflightError):
+                pickle.dumps(plan)
+            object.__setattr__(plan, "output_count", 239)
+            with self.assertRaises(subject.BatchSourceStagePreflightError) as invalid:
+                subject.safe_batch_source_stage_summary(plan)
+            self.assertEqual(invalid.exception.code, subject.PLAN_INVALID)
+
+    def test_changed_stage_and_cli_arguments_are_fixed_and_redacted(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            stage_path, _product, product_sha, stage_sha = _stage_fixture(root)
+            stage_path.write_bytes(stage_path.read_bytes() + b" ")
+            with patch.object(
+                subject,
+                "_tracked_identities",
+                return_value=(product_sha, stage_sha),
+            ):
+                with self.assertRaises(subject.BatchSourceStagePreflightError) as caught:
+                    subject.prepare_batch_source_stage(stage_path)
+            self.assertEqual(caught.exception.code, subject.STAGE_MANIFEST_INVALID)
+
+        sentinel = "PRIVATE-LOCAL-PATH-SENTINEL"
+        stderr = StringIO()
+        with redirect_stderr(stderr):
+            code = subject.main(["--unknown", sentinel])
+        self.assertEqual(code, 2)
+        self.assertIn(subject.ARGUMENTS_INVALID, stderr.getvalue())
+        self.assertNotIn(sentinel, stderr.getvalue())
+
+    def test_runtime_surface_has_no_decode_render_network_or_core_import(self) -> None:
+        tree = ast.parse(
+            (RUNTIME / "batch_source_stage_preflight.py").read_text(
+                encoding="utf-8"
+            )
+        )
+        imports = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for alias in node.names
+        }
+        attributes = {
+            node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)
+        }
+        self.assertTrue(
+            imports.isdisjoint(
+                {"cv2", "PIL", "numpy", "socket", "subprocess", "project_generator"}
+            )
+        )
+        self.assertTrue(
+            attributes.isdisjoint(
+                {
+                    "load_rgb",
+                    "load_rgb_bytes",
+                    "imdecode",
+                    "render_flat_slide",
+                    "process_artwork",
+                    "Popen",
+                    "run",
+                    "connect",
+                }
+            )
+        )
+        core = (RUNTIME / "project_generator.py").read_text(encoding="utf-8")
+        self.assertNotIn("batch_source_stage_preflight", core)
+
+
+if __name__ == "__main__":
+    unittest.main()

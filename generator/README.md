@@ -154,6 +154,11 @@ selection are not connected; no core runtime behavior is changed.
 The tracked `runtime/source_routing_preflight.py` command reproduces this
 combined validation from the three ignored local bindings and prints only
 aggregate state; it performs no decode, render, or write.
+The companion `runtime/batch_source_stage_preflight.py` exact-hash binds the
+accepted ignored all-15 stage index and revalidates all fifteen locator pairs
+into `240` path-free routes. Its tracked result remains disconnected from
+`project_generator.py`; it grants no decode, render, Preview, WB, Release, or
+push authority.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

@@ -36,6 +36,11 @@ through their named environment variables, revalidates all seven local PNG
 records, and emits only the `7 + 6 + 3` mapping state. It performs no image
 decode, no render, and no write.
 
+`batch_source_stage_preflight.py` applies that exact boundary to the accepted
+ignored all-15 stage index. It binds `15` opaque per-Artwork plans into `240`
+path-free output routes and emits only aggregate state. It does not decode,
+render, write outputs, or connect the ordinary generator entry.
+
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this
 directory's `AGENTS.md` and `LEGACY_FILES_QUARANTINE.md`; their byte-exact
