@@ -87,8 +87,9 @@ subdirectory under `generator/runtime/`.
   for the same 15 byte-pinned records without claiming digital signatures or
   external license audit. The pure `1 -> 5 -> 15` preparation scopes grant no
   decode, Preview, batch render, WB, publication, Release, or push authority.
-  Two later separate exact Artwork `1042` one-run Preview
-  capabilities were each consumed once; no further Preview is authorized.
+  Three later separate exact Artwork `1042` one-run Preview capabilities were
+  each consumed once; no further Preview is authorized. The latest manual
+  result has one remaining blocker on slide `06`.
 - `controlled_stage_readiness.py` may only compose the exact accepted blocked
   source-stage, Registry, and manual visual-QA summaries. It is a no-effect
   `1 -> 5 -> 15` traffic light, not execution authority. It must keep all three
@@ -124,12 +125,12 @@ subdirectory under `generator/runtime/`.
   the ordinary entry, or treat it as execution authority. Its
   process/ordinary-entry execution flags and every
   decode/render/Preview/WB/Release/push flag must remain false.
-- The only later exception was the exact decision-hash-bound second local
-  Preview for Artwork `1042` at `28 x 35 cm`. Its one-shot entry revalidated
-  the selected plan and point-of-use bytes, passed those bytes directly to the
-  in-memory decoder, prohibited fast workers, and completed with zero WB,
-  Release, publication, and push actions. The capability is consumed. Do not
-  generalize that path to another Artwork, size, entry, or run.
+- Three later exact decision-hash-bound local Preview exceptions for Artwork
+  `1042` at `28 x 35 cm` were each consumed once. Their one-shot entries
+  revalidated the selected plan and point-of-use bytes, passed those bytes
+  directly to the in-memory decoder, prohibited fast workers, and completed
+  with zero WB, Release, publication, and push actions. Every capability is
+  consumed. Do not generalize that path to another Artwork, size, entry, or run.
 - The exact locked `--validate-config-only --source-stage-index` envelope may
   select Artwork `1042`, recompute its logical 11-slide and expanded 16-output
   contracts, and pass one immutable plan to `process_artwork` only with
@@ -145,7 +146,7 @@ subdirectory under `generator/runtime/`.
 - The same exact no-write envelope may also import the pure
   `manual_visual_qa.py` blocked-observation module and emit its fixed path-free
   Artwork `1042` summary. The module binds only the accepted consumed Preview
-  receipt, `11/11` reviewed slides, and five blocker codes. It performs no file
+  receipt, `11/11` reviewed slides, and one blocker code. It performs no file
   access and cannot accept a caller-authored PASS. Do not use it to approve a
   card, replace a geometry certificate, or authorize another Preview.
 - `batch_source_stage_preflight.py` may read only the explicitly selected exact
@@ -157,7 +158,7 @@ subdirectory under `generator/runtime/`.
 - Ordinary `project_generator.py --source-stage-index` use is limited to the
   exact `--validate-config-only` envelope. The stabilization lock must remain
   before stage selection; fast workers, decode, render, Preview, WB, Release,
-  and push must stay unreachable. The consumed one-shot exception above may
+  and push must stay unreachable. The consumed one-shot exceptions above may
   receive and decode only the exact Artwork `1042` bytes bound by its permit;
   it may not consume the other fourteen plans or authorize another run.
 - `runtime_bundle_entry.py` may forward only bare `--validate-config-only` or

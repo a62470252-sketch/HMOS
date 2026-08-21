@@ -179,13 +179,15 @@ sealed parent plan into `16/80/240` path-free routes and keeps every execution
 flag false; the tracked actual result is
 `pipeline/all_15_batch_stage_projection_v1.json`.
 
-One later decision-hash-bound one-shot entry was an exact exception to those
-ordinary no-decode rules. For the second Artwork `1042` / `28 x 35 cm` local
-Preview only, it revalidated the stage-selected plan and point-of-use source
-bytes, passed those bytes directly to the in-memory decoder, and kept fast
-workers disabled. The resulting `10+1` set completed once with zero WB,
-Release, publication, and push actions. That capability is consumed; the
-ordinary generator remains locked and no third Preview is authorized.
+Three later decision-hash-bound one-shot entries were exact exceptions to those
+ordinary no-decode rules for Artwork `1042` / `28 x 35 cm` local Previews only.
+Each revalidated the stage-selected plan and point-of-use source bytes, passed
+those bytes directly to the in-memory decoder, and kept fast workers disabled.
+Every run completed with zero WB, Release, publication, and push actions. All
+three capabilities are consumed; the ordinary generator remains locked and no
+fourth Preview is authorized. The latest manual review leaves one blocker on
+slide `06`; its text-free replacement background and layout are prepared only
+as a non-active no-render candidate.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

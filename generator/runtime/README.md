@@ -88,17 +88,21 @@ The exact Artwork `1042` visual correction request is now applied under direct
 user authority. It binds the active slide `01/03/05` certificate digests, the
 flat editorial slide `03` R2 template, and the claim-free larger slide `06`
 semantic profile. The application receipt is
-`pipeline/artwork_1042_visual_corrections_applied_v1.json`. No Preview was run,
-so composed visual confirmation and the existing watermark fix remain pending
-separate authority.
+`pipeline/artwork_1042_visual_corrections_applied_v1.json`. A later third
+one-shot Preview tested those changes: the Hero, Interior, Details, and
+watermark findings are closed, while slide `06` remains blocked by stale baked
+copy and overlapping missing-SKU status.
 
-A later exact one-shot entry is the only consumed render exception to the
+A later sequence of three exact one-shot entries is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,
 revalidated the 16-output plan and point-of-use shared bytes, and passed those
 bytes directly to the in-memory decoder for one local `28 x 35 cm` Preview.
 Fast workers stayed disabled and WB, Release, publication, and push stayed at
-zero. The ordinary entry and frozen validation launcher remain no-write; both
-Artwork `1042` Preview capabilities are consumed and no third is authorized.
+zero. The ordinary entry and frozen validation launcher remain no-write; all
+three Artwork `1042` Preview capabilities are consumed and no fourth is
+authorized. A new text-free slide-`06` background and pure non-overlapping
+layout exist only as `CANDIDATE_NOT_ACTIVE`; they are not connected to this
+runtime.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

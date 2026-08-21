@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-21<br>
+Updated: 2026-08-22<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -98,6 +98,15 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   labels appear without verified SKU identities. The path-free result is
   `pipeline/artwork_1042_third_preview_visual_qa_v1.json`; the non-active
   follow-up is `pipeline/artwork_1042_size_slide_followup_request_v1.json`.
+- A non-active slide-`06` correction candidate is now prepared without running
+  the generator. Its exact `1086 x 1448` RGB8 ImageGen background contains no
+  baked text or size-card panels and is byte-pinned at
+  `0ea5aef8...72fcf`. A pure standard-library plan proves six non-overlapping
+  exact-size cards, separated title/status regions, no seller/WB/SKU/barcode
+  labels, and safe `320/375/430` coordinate projections. The path-free record
+  is `pipeline/artwork_1042_size_slide_candidate_v1.json`. The active template,
+  renderer, project configuration, and geometry evidence remain unchanged;
+  activation and another Preview still require separate direct permission.
 - The latest manual visual-QA observation is now an immutable blocked-only input
   to the exact frozen no-write validation. The isolated CPython `3.13.15`
   result reports `11/11` reviewed slides and one blocker alongside the

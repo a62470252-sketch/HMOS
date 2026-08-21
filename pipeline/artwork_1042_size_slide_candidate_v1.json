@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "status": "CANDIDATE_NOT_ACTIVE",
+  "date": "2026-08-22",
+  "artwork_id": "1042",
+  "slide_id": "06",
+  "source_request": "pipeline/artwork_1042_size_slide_followup_request_v1.json",
+  "template": {
+    "relative_path": "layered_templates/06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png",
+    "bytes": 1567749,
+    "sha256": "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf",
+    "width_px": 1086,
+    "height_px": 1448,
+    "color_mode": "RGB8",
+    "png_crc_valid": true,
+    "embedded_manifest_markers_retained": true,
+    "embedded_manifest_signature_independently_validated": false
+  },
+  "layout": {
+    "title": "Шесть размеров",
+    "title_rect": [60, 60, 850, 250],
+    "card_zone": [44, 340, 1042, 1160],
+    "card_count": 6,
+    "row_counts": [4, 2],
+    "status_text": "Артикул выбранного размера появится после регистрации SKU",
+    "status_rect": [120, 1190, 966, 1305],
+    "overlap_count": 0
+  },
+  "semantic_profiles": {
+    "coordinate_space": [1200, 1600],
+    "template_clean_plate": true,
+    "title_rect": [66, 66, 940, 276],
+    "title_font_size": 22,
+    "title_min_font_size": 18,
+    "status_rect": [133, 1315, 1067, 1442],
+    "status_font_size": 14,
+    "status_min_font_size": 12,
+    "mobile_widths": [320, 375, 430],
+    "mobile_overlap_count": 0,
+    "minimum_mobile_service_footer_margin_px": 40
+  },
+  "identity_copy_policy": {
+    "seller_articles_displayed": false,
+    "wb_articles_displayed": false,
+    "barcodes_displayed": false,
+    "sku_fallbacks_displayed": false,
+    "selected_size_badge_displayed": true
+  },
+  "required_activation_changes": [
+    "Switch slide 06 to the exact text-free candidate template.",
+    "Use the candidate card zone and status zone.",
+    "Remove all per-card article, WB, SKU, barcode, and lifecycle fallback text.",
+    "Recompute and review exact slide-06 policy evidence if the active effective digest changes."
+  ],
+  "scope": {
+    "changes_applied": false,
+    "active_configuration_changed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

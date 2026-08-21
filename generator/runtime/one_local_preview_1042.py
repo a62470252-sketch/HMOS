@@ -372,7 +372,7 @@ def _prepare_or_resume_one_shot_runtime(
         "status": "CONSUMED_BEFORE_RENDER",
         "attempt": 3,
         "decision_sha256": (
-            "5a8624693d1d02d7b106ebdc5ac2aec9aef9223c51f4cafe0428eea5a700420a"
+            "417cc6e0de0003337623594e5dfced78deb0df6df816d2cc450624f797da0ee8"
         ),
         "artwork_id": "1042",
         "size_cm": [28, 35],

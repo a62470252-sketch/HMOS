@@ -1,5 +1,18 @@
 # Project memory changelog
 
+## 2026-08-22
+
+- Prepared a non-active text-free slide-`06` ImageGen background and an exact
+  no-render layout candidate. The byte-pinned `1086 x 1448` RGB8 PNG retains
+  its embedded provenance markers; its signature was not independently
+  validated. Pure tests prove six non-overlapping cards, separated title and
+  missing-SKU status regions at desktop plus `320/375/430`, and no article,
+  WB, SKU, barcode, or lifecycle fallback copy. Active config/renderer/policy
+  evidence are unchanged and no Preview, WB, Release, or push ran. Safe
+  verification passed `657/657` generator tests, `77/77` pipeline tests,
+  `19/19` stabilization tests, and the official `PASS_NO_WRITE` continuity
+  check.
+
 ## 2026-08-21
 
 - Consumed the separately authorized third local Preview for Artwork `1042`
