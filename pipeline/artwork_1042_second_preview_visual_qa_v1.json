@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "status": "BLOCKED_CORRECTIONS_AND_NEW_REVIEW_REQUIRED",
+  "artwork_id": "1042",
+  "size_cm": [
+    28,
+    35
+  ],
+  "observation_date": "2026-08-21",
+  "preview_receipt": {
+    "sha256": "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111",
+    "status": "ONE_LOCAL_PREVIEW_1042_28X35_R2_COMPLETE",
+    "desktop_count": 11,
+    "master_count": 11,
+    "mobile_320_count": 11,
+    "mobile_375_count": 11,
+    "mobile_430_count": 11,
+    "fast_workers_used": false,
+    "wb_actions": 0,
+    "release_actions": 0,
+    "push_actions": 0
+  },
+  "machine_evidence": {
+    "raster_qa_sha256": "f959a031b79c5efcc63d190e4c8fc6f079c06f3e3ba7c8d4f9350848e31a7aac",
+    "product_readiness_sha256": "1ab997a4fad1d2ddf0769fc989a7fa8568edc62d0c9185f02519378247f61065",
+    "card_approval_sha256": "69de21605be6907ee304ffd56749834361e6059aaf18fa5695c9a415e1ece649",
+    "raster_warning_count": 0,
+    "mobile_machine_pass_count": 33,
+    "visual_baseline_count": 0,
+    "ready_slide_count": 0,
+    "blocked_slide_count": 11,
+    "unreviewed_card_count": 11
+  },
+  "manual_inspection_scope": {
+    "desktop_inspected": 11,
+    "mobile_320_inspected": 11,
+    "mobile_375_inspected": 1,
+    "mobile_430_inspected": 4
+  },
+  "findings": [
+    {
+      "code": "VQ1042-01",
+      "slide": "01",
+      "severity": "BLOCKER",
+      "finding": "Fallback subtitle describes flowering although the reviewed source depicts an urban scene.",
+      "next_change": "Use an explicit unverified-name placeholder until an authoritative product name exists."
+    },
+    {
+      "code": "VQ1042-02",
+      "slide": "03",
+      "severity": "BLOCKER",
+      "finding": "Four circular editorial crops read visually as large round physical paintings placed in rooms.",
+      "next_change": "Redesign or separately re-review the Interior composition so artwork fragments cannot be mistaken for product form or scale."
+    },
+    {
+      "code": "VQ1042-03",
+      "slide": "05",
+      "severity": "BLOCKER",
+      "finding": "The word perfection is an unsupported evaluative claim.",
+      "next_change": "Use the neutral structural heading Details."
+    },
+    {
+      "code": "VQ1042-04",
+      "slide": "06-28x35",
+      "severity": "BLOCKER",
+      "finding": "The phrase for any space is an unsupported universal suitability claim; secondary copy is too small at 320 px.",
+      "next_change": "Use the factual phrase Six sizes, enlarge the secondary line, and describe missing articles rather than missing size geometry."
+    },
+    {
+      "code": "VQ1042-05",
+      "slide": "ALL_MOBILE_320",
+      "severity": "BLOCKER_IN_EXACT_R2_BYTES",
+      "finding": "The left edge of the Preview warning is clipped in the exact 320 px outputs.",
+      "next_change": "The current source already contains a bounded wrapped-watermark fix; verify it only in a separately authorized later Preview."
+    },
+    {
+      "code": "VQ1042-06",
+      "slide": "07,08",
+      "severity": "EXPECTED_BLOCK",
+      "finding": "Materials and package contents correctly remain explicit placeholders because Registry authority is absent.",
+      "next_change": "Keep the guards closed until exact Product, SKU, Passport, and package-content authority exists."
+    },
+    {
+      "code": "VQ1042-07",
+      "slide": "09",
+      "severity": "CONTENT_REVIEW_REQUIRED",
+      "finding": "The geometry is clean, but the title and circular crop alone do not prove the accepted Gift function.",
+      "next_change": "Perform content and visual review after authoritative product data is connected."
+    }
+  ],
+  "visually_acceptable_with_limits": [
+    "02",
+    "04",
+    "10",
+    "11"
+  ],
+  "configuration_changes_applied": false,
+  "new_geometry_certificates_applied": false,
+  "scope": {
+    "new_preview_executed": false,
+    "render_executed": false,
+    "ocr_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

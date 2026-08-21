@@ -77,6 +77,15 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   `BLOCKED`, recorded path-free in
   `pipeline/artwork_1042_production_registry_readiness_v1.json`. No Registry
   workbook or source/output byte was changed.
+- Manual visual inspection of the exact consumed second Preview is now recorded
+  path-free in `pipeline/artwork_1042_second_preview_visual_qa_v1.json`.
+  Machine QA found zero raster warnings, but all `11` cards remain unapproved
+  and there is no visual baseline. Manual blockers are a false flowering Hero
+  subtitle for the urban source, a round-product illusion on Interior,
+  unsupported evaluative/universal copy on Details and Sizes, small secondary
+  Size copy at `320 px`, and the clipped warning in the exact consumed
+  `320 px` bytes. Slides `07/08` correctly remain placeholders. No active
+  geometry certificate was replaced and no third Preview was run.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no

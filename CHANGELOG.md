@@ -2,6 +2,12 @@
 
 ## 2026-08-21
 
+- Recorded a path-free manual visual-QA verdict for the exact consumed Artwork
+  `1042` second Preview. The result is blocked despite zero machine raster
+  warnings: Hero has incorrect fallback copy, Interior can read as round
+  products, Details and Sizes contain unsupported claims, 320 px Size copy is
+  too small, and the consumed 320 px watermark is clipped. No active config or
+  certificate was changed and no render, OCR, WB, Release, or push ran.
 - Added a path-free, fail-closed production Registry readiness diagnostic to
   the exact frozen `--validate-config-only --source-stage-index` envelope. The
   live no-write result for Artwork `1042` separates its ready six-size source
