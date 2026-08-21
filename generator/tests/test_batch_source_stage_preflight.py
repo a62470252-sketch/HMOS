@@ -37,11 +37,11 @@ def _write_json(path: Path, value: object) -> bytes:
     return content
 
 
-def _prepared(artwork_id: str):
+def _prepared(artwork_id: str, physical_format_plan: object = None):
     routing_digest = sha256(f"routing:{artwork_id}".encode("ascii")).hexdigest()
     return source_routing_preflight.PreparedSourceRouting(
         artwork_id=artwork_id,
-        physical_format_plan=None,
+        physical_format_plan=physical_format_plan,
         shared_authority=None,
         shared_locator_plan=None,
         geometry_set=None,
@@ -114,7 +114,11 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             )
 
         def prepared(**kwargs: object):
-            return _prepared(str(kwargs["artwork_id"]))
+            artwork_id = str(kwargs["artwork_id"])
+            return _prepared(
+                artwork_id,
+                physical(None, artwork_id=artwork_id),
+            )
 
         patches = (
             patch.object(
@@ -151,6 +155,8 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
         for current in patches:
             current.start()
             self.addCleanup(current.stop)
+        self._stage_path = stage_path
+        self._product_value = product_value
         return subject.prepare_batch_source_stage(stage_path)
 
     def test_exact_stage_builds_path_free_closed_plan(self) -> None:
@@ -199,6 +205,31 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             with self.assertRaises(subject.BatchSourceStagePreflightError) as invalid:
                 subject.safe_batch_source_stage_summary(plan)
             self.assertEqual(invalid.exception.code, subject.PLAN_INVALID)
+
+    def test_exact_product_is_reselected_from_unchanged_stage_only(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            plan = self._prepare(Path(raw))
+            selected = subject.validated_product_for_artwork(
+                plan,
+                stage_index=self._stage_path,
+                artwork_id="1042",
+            )
+            self.assertEqual(selected, self._product_value["artworks"]["1042"])
+            selected["changed"] = True
+            second = subject.validated_product_for_artwork(
+                plan,
+                stage_index=self._stage_path,
+                artwork_id="1042",
+            )
+            self.assertNotIn("changed", second)
+            self._stage_path.write_bytes(self._stage_path.read_bytes() + b" ")
+            with self.assertRaises(subject.BatchSourceStagePreflightError) as changed:
+                subject.validated_product_for_artwork(
+                    plan,
+                    stage_index=self._stage_path,
+                    artwork_id="1042",
+                )
+            self.assertEqual(changed.exception.code, subject.STAGE_MANIFEST_INVALID)
 
     def test_changed_stage_and_cli_arguments_are_fixed_and_redacted(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -268,7 +299,17 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             if isinstance(node, ast.FunctionDef) and node.name == "main"
         )
         main_source = ast.get_source_segment(core, main_node) or ""
-        self.assertNotIn("source_integration_plan", main_source)
+        self.assertIn(
+            "_validate_artwork_1042_source_stage_at_process_boundary",
+            main_source,
+        )
+        worker_node = next(
+            node
+            for node in core_tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_fast_render_worker"
+        )
+        worker_source = ast.get_source_segment(core, worker_node) or ""
+        self.assertNotIn("source_integration_plan", worker_source)
 
 
 if __name__ == "__main__":

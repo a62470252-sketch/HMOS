@@ -167,6 +167,8 @@ def load_process_artwork(hero_probe: HeroProbe):
     module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
     namespace = {
         "Path": Path,
+        "RUNTIME_ROOT": RUNTIME / ".runtime",
+        "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": ARTWORK_ID,
         "copy": copy,
         "data_authority": data_authority,
         "geometry_authority": geometry_authority,
@@ -176,6 +178,7 @@ def load_process_artwork(hero_probe: HeroProbe):
         "hero": hero_probe,
         "_validate_runtime_size_slide_handoff": lambda *args: (),
         "_validate_runtime_generator_source_integration": lambda *args, **kwargs: object(),
+        "expand_project_for_product": lambda project, _product: project,
     }
     exec(compile(module, str(PROJECT_GENERATOR), "exec"), namespace)
     return namespace["process_artwork"]
@@ -316,6 +319,65 @@ class GeometryHandoffTests(unittest.TestCase):
             self.assertIn("generator execution is blocked", str(caught.exception))
             self.assertFalse(hero_probe.called)
             self.assertFalse(output_root.exists())
+
+    def test_exact_no_render_process_branch_returns_before_source_or_output(self) -> None:
+        physical, geometry, product = plans(3)
+        hero_probe = HeroProbe()
+        process_artwork = load_process_artwork(hero_probe)
+        logical_project: dict[str, object] = {}
+        policy = {f"OUT-{index:02d}": f"{index:064x}" for index in range(16)}
+        result = process_artwork(
+            Path(f"{ARTWORK_ID}.png"),
+            RUNTIME / ".runtime",
+            Path("references"),
+            logical_project,
+            {},
+            set(policy),
+            False,
+            product,
+            physical,
+            geometry,
+            six_size_plan(physical),
+            policy,
+            {},
+            {},
+            "preview",
+            False,
+            False,
+            source_integration_plan=object(),
+            source_integration_logical_project=logical_project,
+            source_integration_validation_only=True,
+        )
+        self.assertEqual(result, 0)
+        self.assertFalse(hero_probe.called)
+        with self.assertRaises(runtime_config.ConfigurationError) as invalid:
+            process_artwork(
+                Path(f"{ARTWORK_ID}.png"),
+                Path("wrong-output-root"),
+                Path("references"),
+                logical_project,
+                {},
+                set(policy),
+                False,
+                product,
+                physical,
+                geometry,
+                six_size_plan(physical),
+                policy,
+                {},
+                {},
+                "preview",
+                False,
+                False,
+                source_integration_plan=object(),
+                source_integration_logical_project=logical_project,
+                source_integration_validation_only=True,
+            )
+        self.assertEqual(
+            str(invalid.exception),
+            "process source integration validation request is invalid",
+        )
+        self.assertFalse(hero_probe.called)
 
     def test_fast_fingerprint_is_geometry_and_selected_size_sensitive_for_all_slides(self) -> None:
         fingerprint = load_fast_fingerprint()

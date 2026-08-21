@@ -43,6 +43,7 @@ Read these records before changing the related area:
 - `2026-08-21-core-source-stage-validation-connection.md`
 - `2026-08-21-frozen-runtime-source-stage-validation.md`
 - `2026-08-21-locked-process-source-integration.md`
+- `2026-08-21-artwork-1042-locked-stage-to-process-validation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -138,6 +139,15 @@ in-memory 16-output plan before the still-closed execution lock. The ordinary
 entry does not construct or pass that plan, its shared-byte reader is not
 called, fast workers receive nothing new, and decode, Preview, render, WB,
 Release, publication, and push remain unauthorized.
+
+The later Artwork `1042` stage-to-process decision supersedes only the
+statement that the locked stage-validation entry cannot construct or pass any
+integration plan. That exact entry now selects Artwork `1042`, recomputes its
+logical 11-slide and expanded 16-output contracts, and passes the resulting
+plan through `process_artwork`'s no-render validation branch. It returns before
+source-byte access, decode, output creation, or render. The other fourteen
+Artworks, fast workers, the ordinary render entry, Preview, WB, Release,
+publication, and push remain disconnected or unauthorized.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

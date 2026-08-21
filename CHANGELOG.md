@@ -2,6 +2,13 @@
 
 ## 2026-08-21
 
+- Connected the exact Artwork `1042` plan selected by the locked
+  `--validate-config-only --source-stage-index` envelope to
+  `process_artwork`'s new internal no-render validation branch. The logical
+  11-slide route and expanded 16-output geometry/policy map are independently
+  recomputed and compared. One frozen-runtime run passed before source-byte
+  access with `outputs_written=false` and `execution_unlocked=false`; no
+  Preview, render, fast worker, WB, Release, publication, or push ran.
 - Added the user-authorized closed `process_artwork` source-integration
   validator. It revalidates one exact already-built 16-output plan against
   freshly derived geometry and policy inputs before the unchanged execution

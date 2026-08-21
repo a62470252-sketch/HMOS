@@ -226,9 +226,11 @@ transported geometry-policy fingerprint and can reverify the shared payload
 without decode. It does not independently approve those policy hashes, select
 local source paths, or connect to the ordinary execution entry. The later
 user-authorized core change lets `process_artwork` purely revalidate one exact
-already-built plan before its closed execution lock, without calling this
-payload reader. This preserves the current data authorities without turning a
-prepared locator into execution permission.
+plan before its closed execution lock, without calling this payload reader. The
+later stage-to-process connection constructs and passes that plan only for
+Artwork `1042` inside the accepted no-render validation envelope. This
+preserves the current data authorities without turning a prepared locator into
+execution permission.
 
 `generator/runtime/batch_source_stage_preflight.py` now exact-selects the
 ignored all-15 stage index and revalidates every accepted locator pair into one
@@ -236,10 +238,11 @@ sealed `240`-route batch plan. Its path-free result is pinned in
 `pipeline/all_15_batch_source_stage_preflight_v1.json`. It reads only the
 already authorized local preparation inputs and performs no pixel decode or
 render. The core `--source-stage-index` flag may now invoke this exact
-validation only together with `--validate-config-only`; it does not pass source
-bytes or plans into `process_artwork`. The separate pure process-boundary
-validator does not alter this stage-entry behavior. This does not approve provenance,
-composed visual quality, Preview, WB, Release, publication, or push.
+validation only together with `--validate-config-only`; it passes no source
+bytes. The separate pure process-boundary validator is now exercised by this
+stage entry with one in-memory Artwork `1042` plan and returns before payload
+access. This does not approve provenance, composed
+visual quality, Preview, WB, Release, publication, or push.
 The frozen runtime now forwards only this exact validation envelope after
 re-verifying both frozen trees and dependency origins. Its observed aggregate
 result is `15` Artworks / `240` routes with `PASS_NO_DECODE_NO_RENDER`; no

@@ -102,6 +102,13 @@ subdirectory under `generator/runtime/`.
   the ordinary entry, or treat it as execution authority. Its
   process/ordinary-entry execution flags and every
   decode/render/Preview/WB/Release/push flag must remain false.
+- The exact locked `--validate-config-only --source-stage-index` envelope may
+  select Artwork `1042`, recompute its logical 11-slide and expanded 16-output
+  contracts, and pass one immutable plan to `process_artwork` only with
+  `source_integration_validation_only=True`. It must return before the payload
+  reader, decode, asset binding, output creation, or render. Do not extend this
+  exception to another Artwork, ordinary entry, or worker without a later
+  explicit decision.
 - `batch_source_stage_preflight.py` may read only the explicitly selected exact
   all-15 stage/product/locator preparation and emit a path-redacted aggregate
   plan. It must not decode pixels, render, write outputs, import
@@ -110,8 +117,9 @@ subdirectory under `generator/runtime/`.
 - `project_generator.py --source-stage-index` is limited to the exact
   `--validate-config-only` envelope. The stabilization lock must remain before
   stage selection; fast workers, decode, render, Preview, WB, Release, and push
-  must stay unreachable. The accepted pure `process_artwork` validator does not
-  permit this stage entry to pass or consume the batch plan.
+  must stay unreachable. The accepted pure `process_artwork` validator may
+  receive only the exact Artwork `1042` in-memory plan described above; it may
+  not consume source bytes or the other fourteen plans.
 - `runtime_bundle_entry.py` may forward only bare `--validate-config-only` or
   the exact accepted `--validate-config-only --source-stage-index
   ABSOLUTE_LOCAL_PATH` envelope. Preserve all bundle/tree/module checks and the

@@ -161,14 +161,18 @@ accepted ignored all-15 stage index and revalidates all fifteen locator pairs
 into `240` path-free routes. `project_generator.py` may invoke it only through
 the explicit `--source-stage-index --validate-config-only` envelope, after its
 execution lock. Fast workers and every render-like option are rejected; the
-stage plan is not passed to `process_artwork` and grants no decode, render,
+full 240-route batch plan is not passed to `process_artwork` and grants no decode, render,
 Preview, WB, Release, or push authority. A separate in-memory process argument
 now exists only for pure validation before the lock; the ordinary entry does
-not construct it and fast workers do not receive it.
+not construct it and fast workers do not receive it. The accepted locked
+source-stage validation now constructs that plan for Artwork `1042` only and
+passes it through `process_artwork` with the exact internal no-render flag; it
+returns before source-byte access or output creation.
 The frozen runtime launcher now permits exactly that same no-write source-stage
 envelope after complete dependency-tree and module-origin verification. One
-local run passed for all `15` Artworks / `240` routes; no plan is passed to
-`process_artwork` and no output is created.
+local run passed for all `15` Artworks / `240` routes; no plan reaches the
+renderer and no output is created. The later run also passed the exact
+Artwork `1042` plan through the locked process validator without decode.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

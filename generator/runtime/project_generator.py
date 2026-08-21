@@ -44,13 +44,14 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.12-source-integration-boundary"
+GENERATOR_VERSION = "9.2.13-artwork-1042-source-stage-process-validation"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
 SIZE_RENDER_VERSION = "9.1-size-series-source-state"
 SIZE_SOURCE_CACHE_VERSION = "9.1-project-size-adapter-v1"
 NON_ARTWORK_PIXEL_SLIDE_IDS = frozenset({"06", "07", "08", "11"})
+SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID = "1042"
 _IMAGE_CACHE: dict[tuple[str, str], np.ndarray] = {}
 _SRGB_PROFILE_BYTES: bytes | None = None
 _FAST_WORKER_CONTEXT: dict = {}
@@ -7232,7 +7233,7 @@ def _validate_runtime_shared_slide_handoff(
 def _validate_runtime_generator_source_integration(
     value: object,
     *,
-    expanded_project: dict,
+    logical_project: dict,
     runtime_format_plan: data_authority.PhysicalFormatPlan,
     geometry_set: size_slide_geometry.SizeSlideGeometrySet,
     expanded_bindings: tuple[
@@ -7248,7 +7249,7 @@ def _validate_runtime_generator_source_integration(
         validated = (
             generator_source_integration.validate_generator_source_integration(
                 value,
-                project=expanded_project,
+                project=logical_project,
                 physical_format_plan=runtime_format_plan,
                 geometry_set=geometry_set,
                 expanded_bindings=expanded_bindings,
@@ -7400,8 +7401,14 @@ def process_artwork(
     approve_baseline: bool,
     run_ocr: bool,
     source_integration_plan: object = None,
+    source_integration_logical_project: object = None,
+    source_integration_validation_only: bool = False,
     finalize_reports: bool = True,
 ) -> int:
+    if type(source_integration_validation_only) is not bool:
+        raise runtime_config.ConfigurationError(
+            "process source integration validation request is invalid"
+        )
     product = copy.deepcopy(product)
     try:
         runtime_format_plan = data_authority.plan_physical_format(
@@ -7454,12 +7461,50 @@ def process_artwork(
     )
     _validate_runtime_generator_source_integration(
         source_integration_plan,
-        expanded_project=project,
+        logical_project=source_integration_logical_project,
         runtime_format_plan=runtime_format_plan,
         geometry_set=size_geometry_set,
         expanded_bindings=runtime_size_bindings,
         expected_policy_fingerprints=slide_geometry_policy_fingerprints,
     )
+    if source_integration_validation_only:
+        try:
+            logical_art_path = Path(
+                f"{SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID}.png"
+            )
+            valid_no_render_request = (
+                type(art_path) is type(logical_art_path)
+                and art_path == logical_art_path
+                and type(output_root) is type(RUNTIME_ROOT)
+                and output_root == RUNTIME_ROOT
+                and type(source_integration_logical_project) is dict
+                and expand_project_for_product(
+                    source_integration_logical_project,
+                    product,
+                )
+                == project
+                and type(selected_ids) is set
+                and selected_ids == set(slide_geometry_policy_fingerprints)
+                and debug is False
+                and type(run_meta) is dict
+                and not run_meta
+                and type(hmos_check) is dict
+                and not hmos_check
+                and mode == "preview"
+                and approve_baseline is False
+                and run_ocr is False
+                and finalize_reports is True
+            )
+        except Exception:
+            valid_no_render_request = False
+        if not valid_no_render_request:
+            raise runtime_config.ConfigurationError(
+                "process source integration validation request is invalid"
+            )
+        runtime_config.enforce_stabilization_execution_lock(
+            validate_config_only=True
+        )
+        return 0
     runtime_config.enforce_stabilization_execution_lock(
         validate_config_only=False
     )
@@ -8746,6 +8791,123 @@ def _validate_source_stage_bundle(bundle: runtime_config.ConfigBundle) -> None:
         )
 
 
+def _validate_artwork_1042_source_stage_at_process_boundary(
+    *,
+    stage_plan: object,
+    stage_index: str | Path,
+    project: dict,
+    visual_cfg: dict,
+    references: Path,
+) -> None:
+    """Pass only Artwork 1042 through process_artwork's no-render validator."""
+
+    try:
+        artwork_id = SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID
+        prepared = batch_source_stage_preflight.prepared_routing_for_artwork(
+            stage_plan,
+            artwork_id=artwork_id,
+        )
+        product = batch_source_stage_preflight.validated_product_for_artwork(
+            stage_plan,
+            stage_index=stage_index,
+            artwork_id=artwork_id,
+        )
+        physical_format_plan = data_authority.validate_physical_format_plan(
+            prepared.physical_format_plan
+        )
+        if physical_format_plan.artwork_id != artwork_id:
+            raise ValueError("unexpected Artwork identity")
+        exact_geometry_plan = geometry_authority.plan_exact_geometry(
+            physical_format_plan,
+            provenance=geometry_authority.EXPECTED_GEOMETRY_PROVENANCE,
+        )
+        (
+            policy_fingerprints,
+            prevalidated_project,
+        ) = _prevalidate_slide_geometry_contract(
+            project,
+            physical_format_plan,
+            exact_geometry_plan,
+            references,
+        )
+        expanded_project = expand_project_for_product(
+            prevalidated_project,
+            product,
+        )
+        (
+            size_policy_fingerprints,
+            expanded_bindings,
+        ) = _prevalidate_expanded_size_slide_geometry(
+            expanded_project,
+            prepared.geometry_set,
+            product.get("size_variants"),
+        )
+        policy_fingerprints.pop(
+            slide_geometry_policy.EXACT_SIZE_SLIDE_ID,
+            None,
+        )
+        policy_fingerprints.update(size_policy_fingerprints)
+        if expanded_bindings != prepared.expanded_bindings:
+            raise ValueError("expanded source bindings diverged")
+        integration_plan = (
+            generator_source_integration.bind_generator_source_integration(
+                prepared.source_handoff,
+                project=prevalidated_project,
+                physical_format_plan=physical_format_plan,
+                geometry_set=prepared.geometry_set,
+                expanded_bindings=expanded_bindings,
+                geometry_policy_fingerprints=policy_fingerprints,
+            )
+        )
+        result = process_artwork(
+            Path(f"{artwork_id}.png"),
+            RUNTIME_ROOT,
+            references,
+            expanded_project,
+            visual_cfg,
+            set(policy_fingerprints),
+            False,
+            product,
+            physical_format_plan,
+            exact_geometry_plan,
+            prepared.geometry_set,
+            policy_fingerprints,
+            {},
+            {},
+            "preview",
+            False,
+            False,
+            source_integration_plan=integration_plan,
+            source_integration_logical_project=prevalidated_project,
+            source_integration_validation_only=True,
+        )
+        summary = generator_source_integration.safe_generator_source_summary(
+            integration_plan
+        )
+        valid = (
+            result == 0
+            and summary.get("output_count") == 16
+            and summary.get("source_mapping_complete") is True
+            and summary.get("process_artwork_boundary_connected") is False
+            and summary.get("ordinary_entry_source_selection_connected")
+            is False
+            and summary.get("decode_execution_allowed") is False
+            and summary.get("render_execution_allowed") is False
+            and summary.get("preview_execution_allowed") is False
+            and summary.get("wb_action_allowed") is False
+            and summary.get("release_execution_allowed") is False
+            and summary.get("push_allowed") is False
+        )
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "Artwork 1042 source plan failed locked process validation"
+        ) from None
+    if not valid:
+        raise runtime_config.ConfigurationError(
+            "Artwork 1042 source plan failed locked process validation"
+        )
+
+
 def main() -> None:
     global RUNTIME_ROOT
     args = parse_args()
@@ -8811,6 +8973,14 @@ def main() -> None:
         raise runtime_config.ConfigurationError(
             "visual configuration failed geometry validation"
         ) from None
+    if source_stage_requested:
+        _validate_artwork_1042_source_stage_at_process_boundary(
+            stage_plan=source_stage_plan,
+            stage_index=args.source_stage_index,
+            project=project,
+            visual_cfg=visual_cfg,
+            references=references,
+        )
     product_catalog = None
     if not source_stage_requested and bundle.product_data.path is not None:
         product_catalog = load_product_catalog(bundle.product_data.path)

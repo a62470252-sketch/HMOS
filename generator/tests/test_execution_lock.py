@@ -169,7 +169,7 @@ class ExecutionLockTests(unittest.TestCase):
         self.assertIs(
             validate(
                 valid_plan,
-                expanded_project={},
+                logical_project={},
                 runtime_format_plan=object(),
                 geometry_set=object(),
                 expanded_bindings=(),
@@ -183,7 +183,7 @@ class ExecutionLockTests(unittest.TestCase):
         ):
             validate(
                 None,
-                expanded_project={},
+                logical_project={},
                 runtime_format_plan=object(),
                 geometry_set=object(),
                 expanded_bindings=(),
@@ -196,7 +196,7 @@ class ExecutionLockTests(unittest.TestCase):
         ):
             validate(
                 valid_plan,
-                expanded_project={},
+                logical_project={},
                 runtime_format_plan=object(),
                 geometry_set=object(),
                 expanded_bindings=(),
@@ -211,7 +211,7 @@ class ExecutionLockTests(unittest.TestCase):
         with self.assertRaises(IntegrationError) as captured:
             validate(
                 valid_plan,
-                expanded_project={},
+                logical_project={},
                 runtime_format_plan=object(),
                 geometry_set=object(),
                 expanded_bindings=(),
@@ -227,16 +227,117 @@ class ExecutionLockTests(unittest.TestCase):
         source_validation = process.index(
             "_validate_runtime_generator_source_integration"
         )
-        lock = process.index("enforce_stabilization_execution_lock")
+        validation_lock = process.index("validate_config_only=True")
+        validation_return = process.index("return 0", validation_lock)
+        lock = process.index("validate_config_only=False")
         image_read = process.index("hero.load_rgb")
         output_creation = process.index("art_output.mkdir")
-        self.assertLess(source_validation, lock)
+        self.assertLess(source_validation, validation_lock)
+        self.assertLess(validation_lock, validation_return)
+        self.assertLess(validation_return, lock)
         self.assertLess(lock, image_read)
         self.assertLess(lock, output_creation)
         self.assertNotIn("read_verified_shared_artwork_payload", process)
         self.assertNotIn("read_verified_shared_artwork_payload", helper_source)
         self.assertNotIn(".open(", helper_source)
         self.assertNotIn("mkdir(", helper_source)
+
+    def test_artwork_1042_stage_reaches_only_process_no_render_branch(self) -> None:
+        source = function_source(
+            PROJECT,
+            "_validate_artwork_1042_source_stage_at_process_boundary",
+        )
+        node = ast.parse(source).body[0]
+        entries = tuple(
+            types.SimpleNamespace(output_id=f"OUT-{index:02d}")
+            for index in range(16)
+        )
+        policy = {entry.output_id: f"{index:064x}" for index, entry in enumerate(entries)}
+        physical = types.SimpleNamespace(artwork_id="1042")
+        exact_geometry = object()
+        expanded_bindings = (object(),)
+        prepared = types.SimpleNamespace(
+            physical_format_plan=physical,
+            geometry_set=object(),
+            expanded_bindings=expanded_bindings,
+            source_handoff=object(),
+        )
+        integration_plan = object()
+        process_calls: list[tuple[tuple[object, ...], dict[str, object]]] = []
+
+        def process_probe(*args: object, **kwargs: object) -> int:
+            process_calls.append((args, kwargs))
+            return 0
+
+        namespace = {
+            "Path": Path,
+            "RUNTIME_ROOT": RUNTIME / ".runtime",
+            "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": "1042",
+            "batch_source_stage_preflight": types.SimpleNamespace(
+                prepared_routing_for_artwork=lambda *_args, **_kwargs: prepared,
+                validated_product_for_artwork=lambda *_args, **_kwargs: {
+                    "size_variants": []
+                },
+            ),
+            "data_authority": types.SimpleNamespace(
+                validate_physical_format_plan=lambda value: value,
+            ),
+            "geometry_authority": types.SimpleNamespace(
+                EXPECTED_GEOMETRY_PROVENANCE={},
+                plan_exact_geometry=lambda *_args, **_kwargs: exact_geometry,
+            ),
+            "_prevalidate_slide_geometry_contract": (
+                lambda *_args, **_kwargs: ({"06": "f" * 64}, {})
+            ),
+            "expand_project_for_product": lambda *_args, **_kwargs: {},
+            "_prevalidate_expanded_size_slide_geometry": (
+                lambda *_args, **_kwargs: (policy, expanded_bindings)
+            ),
+            "slide_geometry_policy": types.SimpleNamespace(
+                EXACT_SIZE_SLIDE_ID="06",
+            ),
+            "generator_source_integration": types.SimpleNamespace(
+                bind_generator_source_integration=(
+                    lambda *_args, **_kwargs: integration_plan
+                ),
+                safe_generator_source_summary=lambda _value: {
+                    "output_count": 16,
+                    "source_mapping_complete": True,
+                    "process_artwork_boundary_connected": False,
+                    "ordinary_entry_source_selection_connected": False,
+                    "decode_execution_allowed": False,
+                    "render_execution_allowed": False,
+                    "preview_execution_allowed": False,
+                    "wb_action_allowed": False,
+                    "release_execution_allowed": False,
+                    "push_allowed": False,
+                },
+            ),
+            "process_artwork": process_probe,
+            "runtime_config": types.SimpleNamespace(ConfigurationError=ValueError),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])),
+                str(PROJECT),
+                "exec",
+            ),
+            namespace,
+        )
+        namespace["_validate_artwork_1042_source_stage_at_process_boundary"](
+            stage_plan=object(),
+            stage_index=Path("stage15.local.json"),
+            project={},
+            visual_cfg={},
+            references=Path("references"),
+        )
+        self.assertEqual(len(process_calls), 1)
+        args, kwargs = process_calls[0]
+        self.assertEqual(args[0], Path("1042.png"))
+        self.assertIs(kwargs["source_integration_plan"], integration_plan)
+        self.assertEqual(kwargs["source_integration_logical_project"], {})
+        self.assertIs(kwargs["source_integration_validation_only"], True)
+        self.assertNotIn("read_verified_shared_artwork_payload", source)
 
     def test_source_stage_requires_exact_tracked_base_bundle(self) -> None:
         source = function_source(PROJECT, "_validate_source_stage_bundle")

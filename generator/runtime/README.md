@@ -41,12 +41,16 @@ ignored all-15 stage index. It binds `15` opaque per-Artwork plans into `240`
 path-free output routes and emits only aggregate state. It does not decode,
 render, or write outputs. The core may select it only through
 `--source-stage-index --validate-config-only`; the execution lock stays first,
-fast workers are rejected, and the returned plan is not passed to
+fast workers are rejected, and the full returned batch plan is not passed to
 `process_artwork`.
 `process_artwork` separately accepts one already-built integration plan for
 pure exact-16 validation before its still-closed execution lock. The ordinary
 entry does not build or pass it, the payload reader is not called, and fast
 workers receive no new field.
+The accepted source-stage validation is the single exception to the first
+clause: it builds and passes one exact Artwork `1042` plan with the internal
+no-render flag, then returns before payload access. It does not enter the
+ordinary render branch or supply a fast worker.
 The frozen `runtime_bundle_entry.py` launcher accepts that request only in the
 exact order `--validate-config-only --source-stage-index ABSOLUTE_LOCAL_PATH`.
 It verifies both frozen trees before child creation and re-verifies them inside

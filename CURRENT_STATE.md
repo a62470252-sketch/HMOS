@@ -81,8 +81,9 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   preflight: `15` Artworks produce `240` path-free routes (`105` shared, `90`
   exact-size evidence, `45` source-independent) under aggregate digest
   `7113f9dc...db534`. This proves the standalone batch selection and locator
-  mapping only. The ordinary entry still does not construct or pass the plan
-  into `process_artwork`;
+  mapping. The later locked validation entry now exact-selects Artwork `1042`
+  from that plan and passes only its recomputed 16-output integration through
+  `process_artwork`'s no-render branch;
   provenance approval, composed visual QA, decode, render, new Preview, WB,
   Release, and push remain false.
 - The user-authorized core change now adds an exact
@@ -91,18 +92,19 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   Release mode, filters, OCR, debug, baseline approval, and every render-like
   option. It also requires the exact tracked base visual/project/runtime bundle
   with no overlay or second product catalog. This closes core parser selection
-  for no-write validation only. A later narrow connection lets
-  `process_artwork` purely revalidate an already-built integration plan before
-  its lock; this stage entry still does not build or pass that plan, and decode,
-  render, Preview, WB, Release, and push remain disconnected or false.
+  for no-write validation only. It now constructs and passes an exact plan for
+  Artwork `1042` only through `process_artwork`'s pure validation branch before
+  returning. The other fourteen Artworks, decode, render, Preview, WB, Release,
+  and push remain disconnected or false.
   The later user-authorized frozen-runtime change now forwards only the exact
   `--validate-config-only --source-stage-index` envelope after full bundle,
   manifest, tree, interpreter, and module-origin verification. One live
   no-write validation passed for all `15` Artworks and `240` routes with
   `PASS_NO_DECODE_NO_RENDER`; execution stayed locked and outputs remained
-  unwritten. The launcher still does not pass a plan to `process_artwork`; the
-  later pure process-boundary validator performs no decode, render, Preview,
-  WB, Release, publication, or push.
+  unwritten. A later live run through the same frozen launcher also passed the
+  exact Artwork `1042` plan through the locked process validator. It performed
+  no source-pixel read, decode, render, Preview, WB, Release, publication, or
+  push.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -515,16 +517,16 @@ Machine-readable authorities:
   emission, WB action, publication, push, and Release remain blocked. Phase 11
   intentionally supports only hydrated PNG sources.
 - The isolated generator-source preparation closes the path-free source plus
-  geometry-policy composition shape. The core now has a narrow pure validator
-  for an already-built plan at the `process_artwork` boundary, but the ordinary
-  stage entry still cannot construct or transport that plan and the prepared
-  payload reader remains unused. This is a pre-execution blocker rather than an
+  geometry-policy composition shape. The locked stage entry now constructs and
+  transports the exact Artwork `1042` plan into the pure `process_artwork`
+  validator, but the prepared payload reader remains unused and no ordinary
+  render entry receives a plan. This is a pre-execution boundary rather than an
   implicit fallback to input-directory paths.
 - The standalone all-15 stage command now closes that selection at the
   preflight boundary and records the exact `240`-route plan. The later core
-  flag reaches this same validation only; it deliberately stops before the
-  process boundary. A separate later execution decision is still required
-  before any controlled render can consume the plan.
+  flag reaches this same validation and now sends only Artwork `1042` through
+  the closed process boundary. A separate later execution decision is still
+  required before any source payload or controlled render can consume the plan.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
   complete. This closes the pending code-transfer risk only; the v2r1 package
   and the historical Phase 17 package grant no production, render, profile-apply,

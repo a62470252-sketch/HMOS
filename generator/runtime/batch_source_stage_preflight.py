@@ -481,6 +481,71 @@ def prepared_routing_for_artwork(
     return matches[0]
 
 
+def validated_product_for_artwork(
+    value: object,
+    *,
+    stage_index: str | Path,
+    artwork_id: str,
+) -> dict[str, object]:
+    """Re-select one exact stage product without retaining or exposing paths."""
+
+    prepared = prepared_routing_for_artwork(value, artwork_id=artwork_id)
+    stage_path = _local_absolute_path(
+        stage_index,
+        code=STAGE_SELECTION_INVALID,
+    )
+    if stage_path.name != LOCAL_STAGE_FILENAME:
+        raise _error(STAGE_SELECTION_INVALID)
+    stage, stage_content = _read_unique_json(
+        stage_path,
+        code=STAGE_MANIFEST_INVALID,
+    )
+    tracked_product_sha, tracked_stage_sha = _tracked_identities()
+    if (
+        _sha256_bytes(stage_content) != tracked_stage_sha
+        or artwork_id not in {
+            entry["artwork_id"] for entry in _stage_entries(stage)
+        }
+        or stage.get("product_data_sha256") != tracked_product_sha
+    ):
+        raise _error(STAGE_MANIFEST_INVALID)
+    product_path = _local_absolute_path(
+        stage.get("product_data"),
+        code=PRODUCT_DATA_INVALID,
+    )
+    if product_path.name != "product_data.local.json":
+        raise _error(PRODUCT_DATA_INVALID)
+    product_data, product_content = _read_unique_json(
+        product_path,
+        code=PRODUCT_DATA_INVALID,
+    )
+    if _sha256_bytes(product_content) != tracked_product_sha:
+        raise _error(PRODUCT_DATA_INVALID)
+    try:
+        catalog = data_authority.validate_product_catalog(product_data)
+        artworks = catalog.get("artworks")
+        product = artworks.get(artwork_id) if type(artworks) is dict else None
+        physical = data_authority.plan_physical_format(
+            product,
+            artwork_id=artwork_id,
+        )
+        if type(product) is not dict or physical != prepared.physical_format_plan:
+            raise _error(PRODUCT_DATA_INVALID)
+        return json.loads(
+            json.dumps(
+                product,
+                ensure_ascii=False,
+                allow_nan=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        )
+    except BatchSourceStagePreflightError:
+        raise
+    except Exception:
+        raise _error(PRODUCT_DATA_INVALID) from None
+
+
 def safe_batch_source_stage_summary(value: object) -> dict[str, object]:
     if not _shape_valid(value):
         raise _error(PLAN_INVALID)

@@ -366,6 +366,17 @@ create outputs, or pass the plan to fast workers. The ordinary entry still does
 not construct or supply this plan; Preview, WB, Release, publication, and push
 remain blocked.
 
+The follow-on
+`decisions/2026-08-21-artwork-1042-locked-stage-to-process-validation.md`
+permits the exact locked source-stage validation entry to construct and pass
+one integration plan for Artwork `1042` only. It independently proves the
+logical 11-slide route and expanded 16-output policy map, calls
+`process_artwork` with its internal no-render validation flag, and returns zero
+before source-byte access, decode, output creation, or rendering. One frozen
+runtime run passed with execution and output flags false. The other fourteen
+Artworks, fast workers, ordinary rendering, Preview, WB, Release, publication,
+and push remain blocked.
+
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and
