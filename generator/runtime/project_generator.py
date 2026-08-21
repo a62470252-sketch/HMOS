@@ -31,6 +31,7 @@ from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageFont, ImageOps
 import hero
 import hero_approval_editor
 import card_approval_editor
+import batch_source_stage_preflight
 import data_authority
 import geometry_authority
 import raster_geometry
@@ -42,7 +43,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.10-source-channel-isolation"
+GENERATOR_VERSION = "9.2.11-source-stage-validation"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -8580,6 +8581,14 @@ def parse_args() -> argparse.Namespace:
         help="Controlled local product JSON; overrides HOLSTORY_PRODUCT_DATA",
     )
     parser.add_argument(
+        "--source-stage-index",
+        type=Path,
+        help=(
+            "Exact ignored all-15 source-stage index; validation-only while "
+            "the stabilization execution lock remains closed"
+        ),
+    )
+    parser.add_argument(
         "--runtime-root",
         type=Path,
         help="Local inputs, state and outputs; overrides HOLSTORY_RUNTIME_ROOT",
@@ -8617,12 +8626,67 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _validate_source_stage_request(args: argparse.Namespace) -> bool:
+    """Keep the new core entry read-only and incompatible with fast workers."""
+
+    if args.source_stage_index is None:
+        return False
+    if not args.validate_config_only:
+        raise runtime_config.ConfigurationError(
+            "--source-stage-index is validation-only while execution is locked"
+        )
+    if args.fast_bulk or args.fast_force or args.workers != 0:
+        raise runtime_config.ConfigurationError(
+            "--source-stage-index cannot be combined with fast workers"
+        )
+    if (
+        args.mode != "preview"
+        or args.preflight_only
+        or args.ocr
+        or args.approve_baseline
+        or args.debug
+        or args.brand_verified
+        or bool(args.slides.strip())
+        or bool(args.artworks.strip())
+        or args.limit != 0
+        or args.product_data is not None
+        or args.visual_config is not None
+        or args.project_config is not None
+        or args.project_overlay is not None
+        or args.runtime_root is not None
+    ):
+        raise runtime_config.ConfigurationError(
+            "--source-stage-index accepts only the exact no-render validation envelope"
+        )
+    return True
+
+
+def _validate_source_stage_bundle(bundle: runtime_config.ConfigBundle) -> None:
+    """Require the exact tracked base bundle for the accepted all-15 stage."""
+
+    try:
+        valid = (
+            bundle.visual.path == (ROOT / "config.base.json").resolve()
+            and bundle.project.path == (ROOT / "project.base.json").resolve()
+            and bundle.project_overlay.path is None
+            and bundle.product_data.source in {"default", "absent"}
+            and bundle.runtime_root == (ROOT / ".runtime").resolve()
+        )
+    except Exception:
+        valid = False
+    if not valid:
+        raise runtime_config.ConfigurationError(
+            "--source-stage-index requires the exact tracked base bundle"
+        )
+
+
 def main() -> None:
     global RUNTIME_ROOT
     args = parse_args()
     runtime_config.enforce_stabilization_execution_lock(
         validate_config_only=args.validate_config_only
     )
+    source_stage_requested = _validate_source_stage_request(args)
     started_at = datetime.now().isoformat(timespec="seconds")
     started_timer = time.perf_counter()
     if args.fast_bulk and args.mode != "preview":
@@ -8644,6 +8708,8 @@ def main() -> None:
         runtime_root=args.runtime_root,
         require_product_data=not args.validate_config_only,
     )
+    if source_stage_requested:
+        _validate_source_stage_bundle(bundle)
     RUNTIME_ROOT = bundle.runtime_root
     project = runtime_config.load_project(bundle)
     runtime_config.validate_current_authority(project)
@@ -8655,6 +8721,23 @@ def main() -> None:
         repository_root=repository,
         approved_references=references,
     )
+    source_stage_summary = None
+    if source_stage_requested:
+        try:
+            source_stage_plan = (
+                batch_source_stage_preflight.prepare_batch_source_stage(
+                    args.source_stage_index
+                )
+            )
+            source_stage_summary = (
+                batch_source_stage_preflight.safe_batch_source_stage_summary(
+                    source_stage_plan
+                )
+            )
+        except Exception:
+            raise runtime_config.ConfigurationError(
+                "source-stage validation failed"
+            ) from None
     visual_cfg = hero.load_config(bundle.visual.path)
     try:
         hero.validate_geometry(visual_cfg)
@@ -8662,19 +8745,28 @@ def main() -> None:
         raise runtime_config.ConfigurationError(
             "visual configuration failed geometry validation"
         ) from None
-    product_catalog = (
-        load_product_catalog(bundle.product_data.path)
-        if bundle.product_data.path is not None
-        else None
-    )
+    product_catalog = None
+    if not source_stage_requested and bundle.product_data.path is not None:
+        product_catalog = load_product_catalog(bundle.product_data.path)
     if args.validate_config_only:
+        product_data_source = (
+            "source-stage" if source_stage_requested else bundle.product_data.source
+        )
         print(
             "Configuration validation PASS "
             f"(visual={bundle.visual.source}, project={bundle.project.source}, "
             f"overlay={bundle.project_overlay.source}, "
-            f"product_data={bundle.product_data.source}, "
+            f"product_data={product_data_source}, "
             f"runtime={bundle.runtime_root_source})."
         )
+        if source_stage_summary is not None:
+            print(
+                "Source stage validation PASS "
+                f"(artworks={source_stage_summary['artwork_count']}, "
+                f"outputs={source_stage_summary['output_count']}, "
+                "decode=false, render=false, preview=false, "
+                "wb=false, release=false, push=false)."
+            )
         return
     run_meta = {
         "project_config_sha256": runtime_config.selection_metadata(bundle.project)["sha256"],

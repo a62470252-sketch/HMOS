@@ -40,6 +40,7 @@ Read these records before changing the related area:
 - `2026-08-21-all-15-source-provenance-observation.md`
 - `2026-08-21-generator-source-integration-preparation.md`
 - `2026-08-21-all-15-batch-source-stage-preflight.md`
+- `2026-08-21-core-source-stage-validation-connection.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -113,6 +114,13 @@ routes. Its tracked result is no-decode/no-render and remains disconnected from
 `project_generator.py`. It adds no new Preview, WB, Release, publication, or
 push authority; core connection still requires a separate explicit user
 decision and compatibility review.
+
+The later direct core-source-stage decision supersedes only the statement that
+the core parser cannot select the exact batch stage. It adds
+`--source-stage-index` under `--validate-config-only`, after the execution
+lock, and rejects fast workers and every render-like option. It does not import
+the renderer integration or connect `process_artwork`; Preview, WB, Release,
+publication, and push remain unauthorized.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

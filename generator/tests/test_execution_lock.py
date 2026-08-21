@@ -36,8 +36,132 @@ class ExecutionLockTests(unittest.TestCase):
     def test_project_lock_precedes_config_selection(self) -> None:
         source = function_source(PROJECT, "main")
         lock = source.index("enforce_stabilization_execution_lock")
+        source_stage = source.index("prepare_batch_source_stage")
         config = source.index("resolve_bundle")
         self.assertLess(lock, config)
+        self.assertLess(lock, source_stage)
+
+    def test_source_stage_entry_is_validation_only_and_rejects_fast_workers(self) -> None:
+        source = function_source(PROJECT, "_validate_source_stage_request")
+        node = ast.parse(source).body[0]
+        namespace = {
+            "argparse": types.SimpleNamespace(Namespace=object),
+            "runtime_config": types.SimpleNamespace(ConfigurationError=ValueError),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])),
+                str(PROJECT),
+                "exec",
+            ),
+            namespace,
+        )
+        validate = namespace["_validate_source_stage_request"]
+
+        def request(**changes: object) -> types.SimpleNamespace:
+            values = {
+                "source_stage_index": object(),
+                "validate_config_only": True,
+                "fast_bulk": False,
+                "fast_force": False,
+                "workers": 0,
+                "mode": "preview",
+                "preflight_only": False,
+                "ocr": False,
+                "approve_baseline": False,
+                "debug": False,
+                "brand_verified": False,
+                "slides": "",
+                "artworks": "",
+                "limit": 0,
+                "product_data": None,
+                "visual_config": None,
+                "project_config": None,
+                "project_overlay": None,
+                "runtime_root": None,
+            }
+            values.update(changes)
+            return types.SimpleNamespace(**values)
+
+        self.assertTrue(validate(request()))
+        self.assertFalse(validate(request(source_stage_index=None)))
+        for changes in (
+            {"validate_config_only": False},
+            {"fast_bulk": True},
+            {"fast_force": True},
+            {"workers": 1},
+            {"mode": "release"},
+            {"preflight_only": True},
+            {"product_data": object()},
+            {"visual_config": object()},
+            {"project_config": object()},
+            {"project_overlay": object()},
+            {"runtime_root": object()},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate(request(**changes))
+
+        project_source = PROJECT.read_text(encoding="utf-8-sig")
+        self.assertIn("import batch_source_stage_preflight", project_source)
+        self.assertIn('"--source-stage-index"', project_source)
+        self.assertNotIn("import generator_source_integration", project_source)
+
+    def test_source_stage_requires_exact_tracked_base_bundle(self) -> None:
+        source = function_source(PROJECT, "_validate_source_stage_bundle")
+        node = ast.parse(source).body[0]
+        namespace = {
+            "ROOT": RUNTIME,
+            "runtime_config": types.SimpleNamespace(
+                ConfigBundle=object,
+                ConfigurationError=ValueError,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])),
+                str(PROJECT),
+                "exec",
+            ),
+            namespace,
+        )
+        validate = namespace["_validate_source_stage_bundle"]
+
+        def bundle(**changes: object) -> types.SimpleNamespace:
+            values = {
+                "visual": types.SimpleNamespace(
+                    path=(RUNTIME / "config.base.json").resolve(),
+                ),
+                "project": types.SimpleNamespace(
+                    path=(RUNTIME / "project.base.json").resolve(),
+                ),
+                "project_overlay": types.SimpleNamespace(path=None),
+                "product_data": types.SimpleNamespace(
+                    path=RUNTIME / "product_data.local.json",
+                    source="default",
+                ),
+                "runtime_root": (RUNTIME / ".runtime").resolve(),
+            }
+            values.update(changes)
+            return types.SimpleNamespace(**values)
+
+        self.assertIsNone(validate(bundle()))
+        for changes in (
+            {
+                "visual": types.SimpleNamespace(
+                    path=(RUNTIME / "other.json").resolve(),
+                )
+            },
+            {"project_overlay": types.SimpleNamespace(path=object())},
+            {
+                "product_data": types.SimpleNamespace(
+                    path=object(),
+                    source="environment",
+                )
+            },
+            {"runtime_root": RUNTIME.resolve()},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate(bundle(**changes))
 
     def test_standalone_hero_lock_precedes_runtime_or_config_selection(self) -> None:
         source = function_source(HERO, "main")

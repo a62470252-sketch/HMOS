@@ -2,6 +2,13 @@
 
 ## 2026-08-21
 
+- Added the user-authorized core `--source-stage-index` connection strictly to
+  `--validate-config-only`. The execution lock remains first; fast workers,
+  Release mode, filters, OCR, debug, and every render-like option are rejected.
+  The core emits only the accepted aggregate all-15 stage validation and does
+  not import the renderer integration or execute a Preview. The separate
+  frozen-runtime launcher allowlist was deliberately left unchanged, so no live
+  core CLI invocation occurred.
 - Added and executed the exact all-15 batch source-stage preflight. It
   revalidated the accepted stage/product hashes and all 15 locator pairs into
   `240` path-free routes (`105 + 90 + 45`) with aggregate digest

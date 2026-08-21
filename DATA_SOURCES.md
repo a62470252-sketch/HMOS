@@ -225,7 +225,7 @@ path-free boundary: it binds each of the fixed 16 source routes to the matching
 transported geometry-policy fingerprint and can reverify the shared payload
 without decode. It does not independently approve those policy hashes, select
 local source paths, or connect to the ordinary
-generator entry. This preserves the current data authorities without turning a
+execution entry. This preserves the current data authorities without turning a
 prepared locator into execution permission.
 
 `generator/runtime/batch_source_stage_preflight.py` now exact-selects the
@@ -233,9 +233,10 @@ ignored all-15 stage index and revalidates every accepted locator pair into one
 sealed `240`-route batch plan. Its path-free result is pinned in
 `pipeline/all_15_batch_source_stage_preflight_v1.json`. It reads only the
 already authorized local preparation inputs and performs no pixel decode or
-render. The plan is not consumed by `project_generator.py`; it does not approve
-provenance, composed visual quality, Preview, WB, Release, publication, or
-push.
+render. The core `--source-stage-index` flag may now invoke this exact
+validation only together with `--validate-config-only`; it does not pass source
+bytes or plans into `process_artwork`. This does not approve provenance,
+composed visual quality, Preview, WB, Release, publication, or push.
 
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was

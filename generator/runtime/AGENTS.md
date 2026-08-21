@@ -105,6 +105,11 @@ subdirectory under `generator/runtime/`.
   plan. It must not decode pixels, render, write outputs, import
   `project_generator.py`, or turn the standalone result into execution
   authority.
+- `project_generator.py --source-stage-index` is limited to the exact
+  `--validate-config-only` envelope. The stabilization lock must remain before
+  stage selection; fast workers, decode, render, Preview, WB, Release, and push
+  must stay unreachable. Passing the batch plan into `process_artwork` requires
+  a later explicit decision.
 - The later OpenCV decision authorizes no Pillow or other dependency, real
   source decode, OCR, Hero, Preview, package emission, WB action, further
   network use, push, publication, or Release. Its completed isolated smoke

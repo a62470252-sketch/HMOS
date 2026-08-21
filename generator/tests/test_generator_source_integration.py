@@ -310,7 +310,7 @@ class GeneratorSourceIntegrationTests(unittest.TestCase):
             ):
                 assert_code(self, subject.INTEGRATION_PLAN_INVALID, operation)
 
-    def test_preparation_does_not_modify_or_import_core_execution(self) -> None:
+    def test_preparation_remains_separate_from_core_execution(self) -> None:
         integration_source = (
             RUNTIME / "generator_source_integration.py"
         ).read_text(encoding="utf-8")
@@ -331,6 +331,7 @@ class GeneratorSourceIntegrationTests(unittest.TestCase):
             imported.isdisjoint({"cv2", "PIL", "socket", "subprocess"})
         )
         core_source = PROJECT_GENERATOR_PATH.read_text(encoding="utf-8")
+        self.assertIn("batch_source_stage_preflight", core_source)
         self.assertNotIn("generator_source_integration", core_source)
 
 

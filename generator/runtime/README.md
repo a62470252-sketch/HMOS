@@ -39,7 +39,10 @@ decode, no render, and no write.
 `batch_source_stage_preflight.py` applies that exact boundary to the accepted
 ignored all-15 stage index. It binds `15` opaque per-Artwork plans into `240`
 path-free output routes and emits only aggregate state. It does not decode,
-render, write outputs, or connect the ordinary generator entry.
+render, or write outputs. The core may select it only through
+`--source-stage-index --validate-config-only`; the execution lock stays first,
+fast workers are rejected, and the returned plan is not passed to
+`process_artwork`.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

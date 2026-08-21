@@ -330,9 +330,8 @@ The later
 the isolated path-free source plus geometry-policy integration plan. Its
 policy hashes are transport-bound but still require independent recomputation;
 its point-of-use reader is prepared and tested, but neither `process_artwork` nor
-the ordinary generator entry consumes it. A direct core-runtime change was not
-applied and requires separate explicit authority; all execution and Release
-flags remain false.
+the ordinary execution entry consumes it. All execution and Release flags
+remain false.
 
 The follow-on
 `decisions/2026-08-21-all-15-batch-source-stage-preflight.md` accepts the exact
@@ -341,6 +340,14 @@ path-free output routes and pins aggregate plan digest `7113f9dc...db534`.
 This closes batch source selection only at the standalone no-decode/no-render
 boundary. The core generator remains disconnected and no new Preview, WB,
 Release, publication, or push permission is added.
+
+The later direct
+`decisions/2026-08-21-core-source-stage-validation-connection.md` permits the
+core parser to select that exact batch stage only under
+`--validate-config-only`. The execution lock is checked first, fast workers and
+all render-like options are rejected, and the result remains an aggregate
+no-write validation. `process_artwork`, shared-byte decode, Preview, WB,
+Release, publication, and push remain disconnected or forbidden.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

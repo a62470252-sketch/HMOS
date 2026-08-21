@@ -257,7 +257,10 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             )
         )
         core = (RUNTIME / "project_generator.py").read_text(encoding="utf-8")
-        self.assertNotIn("batch_source_stage_preflight", core)
+        self.assertIn("import batch_source_stage_preflight", core)
+        self.assertIn("prepare_batch_source_stage", core)
+        self.assertIn("safe_batch_source_stage_summary", core)
+        self.assertNotIn("import generator_source_integration", core)
 
 
 if __name__ == "__main__":

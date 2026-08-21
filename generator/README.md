@@ -156,9 +156,11 @@ combined validation from the three ignored local bindings and prints only
 aggregate state; it performs no decode, render, or write.
 The companion `runtime/batch_source_stage_preflight.py` exact-hash binds the
 accepted ignored all-15 stage index and revalidates all fifteen locator pairs
-into `240` path-free routes. Its tracked result remains disconnected from
-`project_generator.py`; it grants no decode, render, Preview, WB, Release, or
-push authority.
+into `240` path-free routes. `project_generator.py` may invoke it only through
+the explicit `--source-stage-index --validate-config-only` envelope, after its
+execution lock. Fast workers and every render-like option are rejected; the
+plan does not reach `process_artwork` and grants no decode, render, Preview, WB,
+Release, or push authority.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

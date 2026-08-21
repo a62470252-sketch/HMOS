@@ -72,18 +72,29 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   geometry-policy fingerprint and provides a strict shared-byte point-of-use
   reader. Independent policy recomputation remains required. Synthetic
   hostile tests cover source changes, plan/policy/output mutation, and
-  serialization. This module is not imported by `project_generator.py`:
-  `point_of_use_reader_prepared=true`, but both process-boundary and ordinary
-  entry selection connections remain false. The rejected direct core edit was
-  not applied; it requires separate explicit user authority and compatibility
-  review.
+  serialization. `generator_source_integration` remains unimported by
+  `project_generator.py`: `point_of_use_reader_prepared=true`, but the
+  process-boundary connection remains false.
 - The exact ignored all-15 stage index now passes the tracked batch source-stage
   preflight: `15` Artworks produce `240` path-free routes (`105` shared, `90`
   exact-size evidence, `45` source-independent) under aggregate digest
   `7113f9dc...db534`. This proves the standalone batch selection and locator
-  mapping only. `project_generator.py` still does not consume the plan;
+  mapping only. `project_generator.py` still does not pass the plan into
+  `process_artwork`;
   provenance approval, composed visual QA, decode, render, new Preview, WB,
   Release, and push remain false.
+- The user-authorized core change now adds an exact
+  `--source-stage-index` validation entry. It is accepted only with
+  `--validate-config-only`, after the execution lock, and rejects fast workers,
+  Release mode, filters, OCR, debug, baseline approval, and every render-like
+  option. It also requires the exact tracked base visual/project/runtime bundle
+  with no overlay or second product catalog. This closes core parser selection
+  for no-write validation only;
+  `generator_source_integration`, `process_artwork`, decode, render, Preview,
+  WB, Release, and push remain disconnected or false.
+  The accepted frozen-runtime launcher remains unchanged and rejects this extra
+  argument, so no live core CLI invocation was performed; only the core parser,
+  ordering, hostile-envelope, and full-suite behavior is currently proven.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.
@@ -497,13 +508,15 @@ Machine-readable authorities:
   intentionally supports only hydrated PNG sources.
 - The isolated generator-source preparation closes the path-free source plus
   geometry-policy composition shape, but not the core integration. The
-  ordinary generator cannot yet select the local stage index or transport the
-  opaque plan; this remains a pre-execution blocker rather than an implicit
-  fallback to input-directory paths.
+  core can now select the exact local stage only for locked no-write validation,
+  but it cannot transport that plan into `process_artwork`; this remains a
+  pre-execution blocker rather than an implicit fallback to input-directory
+  paths.
 - The standalone all-15 stage command now closes that selection at the
-  preflight boundary and records the exact `240`-route plan, but it deliberately
-  stops before the core process boundary. A separately authorized core change
-  is still required before any controlled render can consume the plan.
+  preflight boundary and records the exact `240`-route plan. The later core
+  flag reaches this same validation only; it deliberately stops before the
+  process boundary. A separate later execution decision is still required
+  before any controlled render can consume the plan.
 - Canonical stabilization integration of the reviewed Phase 5–18 payload is
   complete. This closes the pending code-transfer risk only; the v2r1 package
   and the historical Phase 17 package grant no production, render, profile-apply,
