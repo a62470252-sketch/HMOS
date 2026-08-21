@@ -407,15 +407,15 @@ the earlier Hero, Interior, Details, and watermark findings but leaves slide
 `06-28x35` was blocked by stale baked copy and overlapping status text in those
 immutable bytes. The exact text-free correction is now active under the later
 2026-08-22 decision, without rendering. One exact fourth corrected Preview is
-now authorized through a separate consumed-before-render capability but has
-not yet run. Any further/different Preview remains prohibited. Product
-readiness and final composed visual QA remain blocked.
+now complete through a separate consumed-before-render capability. It produced
+the exact `10+1` set, and manual inspection closes the slide-`06` layout
+failure. Any further/different Preview remains prohibited. Product readiness,
+batch visual QA, and Release/content approval remain blocked.
 
 The current full-objective audit is
-`pipeline/hmos_mass_generator_completion_audit_v1.json`. It proves five
-requirements complete at no-render scope and three still blocked. The exact
-slide-`06` correction is active; the immediate blocker is one separately
-authorized corrected pilot Preview. Registry identity and controlled
+`pipeline/hmos_mass_generator_completion_audit_v1.json`. It proves six
+requirements complete and two still blocked. The exact corrected pilot Preview
+and its visual-layout QA are complete. Registry identity and controlled
 `1 -> 5 -> 15` execution remain later gates. The audit does not unlock
 rendering or any output action.
 

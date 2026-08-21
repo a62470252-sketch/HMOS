@@ -24,12 +24,12 @@
       "sha256": "89de93a95f2ff01156e9eb42d300b62e71597088306ba5c90097a2b0a0c57ba9"
     },
     "pilot_visual_qa": {
-      "path": "pipeline/artwork_1042_third_preview_visual_qa_v1.json",
-      "sha256": "035eef74535621c05c9efb517ae6e34d35f4b93277d7f054e704f3397a641ef0"
+      "path": "pipeline/artwork_1042_corrected_preview_visual_qa_v1.json",
+      "sha256": "12e743db4bf464346eeef20457f845d06f5b6ec8e6140616137b86f053ca6f47"
     },
     "controlled_stage_readiness": {
       "path": "pipeline/controlled_1_5_15_readiness_v2.json",
-      "sha256": "2c93c8debac70c1b21d7ec90be308bbc688272543abca8d8c5f482f288501fc0"
+      "sha256": "0e6ebd559872be06f9f3f237059750a894223c0a270a0a017dd66d26b0e04d4f"
     },
     "slide06_candidate": {
       "path": "pipeline/artwork_1042_size_slide_candidate_v1.json",
@@ -115,11 +115,12 @@
     },
     {
       "id": "COMPOSED_PILOT_VISUAL_QA",
-      "state": "BLOCKED_CORRECTED_PREVIEW_REQUIRED",
+      "state": "COMPLETE_CORRECTED_PREVIEW_WITH_LIMITS",
       "proof": {
         "reviewed_slides": 11,
         "previous_failed_slides": ["06-28x35"],
-        "active_correction_previewed": false,
+        "active_correction_previewed": true,
+        "failed_visual_layout_slides": [],
         "registry_placeholders": ["07", "08"]
       }
     },
@@ -144,14 +145,13 @@
     }
   ],
   "summary": {
-    "completed_requirement_count": 5,
-    "blocked_requirement_count": 3,
+    "completed_requirement_count": 6,
+    "blocked_requirement_count": 2,
     "prohibited_output_gate_count": 1,
     "objective_complete": false,
-    "next_blocker": "CORRECTED_PILOT_VISUAL_QA"
+    "next_blocker": "PRODUCTION_REGISTRY"
   },
   "ordered_next_actions": [
-    "Obtain a separate one-shot authority and visually review one corrected Artwork 1042 Preview.",
     "Receive an authorized corporate Registry Create result for one Product, one Passport, and six exact SKUs.",
     "Recompute controlled readiness and authorize SOURCE_PREP_1 only after all pilot gates pass.",
     "Advance to PROFILE_PREP_5 and MATRIX_PREP_15 only after the prior stage passes."

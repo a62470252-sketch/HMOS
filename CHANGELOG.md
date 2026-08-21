@@ -2,6 +2,13 @@
 
 ## 2026-08-22
 
+- Consumed the exact fourth corrected Artwork `1042` / `28 x 35 cm` Preview
+  capability once. It produced `11` desktop JPGs, `11` master PNGs, and `33`
+  mobile JPGs; fast workers were false and WB/Release/push actions were zero.
+  Manual inspection of all desktop and all `320 px` cards closes the historical
+  slide-`06` stale-copy/collision finding. Slides `07/08` remain correct
+  Registry placeholders, slide `09` retains a content/Release limit, and batch
+  visual QA remains incomplete. No fifth Preview is authorized.
 - Recorded direct authority for exactly one fourth local Preview of Artwork
   `1042` at `28 x 35 cm` after activation of the corrected slide `06`. The R4
   one-shot lock is decision-hash-bound, consumes its capability before render,

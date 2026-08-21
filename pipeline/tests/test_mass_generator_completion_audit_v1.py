@@ -24,11 +24,11 @@ class MassGeneratorCompletionAuditTests(unittest.TestCase):
             summary,
             {
                 "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
-                "completed_requirements": 5,
-                "blocked_requirements": 3,
+                "completed_requirements": 6,
+                "blocked_requirements": 2,
                 "ready_stages": 0,
                 "required_stages": 3,
-                "next_blocker": "CORRECTED_PILOT_VISUAL_QA",
+                "next_blocker": "PRODUCTION_REGISTRY",
                 "objective_complete": False,
                 "source_pixels_read": False,
                 "decode_executed": False,
@@ -52,7 +52,7 @@ class MassGeneratorCompletionAuditTests(unittest.TestCase):
         self.assertEqual(states["PRODUCTION_REGISTRY"], "BLOCKED_MISSING_CORPORATE_IDENTITIES")
         self.assertEqual(
             states["COMPOSED_PILOT_VISUAL_QA"],
-            "BLOCKED_CORRECTED_PREVIEW_REQUIRED",
+            "COMPLETE_CORRECTED_PREVIEW_WITH_LIMITS",
         )
         self.assertEqual(states["CONTROLLED_EXECUTION_1_5_15"], "BLOCKED_ZERO_OF_THREE")
         self.assertFalse(audit["summary"]["objective_complete"])

@@ -215,7 +215,7 @@ class RuntimeBundleBindingTests(unittest.TestCase):
                 "status": "BLOCKED",
                 "artwork_id": "1042",
                 "preview_receipt_sha256": (
-                    "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90"
+                    "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f"
                 ),
                 "reviewed_slides": 11,
                 "required_slides": 11,

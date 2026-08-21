@@ -8,17 +8,15 @@ import json
 import re
 
 
-VERSION = "3.0"
-STATUS_BLOCKED = "BLOCKED_MANUAL_VISUAL_QA"
+VERSION = "4.0"
+STATUS_BLOCKED = "BLOCKED_BATCH_VISUAL_QA_INCOMPLETE"
 ARTWORK_ID = "1042"
 PREVIEW_RECEIPT_SHA256 = (
-    "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90"
+    "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f"
 )
 REQUIRED_SLIDES = 11
 REVIEWED_SLIDES = 11
-BLOCKER_CODES = (
-    "VQ1042-R3-01_SIZE_SLIDE_STALE_COPY_AND_COLLISION",
-)
+BLOCKER_CODES = ("BATCH_VISUAL_QA_INCOMPLETE",)
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -90,8 +88,8 @@ def accepted_artwork_1042_visual_qa() -> ManualVisualQaPlan:
         "required_slides": REQUIRED_SLIDES,
         "blocker_codes": BLOCKER_CODES,
         "configuration_changes_applied": True,
-        "new_preview_executed": False,
-        "render_executed": False,
+        "new_preview_executed": True,
+        "render_executed": True,
         "ocr_executed": False,
         "wb_action_executed": False,
         "release_executed": False,
@@ -131,9 +129,9 @@ def validate_manual_visual_qa_plan(
             and type(plan.configuration_changes_applied) is bool
             and plan.configuration_changes_applied is True
             and type(plan.new_preview_executed) is bool
-            and plan.new_preview_executed is False
+            and plan.new_preview_executed is True
             and type(plan.render_executed) is bool
-            and plan.render_executed is False
+            and plan.render_executed is True
             and type(plan.ocr_executed) is bool
             and plan.ocr_executed is False
             and type(plan.wb_action_executed) is bool
@@ -168,8 +166,8 @@ def safe_manual_visual_qa_summary(
         "required_slides": validated.required_slides,
         "blocker_count": len(validated.blocker_codes),
         "configuration_changes_applied": True,
-        "new_preview_executed": False,
-        "render_executed": False,
+        "new_preview_executed": True,
+        "render_executed": True,
         "ocr_executed": False,
         "wb_action_executed": False,
         "release_executed": False,

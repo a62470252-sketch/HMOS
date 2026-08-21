@@ -33,8 +33,8 @@ than inheriting either result.
 The exact text-free slide-`06` follow-up is active at no-render scope. It uses
 the reviewed six-card `4 + 2` layout, consumes only exact size geometry
 evidence, and displays no seller/WB/SKU/Variant Code/barcode/lifecycle fallback
-identity. The ordinary execution lock remains closed; a new corrected Preview
-requires separate direct authority.
+identity. The ordinary execution lock remains closed. The separately authorized
+corrected Preview later completed once; its capability is consumed.
 
 The reproducible aggregate command is `source_routing_preflight.py`. It accepts
 the ignored product catalog, shared locator, and per-size locator explicitly or
@@ -68,10 +68,10 @@ arguments fail closed.
 
 That frozen no-write result now keeps three independent states visible: the
 all-15 source stage passes without decode/render, production Registry readiness
-for Artwork `1042` is blocked, and manual visual QA for its exact consumed
-second Preview is blocked with five accepted findings. The visual-QA module is
-pure and path-free; it cannot read the Preview, change a slide certificate, or
-turn a blocked record into approval.
+for Artwork `1042` is blocked, and the corrected `1042` pilot passes visual
+layout inspection. Batch visual QA remains blocked because one pilot does not
+approve all `15` Artworks. The visual-QA module is pure and path-free; it cannot
+read the Preview, change a slide certificate, or unlock execution.
 
 The same locked request additionally composes those accepted facts into a pure
 controlled-stage readiness plan. It reports exact `1/5/15` Artwork scopes and
@@ -107,9 +107,9 @@ Fast workers stayed disabled and WB, Release, publication, and push stayed at
 zero. The ordinary entry and frozen validation launcher remain no-write; all
 three historical Artwork `1042` Preview capabilities are consumed. The exact
 text-free slide-`06` background and non-overlapping layout are now active. One
-fourth corrected Preview is authorized but not yet executed through a separate
-R4 capability that binds the active project, generator, template, and
-activation evidence. Any later/different Preview remains prohibited.
+fourth corrected Preview completed once through a separate R4 capability that
+bound the active project, generator, template, and activation evidence. All
+four capabilities are consumed; any later/different Preview remains prohibited.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

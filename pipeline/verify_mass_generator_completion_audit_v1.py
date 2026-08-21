@@ -231,11 +231,12 @@ def _validate_open_gates(records: dict[str, dict[str, object]]) -> None:
         raise CompletionAuditError()
     visual = records["pilot_visual_qa"]
     if not (
-        visual.get("status") == "BLOCKED_ONE_SLIDE_CORRECTION_REQUIRED"
-        and visual.get("failed_slides") == ["06-28x35"]
+        visual.get("status") == "PASS_CORRECTED_PREVIEW_VISUAL_QA_WITH_LIMITS"
+        and visual.get("failed_visual_layout_slides") == []
         and visual.get("expected_registry_placeholders") == ["07", "08"]
-        and visual.get("configuration_changes_applied") is True
-        and visual.get("new_geometry_certificates_applied") is True
+        and visual.get("closed_findings")
+        == ["VQ1042-R3-01_SIZE_SLIDE_STALE_COPY_AND_COLLISION"]
+        and visual.get("preview_attempt") == 4
     ):
         raise CompletionAuditError()
     candidate = records["slide06_candidate"]
@@ -291,7 +292,7 @@ def _validate_open_gates(records: dict[str, dict[str, object]]) -> None:
         and controlled.get("blockers")
         == [
             "PRODUCT_REGISTRY_INCOMPLETE",
-            "MANUAL_VISUAL_QA_BLOCKED",
+            "BATCH_VISUAL_QA_INCOMPLETE",
             "POINT_OF_USE_REVERIFICATION_REQUIRED",
             "EXECUTION_AUTHORITY_ABSENT",
         ]
@@ -321,7 +322,7 @@ def _validate_audit_shape(audit: dict[str, object]) -> None:
         "SOURCE_ROUTING_AND_STAGE_PROJECTIONS": "COMPLETE_NO_DECODE_NO_RENDER",
         "ACTIVE_SLIDE06_VISUAL_CORRECTION": "COMPLETE_ACTIVE_NO_RENDER",
         "PRODUCTION_REGISTRY": "BLOCKED_MISSING_CORPORATE_IDENTITIES",
-        "COMPOSED_PILOT_VISUAL_QA": "BLOCKED_CORRECTED_PREVIEW_REQUIRED",
+        "COMPOSED_PILOT_VISUAL_QA": "COMPLETE_CORRECTED_PREVIEW_WITH_LIMITS",
         "CONTROLLED_EXECUTION_1_5_15": "BLOCKED_ZERO_OF_THREE",
         "WB_RELEASE_PUBLICATION_PUSH": "PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY",
     }
@@ -335,14 +336,14 @@ def _validate_audit_shape(audit: dict[str, object]) -> None:
         and type(summary) is dict
         and summary
         == {
-            "completed_requirement_count": 5,
-            "blocked_requirement_count": 3,
+            "completed_requirement_count": 6,
+            "blocked_requirement_count": 2,
             "prohibited_output_gate_count": 1,
             "objective_complete": False,
-            "next_blocker": "CORRECTED_PILOT_VISUAL_QA",
+            "next_blocker": "PRODUCTION_REGISTRY",
         }
         and type(audit.get("ordered_next_actions")) is list
-        and len(audit["ordered_next_actions"]) == 4
+        and len(audit["ordered_next_actions"]) == 3
         and _is_false_scope(
             scope,
             {
@@ -382,11 +383,11 @@ def verify_completion_audit(
         raise CompletionAuditError() from None
     return {
         "status": STATUS,
-        "completed_requirements": 5,
-        "blocked_requirements": 3,
+        "completed_requirements": 6,
+        "blocked_requirements": 2,
         "ready_stages": 0,
         "required_stages": 3,
-        "next_blocker": "CORRECTED_PILOT_VISUAL_QA",
+        "next_blocker": "PRODUCTION_REGISTRY",
         "objective_complete": False,
         "source_pixels_read": False,
         "decode_executed": False,

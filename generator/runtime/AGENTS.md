@@ -87,11 +87,10 @@ subdirectory under `generator/runtime/`.
   for the same 15 byte-pinned records without claiming digital signatures or
   external license audit. The pure `1 -> 5 -> 15` preparation scopes grant no
   decode, Preview, batch render, WB, publication, Release, or push authority.
-  Three later separate exact Artwork `1042` one-run Preview capabilities were
-  each consumed once. One exact fourth corrected Preview is now authorized but
-  not yet executed; only its decision-hash-bound R4 entry may run. Every
-  later/different Preview remains prohibited, and the latest completed manual
-  result still has one remaining blocker on slide `06`.
+  Four separate exact Artwork `1042` one-run Preview capabilities were each
+  consumed once. The fourth decision-hash-bound R4 result closes the corrected
+  slide-`06` visual-layout finding. Every later/different Preview remains
+  prohibited; batch visual QA and Registry/content/Release gates remain open.
 - `controlled_stage_readiness.py` may only compose the exact accepted blocked
   source-stage, Registry, and manual visual-QA summaries. It is a no-effect
   `1 -> 5 -> 15` traffic light, not execution authority. It must keep all three
@@ -131,15 +130,14 @@ subdirectory under `generator/runtime/`.
   the ordinary entry, or treat it as execution authority. Its
   process/ordinary-entry execution flags and every
   decode/render/Preview/WB/Release/push flag must remain false.
-- Three exact decision-hash-bound local Preview exceptions for Artwork `1042`
+- Four exact decision-hash-bound local Preview exceptions for Artwork `1042`
   at `28 x 35 cm` were each consumed once. Their one-shot entries
   revalidated the selected plan and point-of-use bytes, passed those bytes
   directly to the in-memory decoder, prohibited fast workers, and completed
   with zero WB, Release, publication, and push actions. Every capability is
-  consumed. A fourth exact capability is authorized only for the corrected
-  slide-`06` Preview, binds the current project/generator/template/activation
-  evidence, and must be consumed before rendering. Do not generalize either
-  path to another Artwork, size, entry, or run.
+  consumed. The fourth capability bound the current
+  project/generator/template/activation evidence and closed before rendering.
+  Do not generalize the path to another Artwork, size, entry, or run.
 - The exact locked `--validate-config-only --source-stage-index` envelope may
   select Artwork `1042`, recompute its logical 11-slide and expanded 16-output
   contracts, and pass one immutable plan to `process_artwork` only with

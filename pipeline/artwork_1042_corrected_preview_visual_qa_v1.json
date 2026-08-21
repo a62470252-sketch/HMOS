@@ -1,0 +1,80 @@
+{
+  "schema": "hmos.artwork-1042-corrected-preview-visual-qa.v1",
+  "status": "PASS_CORRECTED_PREVIEW_VISUAL_QA_WITH_LIMITS",
+  "date": "2026-08-22",
+  "artwork_id": "1042",
+  "size_cm": [28, 35],
+  "preview_attempt": 4,
+  "preview_receipt": {
+    "sha256": "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f",
+    "status": "ONE_LOCAL_PREVIEW_1042_28X35_R4_COMPLETE",
+    "desktop_count": 11,
+    "master_count": 11,
+    "mobile_320_count": 11,
+    "mobile_375_count": 11,
+    "mobile_430_count": 11,
+    "fast_workers_used": false,
+    "wb_actions": 0,
+    "release_actions": 0,
+    "push_actions": 0
+  },
+  "output_identity": {
+    "card_file_count": 55,
+    "card_total_bytes": 29456952,
+    "tree_scheme": "ordinal(relative_path|bytes|sha256\\n)",
+    "tree_sha256": "af384b08d2f2f4362af1a1f1be3e979b3c35ed66d56038ba3b2972a5244fa564",
+    "contact_sheet_sha256": "c453a876ad1d5093d2197815f17eadca8aa2afa12a625ec8c8bd02cf32002e1d"
+  },
+  "manual_inspection_scope": {
+    "desktop_inspected": 11,
+    "mobile_320_inspected": 11,
+    "ocr_executed": false
+  },
+  "closed_findings": [
+    "VQ1042-R3-01_SIZE_SLIDE_STALE_COPY_AND_COLLISION"
+  ],
+  "findings": [
+    {
+      "code": "VQ1042-R4-01_SIZE_SLIDE_CORRECTION_PASS",
+      "slide": "06-28x35",
+      "severity": "PASS",
+      "finding": "The text-free background is active; all six size cards are separated, 28x35 is visibly selected, the registration note is below the cards, and no seller article, WB article, SKU ID, Variant Code, barcode, lifecycle fallback, stale baked sentence, orphaned heading fragment, or text collision is visible."
+    },
+    {
+      "code": "VQ1042-R4-02_REGISTRY_PLACEHOLDERS",
+      "slide": "07,08",
+      "severity": "EXPECTED_BLOCK",
+      "finding": "Materials and package contents correctly remain explicit placeholders because Product, SKU, Passport, material, and package-content Registry authority is absent."
+    },
+    {
+      "code": "VQ1042-R4-03_CONTENT_RELEASE_LIMIT",
+      "slide": "09",
+      "severity": "CONTENT_REVIEW_LIMIT",
+      "finding": "The Gift card is visually clean in this Preview, but this visual result does not independently approve the full Gift content role or Release."
+    }
+  ],
+  "visually_acceptable_with_limits": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06-28x35",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11"
+  ],
+  "expected_registry_placeholders": ["07", "08"],
+  "failed_visual_layout_slides": [],
+  "scope": {
+    "preview_executed": true,
+    "render_executed": true,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

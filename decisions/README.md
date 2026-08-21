@@ -59,6 +59,7 @@ Read these records before changing the related area:
 - `2026-08-21-artwork-1042-third-preview-visual-qa.md`
 - `2026-08-22-artwork-1042-slide-06-activation.md`
 - `2026-08-22-artwork-1042-corrected-slide-06-local-preview.md`
+- `2026-08-22-artwork-1042-corrected-preview-result-and-visual-qa.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -148,6 +149,15 @@ generator, template, and activation evidence by exact hash, be consumed before
 rendering, run without fast workers, and produce only local Preview outputs.
 WB, Release, publication, network upload, push, another Artwork or size, and a
 second run remain prohibited.
+
+The accepted corrected-Preview result records that the exact fourth capability
+was consumed once and produced `11` desktop, `11` master, and `33` mobile
+cards. Manual inspection of all desktop and all `320 px` cards closes the
+historical slide-`06` visual-layout failure. Slides `07/08` remain correct
+Registry placeholders and slide `09` retains a content/Release limitation.
+This closes the pilot visual-layout requirement only; batch visual QA,
+Registry creation, controlled stages, another Preview, WB, Release,
+publication, and push remain blocked.
 
 The later generator-source integration record accepts only an isolated,
 path-free `16`-output source/geometry-policy binding and shared-byte revalidation

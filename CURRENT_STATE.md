@@ -109,29 +109,32 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   seller/WB/SKU/Variant Code/barcode/lifecycle fallback text is absent. The
   exact active digest is `371a39e9...45c446d`, and the path-free evidence is
   `pipeline/artwork_1042_size_slide_activation_v1.json`. Execution remains
-  locked. The user has now granted one exact fourth corrected Preview through
-  a new decision-hash-bound one-shot capability; it is authorized but not yet
-  executed, and every later or different run remains prohibited.
+  locked. The user granted one exact fourth corrected Preview through a new
+  decision-hash-bound one-shot capability. It completed once and is consumed;
+  every later or different run remains prohibited. The receipt records `11`
+  desktop, `11` master, and `33` mobile cards with fast workers false and zero
+  WB, Release, and push actions.
   Safe verification passes `657/657 + 86/86 + 19/19`, continuity returns
   `PASS_NO_WRITE`, and the frozen runtime repeats
   `PASS_NO_WRITE_CONFIG_VALIDATION` / `PASS_NO_DECODE_NO_RENDER`.
 - A requirement-by-requirement completion audit now binds the exact current
   tracked evidence in `pipeline/hmos_mass_generator_completion_audit_v1.json`.
-  Five requirements are complete at their claimed no-render scope: all `15`
+  Six requirements are complete at their claimed scope: all `15`
   local sources, direct source-use authority, exact shared/SKU geometry, and
-  `240`-route stage projections, plus active slide-`06` correction. Three
-  remain blocked: corporate Product/Passport/SKU identities are missing, the
-  active correction still needs one visual Preview, and controlled execution
-  is `0/3`. WB,
+  `240`-route stage projections, active slide-`06` correction, and corrected
+  pilot visual-layout QA. Two remain blocked: corporate
+  Product/Passport/SKU identities are missing and controlled execution is
+  `0/3`. WB,
   Release, publication, and push remain a separate prohibited gate. The
   verifier returns `BLOCKED_OBJECTIVE_NOT_COMPLETE` without reading pixels,
   decoding, rendering, or writing outputs.
 - The latest manual visual-QA observation is now an immutable blocked-only input
   to the exact frozen no-write validation. The isolated CPython `3.13.15`
-  result reports `11/11` reviewed slides and one blocker alongside the
-  independent source-stage and Registry states. Its module performs no file or
-  pixel access and cannot accept caller-authored approval. A real validation
-  again passed `15` Artworks / `240` routes with outputs and execution false.
+  result reports the corrected `1042` pilot as `11/11` visually reviewed with
+  no failed layout slide. Its one remaining blocker is batch visual-QA
+  incompleteness, not slide `06`. The module performs no file or pixel access
+  and cannot accept caller-authored approval. A real validation still reports
+  `15` Artworks / `240` routes with outputs and execution false.
 - The locked validation now also combines the existing source, Registry, and
   manual-review facts into one controlled `1 -> 5 -> 15` readiness view.
   Source preparation and direct source-use authority are ready for `15/15`.
@@ -199,9 +202,9 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   `process_artwork`'s no-render branch;
   The second and third exact Artwork `1042` Previews later consumed separately
   authorized one-shot routes. The third run is now the latest evidence;
-  composed visual QA remains blocked by slide `06`. One exact fourth corrected
-  Preview is now authorized but not yet executed; any fifth/different Preview,
-  WB, Release, and push remain unauthorized.
+  The exact fourth corrected Preview later consumed its separate one-shot
+  route and closed the slide-`06` visual-layout finding. Any fifth/different
+  Preview, WB, Release, and push remain unauthorized.
 - The user-authorized core change now adds an exact
   `--source-stage-index` validation entry. It is accepted only with
   `--validate-config-only`, after the execution lock, and rejects fast workers,

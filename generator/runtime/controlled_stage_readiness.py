@@ -13,7 +13,7 @@ import manual_visual_qa
 import source_use_authority
 
 
-VERSION = "2.0"
+VERSION = "3.0"
 STATUS = "CONTROLLED_STAGES_BLOCKED"
 STAGES = (
     batch_preparation_stages.STAGE_SOURCE_PREP_1,
@@ -22,7 +22,7 @@ STAGES = (
 )
 BLOCKERS = (
     "PRODUCT_REGISTRY_INCOMPLETE",
-    "MANUAL_VISUAL_QA_BLOCKED",
+    "BATCH_VISUAL_QA_INCOMPLETE",
     "POINT_OF_USE_REVERIFICATION_REQUIRED",
     "EXECUTION_AUTHORITY_ABSENT",
 )
@@ -244,6 +244,7 @@ def plan_controlled_stage_readiness(
             )
             or not _registry_summary_is_current_blocked(registry_readiness)
             or visual_plan.status != manual_visual_qa.STATUS_BLOCKED
+            or visual_plan.blocker_codes != ("BATCH_VISUAL_QA_INCOMPLETE",)
         ):
             raise ControlledStageReadinessError()
         entries: list[StageReadiness] = []

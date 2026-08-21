@@ -122,7 +122,7 @@ class ControlledStageReadinessTests(unittest.TestCase):
                 ),
             )
 
-    def test_exact_current_evidence_is_blocked_for_all_three_stages(self) -> None:
+    def test_pilot_visual_pass_does_not_unlock_batch_stages(self) -> None:
         plan = self._plan()
         self.assertIs(subject.validate_controlled_stage_readiness(plan), plan)
         self.assertEqual(tuple(item.artwork_count for item in plan.stages), (1, 5, 15))

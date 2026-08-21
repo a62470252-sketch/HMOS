@@ -15,7 +15,7 @@ import manual_visual_qa as visual_qa  # noqa: E402
 
 
 class ManualVisualQaTests(unittest.TestCase):
-    def test_exact_blocked_observation_is_path_free_and_cannot_unlock(self) -> None:
+    def test_pilot_pass_still_keeps_batch_visual_qa_blocked(self) -> None:
         plan = visual_qa.accepted_artwork_1042_visual_qa()
         self.assertIs(visual_qa.validate_manual_visual_qa_plan(plan), plan)
         summary = visual_qa.safe_manual_visual_qa_summary(plan)
@@ -23,17 +23,17 @@ class ManualVisualQaTests(unittest.TestCase):
             summary,
             {
                 "status": "BLOCKED",
-                "manual_status": "BLOCKED_MANUAL_VISUAL_QA",
+                "manual_status": "BLOCKED_BATCH_VISUAL_QA_INCOMPLETE",
                 "artwork_id": "1042",
                 "preview_receipt_sha256": (
-                    "394d80db90587bda955550835482b0b87ac0dee7b8a3247c132391ff0fd6eb90"
+                    "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f"
                 ),
                 "reviewed_slides": 11,
                 "required_slides": 11,
                 "blocker_count": 1,
                 "configuration_changes_applied": True,
-                "new_preview_executed": False,
-                "render_executed": False,
+                "new_preview_executed": True,
+                "render_executed": True,
                 "ocr_executed": False,
                 "wb_action_executed": False,
                 "release_executed": False,
@@ -46,17 +46,15 @@ class ManualVisualQaTests(unittest.TestCase):
 
     def test_mutated_observations_fail_with_one_fixed_code(self) -> None:
         mutations = {
-            "status": "PASS",
+            "status": "BLOCKED",
             "artwork_id": "1043",
             "preview_receipt_sha256": "0" * 64,
             "reviewed_slides": 10,
             "required_slides": True,
-            "blocker_codes": (
-                "VQ1042-R3-99_UNREVIEWED_HOSTILE_VALUE",
-            ),
+            "blocker_codes": ("VQ1042-R4-99_HOSTILE",),
             "configuration_changes_applied": False,
-            "new_preview_executed": True,
-            "render_executed": True,
+            "new_preview_executed": False,
+            "render_executed": False,
             "ocr_executed": True,
             "wb_action_executed": True,
             "release_executed": True,
