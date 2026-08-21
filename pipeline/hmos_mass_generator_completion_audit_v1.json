@@ -35,9 +35,13 @@
       "path": "pipeline/artwork_1042_size_slide_candidate_v1.json",
       "sha256": "a4b7ca420e9c74fb21e6645db2ad2e905afa507ba8357423ccafc4c4f23e038c"
     },
+    "slide06_activation": {
+      "path": "pipeline/artwork_1042_size_slide_activation_v1.json",
+      "sha256": "283a7b7b26fea624bec9ada5489e027620de6f54954366e01d83847ce63abde8"
+    },
     "active_project": {
       "path": "generator/runtime/project.base.json",
-      "sha256": "e592bc113fcc53e57684fb07eeb506d26c1453367e9e7d43a4f216cdf646f93f"
+      "sha256": "4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"
     }
   },
   "requirements": [
@@ -88,11 +92,13 @@
     },
     {
       "id": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
-      "state": "BLOCKED_CANDIDATE_NOT_ACTIVE",
+      "state": "COMPLETE_ACTIVE_NO_RENDER",
       "proof": {
         "candidate_ready": true,
-        "candidate_active": false,
-        "active_visual_qa_failed_slide": "06-28x35"
+        "candidate_active": true,
+        "active_template_sha256": "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf",
+        "identity_fallbacks_displayed": false,
+        "execution_lock_closed": true
       }
     },
     {
@@ -109,10 +115,11 @@
     },
     {
       "id": "COMPOSED_PILOT_VISUAL_QA",
-      "state": "BLOCKED_ONE_SLIDE",
+      "state": "BLOCKED_CORRECTED_PREVIEW_REQUIRED",
       "proof": {
         "reviewed_slides": 11,
-        "failed_slides": ["06-28x35"],
+        "previous_failed_slides": ["06-28x35"],
+        "active_correction_previewed": false,
         "registry_placeholders": ["07", "08"]
       }
     },
@@ -137,15 +144,13 @@
     }
   ],
   "summary": {
-    "completed_requirement_count": 4,
-    "blocked_requirement_count": 4,
+    "completed_requirement_count": 5,
+    "blocked_requirement_count": 3,
     "prohibited_output_gate_count": 1,
     "objective_complete": false,
-    "next_blocker": "ACTIVE_SLIDE06_VISUAL_CORRECTION"
+    "next_blocker": "CORRECTED_PILOT_VISUAL_QA"
   },
   "ordered_next_actions": [
-    "Obtain direct authority to activate the exact slide-06 candidate without rendering.",
-    "Apply and independently verify the slide-06 template, renderer copy policy, layout, and exact policy evidence.",
     "Obtain a separate one-shot authority and visually review one corrected Artwork 1042 Preview.",
     "Receive an authorized corporate Registry Create result for one Product, one Passport, and six exact SKUs.",
     "Recompute controlled readiness and authorize SOURCE_PREP_1 only after all pilot gates pass.",

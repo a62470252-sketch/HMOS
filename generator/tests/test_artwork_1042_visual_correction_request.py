@@ -14,6 +14,7 @@ RUNTIME = GENERATOR / "runtime"
 PROJECT_PATH = RUNTIME / "project.base.json"
 REQUEST_PATH = ROOT / "pipeline" / "artwork_1042_visual_correction_request_v1.json"
 APPLICATION_PATH = ROOT / "pipeline" / "artwork_1042_visual_corrections_applied_v1.json"
+ACTIVATION_PATH = ROOT / "pipeline" / "artwork_1042_size_slide_activation_v1.json"
 sys.path.insert(0, str(RUNTIME))
 
 import slide_geometry_policy  # noqa: E402
@@ -38,13 +39,20 @@ class Artwork1042VisualCorrectionRequestTests(unittest.TestCase):
         cls.application = json.loads(
             APPLICATION_PATH.read_text(encoding="utf-8-sig")
         )
+        cls.activation = json.loads(
+            ACTIVATION_PATH.read_text(encoding="utf-8-sig")
+        )
         cls.slides = {item["id"]: item for item in cls.project["slides"]}
         cls.changes = {item["slide_id"]: item for item in cls.request["changes"]}
 
-    def test_request_binds_the_exact_applied_active_project(self) -> None:
-        self.assertEqual(
+    def test_original_application_is_historical_and_activation_binds_current(self) -> None:
+        self.assertNotEqual(
             _sha256(PROJECT_PATH),
             self.application["applied_project_base_sha256"],
+        )
+        self.assertEqual(
+            _sha256(PROJECT_PATH),
+            self.activation["active_bindings"]["project_base"]["sha256"],
         )
         self.assertEqual(
             self.application["status"],
@@ -143,7 +151,7 @@ class Artwork1042VisualCorrectionRequestTests(unittest.TestCase):
             change["current_geometry_certificate_sha256"],
         )
 
-    def test_slide_06_proposal_removes_claim_and_enlarges_status_copy(self) -> None:
+    def test_slide_06_followup_supersedes_only_the_old_slide_06_proposal(self) -> None:
         change = self.changes["06"]
         slide = deepcopy(self.slides["06"])
         mobile = deepcopy(self.project["mobile_reflow_profiles"]["06"])
@@ -153,8 +161,9 @@ class Artwork1042VisualCorrectionRequestTests(unittest.TestCase):
         self.assertNotIn("preserve_rendered", desktop)
         self.assertEqual(len(mobile["zones"][0]["blocks"]), 1)
         heading = mobile["zones"][0]["blocks"][0]
-        self.assertEqual(heading["font_size"], change["heading_font_size"])
-        self.assertEqual(heading["min_font_size"], change["heading_min_font_size"])
+        self.assertEqual(heading["font_size"], 22)
+        self.assertEqual(heading["min_font_size"], 18)
+        self.assertNotEqual(heading["font_size"], change["heading_font_size"])
         status_block = mobile["zones"][1]["blocks"][0]
 
         rendered = json.dumps(
@@ -166,8 +175,12 @@ class Artwork1042VisualCorrectionRequestTests(unittest.TestCase):
         self.assertEqual(status_block["text"], change["status_text"])
         self.assertEqual(status_block["font_size"], change["status_font_size"])
         self.assertEqual(status_block["min_font_size"], change["status_min_font_size"])
-        self.assertEqual(change["geometry_class_remains"], "EXACT_SKU_GEOMETRY")
-        self.assertIs(change["geometry_certificate_replacement_required"], False)
+        self.assertEqual(slide["template"], self.activation["active_bindings"]["template"]["path"].removeprefix("generator/runtime/"))
+        self.assertEqual(
+            self.activation["geometry_policy"]["derived_class"],
+            "EXACT_SKU_GEOMETRY",
+        )
+        self.assertFalse(self.activation["scope"]["preview_executed"])
 
     def test_watermark_fix_is_only_a_later_preview_verification_request(self) -> None:
         change = self.changes["ALL_MOBILE_320"]

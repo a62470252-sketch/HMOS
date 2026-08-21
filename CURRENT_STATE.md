@@ -92,28 +92,35 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   workers false and zero WB, Release, and push actions. Manual inspection of
   all desktop and all `320 px` cards closes the former Hero, Interior, Details,
   and clipped-watermark findings in the exact R3 bytes. Slides `07/08`
-  correctly remain Registry placeholders. One blocker remains on
+  correctly remain Registry placeholders. Those immutable R3 bytes retain one
+  historical blocker on
   `06-28x35`: stale baked copy is still visible, a large orphaned heading
   fragment remains, the new status overlaps the size cards, and article-like
   labels appear without verified SKU identities. The path-free result is
-  `pipeline/artwork_1042_third_preview_visual_qa_v1.json`; the non-active
-  follow-up is `pipeline/artwork_1042_size_slide_followup_request_v1.json`.
-- A non-active slide-`06` correction candidate is now prepared without running
-  the generator. Its exact `1086 x 1448` RGB8 ImageGen background contains no
+  `pipeline/artwork_1042_third_preview_visual_qa_v1.json`; it is not rewritten
+  by the later activation.
+- The exact slide-`06` correction is now active without running the generator.
+  Its `1086 x 1448` RGB8 ImageGen background contains no
   baked text or size-card panels and is byte-pinned at
   `0ea5aef8...72fcf`. A pure standard-library plan proves six non-overlapping
   exact-size cards, separated title/status regions, no seller/WB/SKU/barcode
-  labels, and safe `320/375/430` coordinate projections. The path-free record
-  is `pipeline/artwork_1042_size_slide_candidate_v1.json`. The active template,
-  renderer, project configuration, and geometry evidence remain unchanged;
-  activation and another Preview still require separate direct permission.
+  labels, and safe `320/375/430` coordinate projections. The active renderer
+  consumes only the exact six-size geometry set and selected `06-WxH` binding;
+  seller/WB/SKU/Variant Code/barcode/lifecycle fallback text is absent. The
+  exact active digest is `371a39e9...45c446d`, and the path-free evidence is
+  `pipeline/artwork_1042_size_slide_activation_v1.json`. Execution remains
+  locked, and a corrected Preview still requires separate direct permission.
+  Safe verification passes `657/657 + 86/86 + 19/19`, continuity returns
+  `PASS_NO_WRITE`, and the frozen runtime repeats
+  `PASS_NO_WRITE_CONFIG_VALIDATION` / `PASS_NO_DECODE_NO_RENDER`.
 - A requirement-by-requirement completion audit now binds the exact current
   tracked evidence in `pipeline/hmos_mass_generator_completion_audit_v1.json`.
-  Four requirements are complete at their claimed no-render scope: all `15`
+  Five requirements are complete at their claimed no-render scope: all `15`
   local sources, direct source-use authority, exact shared/SKU geometry, and
-  `240`-route stage projections. Four remain blocked: slide `06` is only a
-  candidate, corporate Product/Passport/SKU identities are missing, pilot
-  visual QA still fails one slide, and controlled execution is `0/3`. WB,
+  `240`-route stage projections, plus active slide-`06` correction. Three
+  remain blocked: corporate Product/Passport/SKU identities are missing, the
+  active correction still needs one visual Preview, and controlled execution
+  is `0/3`. WB,
   Release, publication, and push remain a separate prohibited gate. The
   verifier returns `BLOCKED_OBJECTIVE_NOT_COMPLETE` without reading pixels,
   decoding, rendering, or writing outputs.
@@ -142,7 +149,7 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   Its exact bytes are now the active slide `03` template under the separately
   approved correction request. The replacement proves geometry neutrality
   only; no Preview or composed visual-QA pass was run.
-- The five accepted manual findings now have one exact non-active correction
+- The five accepted manual findings were first bound into one exact no-render
   request: `pipeline/artwork_1042_visual_correction_request_v1.json`. It binds
   `Название уточняется` for slide `01`, the exact flat editorial slide `03` R2
   candidate, `Детали` for slide `05`, claim-free/larger semantic copy for slide
@@ -151,8 +158,10 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   digests, the slide `03` template, and slide `06` semantic configuration are
   now active. The exact result is
   `pipeline/artwork_1042_visual_corrections_applied_v1.json`. The later third
-  Preview tested these changes; its manual result remains blocked only by the
-  slide `06` composition defect recorded above.
+  Preview tested these changes; its manual result remained blocked only by the
+  slide `06` composition defect recorded above. The later 2026-08-22 decision
+  supersedes only that active slide-`06` implementation with the exact
+  text-free contract; it does not alter the historical Preview result.
   Fresh safe verification passes `649/649 + 77/77 + 19/19`; continuity returns
   `PASS_NO_WRITE`, and the frozen runtime passes ordinary no-write validation.
   The external ignored `stage15.local.json` was re-located at its exact
@@ -551,9 +560,10 @@ Machine-readable authorities:
   `BLOCKED`, and brand safety is `NOT_TESTABLE` because OCR was not authorized.
   The wrapped Preview warning is now fully visible at `320 px`. Manual review
   closes the earlier Hero, Interior, Details, and watermark findings, but
-  slide `06-28x35` still fails because stale baked text remains and the new
-  missing-SKU sentence overlaps the size cards. Final visual QA therefore
-  remains blocked.
+  slide `06-28x35` failed because stale baked text remained and the new
+  missing-SKU sentence overlapped the size cards. The exact correction is now
+  active but unrendered, so final visual QA remains blocked pending one new
+  separately authorized Preview.
 - The practical dependency bundle does not prove a closed Windows module set
   and did not use AppContainer. The older strict Stage A/Stage B/AppContainer
   path remains an optional assurance track rather than a blocker for ordinary

@@ -1,4 +1,4 @@
-"""Pure no-render candidate contract for the blocked slide-06 follow-up."""
+"""Pure exact blueprint for the slide-06 follow-up activated without render."""
 
 from __future__ import annotations
 
@@ -31,6 +31,9 @@ TITLE_SEMANTIC_RECT = (66, 66, 940, 276)
 STATUS_SEMANTIC_RECT = (133, 1315, 1067, 1442)
 EXPECTED_TEMPLATE_SHA256 = (
     "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf"
+)
+EXPECTED_TEMPLATE_PATH = (
+    "layered_templates/06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png"
 )
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 

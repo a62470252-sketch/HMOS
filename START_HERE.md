@@ -404,16 +404,18 @@ returned the verified shared bytes to the in-memory decoder, and fast workers,
 WB, Release, and push remained zero. A later third one-run Preview tested the
 accepted correction package and is also consumed. Its manual review closes
 the earlier Hero, Interior, Details, and watermark findings but leaves slide
-`06-28x35` blocked by stale baked copy and overlapping status text. No fourth
-run is authorized. Product readiness and final composed visual QA remain
-blocked.
+`06-28x35` was blocked by stale baked copy and overlapping status text in those
+immutable bytes. The exact text-free correction is now active under the later
+2026-08-22 decision, without rendering. No new run is authorized. Product
+readiness and final composed visual QA remain blocked.
 
 The current full-objective audit is
-`pipeline/hmos_mass_generator_completion_audit_v1.json`. It proves four
-requirements complete at no-render scope and four still blocked. The immediate
-blocker is the non-active slide-`06` correction; Registry identity, a passing
-pilot visual review, and controlled `1 -> 5 -> 15` execution remain later
-gates. The audit does not unlock rendering or any output action.
+`pipeline/hmos_mass_generator_completion_audit_v1.json`. It proves five
+requirements complete at no-render scope and three still blocked. The exact
+slide-`06` correction is active; the immediate blocker is one separately
+authorized corrected pilot Preview. Registry identity and controlled
+`1 -> 5 -> 15` execution remain later gates. The audit does not unlock
+rendering or any output action.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.

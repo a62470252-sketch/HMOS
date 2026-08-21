@@ -30,6 +30,12 @@ geometry-neutral pins; the historical product-bearing forms of
 `01/02/03/04/07/08/09/10` remain negative evidence. Changed forms block rather
 than inheriting either result.
 
+The exact text-free slide-`06` follow-up is active at no-render scope. It uses
+the reviewed six-card `4 + 2` layout, consumes only exact size geometry
+evidence, and displays no seller/WB/SKU/Variant Code/barcode/lifecycle fallback
+identity. The ordinary execution lock remains closed; a new corrected Preview
+requires separate direct authority.
+
 The reproducible aggregate command is `source_routing_preflight.py`. It accepts
 the ignored product catalog, shared locator, and per-size locator explicitly or
 through their named environment variables, revalidates all seven local PNG

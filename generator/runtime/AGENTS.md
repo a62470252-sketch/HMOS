@@ -107,8 +107,12 @@ subdirectory under `generator/runtime/`.
   or grant execution, Preview, WB, publication, Release, or push.
 - `pipeline/artwork_1042_visual_correction_request_v1.json` is now the exact
   applied no-render correction record. Its slide `01/03/05` pins and slide `06`
-  semantic profile may change only under a later exact decision. Application
-  does not authorize another Preview or any render/output action.
+  semantic profile may change only under a later exact decision. The later
+  accepted 2026-08-22 slide-`06` decision is that exact supersession: the
+  text-free template and six-card renderer contract are active, and the
+  renderer must not consume or display seller/WB/SKU/Variant Code/barcode/
+  lifecycle identity fallback text. Application does not authorize another
+  Preview or any render/output action.
 - The same selected bank may be read by the exact
   `source_provenance_preflight.py` command for hash/container observation only.
   Its output must remain path-redacted. Absence or presence of an embedded

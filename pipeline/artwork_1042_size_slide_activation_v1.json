@@ -1,0 +1,106 @@
+{
+  "schema": "hmos.artwork-1042-size-slide-activation.v1",
+  "status": "ACTIVE_NO_RENDER_VERIFIED",
+  "date": "2026-08-22",
+  "artwork_id": "1042",
+  "slide_id": "06",
+  "authority": {
+    "user_confirmed": true,
+    "scope": "ACTIVATE_EXACT_SLIDE_06_CANDIDATE_WITHOUT_RENDER"
+  },
+  "candidate": {
+    "path": "pipeline/artwork_1042_size_slide_candidate_v1.json",
+    "sha256": "a4b7ca420e9c74fb21e6645db2ad2e905afa507ba8357423ccafc4c4f23e038c"
+  },
+  "active_bindings": {
+    "project_base": {
+      "path": "generator/runtime/project.base.json",
+      "sha256": "4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"
+    },
+    "project_generator": {
+      "path": "generator/runtime/project_generator.py",
+      "sha256": "68c6f3e069feaef21e8c7d92d6cd40ec8f10ae75831e38e321e05b9a3b63a50b"
+    },
+    "layout_contract": {
+      "path": "generator/runtime/size_slide_followup_candidate.py",
+      "sha256": "9e259da9d640367480d1b00b26b76432b8e97ebed158d11fbfd9c7c77e8d8969"
+    },
+    "execution_lock": {
+      "path": "generator/runtime/runtime_config.py",
+      "sha256": "fc534892254ca363fdd2315f4c442820a4787f7327d2bee0d35d46362edf753c"
+    },
+    "template": {
+      "path": "generator/runtime/layered_templates/06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png",
+      "bytes": 1567749,
+      "sha256": "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf",
+      "width_px": 1086,
+      "height_px": 1448,
+      "color_mode": "RGB8"
+    }
+  },
+  "geometry_policy": {
+    "declared_class": "EXACT_SKU_GEOMETRY",
+    "derived_class": "EXACT_SKU_GEOMETRY",
+    "renderer": "sizes_hmos",
+    "trigger_codes": [
+      "EXACT_TRIGGER_RENDERER"
+    ],
+    "effective_slide_digest": "371a39e96af2960bec9bc4dbdf2dd845287595850fb0ebc896bc9c07945c446d",
+    "canonical_sizes": [
+      "28×35",
+      "35×44",
+      "44×55",
+      "55×70",
+      "80×100",
+      "100×120"
+    ],
+    "expanded_output_count": 6,
+    "source_pixels_consumed": false
+  },
+  "layout": {
+    "title": "Шесть размеров",
+    "title_rect": [60, 60, 850, 250],
+    "card_zone": [44, 340, 1042, 1160],
+    "card_count": 6,
+    "row_counts": [4, 2],
+    "status_text": "Артикул выбранного размера появится после регистрации SKU",
+    "status_rect": [120, 1190, 966, 1305],
+    "overlap_count": 0,
+    "mobile_overlap_count": 0
+  },
+  "identity_copy_policy": {
+    "seller_articles_displayed": false,
+    "wb_articles_displayed": false,
+    "sku_ids_displayed": false,
+    "variant_codes_displayed": false,
+    "barcodes_displayed": false,
+    "lifecycle_fallbacks_displayed": false,
+    "selected_size_badge_displayed": true
+  },
+  "verification": {
+    "candidate_focused_tests_passed": 8,
+    "generator_tests_passed": 657,
+    "pipeline_tests_passed": 86,
+    "stabilization_tests_passed": 19,
+    "continuity_status": "PASS_NO_WRITE",
+    "frozen_runtime_status": "PASS_NO_WRITE_CONFIG_VALIDATION",
+    "frozen_source_stage_status": "PASS_NO_DECODE_NO_RENDER",
+    "geometry_policy_status": "PASS_NO_RENDER",
+    "execution_lock_closed": true,
+    "corrected_preview_required": true,
+    "visual_qa_closed": false
+  },
+  "scope": {
+    "changes_applied": true,
+    "active_configuration_changed": true,
+    "source_artwork_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

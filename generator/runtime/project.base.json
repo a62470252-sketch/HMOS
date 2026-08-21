@@ -510,34 +510,34 @@
       "zones": [
         {
           "rect": [
-            35,
-            35,
-            620,
-            520
+            66,
+            66,
+            940,
+            276
           ],
           "align": "left",
-          "panel_opacity": 0.94,
+          "vertical_align": "center",
+          "panel_opacity": 0,
           "blocks": [
             {
               "expected_index": 0,
               "role": "heading",
               "priority": "critical",
-              "font_size": 21,
-              "min_font_size": 16,
-              "divider_after": true
+              "font_size": 22,
+              "min_font_size": 18
             }
           ]
         },
         {
           "rect": [
-            165,
-            990,
-            745,
-            1120
+            133,
+            1315,
+            1067,
+            1442
           ],
           "align": "center",
           "vertical_align": "center",
-          "panel_opacity": 0.92,
+          "panel_opacity": 0,
           "blocks": [
             {
               "text": "Артикул выбранного размера появится после регистрации SKU",
@@ -862,46 +862,25 @@
       ]
     },
     "06": {
-      "clean_regions": [
-        {
-          "rect": [
-            20,
-            20,
-            660,
-            545
-          ],
-          "feather": 30
-        },
-        {
-          "rect": [
-            165,
-            990,
-            745,
-            1120
-          ],
-          "threshold": 195,
-          "include_gold": false,
-          "dilate": 2,
-          "radius": 6
-        }
-      ],
+      "template_clean_plate": true,
       "zones": [
         {
           "rect": [
-            35,
-            35,
-            620,
-            520
+            66,
+            66,
+            940,
+            276
           ],
           "align": "left",
+          "vertical_align": "center",
           "source_mobile_zone": 0
         },
         {
           "rect": [
-            165,
-            990,
-            745,
-            1120
+            133,
+            1315,
+            1067,
+            1442
           ],
           "align": "center",
           "vertical_align": "center",
@@ -1730,7 +1709,7 @@
     {
       "id": "06",
       "name": "Sizes",
-      "template": "layered_templates/06_Sizes_GEOMETRY_CLEAN.png",
+      "template": "layered_templates/06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png",
       "template_scope": "local",
       "renderer": "sizes_hmos",
       "geometry_class": "EXACT_SKU_GEOMETRY",
@@ -1739,42 +1718,54 @@
       ],
       "qa_text_regions": [
         [
-          35,
-          35,
-          840,
-          520
+          60,
+          60,
+          850,
+          250
         ],
         [
-          170,
-          1000,
-          740,
-          1110
+          120,
+          1190,
+          966,
+          1305
         ]
       ],
       "adaptive_glass_rects": [
         [
-          55,
-          704,
-          272,
-          1215
+          44,
+          358,
+          280,
+          741
         ],
         [
-          293,
-          704,
-          530,
-          1215
+          298,
+          358,
+          534,
+          741
         ],
         [
-          551,
-          704,
-          775,
-          1215
+          552,
+          358,
+          788,
+          741
         ],
         [
-          796,
-          704,
-          1032,
-          1215
+          806,
+          358,
+          1042,
+          741
+        ],
+        [
+          298,
+          759,
+          534,
+          1142
+        ],
+        [
+          552,
+          759,
+          788,
+          1142
         ]
       ],
       "qa_tone_exempt": true,

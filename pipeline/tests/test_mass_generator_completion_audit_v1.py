@@ -24,11 +24,11 @@ class MassGeneratorCompletionAuditTests(unittest.TestCase):
             summary,
             {
                 "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
-                "completed_requirements": 4,
-                "blocked_requirements": 4,
+                "completed_requirements": 5,
+                "blocked_requirements": 3,
                 "ready_stages": 0,
                 "required_stages": 3,
-                "next_blocker": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
+                "next_blocker": "CORRECTED_PILOT_VISUAL_QA",
                 "objective_complete": False,
                 "source_pixels_read": False,
                 "decode_executed": False,
@@ -48,9 +48,12 @@ class MassGeneratorCompletionAuditTests(unittest.TestCase):
         states = {item["id"]: item["state"] for item in audit["requirements"]}
         self.assertEqual(states["APPROVED_LOCAL_SOURCES"], "COMPLETE_PREPARED")
         self.assertEqual(states["SKU_AND_SHARED_GEOMETRY"], "COMPLETE_NO_RENDER")
-        self.assertEqual(states["ACTIVE_SLIDE06_VISUAL_CORRECTION"], "BLOCKED_CANDIDATE_NOT_ACTIVE")
+        self.assertEqual(states["ACTIVE_SLIDE06_VISUAL_CORRECTION"], "COMPLETE_ACTIVE_NO_RENDER")
         self.assertEqual(states["PRODUCTION_REGISTRY"], "BLOCKED_MISSING_CORPORATE_IDENTITIES")
-        self.assertEqual(states["COMPOSED_PILOT_VISUAL_QA"], "BLOCKED_ONE_SLIDE")
+        self.assertEqual(
+            states["COMPOSED_PILOT_VISUAL_QA"],
+            "BLOCKED_CORRECTED_PREVIEW_REQUIRED",
+        )
         self.assertEqual(states["CONTROLLED_EXECUTION_1_5_15"], "BLOCKED_ZERO_OF_THREE")
         self.assertFalse(audit["summary"]["objective_complete"])
 

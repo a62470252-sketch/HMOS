@@ -185,9 +185,10 @@ Each revalidated the stage-selected plan and point-of-use source bytes, passed
 those bytes directly to the in-memory decoder, and kept fast workers disabled.
 Every run completed with zero WB, Release, publication, and push actions. All
 three capabilities are consumed; the ordinary generator remains locked and no
-fourth Preview is authorized. The latest manual review leaves one blocker on
-slide `06`; its text-free replacement background and layout are prepared only
-as a non-active no-render candidate.
+new Preview is authorized. The latest rendered bytes retain one historical
+blocker on slide `06`. Its exact text-free replacement background, six-card
+layout, and no-identity-copy renderer contract are now active without render;
+one separately authorized Preview is still required for visual confirmation.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

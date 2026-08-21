@@ -79,6 +79,7 @@ def _require_evidence(
         "pilot_visual_qa",
         "controlled_stage_readiness",
         "slide06_candidate",
+        "slide06_activation",
         "active_project",
     }
     raw = audit.get("evidence")
@@ -246,6 +247,26 @@ def _validate_open_gates(records: dict[str, dict[str, object]]) -> None:
         and candidate_scope.get("active_configuration_changed") is False
     ):
         raise CompletionAuditError()
+    activation = records["slide06_activation"]
+    activation_scope = activation.get("scope")
+    activation_verification = activation.get("verification")
+    if not (
+        activation.get("status") == "ACTIVE_NO_RENDER_VERIFIED"
+        and type(activation_scope) is dict
+        and activation_scope.get("changes_applied") is True
+        and activation_scope.get("active_configuration_changed") is True
+        and activation_scope.get("preview_executed") is False
+        and activation_scope.get("render_executed") is False
+        and activation_scope.get("fast_workers_executed") is False
+        and activation_scope.get("wb_action_executed") is False
+        and activation_scope.get("release_executed") is False
+        and activation_scope.get("push_executed") is False
+        and type(activation_verification) is dict
+        and activation_verification.get("execution_lock_closed") is True
+        and activation_verification.get("corrected_preview_required") is True
+        and activation_verification.get("visual_qa_closed") is False
+    ):
+        raise CompletionAuditError()
     project = records["active_project"]
     slides = project.get("slides")
     if type(slides) is not list:
@@ -255,7 +276,7 @@ def _validate_open_gates(records: dict[str, dict[str, object]]) -> None:
     if (
         len(slide06) != 1
         or type(candidate_path) is not str
-        or slide06[0].get("template") == candidate_path
+        or slide06[0].get("template") != candidate_path
     ):
         raise CompletionAuditError()
     controlled = records["controlled_stage_readiness"]
@@ -298,9 +319,9 @@ def _validate_audit_shape(audit: dict[str, object]) -> None:
         "SOURCE_USE_AND_PROVENANCE": "COMPLETE_USER_AUTHORITY_TECHNICAL_SIGNATURE_UNVERIFIED",
         "SKU_AND_SHARED_GEOMETRY": "COMPLETE_NO_RENDER",
         "SOURCE_ROUTING_AND_STAGE_PROJECTIONS": "COMPLETE_NO_DECODE_NO_RENDER",
-        "ACTIVE_SLIDE06_VISUAL_CORRECTION": "BLOCKED_CANDIDATE_NOT_ACTIVE",
+        "ACTIVE_SLIDE06_VISUAL_CORRECTION": "COMPLETE_ACTIVE_NO_RENDER",
         "PRODUCTION_REGISTRY": "BLOCKED_MISSING_CORPORATE_IDENTITIES",
-        "COMPOSED_PILOT_VISUAL_QA": "BLOCKED_ONE_SLIDE",
+        "COMPOSED_PILOT_VISUAL_QA": "BLOCKED_CORRECTED_PREVIEW_REQUIRED",
         "CONTROLLED_EXECUTION_1_5_15": "BLOCKED_ZERO_OF_THREE",
         "WB_RELEASE_PUBLICATION_PUSH": "PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY",
     }
@@ -314,14 +335,14 @@ def _validate_audit_shape(audit: dict[str, object]) -> None:
         and type(summary) is dict
         and summary
         == {
-            "completed_requirement_count": 4,
-            "blocked_requirement_count": 4,
+            "completed_requirement_count": 5,
+            "blocked_requirement_count": 3,
             "prohibited_output_gate_count": 1,
             "objective_complete": False,
-            "next_blocker": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
+            "next_blocker": "CORRECTED_PILOT_VISUAL_QA",
         }
         and type(audit.get("ordered_next_actions")) is list
-        and len(audit["ordered_next_actions"]) == 6
+        and len(audit["ordered_next_actions"]) == 4
         and _is_false_scope(
             scope,
             {
@@ -361,11 +382,11 @@ def verify_completion_audit(
         raise CompletionAuditError() from None
     return {
         "status": STATUS,
-        "completed_requirements": 4,
-        "blocked_requirements": 4,
+        "completed_requirements": 5,
+        "blocked_requirements": 3,
         "ready_stages": 0,
         "required_stages": 3,
-        "next_blocker": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
+        "next_blocker": "CORRECTED_PILOT_VISUAL_QA",
         "objective_complete": False,
         "source_pixels_read": False,
         "decode_executed": False,

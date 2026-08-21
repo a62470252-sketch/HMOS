@@ -288,8 +288,9 @@ the in-memory decoder without reopening the source path. It produced the same
 exact `10+1` set with zero fast-worker, WB, Release, and push actions. Both
 historical one-run Preview capabilities are consumed. A later third one-run
 authority was also consumed; its path-free manual result is
-`pipeline/artwork_1042_third_preview_visual_qa_v1.json`. No fourth Preview is
-authorized, and slide `06` remains blocked.
+`pipeline/artwork_1042_third_preview_visual_qa_v1.json`. The exact text-free
+slide-`06` correction is now active without rendering, but no new Preview is
+authorized and composed visual QA remains blocked.
 
 The historical pilot preflight's aggregate provenance-approval count remains
 zero by design because that technical check cannot establish rights. The later

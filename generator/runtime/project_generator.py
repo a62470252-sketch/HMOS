@@ -43,6 +43,7 @@ import runtime_config
 import slide_asset_runtime
 import slide_geometry_policy
 import slide_source_routing
+import size_slide_followup_candidate
 import size_slide_geometry
 import source_use_authority
 
@@ -53,7 +54,7 @@ GENERATOR_VERSION = "9.2.20-source-authority-visual-corrections"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
-SIZE_RENDER_VERSION = "9.1-size-series-source-state"
+SIZE_RENDER_VERSION = "9.2-size-slide-text-free-r1"
 SIZE_SOURCE_CACHE_VERSION = "9.1-project-size-adapter-v1"
 NON_ARTWORK_PIXEL_SLIDE_IDS = frozenset({"06", "07", "08", "11"})
 SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID = "1042"
@@ -4209,17 +4210,6 @@ def _centered_text(
     draw.text((center_x - (bbox[2] - bbox[0]) / 2, y), text_value, font=font, fill=fill)
 
 
-def _fitted_font(text_value: str, maximum_width: float, start_size: int, minimum_size: int, preferred: str) -> ImageFont.ImageFont:
-    size = max(minimum_size, start_size)
-    while size > minimum_size:
-        font = load_font(size, preferred)
-        bbox = font.getbbox(text_value)
-        if bbox[2] - bbox[0] <= maximum_width:
-            return font
-        size -= 1
-    return load_font(minimum_size, preferred)
-
-
 def render_sizes_hmos(
     template: np.ndarray,
     product: dict,
@@ -4227,128 +4217,141 @@ def render_sizes_hmos(
     size_geometry_binding: size_slide_geometry.ExpandedSizeSlideBinding,
     size_geometry_set: size_slide_geometry.SizeSlideGeometrySet,
 ) -> np.ndarray:
-    """Render the full size range and highlight this slide's current variant."""
-    variants = list(product.get("size_variants", []))
-    current = dict(slide.get("current_size_variant", {}))
+    """Render only the exact six sizes and highlight the bound current variant."""
     try:
+        validated_set = size_slide_geometry.validate_size_slide_geometry_set(
+            size_geometry_set,
+        )
         validated_binding = (
             size_slide_geometry.validate_expanded_size_slide_binding(
                 size_geometry_binding,
-                size_geometry_set,
+                validated_set,
             )
         )
     except size_slide_geometry.SizeSlideGeometryError:
         raise runtime_config.ConfigurationError(
             "size slide point-of-use geometry failed validation"
         ) from None
+    selected_size = (
+        f"{validated_binding.size_cm[0]}\u00d7{validated_binding.size_cm[1]}"
+    )
     if (
-        type(current.get("width_cm")) is not int
-        or type(current.get("height_cm")) is not int
-        or (
-            current.get("width_cm"),
-            current.get("height_cm"),
+        type(product) is not dict
+        or type(slide) is not dict
+        or tuple(entry.size_identity for entry in validated_set.entries)
+        != size_slide_followup_candidate.CANONICAL_SIZES
+        or slide.get("renderer") != "sizes_hmos"
+        or slide.get("geometry_class") != "EXACT_SKU_GEOMETRY"
+        or slide.get("template")
+        != size_slide_followup_candidate.EXPECTED_TEMPLATE_PATH
+        or slide.get(slide_geometry_policy.RESOLVED_TEMPLATE_SHA256_KEY)
+        != size_slide_followup_candidate.EXPECTED_TEMPLATE_SHA256
+        or type(template) is not np.ndarray
+        or template.shape[:2]
+        != (
+            size_slide_followup_candidate.CANVAS_PX[1],
+            size_slide_followup_candidate.CANVAS_PX[0],
         )
-        != validated_binding.size_cm
     ):
         raise runtime_config.ConfigurationError(
-            "size slide point-of-use geometry diverges from its selected variant"
+            "size slide active text-free contract failed validation"
         )
+    try:
+        layout = size_slide_followup_candidate.plan_size_slide_followup(
+            selected_size,
+        )
+    except size_slide_followup_candidate.SizeSlideCandidateError:
+        raise runtime_config.ConfigurationError(
+            "size slide active text-free contract failed validation"
+        ) from None
+
     result = Image.fromarray(template).convert("RGBA")
-    width, height = result.size
-
-    # Remove the old fixed four-card geometry with a softly textured plate
-    # sampled from the template itself. The headline and upper composition stay intact.
-    zone_top, zone_bottom = int(height * 0.47), int(height * 0.88)
-    sample = np.asarray(result.convert("RGB"))[:, max(0, width - 72):max(1, width - 18)]
-    row_colors = np.median(sample, axis=1).astype(np.uint8)
-    plate = np.repeat(row_colors[:, None, :], width, axis=1)
-    plate = cv2.GaussianBlur(plate, (0, 0), sigmaX=13.0, sigmaY=13.0)
-    plate_image = Image.fromarray(plate).convert("RGBA")
-    result.alpha_composite(plate_image.crop((0, zone_top, width, zone_bottom)), (0, zone_top))
     draw = ImageDraw.Draw(result, "RGBA")
-
-    if not variants:
-        note_font = load_font(27, "arial.ttf")
-        _centered_text(draw, "Размеры уточняются после регистрации SKU", width / 2, int(height * 0.68), note_font, (105, 96, 87))
-        return np.asarray(result.convert("RGB"), dtype=np.uint8)
-
-    count = len(variants)
-    columns = min(4, count)
-    rows = int(np.ceil(count / columns))
-    left, right = 44, width - 44
-    top, bottom = zone_top + 18, zone_bottom - 18
-    gap_x, gap_y = 18, 18
-    card_width = (right - left - gap_x * (columns - 1)) / columns
-    card_height = (bottom - top - gap_y * (rows - 1)) / rows
+    card_width = layout.cards[0].rect[2] - layout.cards[0].rect[0]
+    card_height = layout.cards[0].rect[3] - layout.cards[0].rect[1]
     size_font = load_font(max(25, min(46, int(card_height * 0.14))), "georgia.ttf")
-    article_font = load_font(max(17, min(25, int(card_height * 0.075))), "arial.ttf")
-    meta_font = load_font(max(14, min(20, int(card_height * 0.06))), "arial.ttf")
     badge_font = load_font(max(13, min(18, int(card_height * 0.055))), "arial.ttf")
-    parsed = []
-    for variant in variants:
-        match = re.search(r"(\d+(?:[.,]\d+)?)\D+(\d+(?:[.,]\d+)?)", str(variant.get("size", "")))
-        parsed.append(
-            (float(match.group(1).replace(",", ".")), float(match.group(2).replace(",", "."))) if match else None
-        )
-    max_side = max((max(item) for item in parsed if item), default=1.0)
-    current_size = str(current.get("size") or product.get("selected_size") or "").replace(" ", "")
-
-    for index, (variant, dimensions) in enumerate(zip(variants, parsed)):
-        row, column = divmod(index, columns)
-        row_count = min(columns, count - row * columns)
-        row_width = row_count * card_width + gap_x * (row_count - 1)
-        row_left = (width - row_width) / 2
-        x0 = int(round(row_left + column * (card_width + gap_x)))
-        y0 = int(round(top + row * (card_height + gap_y)))
-        x1 = int(round(x0 + card_width))
-        y1 = int(round(y0 + card_height))
-        selected = str(variant.get("size", "")).replace(" ", "") == current_size
+    for card in layout.cards:
+        x0, y0, x1, y1 = card.rect
+        selected = card.selected
         shadow = Image.new("RGBA", result.size, (0, 0, 0, 0))
         shadow_draw = ImageDraw.Draw(shadow, "RGBA")
-        shadow_draw.rounded_rectangle((x0 + 5, y0 + 7, x1 + 6, y1 + 9), radius=24, fill=(70, 52, 35, 52 if selected else 34))
-        result = Image.alpha_composite(result, shadow.filter(ImageFilter.GaussianBlur(8)))
+        shadow_draw.rounded_rectangle(
+            (x0 + 5, y0 + 7, x1 + 6, y1 + 9),
+            radius=24,
+            fill=(70, 52, 35, 52 if selected else 34),
+        )
+        result = Image.alpha_composite(
+            result,
+            shadow.filter(ImageFilter.GaussianBlur(8)),
+        )
         draw = ImageDraw.Draw(result, "RGBA")
         fill = (249, 242, 229, 242) if selected else (247, 241, 231, 214)
         outline = (190, 139, 57, 255) if selected else (172, 153, 126, 150)
-        draw.rounded_rectangle((x0, y0, x1, y1), radius=24, fill=fill, outline=outline, width=5 if selected else 2)
+        draw.rounded_rectangle(
+            (x0, y0, x1, y1),
+            radius=24,
+            fill=fill,
+            outline=outline,
+            width=5 if selected else 2,
+        )
         if selected:
-            badge = "ВЫБРАННЫЙ РАЗМЕР"
+            badge = size_slide_followup_candidate.SELECTED_BADGE
             bbox = draw.textbbox((0, 0), badge, font=badge_font)
             badge_width = bbox[2] - bbox[0] + 24
-            draw.rounded_rectangle((x0 + 12, y0 + 11, x0 + 12 + badge_width, y0 + 42), radius=12, fill=(188, 137, 55, 238))
-            draw.text((x0 + 24, y0 + 16), badge, font=badge_font, fill=(255, 250, 241, 255))
+            draw.rounded_rectangle(
+                (x0 + 12, y0 + 11, x0 + 12 + badge_width, y0 + 42),
+                radius=12,
+                fill=(188, 137, 55, 238),
+            )
+            draw.text(
+                (x0 + 24, y0 + 16),
+                badge,
+                font=badge_font,
+                fill=(255, 250, 241, 255),
+            )
 
-        size_text = str(variant.get("size") or "—")
-        _centered_text(draw, size_text, (x0 + x1) / 2, y0 + card_height * 0.18, size_font, (72, 66, 60))
-        icon_top = y0 + card_height * 0.36
-        icon_bottom = y0 + card_height * 0.69
-        if dimensions:
-            first, second = dimensions
-            icon_scale = min((card_width * 0.42) / max(1.0, first), (icon_bottom - icon_top) / max(1.0, second), 2.7 / max_side * max_side)
-            icon_w = max(24, int(round(first * icon_scale)))
-            icon_h = max(34, int(round(second * icon_scale)))
-            icon_x0 = int(round((x0 + x1 - icon_w) / 2))
-            icon_y1 = int(round(icon_bottom))
-            icon_box = (icon_x0, icon_y1 - icon_h, icon_x0 + icon_w, icon_y1)
-            draw.rectangle(icon_box, fill=(224, 210, 188, 225), outline=(165, 132, 88, 220), width=2)
-            draw.line((icon_box[0] + 2, icon_box[1] + 2, icon_box[2] - 2, icon_box[1] + 2), fill=(255, 248, 235, 225), width=2)
-
-        article = data_authority.exact_seller_article(variant.get("seller_article")) or ""
-        article_text = f"Артикул {article}" if article else "Артикул уточняется"
-        fitted_article_font = _fitted_font(
-            article_text,
-            card_width - 18,
-            int(getattr(article_font, "size", max(17, int(card_height * 0.075)))),
-            12,
-            "arial.ttf",
+        _centered_text(
+            draw,
+            card.size,
+            (x0 + x1) / 2,
+            y0 + card_height * 0.20,
+            size_font,
+            (72, 66, 60),
         )
-        _centered_text(draw, article_text, (x0 + x1) / 2, y0 + card_height * 0.76, fitted_article_font, (86, 79, 71))
-        meta = str(variant.get("wb_article") or variant.get("sku_id") or variant.get("variant_code") or "").strip()
-        if meta:
-            prefix = "WB " if variant.get("wb_article") else "SKU "
-            _centered_text(draw, f"{prefix}{meta}", (x0 + x1) / 2, y0 + card_height * 0.86, meta_font, (116, 105, 94))
-        elif variant.get("lifecycle") == "future":
-            _centered_text(draw, "Планируется", (x0 + x1) / 2, y0 + card_height * 0.86, meta_font, (159, 116, 48))
+        first, second = (int(value) for value in card.size.split("\u00d7", 1))
+        icon_top = y0 + card_height * 0.42
+        icon_bottom = y0 + card_height * 0.82
+        icon_scale = min(
+            (card_width * 0.48) / first,
+            (icon_bottom - icon_top) / second,
+        )
+        icon_w = max(24, int(round(first * icon_scale)))
+        icon_h = max(34, int(round(second * icon_scale)))
+        icon_x0 = int(round((x0 + x1 - icon_w) / 2))
+        icon_y1 = int(round(icon_bottom))
+        icon_box = (
+            icon_x0,
+            icon_y1 - icon_h,
+            icon_x0 + icon_w,
+            icon_y1,
+        )
+        draw.rectangle(
+            icon_box,
+            fill=(224, 210, 188, 225),
+            outline=(165, 132, 88, 220),
+            width=2,
+        )
+        draw.line(
+            (
+                icon_box[0] + 2,
+                icon_box[1] + 2,
+                icon_box[2] - 2,
+                icon_box[1] + 2,
+            ),
+            fill=(255, 248, 235, 225),
+            width=2,
+        )
     return np.asarray(result.convert("RGB"), dtype=np.uint8)
 
 

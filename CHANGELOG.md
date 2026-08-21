@@ -2,11 +2,21 @@
 
 ## 2026-08-22
 
+- Activated the exact text-free slide-`06` correction under direct user
+  authority without rendering. The active template is byte-pinned at
+  `0ea5aef8...72fcf`; the renderer now consumes only the exact six-size geometry
+  set and selected `06-WxH` binding, draws the reviewed `4 + 2` cards, and
+  contains no seller/WB/SKU/Variant Code/barcode/lifecycle fallback copy. The
+  exact active digest is `371a39e9...45c446d`; execution remains locked and no
+  Preview, fast worker, WB, Release, publication, or push ran. Safe verification
+  passes `657/657 + 86/86 + 19/19`, continuity is `PASS_NO_WRITE`, and the
+  frozen runtime returns `PASS_NO_WRITE_CONFIG_VALIDATION` with source stage
+  `PASS_NO_DECODE_NO_RENDER`.
 - Added a path-free completion audit for the full mass-generator objective.
   It hash-binds the exact source preparation, user source authority, geometry,
   `1/5/15` projections, Registry readiness, R3 visual QA, active project, and
-  non-active slide-`06` candidate. The truthful result is four completed
-  no-render requirements, four blocked requirements, controlled stages `0/3`,
+  now-active slide-`06` correction. The truthful result is five completed
+  no-render requirements, three blocked requirements, controlled stages `0/3`,
   and one separately prohibited WB/Release/publication/push gate. Its verifier
   performs no pixel read, decode, render, process launch, network, or write.
   Fresh pipeline verification passes `82/82`; continuity remains

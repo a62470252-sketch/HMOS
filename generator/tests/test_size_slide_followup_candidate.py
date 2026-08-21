@@ -92,7 +92,7 @@ class SizeSlideFollowupCandidateTests(unittest.TestCase):
         self.assertIn(b"trainedAlgorithmicMedia", payload)
         self.assertIn(b"c2pa.created", payload)
 
-    def test_record_matches_plan_and_candidate_remains_inactive(self) -> None:
+    def test_exact_candidate_is_now_the_active_slide_06_contract(self) -> None:
         record = json.loads(RECORD.read_text(encoding="utf-8"))
         summary = candidate.safe_size_slide_followup_summary(
             candidate.plan_size_slide_followup()
@@ -107,11 +107,36 @@ class SizeSlideFollowupCandidateTests(unittest.TestCase):
         )
         project = json.loads(PROJECT.read_text(encoding="utf-8"))
         active = next(slide for slide in project["slides"] if slide["id"] == "06")
-        self.assertNotEqual(active["template"], record["template"]["relative_path"])
+        self.assertEqual(active["template"], record["template"]["relative_path"])
+        self.assertEqual(active["qa_text_regions"], [
+            list(candidate.TITLE_RECT),
+            list(candidate.STATUS_RECT),
+        ])
+        self.assertEqual(
+            active["adaptive_glass_rects"],
+            [list(card.rect) for card in candidate.plan_size_slide_followup().cards],
+        )
+        desktop = project["desktop_semantic_profiles"]["06"]
+        mobile = project["mobile_reflow_profiles"]["06"]
+        self.assertTrue(desktop["template_clean_plate"])
+        self.assertEqual(
+            [zone["rect"] for zone in desktop["zones"]],
+            [
+                list(candidate.TITLE_SEMANTIC_RECT),
+                list(candidate.STATUS_SEMANTIC_RECT),
+            ],
+        )
+        self.assertEqual(
+            [zone["rect"] for zone in mobile["zones"]],
+            [
+                list(candidate.TITLE_SEMANTIC_RECT),
+                list(candidate.STATUS_SEMANTIC_RECT),
+            ],
+        )
         self.assertFalse(record["scope"]["changes_applied"])
         self.assertFalse(record["scope"]["preview_executed"])
 
-    def test_active_renderer_still_contains_the_known_identity_copy_blocker(self) -> None:
+    def test_active_renderer_uses_exact_layout_and_no_identity_fallback_copy(self) -> None:
         source = PROJECT_GENERATOR.read_text(encoding="utf-8-sig")
         tree = ast.parse(source, filename=str(PROJECT_GENERATOR))
         node = next(
@@ -122,8 +147,27 @@ class SizeSlideFollowupCandidateTests(unittest.TestCase):
         function_source = ast.get_source_segment(source, node)
         self.assertIsNotNone(function_source)
         assert function_source is not None
-        self.assertIn('article_text = f"Артикул {article}"', function_source)
-        self.assertIn('"Планируется"', function_source)
+        self.assertIn(
+            "size_slide_followup_candidate.plan_size_slide_followup",
+            function_source,
+        )
+        self.assertIn(
+            "size_slide_followup_candidate.EXPECTED_TEMPLATE_SHA256",
+            function_source,
+        )
+        for forbidden in (
+            "article_text",
+            "seller_article",
+            "wb_article",
+            "sku_id",
+            "variant_code",
+            "barcode",
+            "lifecycle",
+            "Артикул уточняется",
+            "Планируется",
+        ):
+            with self.subTest(forbidden=forbidden):
+                self.assertNotIn(forbidden, function_source)
 
     def test_candidate_module_has_no_file_pixel_process_network_or_render_effects(self) -> None:
         tree = ast.parse(SOURCE.read_text(encoding="utf-8"), filename=str(SOURCE))

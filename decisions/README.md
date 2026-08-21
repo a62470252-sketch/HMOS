@@ -57,6 +57,7 @@ Read these records before changing the related area:
 - `2026-08-21-artwork-1042-visual-corrections-applied.md`
 - `2026-08-21-artwork-1042-third-local-preview.md`
 - `2026-08-21-artwork-1042-third-preview-visual-qa.md`
+- `2026-08-22-artwork-1042-slide-06-activation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -130,6 +131,14 @@ certificate pins, copies the byte-pinned flat slide `03` template, and updates
 slide `06` text while leaving exact-SKU geometry unchanged. A separately
 authorized Preview is still required to verify the composed result and wrapped
 watermark.
+
+The later direct 2026-08-22 slide-`06` decision supersedes only the inactive
+state and old active implementation of that exact card. The byte-pinned
+text-free template and reviewed six-card layout are active without rendering;
+seller/WB/SKU/Variant Code/barcode/lifecycle fallback copy is removed. The
+historical R3 Preview remains failed evidence, and a new corrected Preview,
+Registry Create result, controlled stages, WB, Release, publication, and push
+all remain separately blocked.
 
 The later generator-source integration record accepts only an isolated,
 path-free `16`-output source/geometry-policy binding and shared-byte revalidation
