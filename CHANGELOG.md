@@ -2,6 +2,13 @@
 
 ## 2026-08-21
 
+- Added a path-free, fail-closed production Registry readiness diagnostic to
+  the exact frozen `--validate-config-only --source-stage-index` envelope. The
+  live no-write result for Artwork `1042` separates its ready six-size source
+  preparation (`6/6`) from missing corporate identity data: Product ID absent,
+  SKU IDs `0/6`, verified SKU rows `0/6`, verified Passport links `0/6`, and no
+  authoritative shared Package Contents. The Approved workbook was not edited
+  and all decode/render/Preview/WB/Release/push flags remain false.
 - Projected the exact accepted all-15 source-stage plan into closed
   `SOURCE_PREP_1`, `PROFILE_PREP_5`, and `MATRIX_PREP_15` scopes. The actual
   path-free results bind `1/5/15` Artworks and `16/80/240` routes with separate

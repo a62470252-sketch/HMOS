@@ -176,6 +176,19 @@ class RuntimeBundleBindingTests(unittest.TestCase):
                 "artworks": 15,
                 "outputs": 240,
             },
+            "registry_readiness": {
+                "status": "BLOCKED",
+                "product_id_present": False,
+                "size_variants": 6,
+                "required_size_variants": 6,
+                "sku_ids": 0,
+                "required_sku_ids": 6,
+                "verified_skus": 0,
+                "required_verified_skus": 6,
+                "verified_passport_links": 0,
+                "required_verified_passport_links": 6,
+                "shared_package_contents_verified": False,
+            },
         }
 
         def launch(*_args, **_kwargs):

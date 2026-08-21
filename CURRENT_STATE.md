@@ -69,6 +69,14 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   remain false. Fresh safe verification passes `622/622 + 77/77 + 19/19`, the
   official continuity validator returns `PASS_NO_WRITE`, and the frozen runtime
   repeats the all-15 `PASS_NO_DECODE_NO_RENDER` validation with no output.
+- The same frozen no-write envelope now reports a separate production Registry
+  readiness result for Artwork `1042`. Its six physical size variants are
+  present (`6/6`), but its corporate Product ID is absent, its exact SKU IDs are
+  `0/6`, verified linked SKU rows are `0/6`, verified Passport links are `0/6`,
+  and authoritative shared Package Contents are absent. The result is
+  `BLOCKED`, recorded path-free in
+  `pipeline/artwork_1042_production_registry_readiness_v1.json`. No Registry
+  workbook or source/output byte was changed.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no

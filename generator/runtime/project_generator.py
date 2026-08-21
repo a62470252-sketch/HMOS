@@ -45,7 +45,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.15-closed-stage-projections-watermark-fit"
+GENERATOR_VERSION = "9.2.16-closed-registry-readiness"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -328,6 +328,213 @@ def _exact_shared_package_contents(
     if len(set(effective)) != 1:
         return None
     return effective[0]
+
+
+def safe_production_registry_readiness(
+    registry: object,
+    product: object,
+) -> dict[str, object]:
+    """Return a path-free, fail-closed Product/SKU/Passport readiness summary."""
+
+    blocked: dict[str, object] = {
+        "status": "BLOCKED",
+        "registry_tables_present": False,
+        "product_identity_present": False,
+        "size_variant_count": 0,
+        "declared_sku_identity_count": 0,
+        "validated_sku_binding_count": 0,
+        "product_row_verified": False,
+        "verified_sku_row_count": 0,
+        "verified_passport_link_count": 0,
+        "shared_package_contents_verified": False,
+        "required_size_variant_count": 6,
+        "required_sku_row_count": 6,
+        "required_passport_link_count": 6,
+        "blockers": [
+            "REGISTRY_TABLES_UNAVAILABLE",
+            "PRODUCT_ID_MISSING_OR_INVALID",
+            "SIX_SKU_IDS_MISSING_OR_INVALID",
+            "PRODUCT_ROW_NOT_VERIFIED",
+            "SIX_SKU_ROWS_NOT_VERIFIED",
+            "SIX_PASSPORT_LINKS_NOT_VERIFIED",
+            "SHARED_PACKAGE_CONTENTS_NOT_VERIFIED",
+        ],
+        "decode_execution_allowed": False,
+        "render_execution_allowed": False,
+        "preview_execution_allowed": False,
+        "wb_action_allowed": False,
+        "release_execution_allowed": False,
+        "push_allowed": False,
+    }
+    try:
+        if type(registry) is not dict or type(product) is not dict:
+            return blocked
+        products = registry.get("Products")
+        skus = registry.get("SKUs")
+        passports = registry.get("Product Passports")
+        tables_present = all(
+            type(rows) is list for rows in (products, skus, passports)
+        )
+        if not tables_present:
+            return blocked
+
+        raw_product_identities = [
+            product.get(key)
+            for key in ("product_id", "registry_product_id")
+            if key in product and product.get(key) is not None
+        ]
+        product_identities = [
+            _registry_identity(value, "product")
+            for value in raw_product_identities
+        ]
+        product_identity_present = bool(
+            product_identities
+            and all(identity is not None for identity in product_identities)
+            and len(set(product_identities)) == 1
+        )
+        product_id = (
+            product_identities[0] if product_identity_present else None
+        )
+
+        variants = product.get("size_variants")
+        size_variant_count = len(variants) if type(variants) is list else 0
+        declared_sku_identities: list[str] = []
+        if type(variants) is list:
+            for variant in variants:
+                if type(variant) is not dict:
+                    continue
+                identity = _registry_identity(variant.get("sku_id"), "sku")
+                if identity is not None:
+                    declared_sku_identities.append(identity)
+        declared_sku_identity_count = len(set(declared_sku_identities))
+        bindings = _bound_variant_sku_bindings(product)
+        validated_sku_binding_count = len(bindings)
+
+        product_candidates = [
+            row
+            for row in products
+            if type(row) is dict
+            and _same_registry_identity(
+                row.get("Product ID"), product_id, "product"
+            )
+        ]
+        product_row_verified = bool(
+            product_identity_present
+            and len(product_candidates) == 1
+            and _exact_registry_verified(
+                product_candidates[0].get("Verification State")
+            )
+        )
+
+        verified_sku_row_count = 0
+        verified_passport_link_count = 0
+        if product_identity_present and len(bindings) == 6:
+            for sku_id, size in bindings:
+                sku_candidates = [
+                    row
+                    for row in skus
+                    if type(row) is dict
+                    and _same_registry_identity(
+                        row.get("SKU ID"), sku_id, "sku"
+                    )
+                ]
+                if len(sku_candidates) != 1:
+                    continue
+                sku_row = sku_candidates[0]
+                sku_verified = bool(
+                    _same_registry_identity(
+                        sku_row.get("Product ID"), product_id, "product"
+                    )
+                    and sku_row.get("Size") == size
+                    and _exact_registry_verified(
+                        sku_row.get("Verification State")
+                    )
+                    and _exact_registry_verified(sku_row.get("SKU Status"))
+                )
+                if not sku_verified:
+                    continue
+                verified_sku_row_count += 1
+                passport_id = _registry_identity(
+                    sku_row.get("Passport ID"), "passport"
+                )
+                if passport_id is None:
+                    continue
+                passport_candidates = [
+                    row
+                    for row in passports
+                    if type(row) is dict
+                    and _same_registry_identity(
+                        row.get("Passport ID"), passport_id, "passport"
+                    )
+                ]
+                if len(passport_candidates) != 1:
+                    continue
+                passport_row = passport_candidates[0]
+                if (
+                    _same_registry_identity(
+                        passport_row.get("Product ID"), product_id, "product"
+                    )
+                    and _exact_registry_verified(
+                        passport_row.get("Verification Result")
+                    )
+                    and _exact_registry_verified(
+                        passport_row.get("Passport Status")
+                    )
+                ):
+                    verified_passport_link_count += 1
+
+        shared_package_contents_verified = bool(
+            product_row_verified
+            and verified_sku_row_count == 6
+            and verified_passport_link_count == 6
+            and _exact_shared_package_contents(
+                registry,
+                product,
+                product_id,
+            )
+            is not None
+        )
+        blockers: list[str] = []
+        if not product_identity_present:
+            blockers.append("PRODUCT_ID_MISSING_OR_INVALID")
+        if not (
+            size_variant_count == 6
+            and declared_sku_identity_count == 6
+            and validated_sku_binding_count == 6
+        ):
+            blockers.append("SIX_SKU_IDS_MISSING_OR_INVALID")
+        if not product_row_verified:
+            blockers.append("PRODUCT_ROW_NOT_VERIFIED")
+        if verified_sku_row_count != 6:
+            blockers.append("SIX_SKU_ROWS_NOT_VERIFIED")
+        if verified_passport_link_count != 6:
+            blockers.append("SIX_PASSPORT_LINKS_NOT_VERIFIED")
+        if not shared_package_contents_verified:
+            blockers.append("SHARED_PACKAGE_CONTENTS_NOT_VERIFIED")
+        return {
+            "status": "READY" if not blockers else "BLOCKED",
+            "registry_tables_present": True,
+            "product_identity_present": product_identity_present,
+            "size_variant_count": size_variant_count,
+            "declared_sku_identity_count": declared_sku_identity_count,
+            "validated_sku_binding_count": validated_sku_binding_count,
+            "product_row_verified": product_row_verified,
+            "verified_sku_row_count": verified_sku_row_count,
+            "verified_passport_link_count": verified_passport_link_count,
+            "shared_package_contents_verified": shared_package_contents_verified,
+            "required_size_variant_count": 6,
+            "required_sku_row_count": 6,
+            "required_passport_link_count": 6,
+            "blockers": blockers,
+            "decode_execution_allowed": False,
+            "render_execution_allowed": False,
+            "preview_execution_allowed": False,
+            "wb_action_allowed": False,
+            "release_execution_allowed": False,
+            "push_allowed": False,
+        }
+    except Exception:
+        return blocked
 
 
 def _size_from_registry(value: object) -> str | None:
@@ -1521,7 +1728,12 @@ def load_size_variant_sources(repository: Path, project: dict) -> dict:
     return adapter
 
 
-def registry_records(repository: Path, project: dict) -> dict:
+def registry_records(
+    repository: Path,
+    project: dict,
+    *,
+    include_size_adapter: bool = True,
+) -> dict:
     """Read only the approved HMOS Product Registry used by the active manifest."""
     registry_path = runtime_config.resolve_contained_child(
         repository,
@@ -1533,7 +1745,18 @@ def registry_records(repository: Path, project: dict) -> dict:
     if not registry_path.is_file():
         output["_error"] = [{"message": "Configured Product Registry was not found"}]
         output["_source"] = []
-        output["_size_adapter"] = load_size_variant_sources(repository, project)
+        output["_size_adapter"] = (
+            load_size_variant_sources(repository, project)
+            if include_size_adapter
+            else {
+                "status": "NOT_REQUESTED_NO_WRITE",
+                "sources": [],
+                "artworks": {},
+                "conflicts": [],
+                "global_errors": [],
+                "cache_hit": False,
+            }
+        )
         return output
     try:
         from openpyxl import load_workbook
@@ -1554,7 +1777,18 @@ def registry_records(repository: Path, project: dict) -> dict:
     else:
         output["_error"] = [{"message": "openpyxl is not installed; Approved Registry facts unavailable"}]
     output["_source"] = [{"path": registry_label, "sha256": file_sha256(registry_path)}]
-    output["_size_adapter"] = load_size_variant_sources(repository, project)
+    output["_size_adapter"] = (
+        load_size_variant_sources(repository, project)
+        if include_size_adapter
+        else {
+            "status": "NOT_REQUESTED_NO_WRITE",
+            "sources": [],
+            "artworks": {},
+            "conflicts": [],
+            "global_errors": [],
+            "cache_hit": False,
+        }
+    )
     adapter_errors = output["_size_adapter"].get("global_errors", [])
     if adapter_errors:
         raise ValueError(f"Size variant source blocked: {'; '.join(adapter_errors)}")
@@ -9107,6 +9341,30 @@ def main() -> None:
             visual_cfg=visual_cfg,
             references=references,
         )
+    registry_readiness_summary = None
+    if source_stage_mode == "validation":
+        try:
+            stage_product = (
+                batch_source_stage_preflight.validated_product_for_artwork(
+                    source_stage_plan,
+                    stage_index=args.source_stage_index,
+                    artwork_id=SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID,
+                )
+            )
+        except Exception:
+            stage_product = {}
+        try:
+            approved_registry = registry_records(
+                repository,
+                project,
+                include_size_adapter=False,
+            )
+        except Exception:
+            approved_registry = {}
+        registry_readiness_summary = safe_production_registry_readiness(
+            approved_registry,
+            stage_product,
+        )
     product_catalog = None
     if source_stage_mode != "validation" and bundle.product_data.path is not None:
         product_catalog = load_product_catalog(bundle.product_data.path)
@@ -9126,6 +9384,19 @@ def main() -> None:
                 "Source stage validation PASS "
                 f"(artworks={source_stage_summary['artwork_count']}, "
                 f"outputs={source_stage_summary['output_count']}, "
+                "decode=false, render=false, preview=false, "
+                "wb=false, release=false, push=false)."
+            )
+        if registry_readiness_summary is not None:
+            print(
+                "Production registry readiness "
+                f"{registry_readiness_summary['status']} "
+                f"(product_id={str(registry_readiness_summary['product_identity_present']).lower()}, "
+                f"size_variants={registry_readiness_summary['size_variant_count']}/6, "
+                f"sku_ids={registry_readiness_summary['declared_sku_identity_count']}/6, "
+                f"verified_skus={registry_readiness_summary['verified_sku_row_count']}/6, "
+                f"verified_passport_links={registry_readiness_summary['verified_passport_link_count']}/6, "
+                f"package_contents={str(registry_readiness_summary['shared_package_contents_verified']).lower()}, "
                 "decode=false, render=false, preview=false, "
                 "wb=false, release=false, push=false)."
             )

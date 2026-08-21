@@ -47,6 +47,7 @@ Read these records before changing the related area:
 - `2026-08-21-artwork-1042-locked-stage-to-process-validation.md`
 - `2026-08-21-artwork-1042-second-local-preview.md`
 - `2026-08-21-artwork-1042-second-local-preview-result.md`
+- `2026-08-21-artwork-1042-production-registry-readiness.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 

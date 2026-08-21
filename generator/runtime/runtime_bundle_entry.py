@@ -28,6 +28,13 @@ TARGET_ARGUMENTS = ("--validate-config-only",)
 SOURCE_STAGE_ARGUMENT = "--source-stage-index"
 SOURCE_STAGE_ARTWORKS = 15
 SOURCE_STAGE_OUTPUTS = 240
+REGISTRY_READINESS_LINE = (
+    "Production registry readiness BLOCKED "
+    "(product_id=false, size_variants=6/6, sku_ids=0/6, "
+    "verified_skus=0/6, verified_passport_links=0/6, "
+    "package_contents=false, decode=false, render=false, preview=false, "
+    "wb=false, release=false, push=false)."
+)
 
 GENERATOR_RUNTIME = Path(__file__).resolve().parent
 REPOSITORY_ROOT = GENERATOR_RUNTIME.parents[1]
@@ -745,7 +752,7 @@ def _run_verified_target(
     output = standard_output.getvalue()
     error = standard_error.getvalue()
     lines = output.splitlines()
-    expected_line_count = 2 if source_stage_requested else 1
+    expected_line_count = 3 if source_stage_requested else 1
     if (
         result != 0
         or error
@@ -763,6 +770,7 @@ def _run_verified_target(
                     "render=false, preview=false, wb=false, "
                     "release=false, push=false)."
                 )
+                or lines[2] != REGISTRY_READINESS_LINE
             )
         )
     ):
@@ -779,6 +787,19 @@ def _run_verified_target(
             "status": "PASS_NO_DECODE_NO_RENDER",
             "artworks": SOURCE_STAGE_ARTWORKS,
             "outputs": SOURCE_STAGE_OUTPUTS,
+        }
+        response["registry_readiness"] = {
+            "status": "BLOCKED",
+            "product_id_present": False,
+            "size_variants": 6,
+            "required_size_variants": 6,
+            "sku_ids": 0,
+            "required_sku_ids": 6,
+            "verified_skus": 0,
+            "required_verified_skus": 6,
+            "verified_passport_links": 0,
+            "required_verified_passport_links": 6,
+            "shared_package_contents_verified": False,
         }
     return response
 
@@ -832,6 +853,23 @@ def _run_public(argv: Sequence[str]) -> int:
         if len(target_arguments) == 3
         else None
     )
+    expected_registry_readiness = (
+        {
+            "status": "BLOCKED",
+            "product_id_present": False,
+            "size_variants": 6,
+            "required_size_variants": 6,
+            "sku_ids": 0,
+            "required_sku_ids": 6,
+            "verified_skus": 0,
+            "required_verified_skus": 6,
+            "verified_passport_links": 0,
+            "required_verified_passport_links": 6,
+            "shared_package_contents_verified": False,
+        }
+        if expected_source_stage is not None
+        else None
+    )
     if (
         type(result) is not dict or result.get("status") != "PASS_NO_WRITE_CONFIG_VALIDATION"
         or result.get("target") != TARGET or result.get("python") != "3.13.15"
@@ -841,10 +879,15 @@ def _run_public(argv: Sequence[str]) -> int:
         or result.get("outputs_written") is not False
         or result.get("execution_unlocked") is not False
         or result.get("source_stage") != expected_source_stage
+        or result.get("registry_readiness") != expected_registry_readiness
         or set(result) != {
             "status", "target", "python", "modules", "isolated_flags",
             "real_sources_used", "outputs_written", "execution_unlocked",
-            *({"source_stage"} if expected_source_stage is not None else set()),
+            *(
+                {"source_stage", "registry_readiness"}
+                if expected_source_stage is not None
+                else set()
+            ),
         }
     ):
         fail("RBI_CHILD_OUTPUT_INVALID")

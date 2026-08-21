@@ -123,6 +123,12 @@ canonical Size, and Passport ID to unique strictly verified records, and all
 six effective `Package Contents` strings must be identical. The current
 Approved Registry contains zero SKU rows and no populated Package Contents, so
 the authorized dynamic value is currently absent and the placeholder remains.
+The locked Artwork `1042` production-readiness diagnostic additionally proves
+that its accepted local product record has all six size variants but no exact
+corporate Product ID and no SKU IDs. Therefore none of the existing unrelated
+Registry rows may be inferred or reused for it. The exact path-free result is
+`pipeline/artwork_1042_production_registry_readiness_v1.json`; it is a blocker
+report, not authority to edit the Registry.
 
 Negative geometry findings use a separate map and never act as approval. The
 historical `01/02/03/04/07/08/09/10` vertical effective configs are bound to

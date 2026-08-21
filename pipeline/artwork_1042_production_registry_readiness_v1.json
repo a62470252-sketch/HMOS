@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "status": "BLOCKED_MISSING_CORPORATE_IDENTITIES",
+  "artwork_id": "1042",
+  "observation_date": "2026-08-21",
+  "approved_registry": {
+    "sha256": "1674501347df754746d3b54ea1450fe265b6dd5ba2bf1dcc99eed4ffb286d9ca",
+    "product_row_count": 1,
+    "passport_row_count": 1,
+    "sku_row_count": 0,
+    "populated_package_contents_count": 0
+  },
+  "accepted_stage": {
+    "stage_index_sha256": "8abd75e2f5ddf6c318220aa1518be88310cecb8a5c768927dd8fc94b27d47291",
+    "product_data_sha256": "e16bdb4bd7870efd2c80cad7cb83db17bd788fced36f40083c48bab0864feb3c",
+    "size_variant_count": 6,
+    "required_size_variant_count": 6,
+    "product_id_present": false,
+    "sku_id_count": 0,
+    "required_sku_id_count": 6
+  },
+  "readiness": {
+    "product_row_verified": false,
+    "verified_sku_row_count": 0,
+    "required_verified_sku_row_count": 6,
+    "verified_passport_link_count": 0,
+    "required_verified_passport_link_count": 6,
+    "shared_package_contents_verified": false,
+    "blockers": [
+      "PRODUCT_ID_MISSING_OR_INVALID",
+      "SIX_SKU_IDS_MISSING_OR_INVALID",
+      "PRODUCT_ROW_NOT_VERIFIED",
+      "SIX_SKU_ROWS_NOT_VERIFIED",
+      "SIX_PASSPORT_LINKS_NOT_VERIFIED",
+      "SHARED_PACKAGE_CONTENTS_NOT_VERIFIED"
+    ]
+  },
+  "scope": {
+    "approved_registry_mutated": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

@@ -29,6 +29,7 @@ def _load_claim_functions() -> dict[str, object]:
         "_same_registry_identity",
         "_bound_variant_sku_bindings",
         "_exact_shared_package_contents",
+        "safe_production_registry_readiness",
         "registry_overlay_for_product",
         "hmos_preflight",
     }
@@ -606,6 +607,136 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 self.assertNotIn("package_contents_authorized", rejected)
                 self.assertNotIn("package_contents_verified", rejected)
                 self.assertNotIn("package_contents", rejected)
+
+    def test_production_registry_readiness_is_path_free_and_fail_closed(self) -> None:
+        module = _load_claim_functions()
+        dimensions = [(28, 35), (35, 44), (44, 55), (55, 70), (80, 100), (100, 120)]
+        sizes = [f"{width}×{height}" for width, height in dimensions]
+        contents = "Картина; инструкция; защитная упаковка"
+        variants = [
+            {
+                "size": f"{width}×{height}",
+                "source_size": f"{width}х{height}",
+                "width_cm": width,
+                "height_cm": height,
+                "format": "VERTICAL",
+                "seller_article": f"SYNTH-SELLER-{index}",
+                "wb_article": None,
+                "barcode": None,
+                "sku_id": f"SKU-{index:06d}",
+                "source": data_authority.BOUND_VARIANT_SOURCE,
+                "verified": True,
+                "release_allowed": False,
+            }
+            for index, (width, height) in enumerate(dimensions, start=1)
+        ]
+        product = {
+            "artwork_id": "SYNTH-ART",
+            "product_id": "PROD-000001",
+            "binding_contract": dict(data_authority.EXPECTED_BINDING_CONTRACT),
+            "binding_verified": True,
+            "group_profile_id": "SYNTH-PROFILE",
+            "format": "VERTICAL",
+            "artwork_format": "VERTICAL",
+            "orientation": "Portrait",
+            "release_execution_allowed": False,
+            "size_variants": variants,
+            "available_sizes": sizes,
+            "selected_size": sizes[0],
+            "seller_article": variants[0]["seller_article"],
+        }
+        registry = {
+            "Products": [
+                {"Product ID": "PROD-000001", "Verification State": "PASS"}
+            ],
+            "SKUs": [
+                {
+                    "SKU ID": f"SKU-{index:06d}",
+                    "Product ID": "PROD-000001",
+                    "Passport ID": f"PASS-{index:06d}",
+                    "Size": size,
+                    "SKU Status": "verified",
+                    "Verification State": "verified",
+                }
+                for index, size in enumerate(sizes, start=1)
+            ],
+            "Product Passports": [
+                {
+                    "Passport ID": f"PASS-{index:06d}",
+                    "Product ID": "PROD-000001",
+                    "Passport Status": "verified",
+                    "Verification Result": "verified",
+                    "Package Contents": contents,
+                }
+                for index in range(1, 7)
+            ],
+        }
+        ready = module["safe_production_registry_readiness"](
+            registry,
+            product,
+        )
+        self.assertEqual(ready["status"], "READY")
+        self.assertEqual(ready["size_variant_count"], 6)
+        self.assertEqual(ready["declared_sku_identity_count"], 6)
+        self.assertEqual(ready["validated_sku_binding_count"], 6)
+        self.assertEqual(ready["verified_sku_row_count"], 6)
+        self.assertEqual(ready["verified_passport_link_count"], 6)
+        self.assertIs(ready["shared_package_contents_verified"], True)
+        self.assertEqual(ready["blockers"], [])
+        for field in (
+            "decode_execution_allowed",
+            "render_execution_allowed",
+            "preview_execution_allowed",
+            "wb_action_allowed",
+            "release_execution_allowed",
+            "push_allowed",
+        ):
+            self.assertIs(ready[field], False)
+        self.assertNotIn("path", json.dumps(ready, ensure_ascii=False).casefold())
+
+        current_like = module["safe_production_registry_readiness"](
+            {
+                "Products": registry["Products"],
+                "SKUs": [],
+                "Product Passports": registry["Product Passports"],
+            },
+            {
+                **product,
+                "product_id": None,
+                "size_variants": [
+                    {key: value for key, value in variant.items() if key != "sku_id"}
+                    for variant in variants
+                ],
+            },
+        )
+        self.assertEqual(current_like["status"], "BLOCKED")
+        self.assertIs(current_like["registry_tables_present"], True)
+        self.assertIs(current_like["product_identity_present"], False)
+        self.assertEqual(current_like["size_variant_count"], 6)
+        self.assertEqual(current_like["declared_sku_identity_count"], 0)
+        self.assertEqual(current_like["verified_sku_row_count"], 0)
+        self.assertEqual(current_like["verified_passport_link_count"], 0)
+        self.assertIn("PRODUCT_ID_MISSING_OR_INVALID", current_like["blockers"])
+        self.assertIn("SIX_SKU_IDS_MISSING_OR_INVALID", current_like["blockers"])
+
+        duplicate_product = json.loads(json.dumps(registry, ensure_ascii=False))
+        duplicate_product["Products"].append(
+            dict(duplicate_product["Products"][0])
+        )
+        rejected = module["safe_production_registry_readiness"](
+            duplicate_product,
+            product,
+        )
+        self.assertEqual(rejected["status"], "BLOCKED")
+        self.assertIs(rejected["product_row_verified"], False)
+        self.assertIn("PRODUCT_ROW_NOT_VERIFIED", rejected["blockers"])
+
+        malformed = module["safe_production_registry_readiness"](
+            object(),
+            object(),
+        )
+        self.assertEqual(malformed["status"], "BLOCKED")
+        self.assertIs(malformed["registry_tables_present"], False)
 
     def test_hmos_preflight_uses_the_same_exact_identity_and_status_contract(self) -> None:
         module = _load_claim_functions()

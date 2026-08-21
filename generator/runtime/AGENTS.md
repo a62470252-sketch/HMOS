@@ -116,6 +116,11 @@ subdirectory under `generator/runtime/`.
   reader, decode, asset binding, output creation, or render. Do not extend this
   exception to another Artwork, ordinary entry, or worker without a later
   explicit decision.
+- That same exact no-write envelope may read only the Approved Product Master
+  Registry tables and emit the fixed path-free Artwork `1042` production
+  Registry readiness summary. Size-adapter loading/cache writes are disabled
+  on this diagnostic path. The current `BLOCKED` result is not Registry-write,
+  identifier-allocation, Preview, render, WB, Release, or push authority.
 - `batch_source_stage_preflight.py` may read only the explicitly selected exact
   all-15 stage/product/locator preparation and emit a path-redacted aggregate
   plan. It must not decode pixels, render, write outputs, import
