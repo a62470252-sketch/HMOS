@@ -87,6 +87,12 @@ subdirectory under `generator/runtime/`.
   certificate, decode, Preview, batch render, WB, publication, Release, or push
   authority. Two later separate exact Artwork `1042` one-run Preview
   capabilities were each consumed once; no further Preview is authorized.
+- `controlled_stage_readiness.py` may only compose the exact accepted blocked
+  source-stage, Registry, and manual visual-QA summaries. It is a no-effect
+  `1 -> 5 -> 15` traffic light, not execution authority. It must keep all three
+  stages blocked until new exact accepted evidence closes every prerequisite,
+  and it may never read files or pixels, decode, render, launch a process, or
+  grant Preview, WB, publication, Release, or push.
 - The same selected bank may be read by the exact
   `source_provenance_preflight.py` command for hash/container observation only.
   Its output must remain path-redacted. Absence or presence of an embedded

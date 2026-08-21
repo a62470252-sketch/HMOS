@@ -92,6 +92,15 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   independent source-stage and Registry states. Its module performs no file or
   pixel access and cannot accept caller-authored approval. A real validation
   again passed `15` Artworks / `240` routes with outputs and execution false.
+- The locked validation now also combines the existing source, Registry, and
+  manual-review facts into one controlled `1 -> 5 -> 15` readiness view.
+  Source preparation is ready for `15/15`, but provenance, production Registry,
+  and manual visual QA are each ready for `0/15`; therefore ready stages remain
+  `0/3`. Exact stage sizes are still `1/5/15` Artworks and `16/80/240` routes.
+  The path-free receipt is `pipeline/controlled_1_5_15_readiness_v1.json`.
+  This is a diagnostic traffic light only: no pixel read, render, Preview, WB,
+  Release, push, or execution unlock was added. Fresh safe verification passes
+  `633/633 + 77/77 + 19/19`, and continuity remains `PASS_NO_WRITE`.
 - A separate ImageGen R2 candidate now addresses slide `03`'s round-product
   illusion by replacing photorealistic rooms and furniture with four flat
   editorial material panels and four flush crop apertures. Exact candidate

@@ -41,6 +41,12 @@ MANUAL_VISUAL_QA_LINE = (
     "config_changes=false, new_preview=false, render=false, "
     "wb=false, release=false, push=false)."
 )
+CONTROLLED_STAGES_LINE = (
+    "Controlled stages BLOCKED "
+    "(ready_stages=0/3, source=15/15, provenance=0/15, "
+    "registry=0/15, visual=0/15, preview=false, wb=false, "
+    "release=false, push=false)."
+)
 
 GENERATOR_RUNTIME = Path(__file__).resolve().parent
 REPOSITORY_ROOT = GENERATOR_RUNTIME.parents[1]
@@ -743,11 +749,16 @@ def _run_verified_target(
         visual_qa_origin = Path(
             project_generator.manual_visual_qa.__file__
         ).resolve(strict=True)
+        controlled_stages_origin = Path(
+            project_generator.controlled_stage_readiness.__file__
+        ).resolve(strict=True)
     except BaseException:
         fail("RBI_TARGET_IMPORT_FAILED")
     if (
         origin != GENERATOR_RUNTIME / "project_generator.py"
         or visual_qa_origin != GENERATOR_RUNTIME / "manual_visual_qa.py"
+        or controlled_stages_origin
+        != GENERATOR_RUNTIME / "controlled_stage_readiness.py"
     ):
         fail("RBI_TARGET_ORIGIN_INVALID")
     saved_argv = sys.argv[:]
@@ -764,7 +775,7 @@ def _run_verified_target(
     output = standard_output.getvalue()
     error = standard_error.getvalue()
     lines = output.splitlines()
-    expected_line_count = 4 if source_stage_requested else 1
+    expected_line_count = 5 if source_stage_requested else 1
     if (
         result != 0
         or error
@@ -784,6 +795,7 @@ def _run_verified_target(
                 )
                 or lines[2] != REGISTRY_READINESS_LINE
                 or lines[3] != MANUAL_VISUAL_QA_LINE
+                or lines[4] != CONTROLLED_STAGES_LINE
             )
         )
     ):
@@ -824,6 +836,18 @@ def _run_verified_target(
             "required_slides": 11,
             "blocker_count": 5,
             "configuration_changes_applied": False,
+        }
+        response["controlled_stages"] = {
+            "status": "BLOCKED",
+            "ready_stage_count": 0,
+            "required_stage_count": 3,
+            "source_ready_artwork_count": 15,
+            "required_artwork_count": 15,
+            "provenance_ready_artwork_count": 0,
+            "registry_ready_artwork_count": 0,
+            "manual_visual_ready_artwork_count": 0,
+            "stage_artwork_counts": [1, 5, 15],
+            "stage_output_counts": [16, 80, 240],
         }
     return response
 
@@ -909,6 +933,22 @@ def _run_public(argv: Sequence[str]) -> int:
         if expected_source_stage is not None
         else None
     )
+    expected_controlled_stages = (
+        {
+            "status": "BLOCKED",
+            "ready_stage_count": 0,
+            "required_stage_count": 3,
+            "source_ready_artwork_count": 15,
+            "required_artwork_count": 15,
+            "provenance_ready_artwork_count": 0,
+            "registry_ready_artwork_count": 0,
+            "manual_visual_ready_artwork_count": 0,
+            "stage_artwork_counts": [1, 5, 15],
+            "stage_output_counts": [16, 80, 240],
+        }
+        if expected_source_stage is not None
+        else None
+    )
     if (
         type(result) is not dict or result.get("status") != "PASS_NO_WRITE_CONFIG_VALIDATION"
         or result.get("target") != TARGET or result.get("python") != "3.13.15"
@@ -920,11 +960,17 @@ def _run_public(argv: Sequence[str]) -> int:
         or result.get("source_stage") != expected_source_stage
         or result.get("registry_readiness") != expected_registry_readiness
         or result.get("manual_visual_qa") != expected_manual_visual_qa
+        or result.get("controlled_stages") != expected_controlled_stages
         or set(result) != {
             "status", "target", "python", "modules", "isolated_flags",
             "real_sources_used", "outputs_written", "execution_unlocked",
             *(
-                {"source_stage", "registry_readiness", "manual_visual_qa"}
+                {
+                    "source_stage",
+                    "registry_readiness",
+                    "manual_visual_qa",
+                    "controlled_stages",
+                }
                 if expected_source_stage is not None
                 else set()
             ),

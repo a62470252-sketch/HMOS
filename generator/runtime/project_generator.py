@@ -32,6 +32,7 @@ import hero
 import hero_approval_editor
 import card_approval_editor
 import batch_source_stage_preflight
+import controlled_stage_readiness
 import data_authority
 import generator_source_integration
 import geometry_authority
@@ -46,7 +47,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.17-closed-manual-visual-qa"
+GENERATOR_VERSION = "9.2.18-controlled-stage-readiness"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -9366,17 +9367,40 @@ def main() -> None:
             approved_registry,
             stage_product,
         )
+    manual_visual_qa_plan = None
     manual_visual_qa_summary = None
     if source_stage_mode == "validation":
         try:
+            manual_visual_qa_plan = (
+                manual_visual_qa.accepted_artwork_1042_visual_qa()
+            )
             manual_visual_qa_summary = (
                 manual_visual_qa.safe_manual_visual_qa_summary(
-                    manual_visual_qa.accepted_artwork_1042_visual_qa()
+                    manual_visual_qa_plan
                 )
             )
         except manual_visual_qa.ManualVisualQaError:
             raise runtime_config.ConfigurationError(
                 "manual visual-QA evidence failed validation"
+            ) from None
+    controlled_stages_summary = None
+    if source_stage_mode == "validation":
+        try:
+            controlled_stages_plan = (
+                controlled_stage_readiness.plan_controlled_stage_readiness(
+                    source_stage_plan,
+                    registry_readiness=registry_readiness_summary,
+                    manual_visual_plan=manual_visual_qa_plan,
+                )
+            )
+            controlled_stages_summary = (
+                controlled_stage_readiness.safe_controlled_stage_readiness_summary(
+                    controlled_stages_plan
+                )
+            )
+        except controlled_stage_readiness.ControlledStageReadinessError:
+            raise runtime_config.ConfigurationError(
+                "controlled stage readiness failed validation"
             ) from None
     product_catalog = None
     if source_stage_mode != "validation" and bundle.product_data.path is not None:
@@ -9422,6 +9446,17 @@ def main() -> None:
                 f"blockers={manual_visual_qa_summary['blocker_count']}, "
                 "config_changes=false, new_preview=false, render=false, "
                 "wb=false, release=false, push=false)."
+            )
+        if controlled_stages_summary is not None:
+            print(
+                "Controlled stages "
+                f"{controlled_stages_summary['status']} "
+                f"(ready_stages={controlled_stages_summary['ready_stage_count']}/3, "
+                f"source={controlled_stages_summary['source_ready_artwork_count']}/15, "
+                f"provenance={controlled_stages_summary['provenance_ready_artwork_count']}/15, "
+                f"registry={controlled_stages_summary['registry_ready_artwork_count']}/15, "
+                f"visual={controlled_stages_summary['manual_visual_ready_artwork_count']}/15, "
+                "preview=false, wb=false, release=false, push=false)."
             )
         return
     run_meta = {

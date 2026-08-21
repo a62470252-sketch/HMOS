@@ -67,6 +67,14 @@ second Preview is blocked with five accepted findings. The visual-QA module is
 pure and path-free; it cannot read the Preview, change a slide certificate, or
 turn a blocked record into approval.
 
+The same locked request additionally composes those accepted facts into a pure
+controlled-stage readiness plan. It reports exact `1/5/15` Artwork scopes and
+`16/80/240` route scopes, while keeping ready stages at `0/3`: source
+preparation is `15/15`, but provenance, production Registry readiness, and
+manual visual QA are each `0/15`. `controlled_stage_readiness.py` is a
+path-free no-effect traffic light; it cannot read a source, change a slide, or
+start Preview/render/WB/Release/push.
+
 A later exact one-shot entry is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,
 revalidated the 16-output plan and point-of-use shared bytes, and passed those

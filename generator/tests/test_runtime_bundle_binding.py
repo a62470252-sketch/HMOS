@@ -200,6 +200,18 @@ class RuntimeBundleBindingTests(unittest.TestCase):
                 "blocker_count": 5,
                 "configuration_changes_applied": False,
             },
+            "controlled_stages": {
+                "status": "BLOCKED",
+                "ready_stage_count": 0,
+                "required_stage_count": 3,
+                "source_ready_artwork_count": 15,
+                "required_artwork_count": 15,
+                "provenance_ready_artwork_count": 0,
+                "registry_ready_artwork_count": 0,
+                "manual_visual_ready_artwork_count": 0,
+                "stage_artwork_counts": [1, 5, 15],
+                "stage_output_counts": [16, 80, 240],
+            },
         }
 
         def launch(*_args, **_kwargs):

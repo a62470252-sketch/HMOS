@@ -2,6 +2,13 @@
 
 ## 2026-08-21
 
+- Added one fail-closed readiness view for the controlled `1 -> 5 -> 15`
+  sequence. It keeps exact source preparation (`15/15`) separate from
+  provenance (`0/15`), Registry (`0/15`), manual visual QA (`0/15`), and stage
+  readiness (`0/3`). The frozen no-write runtime reproduced the result with no
+  pixels, output, execution unlock, Preview, WB, Release, or push. Fresh safe
+  verification passed `633/633 + 77/77 + 19/19` and the continuity check
+  returned `PASS_NO_WRITE`.
 - Prepared a non-integrated slide `03` R2 ImageGen candidate that removes the
   photorealistic rooms, furniture, mounting, and scale cues responsible for the
   round-product illusion. The exact `1086 x 1448` RGB8 PNG is byte-pinned in a
