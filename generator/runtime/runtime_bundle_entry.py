@@ -25,6 +25,9 @@ LOCAL_BINDING_NAME = "runtime_bundle.local.json"
 BINDING_ENVIRONMENT = "HOLSTORY_RUNTIME_BUNDLE_BINDING"
 TARGET = "project-generator"
 TARGET_ARGUMENTS = ("--validate-config-only",)
+SOURCE_STAGE_ARGUMENT = "--source-stage-index"
+SOURCE_STAGE_ARTWORKS = 15
+SOURCE_STAGE_OUTPUTS = 240
 
 GENERATOR_RUNTIME = Path(__file__).resolve().parent
 REPOSITORY_ROOT = GENERATOR_RUNTIME.parents[1]
@@ -538,26 +541,65 @@ def _minimal_environment(verified: VerifiedRuntimeBinding) -> dict[str, str]:
     return {"SystemRoot": system_root, "WINDIR": windir, "TEMP": str(scratch), "TMP": str(scratch)}
 
 
-def _child_command(verified: VerifiedRuntimeBinding) -> list[str]:
+def _target_arguments(values: Sequence[str], *, code: str) -> tuple[str, ...]:
+    arguments = tuple(values)
+    if arguments == TARGET_ARGUMENTS:
+        return arguments
+    if (
+        len(arguments) != 3
+        or arguments[0] != TARGET_ARGUMENTS[0]
+        or arguments[1] != SOURCE_STAGE_ARGUMENT
+    ):
+        fail(code)
+    raw_path = arguments[2]
+    if (
+        type(raw_path) is not str
+        or not raw_path
+        or raw_path != raw_path.strip()
+        or not raw_path.isprintable()
+        or raw_path.startswith(("\\\\", "//"))
+    ):
+        fail(code)
+    stage_path = Path(raw_path)
+    if not stage_path.is_absolute() or ".." in stage_path.parts:
+        fail(code)
+    return arguments
+
+
+def _child_command(
+    verified: VerifiedRuntimeBinding,
+    target_arguments: Sequence[str] = TARGET_ARGUMENTS,
+) -> list[str]:
+    arguments = _target_arguments(target_arguments, code="RBI_ARGUMENTS_INVALID")
     return [
         str(verified.python_executable), "-I", "-S", "-E", "-B",
         str(Path(__file__).resolve()), "--internal-child",
         "--binding", str(verified.binding_path),
         "--binding-sha256", verified.binding_sha256,
-        "--target", TARGET, "--", *TARGET_ARGUMENTS,
+        "--target", TARGET, "--", *arguments,
     ]
 
 
-def _parse_public_arguments(argv: Sequence[str]) -> Path | None:
+def _parse_public_arguments(
+    argv: Sequence[str],
+) -> tuple[Path, tuple[str, ...]] | None:
     if tuple(argv) in {("--help",), ("-h",)}:
-        print("usage: runtime_bundle_entry.py [--binding ABSOLUTE_RUNTIME_BINDING] --target project-generator -- --validate-config-only")
+        print(
+            "usage: runtime_bundle_entry.py "
+            "[--binding ABSOLUTE_RUNTIME_BINDING] --target project-generator "
+            "-- --validate-config-only "
+            "[--source-stage-index ABSOLUTE_LOCAL_STAGE_INDEX]"
+        )
         return None
     try:
         separator = argv.index("--")
     except ValueError:
         fail("RBI_ARGUMENTS_INVALID")
     options = list(argv[:separator])
-    if tuple(argv[separator + 1 :]) != TARGET_ARGUMENTS or len(options) not in {2, 4}:
+    target_arguments = _target_arguments(
+        argv[separator + 1 :], code="RBI_ARGUMENTS_INVALID"
+    )
+    if len(options) not in {2, 4}:
         fail("RBI_ARGUMENTS_INVALID")
     values: dict[str, str] = {}
     for offset in range(0, len(options), 2):
@@ -570,22 +612,30 @@ def _parse_public_arguments(argv: Sequence[str]) -> Path | None:
     binding_text = values.get("--binding") or os.environ.get(BINDING_ENVIRONMENT, "").strip()
     if not binding_text:
         fail("RBI_BINDING_REQUIRED")
-    return Path(binding_text)
+    return Path(binding_text), target_arguments
 
 
-def _parse_child_arguments(argv: Sequence[str]) -> tuple[Path, str]:
+def _parse_child_arguments(
+    argv: Sequence[str],
+) -> tuple[Path, str, tuple[str, ...]]:
     if (
-        len(argv) != 9
+        len(argv) < 9
         or argv[0] != "--internal-child"
         or argv[1] != "--binding"
         or argv[3] != "--binding-sha256"
         or argv[5] != "--target"
         or argv[6] != TARGET
         or argv[7] != "--"
-        or tuple(argv[8:]) != TARGET_ARGUMENTS
     ):
         fail("RBI_CHILD_ARGUMENTS_INVALID")
-    return Path(argv[2]), _require_hex(argv[4], "RBI_BINDING_HASH_INVALID")
+    target_arguments = _target_arguments(
+        argv[8:], code="RBI_CHILD_ARGUMENTS_INVALID"
+    )
+    return (
+        Path(argv[2]),
+        _require_hex(argv[4], "RBI_BINDING_HASH_INVALID"),
+        target_arguments,
+    )
 
 
 def _assert_isolated_interpreter(verified: VerifiedRuntimeBinding) -> list[str]:
@@ -648,7 +698,14 @@ def _assert_distribution(
         fail("RBI_MODULE_IMPORT_FAILED")
 
 
-def _run_verified_target(verified: VerifiedRuntimeBinding) -> dict[str, Any]:
+def _run_verified_target(
+    verified: VerifiedRuntimeBinding,
+    target_arguments: Sequence[str] = TARGET_ARGUMENTS,
+) -> dict[str, Any]:
+    arguments = _target_arguments(
+        target_arguments, code="RBI_CHILD_ARGUMENTS_INVALID"
+    )
+    source_stage_requested = len(arguments) == 3
     initial_paths = _assert_isolated_interpreter(verified)
     configured_paths = [str(GENERATOR_RUNTIME), *initial_paths, str(verified.application_site_root)]
     if len(configured_paths) != len(set(configured_paths)):
@@ -678,7 +735,7 @@ def _run_verified_target(verified: VerifiedRuntimeBinding) -> dict[str, Any]:
     standard_output = io.StringIO()
     standard_error = io.StringIO()
     try:
-        sys.argv = [str(origin), *TARGET_ARGUMENTS]
+        sys.argv = [str(origin), *arguments]
         with contextlib.redirect_stdout(standard_output), contextlib.redirect_stderr(standard_error):
             result = project_generator.runtime_config.run_cli_safely(project_generator.main)
     except BaseException:
@@ -687,33 +744,69 @@ def _run_verified_target(verified: VerifiedRuntimeBinding) -> dict[str, Any]:
         sys.argv = saved_argv
     output = standard_output.getvalue()
     error = standard_error.getvalue()
-    if result != 0 or error or len(output.encode("utf-8")) > 4096 or len(output.splitlines()) != 1 or not output.startswith("Configuration validation PASS "):
+    lines = output.splitlines()
+    expected_line_count = 2 if source_stage_requested else 1
+    if (
+        result != 0
+        or error
+        or len(output.encode("utf-8")) > 4096
+        or len(lines) != expected_line_count
+        or not lines[0].startswith("Configuration validation PASS ")
+        or (
+            source_stage_requested
+            and (
+                "product_data=source-stage" not in lines[0]
+                or lines[1] != (
+                    "Source stage validation PASS "
+                    f"(artworks={SOURCE_STAGE_ARTWORKS}, "
+                    f"outputs={SOURCE_STAGE_OUTPUTS}, decode=false, "
+                    "render=false, preview=false, wb=false, "
+                    "release=false, push=false)."
+                )
+            )
+        )
+    ):
         fail("RBI_TARGET_VALIDATION_FAILED")
-    return {
+    response = {
         "status": "PASS_NO_WRITE_CONFIG_VALIDATION", "target": TARGET,
         "python": "3.13.15",
         "modules": {"numpy": "2.3.5", "opencv-python-headless": "4.14.0.94", **package_versions},
         "isolated_flags": ["-I", "-S", "-E", "-B"],
         "real_sources_used": False, "outputs_written": False, "execution_unlocked": False,
     }
+    if source_stage_requested:
+        response["source_stage"] = {
+            "status": "PASS_NO_DECODE_NO_RENDER",
+            "artworks": SOURCE_STAGE_ARTWORKS,
+            "outputs": SOURCE_STAGE_OUTPUTS,
+        }
+    return response
 
 
 def _run_child(argv: Sequence[str]) -> int:
-    binding_path, binding_sha256 = _parse_child_arguments(argv)
+    binding_path, binding_sha256, target_arguments = _parse_child_arguments(argv)
     verified = verify_binding(binding_path, expected_binding_sha256=binding_sha256)
-    print(json.dumps(_run_verified_target(verified), ensure_ascii=True, sort_keys=True, separators=(",", ":")))
+    print(
+        json.dumps(
+            _run_verified_target(verified, target_arguments),
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+    )
     return 0
 
 
 def _run_public(argv: Sequence[str]) -> int:
-    binding_path = _parse_public_arguments(argv)
-    if binding_path is None:
+    request = _parse_public_arguments(argv)
+    if request is None:
         return 0
+    binding_path, target_arguments = request
     verified = verify_binding(binding_path)
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
         completed = subprocess.run(
-            _child_command(verified), cwd=verified.bundle_root,
+            _child_command(verified, target_arguments), cwd=verified.bundle_root,
             env=_minimal_environment(verified), stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180,
             check=False, creationflags=creationflags,
@@ -730,6 +823,15 @@ def _run_public(argv: Sequence[str]) -> int:
         "numpy": "2.3.5", "opencv-python-headless": "4.14.0.94",
         **{package.distribution: package.version for package in verified.application_packages},
     }
+    expected_source_stage = (
+        {
+            "status": "PASS_NO_DECODE_NO_RENDER",
+            "artworks": SOURCE_STAGE_ARTWORKS,
+            "outputs": SOURCE_STAGE_OUTPUTS,
+        }
+        if len(target_arguments) == 3
+        else None
+    )
     if (
         type(result) is not dict or result.get("status") != "PASS_NO_WRITE_CONFIG_VALIDATION"
         or result.get("target") != TARGET or result.get("python") != "3.13.15"
@@ -738,6 +840,12 @@ def _run_public(argv: Sequence[str]) -> int:
         or result.get("real_sources_used") is not False
         or result.get("outputs_written") is not False
         or result.get("execution_unlocked") is not False
+        or result.get("source_stage") != expected_source_stage
+        or set(result) != {
+            "status", "target", "python", "modules", "isolated_flags",
+            "real_sources_used", "outputs_written", "execution_unlocked",
+            *({"source_stage"} if expected_source_stage is not None else set()),
+        }
     ):
         fail("RBI_CHILD_OUTPUT_INVALID")
     print(json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(",", ":")))

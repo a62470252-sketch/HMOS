@@ -2,6 +2,12 @@
 
 ## 2026-08-21
 
+- Extended the frozen runtime's closed target allowlist by exactly one accepted
+  envelope: `--validate-config-only --source-stage-index ABSOLUTE_LOCAL_PATH`.
+  Both the public and child parsers reject every other new argument, while all
+  bundle/tree/module checks remain intact. One full local frozen-runtime run
+  passed for `15` Artworks and `240` routes with no decode, render, output,
+  execution unlock, WB, Release, publication, or push.
 - Added the user-authorized core `--source-stage-index` connection strictly to
   `--validate-config-only`. The execution lock remains first; fast workers,
   Release mode, filters, OCR, debug, and every render-like option are rejected.

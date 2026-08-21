@@ -349,6 +349,13 @@ all render-like options are rejected, and the result remains an aggregate
 no-write validation. `process_artwork`, shared-byte decode, Preview, WB,
 Release, publication, and push remain disconnected or forbidden.
 
+The follow-on
+`decisions/2026-08-21-frozen-runtime-source-stage-validation.md` permits only
+that same exact envelope through the frozen dependency launcher. All bundle,
+tree, manifest, isolated-interpreter, and module-origin checks remain active.
+One complete local no-write run passed for `15` Artworks and `240` routes with
+no decode, render, output, or execution unlock.
+
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
 Real decode still requires a new exact one-shot `USER_CONFIRMED` permission and

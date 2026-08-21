@@ -161,6 +161,10 @@ the explicit `--source-stage-index --validate-config-only` envelope, after its
 execution lock. Fast workers and every render-like option are rejected; the
 plan does not reach `process_artwork` and grants no decode, render, Preview, WB,
 Release, or push authority.
+The frozen runtime launcher now permits exactly that same no-write source-stage
+envelope after complete dependency-tree and module-origin verification. One
+local run passed for all `15` Artworks / `240` routes; no plan is passed to
+`process_artwork` and no output is created.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size

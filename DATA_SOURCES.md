@@ -237,6 +237,10 @@ render. The core `--source-stage-index` flag may now invoke this exact
 validation only together with `--validate-config-only`; it does not pass source
 bytes or plans into `process_artwork`. This does not approve provenance,
 composed visual quality, Preview, WB, Release, publication, or push.
+The frozen runtime now forwards only this exact validation envelope after
+re-verifying both frozen trees and dependency origins. Its observed aggregate
+result is `15` Artworks / `240` routes with `PASS_NO_DECODE_NO_RENDER`; no
+source plan is handed to the renderer.
 
 The later direct one-run Preview authority is recorded in
 `decisions/2026-08-21-artwork-1042-one-local-preview.md`. The exact source was

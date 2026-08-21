@@ -92,9 +92,13 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   for no-write validation only;
   `generator_source_integration`, `process_artwork`, decode, render, Preview,
   WB, Release, and push remain disconnected or false.
-  The accepted frozen-runtime launcher remains unchanged and rejects this extra
-  argument, so no live core CLI invocation was performed; only the core parser,
-  ordering, hostile-envelope, and full-suite behavior is currently proven.
+  The later user-authorized frozen-runtime change now forwards only the exact
+  `--validate-config-only --source-stage-index` envelope after full bundle,
+  manifest, tree, interpreter, and module-origin verification. One live
+  no-write validation passed for all `15` Artworks and `240` routes with
+  `PASS_NO_DECODE_NO_RENDER`; execution stayed locked and outputs remained
+  unwritten. The plan still does not reach `process_artwork`, decode, render,
+  Preview, WB, Release, publication, or push.
 - An isolated local install of `opencv-python-headless==4.14.0.94` from the
   official PyPI index, followed only by import/API and synthetic no-render
   smoke, passed in a versioned target outside the repository and OneDrive.

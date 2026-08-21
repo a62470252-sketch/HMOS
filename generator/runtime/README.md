@@ -43,6 +43,11 @@ render, or write outputs. The core may select it only through
 `--source-stage-index --validate-config-only`; the execution lock stays first,
 fast workers are rejected, and the returned plan is not passed to
 `process_artwork`.
+The frozen `runtime_bundle_entry.py` launcher accepts that request only in the
+exact order `--validate-config-only --source-stage-index ABSOLUTE_LOCAL_PATH`.
+It verifies both frozen trees before child creation and re-verifies them inside
+the isolated child. Missing, relative, UNC, reordered, duplicated, and extra
+arguments fail closed.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

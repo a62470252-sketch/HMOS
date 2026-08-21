@@ -1,7 +1,8 @@
 # Practical runtime binding
 
 Status: local no-write integration only. It does not unlock rendering,
-real/private source access, Preview, Release, WB activity, publication, or push.
+source-pixel decoding/consumption, Preview, Release, WB activity, publication,
+or push.
 
 The interpreter/dependency identity is deliberately separate from
 `project.local.json`, which accepts operational project paths only. Copy the
@@ -30,7 +31,19 @@ No-write invocation:
 python generator/runtime/runtime_bundle_entry.py --binding C:\ABSOLUTE\LOCAL\runtime_bundle.local.json --target project-generator -- --validate-config-only
 ```
 
+The accepted all-15 source stage has one additional exact no-write envelope:
+
+```powershell
+python generator/runtime/runtime_bundle_entry.py --binding C:\ABSOLUTE\LOCAL\runtime_bundle.local.json --target project-generator -- --validate-config-only --source-stage-index C:\ABSOLUTE\LOCAL\stage15.local.json
+```
+
+The stage index must be one absolute local path. Relative, UNC, reordered,
+duplicated, missing, or additional target arguments fail closed. The stage
+preflight may rehash the already authorized local source preparation, but it
+does not decode pixels or pass a source plan to the renderer.
+
 The host and embedded child both verify every bound file. The child requires
 the exact embedded Python under `-I -S -E -B`, installs no package, accepts no
 global/user import path, verifies dependency origins and versions, and invokes
-only the existing generator `--validate-config-only` path.
+only the existing generator `--validate-config-only` path or its exact accepted
+`--source-stage-index` validation extension.

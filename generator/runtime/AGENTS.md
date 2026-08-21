@@ -110,6 +110,11 @@ subdirectory under `generator/runtime/`.
   stage selection; fast workers, decode, render, Preview, WB, Release, and push
   must stay unreachable. Passing the batch plan into `process_artwork` requires
   a later explicit decision.
+- `runtime_bundle_entry.py` may forward only bare `--validate-config-only` or
+  the exact accepted `--validate-config-only --source-stage-index
+  ABSOLUTE_LOCAL_PATH` envelope. Preserve all bundle/tree/module checks and the
+  independent child parse. Do not add another target, argument, output action,
+  or execution path under this authority.
 - The later OpenCV decision authorizes no Pillow or other dependency, real
   source decode, OCR, Hero, Preview, package emission, WB action, further
   network use, push, publication, or Release. Its completed isolated smoke

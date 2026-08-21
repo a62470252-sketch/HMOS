@@ -41,6 +41,7 @@ Read these records before changing the related area:
 - `2026-08-21-generator-source-integration-preparation.md`
 - `2026-08-21-all-15-batch-source-stage-preflight.md`
 - `2026-08-21-core-source-stage-validation-connection.md`
+- `2026-08-21-frozen-runtime-source-stage-validation.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -121,6 +122,13 @@ the core parser cannot select the exact batch stage. It adds
 lock, and rejects fast workers and every render-like option. It does not import
 the renderer integration or connect `process_artwork`; Preview, WB, Release,
 publication, and push remain unauthorized.
+
+The later frozen-runtime source-stage decision supersedes only the prior
+launcher incompatibility. It allows exactly the accepted no-write stage
+envelope after full frozen-tree verification and records one successful
+`15`-Artwork / `240`-route `PASS_NO_DECODE_NO_RENDER` run. The batch plan still
+does not reach `process_artwork`; Preview, render, WB, Release, publication,
+and push remain unauthorized.
 
 Phase 24 accepts only the integrated preparation boundary for a future
 one-source content inspection. Its production CLI reads no private input and

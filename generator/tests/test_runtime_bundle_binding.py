@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 
 GENERATOR = Path(__file__).resolve().parents[1]
@@ -54,14 +55,36 @@ class RuntimeBundleBindingTests(unittest.TestCase):
         )
 
     def test_only_no_write_target_arguments_are_accepted(self) -> None:
-        selected = runtime._parse_public_arguments(
+        selected, arguments = runtime._parse_public_arguments(
             ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--validate-config-only")
         )
         self.assertEqual(selected.name, "runtime_bundle.local.json")
+        self.assertEqual(arguments, ("--validate-config-only",))
+        selected, arguments = runtime._parse_public_arguments(
+            (
+                "--binding", "C:/outside/runtime_bundle.local.json",
+                "--target", "project-generator", "--",
+                "--validate-config-only", "--source-stage-index",
+                "C:/controlled/stage15.local.json",
+            )
+        )
+        self.assertEqual(selected.name, "runtime_bundle.local.json")
+        self.assertEqual(
+            arguments,
+            (
+                "--validate-config-only", "--source-stage-index",
+                "C:/controlled/stage15.local.json",
+            ),
+        )
         for argv in (
             ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--mode", "preview"),
             ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "hero", "--", "--validate-config-only"),
             ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--validate-config-only", "--preflight-only"),
+            ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--source-stage-index", "C:/controlled/stage15.local.json", "--validate-config-only"),
+            ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--validate-config-only", "--source-stage-index"),
+            ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--validate-config-only", "--source-stage-index", "relative/stage15.local.json"),
+            ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--validate-config-only", "--source-stage-index", "//server/share/stage15.local.json"),
+            ("--binding", "C:/outside/runtime_bundle.local.json", "--target", "project-generator", "--", "--validate-config-only", "--source-stage-index", "C:/controlled/stage15.local.json", "--preflight-only"),
         ):
             with self.subTest(argv=argv), self.assertRaises(runtime.RuntimeBindingError):
                 runtime._parse_public_arguments(argv)
@@ -80,6 +103,109 @@ class RuntimeBundleBindingTests(unittest.TestCase):
         command = runtime._child_command(verified)
         self.assertEqual(command[1:5], ["-I", "-S", "-E", "-B"])
         self.assertEqual(command[-4:], ["--target", "project-generator", "--", "--validate-config-only"])
+        staged = runtime._child_command(
+            verified,
+            (
+                "--validate-config-only", "--source-stage-index",
+                "C:/controlled/stage15.local.json",
+            ),
+        )
+        self.assertEqual(
+            staged[-6:],
+            [
+                "--target", "project-generator", "--",
+                "--validate-config-only", "--source-stage-index",
+                "C:/controlled/stage15.local.json",
+            ],
+        )
+
+    def test_child_parser_revalidates_the_exact_stage_envelope(self) -> None:
+        parsed = runtime._parse_child_arguments(
+            (
+                "--internal-child", "--binding", "C:/outside/runtime_bundle.local.json",
+                "--binding-sha256", "1" * 64, "--target", "project-generator", "--",
+                "--validate-config-only", "--source-stage-index",
+                "C:/controlled/stage15.local.json",
+            )
+        )
+        self.assertEqual(parsed[2][1], "--source-stage-index")
+        for tail in (
+            ("--validate-config-only", "--source-stage-index", "relative/stage15.local.json"),
+            ("--validate-config-only", "--source-stage-index", "C:/controlled/stage15.local.json", "--debug"),
+        ):
+            with self.subTest(tail=tail), self.assertRaises(runtime.RuntimeBindingError):
+                runtime._parse_child_arguments(
+                    (
+                        "--internal-child", "--binding", "C:/outside/runtime_bundle.local.json",
+                        "--binding-sha256", "1" * 64, "--target", "project-generator", "--",
+                        *tail,
+                    )
+                )
+
+    def test_public_stage_launch_verifies_bundle_before_child(self) -> None:
+        verified = runtime.VerifiedRuntimeBinding(
+            binding_path=Path("C:/outside/runtime_bundle.local.json"),
+            binding_sha256="1" * 64,
+            practical_root=Path("C:/practical"),
+            bundle_root=Path("C:/practical/bundle"),
+            python_executable=Path("C:/practical/bundle/python.exe"),
+            application_site_root=Path("C:/application/site-packages"),
+            application_manifest=Path("C:/application/evidence/manifest.json"),
+            application_packages=(),
+        )
+        events: list[str] = []
+
+        def verify(*_args, **_kwargs):
+            events.append("verify_binding")
+            return verified
+
+        result = {
+            "status": "PASS_NO_WRITE_CONFIG_VALIDATION",
+            "target": "project-generator",
+            "python": "3.13.15",
+            "modules": {
+                "numpy": "2.3.5",
+                "opencv-python-headless": "4.14.0.94",
+            },
+            "isolated_flags": ["-I", "-S", "-E", "-B"],
+            "real_sources_used": False,
+            "outputs_written": False,
+            "execution_unlocked": False,
+            "source_stage": {
+                "status": "PASS_NO_DECODE_NO_RENDER",
+                "artworks": 15,
+                "outputs": 240,
+            },
+        }
+
+        def launch(*_args, **_kwargs):
+            events.append("subprocess")
+            return mock.Mock(
+                returncode=0,
+                stderr=b"",
+                stdout=json.dumps(
+                    result, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+                ).encode("ascii"),
+            )
+
+        with (
+            mock.patch.object(runtime, "verify_binding", side_effect=verify),
+            mock.patch.object(runtime, "_minimal_environment", return_value={}),
+            mock.patch.object(runtime.subprocess, "run", side_effect=launch),
+            mock.patch("builtins.print"),
+        ):
+            self.assertEqual(
+                runtime._run_public(
+                    (
+                        "--binding", "C:/outside/runtime_bundle.local.json",
+                        "--target", "project-generator", "--",
+                        "--validate-config-only", "--source-stage-index",
+                        "C:/controlled/stage15.local.json",
+                    )
+                ),
+                0,
+            )
+        self.assertEqual(events, ["verify_binding", "subprocess"])
 
     def test_launcher_is_standard_library_and_has_no_install_or_unlock(self) -> None:
         source = ENTRY.read_text(encoding="utf-8-sig")
