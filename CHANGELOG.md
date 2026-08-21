@@ -2,6 +2,13 @@
 
 ## 2026-08-22
 
+- Recorded direct authority for exactly one fourth local Preview of Artwork
+  `1042` at `28 x 35 cm` after activation of the corrected slide `06`. The R4
+  one-shot lock is decision-hash-bound, consumes its capability before render,
+  and additionally binds the exact active project, generator, text-free
+  slide-`06` template, and activation evidence. Fast workers, WB, Release,
+  publication, network upload, push, another Artwork/size, and any second R4
+  run remain prohibited. At this preparation point no Preview/render ran.
 - Activated the exact text-free slide-`06` correction under direct user
   authority without rendering. The active template is byte-pinned at
   `0ea5aef8...72fcf`; the renderer now consumes only the exact six-size geometry

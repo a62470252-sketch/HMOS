@@ -58,6 +58,7 @@ Read these records before changing the related area:
 - `2026-08-21-artwork-1042-third-local-preview.md`
 - `2026-08-21-artwork-1042-third-preview-visual-qa.md`
 - `2026-08-22-artwork-1042-slide-06-activation.md`
+- `2026-08-22-artwork-1042-corrected-slide-06-local-preview.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -139,6 +140,14 @@ seller/WB/SKU/Variant Code/barcode/lifecycle fallback copy is removed. The
 historical R3 Preview remains failed evidence, and a new corrected Preview,
 Registry Create result, controlled stages, WB, Release, publication, and push
 all remain separately blocked.
+
+The later direct 2026-08-22 corrected-slide-`06` Preview decision authorizes
+exactly one fourth local Preview for Artwork `1042` at `28 x 35 cm`. Its
+one-shot capability must bind the active text-free slide-`06` configuration,
+generator, template, and activation evidence by exact hash, be consumed before
+rendering, run without fast workers, and produce only local Preview outputs.
+WB, Release, publication, network upload, push, another Artwork or size, and a
+second run remain prohibited.
 
 The later generator-source integration record accepts only an isolated,
 path-free `16`-output source/geometry-policy binding and shared-byte revalidation

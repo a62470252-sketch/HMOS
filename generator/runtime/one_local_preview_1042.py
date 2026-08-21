@@ -24,7 +24,7 @@ if _INSERTED_RUNTIME_PATH:
     sys.path.remove(str(RUNTIME_DIRECTORY))
 
 
-ENTRY_STATUS = "ONE_LOCAL_PREVIEW_1042_28X35_R3_COMPLETE"
+ENTRY_STATUS = "ONE_LOCAL_PREVIEW_1042_28X35_R4_COMPLETE"
 BLOCKED_STATUS = "ONE_LOCAL_PREVIEW_BLOCKED"
 EXPECTED_SHARED_SHA256 = (
     "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
@@ -40,7 +40,7 @@ SOURCE_STAGE_BINDING = (
     RUNTIME_DIRECTORY / "one_local_preview_source_stage.local.json"
 )
 RUNTIME_ROOT = (
-    RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r3"
+    RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r4"
 )
 INPUT_DIRECTORY = RUNTIME_ROOT / "input"
 STAGED_SOURCE = INPUT_DIRECTORY / "1042.png"
@@ -49,6 +49,28 @@ OUTPUT_ROOT = RUNTIME_ROOT / "project_output_preview"
 RELEASE_ROOT = RUNTIME_ROOT / "project_output_release"
 MARKER_PATH = RUNTIME_ROOT / "authorization_state.json"
 RECEIPT_PATH = RUNTIME_ROOT / "ONE_LOCAL_PREVIEW_RECEIPT.json"
+PROJECT_BASE = RUNTIME_DIRECTORY / "project.base.json"
+PROJECT_GENERATOR = RUNTIME_DIRECTORY / "project_generator.py"
+SLIDE06_TEMPLATE = (
+    RUNTIME_DIRECTORY
+    / "layered_templates"
+    / "06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png"
+)
+SLIDE06_ACTIVATION = (
+    REPOSITORY_ROOT / "pipeline" / "artwork_1042_size_slide_activation_v1.json"
+)
+EXPECTED_PROJECT_BASE_SHA256 = (
+    "4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"
+)
+EXPECTED_PROJECT_GENERATOR_SHA256 = (
+    "68c6f3e069feaef21e8c7d92d6cd40ec8f10ae75831e38e321e05b9a3b63a50b"
+)
+EXPECTED_SLIDE06_TEMPLATE_SHA256 = (
+    "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf"
+)
+EXPECTED_DECISION_SHA256 = (
+    "a07d9f1f7b5713c1a891f58eef1db5b6a11fcd4bd4405cd60a4c38922e18f527"
+)
 
 
 class OneLocalPreviewError(RuntimeError):
@@ -314,6 +336,70 @@ def _load_and_reverify_shared_payload() -> tuple[object, dict[str, Any]]:
     return payload, routing
 
 
+def _verify_active_corrected_slide06() -> str:
+    expected = {
+        PROJECT_BASE: EXPECTED_PROJECT_BASE_SHA256,
+        PROJECT_GENERATOR: EXPECTED_PROJECT_GENERATOR_SHA256,
+        SLIDE06_TEMPLATE: EXPECTED_SLIDE06_TEMPLATE_SHA256,
+    }
+    for path, digest in expected.items():
+        try:
+            resolved = path.resolve(strict=True)
+            if resolved != path or not resolved.is_file():
+                _fail("OLP_CORRECTED_SLIDE06_BINDING_INVALID")
+        except OneLocalPreviewError:
+            raise
+        except (OSError, RuntimeError, ValueError):
+            _fail("OLP_CORRECTED_SLIDE06_BINDING_INVALID")
+        if _sha256_file(resolved) != digest:
+            _fail("OLP_CORRECTED_SLIDE06_BINDING_INVALID")
+    try:
+        content = SLIDE06_ACTIVATION.read_bytes()
+        record = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=lambda _value: (_ for _ in ()).throw(
+                OneLocalPreviewError("OLP_CORRECTED_SLIDE06_BINDING_INVALID")
+            ),
+        )
+        bindings = record.get("active_bindings")
+        execution = bindings.get("execution_lock")
+        template = bindings.get("template")
+        scope = record.get("scope")
+        if (
+            type(record) is not dict
+            or record.get("schema")
+            != "hmos.artwork-1042-size-slide-activation.v1"
+            or record.get("status") != "ACTIVE_NO_RENDER_VERIFIED"
+            or record.get("artwork_id") != "1042"
+            or record.get("slide_id") != "06"
+            or type(bindings) is not dict
+            or bindings.get("project_base", {}).get("sha256")
+            != EXPECTED_PROJECT_BASE_SHA256
+            or bindings.get("project_generator", {}).get("sha256")
+            != EXPECTED_PROJECT_GENERATOR_SHA256
+            or type(execution) is not dict
+            or execution.get("path") != "generator/runtime/runtime_config.py"
+            or execution.get("sha256")
+            != _sha256_file(RUNTIME_DIRECTORY / "runtime_config.py")
+            or type(template) is not dict
+            or template.get("sha256") != EXPECTED_SLIDE06_TEMPLATE_SHA256
+            or type(scope) is not dict
+            or scope.get("preview_executed") is not False
+            or scope.get("render_executed") is not False
+            or scope.get("fast_workers_executed") is not False
+            or scope.get("wb_action_executed") is not False
+            or scope.get("release_executed") is not False
+            or scope.get("push_executed") is not False
+        ):
+            _fail("OLP_CORRECTED_SLIDE06_BINDING_INVALID")
+    except OneLocalPreviewError:
+        raise
+    except (OSError, RuntimeError, UnicodeError, ValueError, RecursionError):
+        _fail("OLP_CORRECTED_SLIDE06_BINDING_INVALID")
+    return hashlib.sha256(content).hexdigest()
+
+
 def _ensure_project_overlay() -> None:
     expected = b'{"repository_root":"../../../.."}\n'
     if PROJECT_OVERLAY.exists():
@@ -342,6 +428,7 @@ def _prepare_or_resume_one_shot_runtime(
     source_content: bytes,
     runtime_binding_sha256: str,
     source_stage_index_sha256: str,
+    slide06_activation_sha256: str,
     routing: dict[str, Any],
 ) -> dict[str, Any]:
     if RUNTIME_ROOT.exists():
@@ -368,12 +455,10 @@ def _prepare_or_resume_one_shot_runtime(
         _fail("OLP_STAGED_SOURCE_CHANGED")
     _ensure_project_overlay()
     marker = {
-        "schema": "hmos.generator.one-local-preview-authorization.v3",
+        "schema": "hmos.generator.one-local-preview-authorization.v4",
         "status": "CONSUMED_BEFORE_RENDER",
-        "attempt": 3,
-        "decision_sha256": (
-            "417cc6e0de0003337623594e5dfced78deb0df6df816d2cc450624f797da0ee8"
-        ),
+        "attempt": 4,
+        "decision_sha256": EXPECTED_DECISION_SHA256,
         "artwork_id": "1042",
         "size_cm": [28, 35],
         "mode": "preview",
@@ -394,6 +479,10 @@ def _prepare_or_resume_one_shot_runtime(
         "source_routing_status": routing["status"],
         "source_stage_index_sha256": source_stage_index_sha256,
         "runtime_binding_sha256": runtime_binding_sha256,
+        "project_base_sha256": EXPECTED_PROJECT_BASE_SHA256,
+        "project_generator_sha256": EXPECTED_PROJECT_GENERATOR_SHA256,
+        "slide06_template_sha256": EXPECTED_SLIDE06_TEMPLATE_SHA256,
+        "slide06_activation_sha256": slide06_activation_sha256,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     _exclusive_json(MARKER_PATH, marker)
@@ -449,6 +538,7 @@ def _verify_outputs(
     runtime_binding_sha256: str,
     *,
     source_stage_index_sha256: str,
+    slide06_activation_sha256: str,
 ) -> dict[str, Any]:
     art_output = OUTPUT_ROOT / "1042"
     masters = art_output / "masters"
@@ -512,7 +602,7 @@ def _verify_outputs(
             _fail("OLP_MOBILE_OUTPUT_COUNT_INVALID")
         mobile_counts[str(width)] = count
     receipt = {
-        "schema": "hmos.generator.one-local-preview-receipt.v2",
+        "schema": "hmos.generator.one-local-preview-receipt.v3",
         "status": ENTRY_STATUS,
         "artwork_id": "1042",
         "size_cm": [28, 35],
@@ -523,6 +613,10 @@ def _verify_outputs(
         "source_stage_index_sha256": source_stage_index_sha256,
         "source_stage_process_connected": True,
         "point_of_use_payload_decoded": True,
+        "project_base_sha256": EXPECTED_PROJECT_BASE_SHA256,
+        "project_generator_sha256": EXPECTED_PROJECT_GENERATOR_SHA256,
+        "slide06_template_sha256": EXPECTED_SLIDE06_TEMPLATE_SHA256,
+        "slide06_activation_sha256": slide06_activation_sha256,
         "fast_workers_used": False,
         "desktop_output_count": 11,
         "master_output_count": 11,
@@ -548,6 +642,7 @@ def _finalize_marker(marker: dict[str, Any], receipt: dict[str, Any]) -> None:
 def main() -> int:
     verified, stable_paths = _configure_frozen_runtime()
     _minimalize_environment(verified)
+    slide06_activation_sha256 = _verify_active_corrected_slide06()
     source_stage_index, source_stage_index_sha256 = _load_source_stage_index()
     payload, routing = _load_and_reverify_shared_payload()
     if tuple(sys.path) != stable_paths:
@@ -566,6 +661,7 @@ def main() -> int:
         receipt = _verify_outputs(
             verified.binding_sha256,
             source_stage_index_sha256=source_stage_index_sha256,
+            slide06_activation_sha256=slide06_activation_sha256,
         )
         _finalize_marker(marker, receipt)
         _print_receipt_summary(receipt)
@@ -574,6 +670,7 @@ def main() -> int:
         source_content=payload.content,
         runtime_binding_sha256=verified.binding_sha256,
         source_stage_index_sha256=source_stage_index_sha256,
+        slide06_activation_sha256=slide06_activation_sha256,
         routing=routing,
     )
     _validate_configuration(project_generator)
@@ -584,6 +681,7 @@ def main() -> int:
     receipt = _verify_outputs(
         verified.binding_sha256,
         source_stage_index_sha256=source_stage_index_sha256,
+        slide06_activation_sha256=slide06_activation_sha256,
     )
     _finalize_marker(marker, receipt)
     _print_receipt_summary(receipt)

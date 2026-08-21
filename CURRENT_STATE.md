@@ -109,7 +109,9 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   seller/WB/SKU/Variant Code/barcode/lifecycle fallback text is absent. The
   exact active digest is `371a39e9...45c446d`, and the path-free evidence is
   `pipeline/artwork_1042_size_slide_activation_v1.json`. Execution remains
-  locked, and a corrected Preview still requires separate direct permission.
+  locked. The user has now granted one exact fourth corrected Preview through
+  a new decision-hash-bound one-shot capability; it is authorized but not yet
+  executed, and every later or different run remains prohibited.
   Safe verification passes `657/657 + 86/86 + 19/19`, continuity returns
   `PASS_NO_WRITE`, and the frozen runtime repeats
   `PASS_NO_WRITE_CONFIG_VALIDATION` / `PASS_NO_DECODE_NO_RENDER`.
@@ -197,7 +199,8 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   `process_artwork`'s no-render branch;
   The second and third exact Artwork `1042` Previews later consumed separately
   authorized one-shot routes. The third run is now the latest evidence;
-  composed visual QA remains blocked by slide `06`, and any additional Preview,
+  composed visual QA remains blocked by slide `06`. One exact fourth corrected
+  Preview is now authorized but not yet executed; any fifth/different Preview,
   WB, Release, and push remain unauthorized.
 - The user-authorized core change now adds an exact
   `--source-stage-index` validation entry. It is accepted only with

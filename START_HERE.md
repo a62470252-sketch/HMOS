@@ -406,7 +406,9 @@ accepted correction package and is also consumed. Its manual review closes
 the earlier Hero, Interior, Details, and watermark findings but leaves slide
 `06-28x35` was blocked by stale baked copy and overlapping status text in those
 immutable bytes. The exact text-free correction is now active under the later
-2026-08-22 decision, without rendering. No new run is authorized. Product
+2026-08-22 decision, without rendering. One exact fourth corrected Preview is
+now authorized through a separate consumed-before-render capability but has
+not yet run. Any further/different Preview remains prohibited. Product
 readiness and final composed visual QA remain blocked.
 
 The current full-objective audit is

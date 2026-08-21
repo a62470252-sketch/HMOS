@@ -105,10 +105,11 @@ revalidated the 16-output plan and point-of-use shared bytes, and passed those
 bytes directly to the in-memory decoder for one local `28 x 35 cm` Preview.
 Fast workers stayed disabled and WB, Release, publication, and push stayed at
 zero. The ordinary entry and frozen validation launcher remain no-write; all
-three Artwork `1042` Preview capabilities are consumed and no fourth is
-authorized. A new text-free slide-`06` background and pure non-overlapping
-layout exist only as `CANDIDATE_NOT_ACTIVE`; they are not connected to this
-runtime.
+three historical Artwork `1042` Preview capabilities are consumed. The exact
+text-free slide-`06` background and non-overlapping layout are now active. One
+fourth corrected Preview is authorized but not yet executed through a separate
+R4 capability that binds the active project, generator, template, and
+activation evidence. Any later/different Preview remains prohibited.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

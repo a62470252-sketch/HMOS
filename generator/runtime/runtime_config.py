@@ -19,8 +19,9 @@ PRODUCT_DATA_ENV = "HOLSTORY_PRODUCT_DATA"
 RUNTIME_ROOT_ENV = "HOLSTORY_RUNTIME_ROOT"
 GENERATION_LIFECYCLE = "BLOCKED_PENDING_REVIEWED_GEOMETRY_RENDER_HANDOFF"
 
-ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v3"
+ONE_LOCAL_PREVIEW_SCHEMA = "hmos.generator.one-local-preview-authorization.v4"
 ONE_LOCAL_PREVIEW_STATUS = "CONSUMED_BEFORE_RENDER"
+ONE_LOCAL_PREVIEW_ATTEMPT = 4
 ONE_LOCAL_PREVIEW_ARTWORK_ID = "1042"
 ONE_LOCAL_PREVIEW_SIZE_CM = (28, 35)
 ONE_LOCAL_PREVIEW_MODE = "preview"
@@ -41,18 +42,39 @@ ONE_LOCAL_PREVIEW_SHARED_SOURCE_SHA256 = (
     "f8d3f9c6c4db95c1ed994f649532c3cad66c8d0993aa8d33f2550d9f9dce2d09"
 )
 ONE_LOCAL_PREVIEW_DECISION_SHA256 = (
-    "417cc6e0de0003337623594e5dfced78deb0df6df816d2cc450624f797da0ee8"
+    "a07d9f1f7b5713c1a891f58eef1db5b6a11fcd4bd4405cd60a4c38922e18f527"
+)
+ONE_LOCAL_PREVIEW_PROJECT_BASE_SHA256 = (
+    "4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"
+)
+ONE_LOCAL_PREVIEW_PROJECT_GENERATOR_SHA256 = (
+    "68c6f3e069feaef21e8c7d92d6cd40ec8f10ae75831e38e321e05b9a3b63a50b"
+)
+ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE_SHA256 = (
+    "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf"
 )
 _RUNTIME_DIRECTORY = Path(__file__).resolve().parent
 _NATIVE_PATH_TYPE = type(Path())
 ONE_LOCAL_PREVIEW_RUNTIME_ROOT = (
-    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r3"
+    _RUNTIME_DIRECTORY / ".runtime" / "one-local-preview-1042-28x35-r4"
 )
 ONE_LOCAL_PREVIEW_MARKER = ONE_LOCAL_PREVIEW_RUNTIME_ROOT / "authorization_state.json"
 ONE_LOCAL_PREVIEW_DECISION = (
     _RUNTIME_DIRECTORY.parents[1]
     / "decisions"
-    / "2026-08-21-artwork-1042-third-local-preview.md"
+    / "2026-08-22-artwork-1042-corrected-slide-06-local-preview.md"
+)
+ONE_LOCAL_PREVIEW_PROJECT_BASE = _RUNTIME_DIRECTORY / "project.base.json"
+ONE_LOCAL_PREVIEW_PROJECT_GENERATOR = _RUNTIME_DIRECTORY / "project_generator.py"
+ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE = (
+    _RUNTIME_DIRECTORY
+    / "layered_templates"
+    / "06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png"
+)
+ONE_LOCAL_PREVIEW_SLIDE06_ACTIVATION = (
+    _RUNTIME_DIRECTORY.parents[1]
+    / "pipeline"
+    / "artwork_1042_size_slide_activation_v1.json"
 )
 ONE_LOCAL_PREVIEW_PRODUCT_DATA = _RUNTIME_DIRECTORY / "product_data.local.json"
 ONE_LOCAL_PREVIEW_PROJECT_OVERLAY = (
@@ -131,6 +153,69 @@ def _is_lower_hex64(value: object) -> bool:
     )
 
 
+def _validate_one_local_preview_bound_files(payload: dict[str, Any]) -> None:
+    expected = (
+        (ONE_LOCAL_PREVIEW_PROJECT_BASE, ONE_LOCAL_PREVIEW_PROJECT_BASE_SHA256),
+        (
+            ONE_LOCAL_PREVIEW_PROJECT_GENERATOR,
+            ONE_LOCAL_PREVIEW_PROJECT_GENERATOR_SHA256,
+        ),
+        (
+            ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE,
+            ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE_SHA256,
+        ),
+    )
+    for path, expected_sha256 in expected:
+        try:
+            resolved = path.resolve(strict=True)
+            status = resolved.stat(follow_symlinks=False)
+            if (
+                resolved != path
+                or resolved.is_symlink()
+                or not stat.S_ISREG(status.st_mode)
+                or getattr(status, "st_file_attributes", 0) & 0x400
+                or status.st_size <= 0
+            ):
+                raise ConfigurationError(
+                    "one local Preview corrected slide binding is invalid"
+                )
+            digest = hashlib.sha256(resolved.read_bytes()).hexdigest()
+        except ConfigurationError:
+            raise
+        except (OSError, RuntimeError, ValueError):
+            raise ConfigurationError(
+                "one local Preview corrected slide binding is invalid"
+            ) from None
+        if digest != expected_sha256:
+            raise ConfigurationError(
+                "one local Preview corrected slide binding changed"
+            )
+    try:
+        activation = ONE_LOCAL_PREVIEW_SLIDE06_ACTIVATION.resolve(strict=True)
+        status = activation.stat(follow_symlinks=False)
+        if (
+            activation != ONE_LOCAL_PREVIEW_SLIDE06_ACTIVATION
+            or activation.is_symlink()
+            or not stat.S_ISREG(status.st_mode)
+            or getattr(status, "st_file_attributes", 0) & 0x400
+            or status.st_size <= 0
+        ):
+            raise ConfigurationError(
+                "one local Preview corrected slide binding is invalid"
+            )
+        activation_sha256 = hashlib.sha256(activation.read_bytes()).hexdigest()
+    except ConfigurationError:
+        raise
+    except (OSError, RuntimeError, ValueError):
+        raise ConfigurationError(
+            "one local Preview corrected slide binding is invalid"
+        ) from None
+    if activation_sha256 != payload["slide06_activation_sha256"]:
+        raise ConfigurationError(
+            "one local Preview corrected slide binding changed"
+        )
+
+
 def _read_one_local_preview_marker(
     marker_path: Path,
     *,
@@ -186,6 +271,10 @@ def _read_one_local_preview_marker(
         "source_routing_status",
         "source_stage_index_sha256",
         "runtime_binding_sha256",
+        "project_base_sha256",
+        "project_generator_sha256",
+        "slide06_template_sha256",
+        "slide06_activation_sha256",
         "created_at",
     }
     if (
@@ -193,7 +282,7 @@ def _read_one_local_preview_marker(
         or set(payload) != expected_keys
         or payload.get("schema") != ONE_LOCAL_PREVIEW_SCHEMA
         or payload.get("status") != ONE_LOCAL_PREVIEW_STATUS
-        or payload.get("attempt") != 3
+        or payload.get("attempt") != ONE_LOCAL_PREVIEW_ATTEMPT
         or payload.get("decision_sha256") != ONE_LOCAL_PREVIEW_DECISION_SHA256
         or payload.get("artwork_id") != ONE_LOCAL_PREVIEW_ARTWORK_ID
         or payload.get("size_cm") != list(ONE_LOCAL_PREVIEW_SIZE_CM)
@@ -206,6 +295,13 @@ def _read_one_local_preview_marker(
         != "SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER"
         or not _is_lower_hex64(payload.get("source_stage_index_sha256"))
         or not _is_lower_hex64(payload.get("runtime_binding_sha256"))
+        or payload.get("project_base_sha256")
+        != ONE_LOCAL_PREVIEW_PROJECT_BASE_SHA256
+        or payload.get("project_generator_sha256")
+        != ONE_LOCAL_PREVIEW_PROJECT_GENERATOR_SHA256
+        or payload.get("slide06_template_sha256")
+        != ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE_SHA256
+        or not _is_lower_hex64(payload.get("slide06_activation_sha256"))
         or type(payload.get("created_at")) is not str
         or not payload["created_at"]
         or payload["created_at"] != payload["created_at"].strip()
@@ -219,6 +315,7 @@ def _read_one_local_preview_marker(
         raise ConfigurationError("one local Preview decision is unavailable") from None
     if decision_digest != ONE_LOCAL_PREVIEW_DECISION_SHA256:
         raise ConfigurationError("one local Preview decision changed")
+    _validate_one_local_preview_bound_files(payload)
     return payload, digest
 
 

@@ -24,7 +24,7 @@ def marker_payload(source_stage_sha256: str = "2" * 64) -> dict[str, object]:
     return {
         "schema": runtime_config.ONE_LOCAL_PREVIEW_SCHEMA,
         "status": runtime_config.ONE_LOCAL_PREVIEW_STATUS,
-        "attempt": 3,
+        "attempt": runtime_config.ONE_LOCAL_PREVIEW_ATTEMPT,
         "decision_sha256": runtime_config.ONE_LOCAL_PREVIEW_DECISION_SHA256,
         "artwork_id": runtime_config.ONE_LOCAL_PREVIEW_ARTWORK_ID,
         "size_cm": list(runtime_config.ONE_LOCAL_PREVIEW_SIZE_CM),
@@ -40,6 +40,20 @@ def marker_payload(source_stage_sha256: str = "2" * 64) -> dict[str, object]:
         ),
         "source_stage_index_sha256": source_stage_sha256,
         "runtime_binding_sha256": "1" * 64,
+        "project_base_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_PROJECT_BASE_SHA256
+        ),
+        "project_generator_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_PROJECT_GENERATOR_SHA256
+        ),
+        "slide06_template_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE_SHA256
+        ),
+        "slide06_activation_sha256": (
+            hashlib.sha256(
+                runtime_config.ONE_LOCAL_PREVIEW_SLIDE06_ACTIVATION.read_bytes()
+            ).hexdigest()
+        ),
         "created_at": "2026-08-21T00:00:00+00:00",
     }
 
@@ -188,11 +202,11 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
 
     def test_entry_is_exact_one_artwork_one_size_and_ten_plus_one(self) -> None:
         self.assertIn('EXPECTED_SHARED_SHA256 = (', self.source)
-        self.assertIn('"one-local-preview-1042-28x35-r3"', self.source)
-        self.assertNotIn('"one-local-preview-1042-28x35-r2"', self.source)
+        self.assertIn('"one-local-preview-1042-28x35-r4"', self.source)
+        self.assertNotIn('"one-local-preview-1042-28x35-r3"', self.source)
         self.assertEqual(
             runtime_config.ONE_LOCAL_PREVIEW_DECISION.name,
-            "2026-08-21-artwork-1042-third-local-preview.md",
+            "2026-08-22-artwork-1042-corrected-slide-06-local-preview.md",
         )
         self.assertIn('"06-28x35"', self.source)
         self.assertEqual(
@@ -220,6 +234,45 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertLess(prepare, execute)
         self.assertLess(execute, verify)
         self.assertLess(verify, finalize)
+
+    def test_corrected_slide06_bytes_are_bound_before_render(self) -> None:
+        main = next(
+            node
+            for node in self.tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        segment = ast.get_source_segment(self.source, main)
+        self.assertIsNotNone(segment)
+        assert segment is not None
+        bind = segment.index("_verify_active_corrected_slide06")
+        execute = segment.index("_execute_preview")
+        self.assertLess(bind, execute)
+        self.assertIn("EXPECTED_PROJECT_BASE_SHA256", self.source)
+        self.assertIn("EXPECTED_PROJECT_GENERATOR_SHA256", self.source)
+        self.assertIn("EXPECTED_SLIDE06_TEMPLATE_SHA256", self.source)
+        self.assertIn("SLIDE06_ACTIVATION", self.source)
+        self.assertIn('"ACTIVE_NO_RENDER_VERIFIED"', self.source)
+
+    def test_corrected_slide06_bindings_match_exact_tracked_bytes(self) -> None:
+        expected = (
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_PROJECT_BASE,
+                runtime_config.ONE_LOCAL_PREVIEW_PROJECT_BASE_SHA256,
+            ),
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_PROJECT_GENERATOR,
+                runtime_config.ONE_LOCAL_PREVIEW_PROJECT_GENERATOR_SHA256,
+            ),
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE,
+                runtime_config.ONE_LOCAL_PREVIEW_SLIDE06_TEMPLATE_SHA256,
+            ),
+        )
+        for path, expected_sha256 in expected:
+            self.assertEqual(
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                expected_sha256,
+            )
 
     def test_no_network_process_or_wb_release_write_surface(self) -> None:
         imports = {

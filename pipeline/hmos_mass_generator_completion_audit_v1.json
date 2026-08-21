@@ -37,7 +37,7 @@
     },
     "slide06_activation": {
       "path": "pipeline/artwork_1042_size_slide_activation_v1.json",
-      "sha256": "283a7b7b26fea624bec9ada5489e027620de6f54954366e01d83847ce63abde8"
+      "sha256": "f7f9b7ae286132c41747c9135bdd6f0116980714a4438d326d38bb6340247b61"
     },
     "active_project": {
       "path": "generator/runtime/project.base.json",
