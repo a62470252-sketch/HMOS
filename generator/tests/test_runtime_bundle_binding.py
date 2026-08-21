@@ -189,6 +189,17 @@ class RuntimeBundleBindingTests(unittest.TestCase):
                 "required_verified_passport_links": 6,
                 "shared_package_contents_verified": False,
             },
+            "manual_visual_qa": {
+                "status": "BLOCKED",
+                "artwork_id": "1042",
+                "preview_receipt_sha256": (
+                    "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111"
+                ),
+                "reviewed_slides": 11,
+                "required_slides": 11,
+                "blocker_count": 5,
+                "configuration_changes_applied": False,
+            },
         }
 
         def launch(*_args, **_kwargs):

@@ -86,6 +86,12 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   Size copy at `320 px`, and the clipped warning in the exact consumed
   `320 px` bytes. Slides `07/08` correctly remain placeholders. No active
   geometry certificate was replaced and no third Preview was run.
+- The same manual visual-QA observation is now an immutable blocked-only input
+  to the exact frozen no-write validation. The isolated CPython `3.13.15`
+  result reports `11/11` reviewed slides and five blockers alongside the
+  independent source-stage and Registry states. Its module performs no file or
+  pixel access and cannot accept caller-authored approval. A real validation
+  again passed `15` Artworks / `240` routes with outputs and execution false.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no

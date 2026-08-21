@@ -35,6 +35,12 @@ REGISTRY_READINESS_LINE = (
     "package_contents=false, decode=false, render=false, preview=false, "
     "wb=false, release=false, push=false)."
 )
+MANUAL_VISUAL_QA_LINE = (
+    "Manual visual QA BLOCKED "
+    "(artwork=1042, reviewed_slides=11/11, blockers=5, "
+    "config_changes=false, new_preview=false, render=false, "
+    "wb=false, release=false, push=false)."
+)
 
 GENERATOR_RUNTIME = Path(__file__).resolve().parent
 REPOSITORY_ROOT = GENERATOR_RUNTIME.parents[1]
@@ -734,9 +740,15 @@ def _run_verified_target(
     try:
         project_generator = importlib.import_module("project_generator")
         origin = Path(project_generator.__file__).resolve(strict=True)
+        visual_qa_origin = Path(
+            project_generator.manual_visual_qa.__file__
+        ).resolve(strict=True)
     except BaseException:
         fail("RBI_TARGET_IMPORT_FAILED")
-    if origin != GENERATOR_RUNTIME / "project_generator.py":
+    if (
+        origin != GENERATOR_RUNTIME / "project_generator.py"
+        or visual_qa_origin != GENERATOR_RUNTIME / "manual_visual_qa.py"
+    ):
         fail("RBI_TARGET_ORIGIN_INVALID")
     saved_argv = sys.argv[:]
     standard_output = io.StringIO()
@@ -752,7 +764,7 @@ def _run_verified_target(
     output = standard_output.getvalue()
     error = standard_error.getvalue()
     lines = output.splitlines()
-    expected_line_count = 3 if source_stage_requested else 1
+    expected_line_count = 4 if source_stage_requested else 1
     if (
         result != 0
         or error
@@ -771,6 +783,7 @@ def _run_verified_target(
                     "release=false, push=false)."
                 )
                 or lines[2] != REGISTRY_READINESS_LINE
+                or lines[3] != MANUAL_VISUAL_QA_LINE
             )
         )
     ):
@@ -800,6 +813,17 @@ def _run_verified_target(
             "verified_passport_links": 0,
             "required_verified_passport_links": 6,
             "shared_package_contents_verified": False,
+        }
+        response["manual_visual_qa"] = {
+            "status": "BLOCKED",
+            "artwork_id": "1042",
+            "preview_receipt_sha256": (
+                "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111"
+            ),
+            "reviewed_slides": 11,
+            "required_slides": 11,
+            "blocker_count": 5,
+            "configuration_changes_applied": False,
         }
     return response
 
@@ -870,6 +894,21 @@ def _run_public(argv: Sequence[str]) -> int:
         if expected_source_stage is not None
         else None
     )
+    expected_manual_visual_qa = (
+        {
+            "status": "BLOCKED",
+            "artwork_id": "1042",
+            "preview_receipt_sha256": (
+                "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111"
+            ),
+            "reviewed_slides": 11,
+            "required_slides": 11,
+            "blocker_count": 5,
+            "configuration_changes_applied": False,
+        }
+        if expected_source_stage is not None
+        else None
+    )
     if (
         type(result) is not dict or result.get("status") != "PASS_NO_WRITE_CONFIG_VALIDATION"
         or result.get("target") != TARGET or result.get("python") != "3.13.15"
@@ -880,11 +919,12 @@ def _run_public(argv: Sequence[str]) -> int:
         or result.get("execution_unlocked") is not False
         or result.get("source_stage") != expected_source_stage
         or result.get("registry_readiness") != expected_registry_readiness
+        or result.get("manual_visual_qa") != expected_manual_visual_qa
         or set(result) != {
             "status", "target", "python", "modules", "isolated_flags",
             "real_sources_used", "outputs_written", "execution_unlocked",
             *(
-                {"source_stage", "registry_readiness"}
+                {"source_stage", "registry_readiness", "manual_visual_qa"}
                 if expected_source_stage is not None
                 else set()
             ),

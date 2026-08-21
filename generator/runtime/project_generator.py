@@ -35,6 +35,7 @@ import batch_source_stage_preflight
 import data_authority
 import generator_source_integration
 import geometry_authority
+import manual_visual_qa
 import raster_geometry
 import runtime_config
 import slide_asset_runtime
@@ -45,7 +46,7 @@ import size_slide_geometry
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME_ROOT = ROOT / ".runtime"
-GENERATOR_VERSION = "9.2.16-closed-registry-readiness"
+GENERATOR_VERSION = "9.2.17-closed-manual-visual-qa"
 # Source-channel isolation changes the post-render inputs and intentionally
 # invalidates earlier fingerprints.
 RENDER_VERSION = "9.2.10-source-channel-isolation"
@@ -9365,6 +9366,18 @@ def main() -> None:
             approved_registry,
             stage_product,
         )
+    manual_visual_qa_summary = None
+    if source_stage_mode == "validation":
+        try:
+            manual_visual_qa_summary = (
+                manual_visual_qa.safe_manual_visual_qa_summary(
+                    manual_visual_qa.accepted_artwork_1042_visual_qa()
+                )
+            )
+        except manual_visual_qa.ManualVisualQaError:
+            raise runtime_config.ConfigurationError(
+                "manual visual-QA evidence failed validation"
+            ) from None
     product_catalog = None
     if source_stage_mode != "validation" and bundle.product_data.path is not None:
         product_catalog = load_product_catalog(bundle.product_data.path)
@@ -9398,6 +9411,16 @@ def main() -> None:
                 f"verified_passport_links={registry_readiness_summary['verified_passport_link_count']}/6, "
                 f"package_contents={str(registry_readiness_summary['shared_package_contents_verified']).lower()}, "
                 "decode=false, render=false, preview=false, "
+                "wb=false, release=false, push=false)."
+            )
+        if manual_visual_qa_summary is not None:
+            print(
+                "Manual visual QA "
+                f"{manual_visual_qa_summary['status']} "
+                f"(artwork={manual_visual_qa_summary['artwork_id']}, "
+                f"reviewed_slides={manual_visual_qa_summary['reviewed_slides']}/11, "
+                f"blockers={manual_visual_qa_summary['blocker_count']}, "
+                "config_changes=false, new_preview=false, render=false, "
                 "wb=false, release=false, push=false)."
             )
         return

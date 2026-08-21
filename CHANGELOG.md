@@ -2,6 +2,11 @@
 
 ## 2026-08-21
 
+- Connected the accepted blocked manual visual-QA observation to the exact
+  frozen no-write source-stage validation. The immutable path-free record binds
+  the consumed Artwork `1042` Preview receipt, `11/11` reviewed slides, and
+  five blockers; it cannot accept a caller-authored PASS. The frozen runtime
+  repeated `15/240` validation with no pixels, output, or execution unlock.
 - Recorded a path-free manual visual-QA verdict for the exact consumed Artwork
   `1042` second Preview. The result is blocked despite zero machine raster
   warnings: Hero has incorrect fallback copy, Interior can read as round

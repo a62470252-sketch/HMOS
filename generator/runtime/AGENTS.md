@@ -121,6 +121,12 @@ subdirectory under `generator/runtime/`.
   Registry readiness summary. Size-adapter loading/cache writes are disabled
   on this diagnostic path. The current `BLOCKED` result is not Registry-write,
   identifier-allocation, Preview, render, WB, Release, or push authority.
+- The same exact no-write envelope may also import the pure
+  `manual_visual_qa.py` blocked-observation module and emit its fixed path-free
+  Artwork `1042` summary. The module binds only the accepted consumed Preview
+  receipt, `11/11` reviewed slides, and five blocker codes. It performs no file
+  access and cannot accept a caller-authored PASS. Do not use it to approve a
+  card, replace a geometry certificate, or authorize another Preview.
 - `batch_source_stage_preflight.py` may read only the explicitly selected exact
   all-15 stage/product/locator preparation and emit a path-redacted aggregate
   plan. It must not decode pixels, render, write outputs, import

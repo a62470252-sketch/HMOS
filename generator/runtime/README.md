@@ -60,6 +60,13 @@ It verifies both frozen trees before child creation and re-verifies them inside
 the isolated child. Missing, relative, UNC, reordered, duplicated, and extra
 arguments fail closed.
 
+That frozen no-write result now keeps three independent states visible: the
+all-15 source stage passes without decode/render, production Registry readiness
+for Artwork `1042` is blocked, and manual visual QA for its exact consumed
+second Preview is blocked with five accepted findings. The visual-QA module is
+pure and path-free; it cannot read the Preview, change a slide certificate, or
+turn a blocked record into approval.
+
 A later exact one-shot entry is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,
 revalidated the 16-output plan and point-of-use shared bytes, and passed those
