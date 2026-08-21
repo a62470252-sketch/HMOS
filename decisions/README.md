@@ -52,6 +52,7 @@ Read these records before changing the related area:
 - `2026-08-21-locked-manual-visual-qa-readiness.md`
 - `2026-08-21-controlled-1-5-15-readiness-gate.md`
 - `2026-08-21-artwork-1042-registry-registration-request.md`
+- `2026-08-21-artwork-1042-visual-correction-request.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 

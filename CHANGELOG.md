@@ -2,6 +2,13 @@
 
 ## 2026-08-21
 
+- Bound all five Artwork `1042` manual visual-QA corrections into one exact
+  non-active request. Offline tests recompute the proposed slide `01/03/05`
+  certificate digests, specify the claim-free and larger slide `06` semantic
+  text, and keep the wrapped-watermark fix pending a separately authorized
+  later Preview. Active config/templates/certificates remain unchanged. Fresh
+  safe verification passed `643/643 + 77/77 + 19/19`; continuity returned
+  `PASS_NO_WRITE`.
 - Converted Artwork `1042`'s blocked Registry diagnosis into an exact
   non-registering request for one Product, one Product Passport, and six
   size-specific SKU records. The request allocates no corporate identifier or

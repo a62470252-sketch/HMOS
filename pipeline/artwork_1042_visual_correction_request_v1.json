@@ -1,0 +1,84 @@
+{
+  "schema": "hmos.artwork-1042-visual-correction-request.v1",
+  "status": "USER_APPROVAL_REQUIRED_NO_ACTIVE_CHANGE",
+  "date": "2026-08-21",
+  "artwork_id": "1042",
+  "consumed_preview_receipt_sha256": "866299a900c8cd957ef9033277fb86bab42d5865dbb2d2200b37376387c4f111",
+  "active_project_base_sha256": "fd904f967a50e1fe04f6dfe65367021b4af594bb53724c6465c51b13f0440cd4",
+  "changes": [
+    {
+      "finding": "VQ1042-01_HERO_COPY_FALSE",
+      "slide_id": "01",
+      "operation": "REPLACE_HERO_SUBTITLE_FALLBACK",
+      "current_value": "Грация цветения",
+      "proposed_value": "Название уточняется",
+      "template_sha256": "d15a1c8dfb913bc09db91e13032d738635356eba5a8398f7686795cbff508f20",
+      "current_geometry_certificate_sha256": "57f3abeeb4b5546fac176f734ad9a06ffffefd17cd915e96c30163506d79d579",
+      "proposed_geometry_certificate_sha256": "dce6ea4f27caeef6c4884a073ba61d9a8cf91e290a3c3f0a630b5eadcf50938d"
+    },
+    {
+      "finding": "VQ1042-02_INTERIOR_PRODUCT_FORM_ILLUSION",
+      "slide_id": "03",
+      "operation": "REPLACE_TEMPLATE_WITH_FLAT_EDITORIAL_R2",
+      "current_template": "layered_templates/03_Interior_GEOMETRY_NEUTRAL_AI_R1.png",
+      "proposed_template": "layered_templates/03_Interior_GEOMETRY_NEUTRAL_FLAT_EDITORIAL_AI_R2.png",
+      "current_template_sha256": "2a08d986208495132ae00fa6028f8becfbc971b49c22758acbc36be3bdea33d2",
+      "proposed_template_sha256": "6139b12183fb2c664f919d10ef9aa64aa35432ea0fe7e2d9c7ce030003e7268d",
+      "current_geometry_certificate_sha256": "f6e005afa5c8c0e423bcd2582ab2e47ea243471d8657f77c2bbed7c09cf1db11",
+      "proposed_geometry_certificate_sha256": "e0e2f7ad3b1ea88fce2e701737333b41b059ab18b3f71530a1f1aafc277f3d9f",
+      "candidate_content_visual_qa_approved": false
+    },
+    {
+      "finding": "VQ1042-03_DETAILS_UNSUPPORTED_CLAIM",
+      "slide_id": "05",
+      "operation": "REPLACE_QA_EXPECTED_HEADING",
+      "current_value": "Каждая деталь — совершенство",
+      "proposed_value": "Детали",
+      "template_sha256": "e178f4cb8dcea793dcb9c75f499a84c0fb73e95fa6e94209db0e5aaeed6ed0e7",
+      "current_geometry_certificate_sha256": "915d05f994a668f3a1e3e939ce2b037346744781251ec658348ef31f82f9488a",
+      "proposed_geometry_certificate_sha256": "18b37264674f17ffe77327d417b4cfe5c4dddd7dad5d0090494ca35c17821dfb"
+    },
+    {
+      "finding": "VQ1042-04_SIZE_COPY_AND_320_READABILITY",
+      "slide_id": "06",
+      "operation": "REPLACE_AND_ENLARGE_SEMANTIC_COPY",
+      "proposed_qa_expected_texts": [
+        "Шесть размеров"
+      ],
+      "remove_preserve_rendered": true,
+      "heading_font_size": 21,
+      "heading_min_font_size": 16,
+      "status_text": "Артикул выбранного размера появится после регистрации SKU",
+      "status_font_size": 14,
+      "status_min_font_size": 12,
+      "geometry_class_remains": "EXACT_SKU_GEOMETRY",
+      "geometry_certificate_replacement_required": false
+    },
+    {
+      "finding": "VQ1042-05_EXACT_320_WATERMARK_CLIPPED",
+      "slide_id": "ALL_MOBILE_320",
+      "operation": "VERIFY_EXISTING_WRAPPED_WATERMARK_FIX_LATER",
+      "source_change_required": false,
+      "new_preview_required_for_visual_confirmation": true
+    }
+  ],
+  "approval_required_for": [
+    "ACTIVE_PROJECT_BASE_CHANGE",
+    "SLIDE_01_CERTIFICATE_REPLACEMENT",
+    "SLIDE_03_TEMPLATE_COPY_AND_CERTIFICATE_REPLACEMENT",
+    "SLIDE_05_CERTIFICATE_REPLACEMENT",
+    "SLIDE_06_SEMANTIC_PROFILE_CHANGE",
+    "LATER_PREVIEW_VISUAL_CONFIRMATION"
+  ],
+  "scope": {
+    "active_project_changed": false,
+    "active_template_changed": false,
+    "geometry_certificate_changed": false,
+    "new_preview_executed": false,
+    "render_executed": false,
+    "ocr_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "push_executed": false
+  }
+}

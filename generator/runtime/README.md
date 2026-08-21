@@ -83,6 +83,13 @@ Registration Definition does not authorize the generator to allocate those
 values, so this module can describe the missing official work but cannot edit
 the Registry or make the readiness gate pass.
 
+The exact Artwork `1042` visual correction request is preparation only. It
+binds the proposed slide `01/03/05` certificate digests, a claim-free larger
+slide `06` semantic profile, and later verification of the existing watermark
+fix. Until a separate direct approval accepts those exact changes,
+`project.base.json`, active template bytes, and the pinned certificate map must
+remain unchanged.
+
 A later exact one-shot entry is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,
 revalidated the 16-output plan and point-of-use shared bytes, and passed those

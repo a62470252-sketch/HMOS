@@ -116,6 +116,15 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   facts are recorded in `pipeline/slide03_flat_editorial_candidate_r2_v1.json`.
   It remains external evidence only: the active template, project config, and
   geometry certificate are unchanged, and no Preview was run.
+- The five accepted manual findings now have one exact non-active correction
+  request: `pipeline/artwork_1042_visual_correction_request_v1.json`. It binds
+  `Название уточняется` for slide `01`, the exact flat editorial slide `03` R2
+  candidate, `Детали` for slide `05`, claim-free/larger semantic copy for slide
+  `06`, and later verification of the already-implemented wrapped watermark.
+  Proposed slide `01/03/05` certificate digests are independently recomputed by
+  tests, while the active project, templates, and certificates remain byte-
+  unchanged pending separate direct approval. Fresh safe verification passes
+  `643/643 + 77/77 + 19/19`, and continuity remains `PASS_NO_WRITE`.
 - The exact 15 source hashes were independently re-found in the selected local
   bank and inspected by a path-redacted JPEG/PNG provenance preflight. All 15
   containers passed, but none carries an embedded C2PA/JUMBF manifest; no

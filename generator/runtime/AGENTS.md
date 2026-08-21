@@ -98,6 +98,11 @@ subdirectory under `generator/runtime/`.
   unallocated until an authorized corporate Create event supplies them. It may
   never infer identifiers, modify the Approved workbook, read source pixels,
   or grant execution, Preview, WB, publication, Release, or push.
+- `pipeline/artwork_1042_visual_correction_request_v1.json` is an exact
+  non-active proposal. Do not apply its copy, slide `03` template, slide `06`
+  semantic profile, or replacement certificate digests without a later direct
+  approval that identifies the exact request. Preparing or testing the request
+  does not authorize another Preview or any render/output action.
 - The same selected bank may be read by the exact
   `source_provenance_preflight.py` command for hash/container observation only.
   Its output must remain path-redacted. Absence or presence of an embedded
