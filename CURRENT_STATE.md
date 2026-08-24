@@ -1,17 +1,17 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-24<br>
+Updated: 2026-08-25<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
 Phase 28 technical readiness: `TECHNICAL_PREREQUISITES_BLOCKED`<br>
 Phase 27 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
-Phase 27 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
+Phase 27 preparation integration: `INTEGRATED_PRIVATE_ORIGIN_SYNCED`<br>
 Phase 26 preparation: `PREPARATION_ONLY_ALL_OPERATIONS_HARD_LOCKED`<br>
-Phase 26 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
+Phase 26 preparation integration: `INTEGRATED_PRIVATE_ORIGIN_SYNCED`<br>
 Phase 25 native execution: `AUTHORIZED_NOT_YET_EXECUTED`<br>
-Phase 25 preparation integration: `INTEGRATED_LOCAL_NO_PUSH`<br>
-Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
+Phase 25 preparation integration: `INTEGRATED_PRIVATE_ORIGIN_SYNCED`<br>
+Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
 
 ## Immediate owner-visible status
 
@@ -47,6 +47,22 @@ Canonical stabilization integration: `COMPLETE_LOCAL_NO_PUSH`
   chats were untouched. The separately requested `1.6 GiB` rejected-raster
   purge is not executed because those files are OneDrive-backed and explicit
   acknowledgement of synchronized cloud deletion is still required.
+- The retirement audit and no-delete preservation run for the old
+  `<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED` workspace are
+  complete. The old root still holds `33,919` files / `6.47 GiB` logically.
+  SHA-256 comparison of non-Git content found `3.05 GiB` of exact duplicates
+  and `0.95 GiB` unique against the three retained HMOS roots; another
+  `2.47 GiB` is root/nested Git metadata. The controlled run copied and then
+  independently reverified all `4,217` unique non-Git files
+  (`1,019,482,117` bytes), created an exact `13,015`-file duplicate manifest
+  without deleting from it, and verified a `79,275,059`-byte Git bundle
+  containing all three old local branch heads. The private preservation package
+  contains `4,222` files / `1,104,833,052` bytes, including the ten required
+  external evidence files and the unique raw recovery archive. The current
+  locator overlay rebinds all eleven required external artifacts. Exact evidence
+  is `pipeline/legacy_workspace_preservation_receipt_20260825_v1.json`. Any
+  actual OneDrive deletion remains a separate blocked action requiring direct
+  owner approval.
 
 ## Confirmed scope
 

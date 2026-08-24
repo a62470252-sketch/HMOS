@@ -1,5 +1,32 @@
 # Project memory changelog
 
+## 2026-08-25
+
+- Completed the owner-requested no-delete preservation stage for the old
+  underscore workspace. Copied and immediately SHA-256 verified all `4,217`
+  unique non-Git files (`1,019,482,117` bytes) into a new private package under
+  the retained raw workspace, wrote an exact `13,015`-file duplicate manifest,
+  and created a verified `79,275,059`-byte Git bundle containing all three old
+  local branch heads. An independent second pass reopened and hash-checked all
+  `4,217` copies and confirmed that all `17,232` old non-Git files remain in
+  place. Added a locator-only overlay for the eleven required external
+  artifacts. No old file was modified, moved or deleted; no OneDrive deletion,
+  network activity or Git push occurred. Exact tracked evidence is
+  `pipeline/legacy_workspace_preservation_receipt_20260825_v1.json`.
+- Completed a read-only retirement audit of the old
+  `<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED` workspace. No file was
+  moved or deleted. Exact SHA-256 comparison against the active stabilization
+  worktree, canonical repository checkout and retained raw-source workspace
+  found `3,272,207,633` bytes of duplicate non-Git content and
+  `1,019,482,117` bytes of unique non-Git content; `2,655,825,833` additional
+  bytes belong to root or nested Git metadata. The old root also retains two
+  local commits absent from active Git and remote refs, ten required external
+  Excel artifacts without an exact external copy, and `407` unique recovery
+  files (`243.46 MiB`). Active text and Office documents still reference the
+  old root, so whole-folder OneDrive deletion remains blocked. Recorded the
+  exact aggregate result and preservation blockers in
+  `pipeline/legacy_workspace_retirement_audit_20260825_v1.json`.
+
 ## 2026-08-24
 
 - Completed the owner-authorized cleanup of Windows temp, Codex `.tmp`, and

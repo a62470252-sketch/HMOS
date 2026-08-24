@@ -1,5 +1,6 @@
 # Accepted decision index
 
+- `2026-08-25-legacy-workspace-preservation-without-deletion.md`
 - `2026-08-24-photobank-edited-first-search-priority.md`
 - `2026-08-24-old-photobank-exact-duplicate-cleanup.md`
 - `2026-08-24-temporary-storage-cleanup.md`

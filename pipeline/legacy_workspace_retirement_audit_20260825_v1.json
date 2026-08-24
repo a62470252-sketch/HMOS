@@ -1,0 +1,176 @@
+{
+  "schema": "hmos.legacy-workspace-retirement-audit.v1",
+  "status": "BLOCKED_NOT_SAFE_TO_DELETE",
+  "recorded_on": "2026-08-25",
+  "scope": {
+    "audited_root": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED",
+    "comparison_roots": [
+      "<USERPROFILE>/OneDrive/Документы/HMOS_STABILIZATION",
+      "<USERPROFILE>/OneDrive/Документы/HMOS_REPOSITORY",
+      "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED"
+    ],
+    "files_modified": false,
+    "files_moved": false,
+    "files_deleted": false,
+    "onedrive_deletion_started": false
+  },
+  "inventory": {
+    "files": 33919,
+    "logical_bytes": 6947515583,
+    "logical_gib": 6.47,
+    "non_git_content": {
+      "files": 17232,
+      "bytes": 4291689750,
+      "exact_duplicate_files_in_comparison_roots": 13015,
+      "exact_duplicate_bytes_in_comparison_roots": 3272207633,
+      "unique_files_against_comparison_roots": 4217,
+      "unique_bytes_against_comparison_roots": 1019482117,
+      "sha256_read_errors": 0
+    },
+    "git_metadata_including_nested_phase_copies": {
+      "files": 16687,
+      "bytes": 2655825833,
+      "root_repository_bytes": 304204811,
+      "nested_codex_work_bytes": 1175583956,
+      "nested_c_bytes": 588072772,
+      "nested_p19b_bytes": 587964294,
+      "content_duplicate_classification_performed": false
+    }
+  },
+  "content_comparison_method": {
+    "identity": "byte length plus SHA-256",
+    "git_metadata_excluded_from_content_comparison": true,
+    "same_name_not_required": true,
+    "read_only": true
+  },
+  "largest_non_git_groups": [
+    {
+      "name": ".codex_work",
+      "duplicate_bytes": 2152731419,
+      "unique_bytes": 84083402
+    },
+    {
+      "name": ".c",
+      "duplicate_bytes": 364554344,
+      "unique_bytes": 869121
+    },
+    {
+      "name": "p19b",
+      "duplicate_bytes": 364146599,
+      "unique_bytes": 646272
+    },
+    {
+      "name": "outputs",
+      "duplicate_bytes": 11185316,
+      "unique_bytes": 335839539
+    },
+    {
+      "name": "RECOVERY_Проверить_доступ_к_чату",
+      "duplicate_bytes": 7109306,
+      "unique_bytes": 250093290
+    },
+    {
+      "name": "HMOS_Project_Final_After_Changes_20260704_154225.zip",
+      "duplicate_bytes": 0,
+      "unique_bytes": 163095926
+    },
+    {
+      "name": "HMOS_GITHUB_READY",
+      "duplicate_bytes": 144055232,
+      "unique_bytes": 4035011
+    },
+    {
+      "name": "HMOS",
+      "duplicate_bytes": 60042910,
+      "unique_bytes": 50045520
+    },
+    {
+      "name": "stabilization",
+      "duplicate_bytes": 107848692,
+      "unique_bytes": 6611
+    },
+    {
+      "name": "HMOS_v1.0",
+      "duplicate_bytes": 59754410,
+      "unique_bytes": 17200727
+    },
+    {
+      "name": "HMOS_SORTED",
+      "duplicate_bytes": 389710,
+      "unique_bytes": 30399832
+    }
+  ],
+  "document_references": {
+    "active_worktree_text_files_with_exact_old_root": 8,
+    "active_worktree_office_files_with_exact_old_root": 1,
+    "repository_main_text_files_with_exact_old_root": 35,
+    "repository_main_office_files_with_exact_old_root": 25,
+    "direct_active_runtime_code_references": 0,
+    "active_locator_records": [
+      "pipeline/recovered_seo_documents_relocation_v1.json",
+      "pipeline/remaining_14_marketplace_copy_owner_review_v1.json"
+    ],
+    "meaning": "Runtime rendering does not directly open this root, but active evidence locators and historical documents still point to it."
+  },
+  "required_external_artifacts": {
+    "verified_files_in_old_root": 11,
+    "verified_bytes": 291912,
+    "files_without_an_exact_copy_outside_old_root": 10,
+    "bytes_without_an_exact_copy_outside_old_root": 225334,
+    "exact_copy_count_for_current_seo_working_package_v0_4": 2,
+    "sha256_failures": 0,
+    "governing_records": [
+      "pipeline/recovered_seo_documents_v1.json",
+      "pipeline/recovered_seo_documents_relocation_v1.json",
+      "pipeline/remaining_14_marketplace_copy_owner_review_v1.json"
+    ]
+  },
+  "recovery_archive": {
+    "old_files": 415,
+    "exact_duplicate_files_elsewhere": 8,
+    "unique_files": 407,
+    "unique_bytes": 255286947,
+    "unique_mib": 243.46,
+    "meaning": "The large raw chat, attachment and recovery archive is not preserved by the small extracted copies in the active worktree and repository checkout."
+  },
+  "legacy_git": {
+    "branch": "main",
+    "head": "c46620a8a2e09c4e3092ce829f127e608eccf2c7",
+    "upstream": "origin/main",
+    "ahead": 2,
+    "behind": 33,
+    "unique_local_commits": [
+      {
+        "sha": "b32a45d54672cb405449148fb67c5d0548ca6cbd",
+        "subject": "Activate HOLSTORY project sources v2.8"
+      },
+      {
+        "sha": "c46620a8a2e09c4e3092ce829f127e608eccf2c7",
+        "subject": "Activate approved HOLSTORY SEO recovery package"
+      }
+    ],
+    "commits_present_in_active_object_database": 0,
+    "remote_refs_pointing_to_commits": 0,
+    "tracked_blobs": 192,
+    "tracked_blobs_exactly_present_in_active_head": 189,
+    "tracked_blobs_absent_from_active_head": 3,
+    "absent_paths": [
+      "HMOS_GITHUB_READY/HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+      "RECOVERY_Проверить_доступ_к_чату/CODEX_HANDOFF.md",
+      "RECOVERY_Проверить_доступ_к_чату/RECOVERY_README.md"
+    ]
+  },
+  "retirement_blockers": [
+    "Relocate and SHA-256 rebind the ten required external artifacts that have no exact copy outside the old root.",
+    "Preserve the two local commits in an approved archive or private Git ref before deleting the old root repository.",
+    "Preserve or explicitly waive the 407 unique raw recovery files.",
+    "Decide which remaining 4217 unique non-Git files are historical evidence worth retaining.",
+    "Update the two active locator records and verify all replacement bytes before any OneDrive deletion.",
+    "Recheck that no active document or test needs the old absolute root after relocation."
+  ],
+  "conclusion": {
+    "whole_root_deletion_safe_now": false,
+    "exact_duplicate_deletion_authorized": false,
+    "recommended_next_step": "Create a small immutable preservation package for required artifacts, unique commits and selected recovery evidence; then rerun reference and hash validation before asking for deletion authority."
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "hmos.legacy-workspace-relocation-overlay.v1",
+  "status": "VERIFIED_RELOCATION_READY_OLD_ROOT_NOT_DELETED",
+  "recorded_on": "2026-08-25",
+  "supersedes_for_locator_resolution_only": [
+    "pipeline/recovered_seo_documents_relocation_v1.json",
+    "pipeline/remaining_14_marketplace_copy_owner_review_v1.json#review_artifact.root_value"
+  ],
+  "does_not_rewrite_or_supersede_content_authority": true,
+  "root_aliases": {
+    "RETIREMENT_PRESERVATION_ROOT": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED/HOLSTORY_LOCAL_SOURCE_VAULT/2026-08-25/legacy_workspace_retirement_preservation_v1",
+    "HMOS_REPOSITORY": "<USERPROFILE>/OneDrive/Документы/HMOS_REPOSITORY"
+  },
+  "preservation_binding": {
+    "summary_relative_path": "preservation_summary_v1.json",
+    "summary_sha256": "e8eed38e8646ff4eab982d64b82de69e52fe076a12e7c5af428c46edb31e9829",
+    "unique_manifest_relative_path": "unique_files_v1.jsonl",
+    "unique_manifest_sha256": "d5c696a6784d8bdbcc01c076ebe5f4a3cd6a7b9b520d94968707ccbabb9f9d6e"
+  },
+  "relocations": [
+    {
+      "role": "PREDECESSOR_WORKING_PACKAGE",
+      "old_relative_path": "outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.1_2026-07-29.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.1_2026-07-29.xlsx",
+      "bytes": 42718,
+      "sha256": "b0a0da1ff613f22d32138e7e60d4d49bcc4443342c09210d9e5bc1326b05a8dc"
+    },
+    {
+      "role": "PREDECESSOR_WORKING_PACKAGE",
+      "old_relative_path": "outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.2_2026-07-29.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.2_2026-07-29.xlsx",
+      "bytes": 49803,
+      "sha256": "9b06a44561125792f2d8af9c1283f341829216f8b5b8ef3391e6d55c0de16a27"
+    },
+    {
+      "role": "PREDECESSOR_WORKING_PACKAGE",
+      "old_relative_path": "outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.3_2026-07-29.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.3_2026-07-29.xlsx",
+      "bytes": 66612,
+      "sha256": "578355f0f85aef18ef6e003b9b827e894926792c6466669a669cb5cdde8c9da2"
+    },
+    {
+      "role": "CURRENT_WORKING_SEO_PACKAGE",
+      "old_relative_path": "outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.4_2026-07-29.xlsx",
+      "new_root_alias": "HMOS_REPOSITORY",
+      "new_relative_path": "outputs/019faa63-6c8d-7ce2-89b6-1a0df42da2af/HOLSTORY_SEO_Working_Package_v0.4_2026-07-29.xlsx",
+      "bytes": 66578,
+      "sha256": "c090b070c4cdb41925f3487b12cac417701a1e1af0e8fa60daf3429054c05abc"
+    },
+    {
+      "role": "SEO_ARCHITECTURE_REVIEW",
+      "old_relative_path": "HMOS_07_SEO_Architecture_Review.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/HMOS_07_SEO_Architecture_Review.xlsx",
+      "bytes": 5945,
+      "sha256": "e940b91314ab1b4b436a6de123c2226a8bcc0fd67ca269fcbd33ca17a4be5504"
+    },
+    {
+      "role": "SEO_CONTENT_REVIEW",
+      "old_relative_path": "HMOS_07_SEO_Content_Review.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/HMOS_07_SEO_Content_Review.xlsx",
+      "bytes": 6840,
+      "sha256": "8085f662fbcc13b0b75b6c4b5a4789332ad977e01bb4a4e9e55c4d53f9f60727"
+    },
+    {
+      "role": "CORRECTION_PLAN",
+      "old_relative_path": "HMOS_SEO_Batch_Correction_Plan.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/HMOS_SEO_Batch_Correction_Plan.xlsx",
+      "bytes": 9892,
+      "sha256": "76daf3d56e394fccdbff94dd4a154f7eea1202d4aeb4551a6a5b195feab3f047"
+    },
+    {
+      "role": "CORRECTION_EXCEPTIONS",
+      "old_relative_path": "HMOS_SEO_Correction_Exceptions.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/HMOS_SEO_Correction_Exceptions.xlsx",
+      "bytes": 5196,
+      "sha256": "aebc8aab6aabdeffbab9b78891b352a5b2c19e99b442f03f60947266d8178dbd"
+    },
+    {
+      "role": "CORRECTION_LOG",
+      "old_relative_path": "HMOS_SEO_Correction_Log.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/HMOS_SEO_Correction_Log.xlsx",
+      "bytes": 6032,
+      "sha256": "a4be7a6497b92c3bacf8c1af22829243c2cb42f0e527d8fcfd4e2f1860e7695f"
+    },
+    {
+      "role": "DOCUMENT_CARDS",
+      "old_relative_path": "HMOS_SEO_Document_Cards.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/HMOS_SEO_Document_Cards.xlsx",
+      "bytes": 5577,
+      "sha256": "5eaa0d209992aef69eff9a96f5c5b06f0dbd1583cc67c96cec3d1be6e778d420"
+    },
+    {
+      "role": "REMAINING_14_OWNER_REVIEW_ARTIFACT",
+      "old_relative_path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/artwork14_marketplace_copy_review_v1/HOLSTORY_14_ARTWORK_MARKETPLACE_COPY_OWNER_REVIEW_DRAFT_v1.xlsx",
+      "new_root_alias": "RETIREMENT_PRESERVATION_ROOT",
+      "new_relative_path": "unique_non_git/outputs/019fe660-1c60-7011-b0c0-76c840d95014/artwork14_marketplace_copy_review_v1/HOLSTORY_14_ARTWORK_MARKETPLACE_COPY_OWNER_REVIEW_DRAFT_v1.xlsx",
+      "bytes": 26719,
+      "sha256": "23abb8b7b68b235fc6db13e34a18ea8d9920cdc75386097be77a4fc9f6b30e42"
+    }
+  ],
+  "verification": {
+    "relocation_count": 11,
+    "exact_size_and_sha256_matches": 11,
+    "missing": 0,
+    "changed": 0,
+    "source_files_modified": false,
+    "old_root_deleted": false,
+    "network_activity": false,
+    "git_push": false
+  }
+}

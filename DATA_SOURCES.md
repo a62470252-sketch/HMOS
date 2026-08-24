@@ -72,11 +72,17 @@ re-measured today. Working Package `v0.4` is the latest registered package;
 `v0.1`–`v0.3` remain predecessor evidence.
 
 The original recovered register retains the legacy raw-workspace spelling with
-a space between `HMOS` and `SORTED`. The exact current copies were re-found
-under the sibling spelling with an underscore, and all `14/14` sizes and
-SHA-256 values match the registered records. The non-authoritative locator
-overlay is `pipeline/recovered_seo_documents_relocation_v1.json`; it changes no
-document content, role, date or copy authority.
+a space between `HMOS` and `SORTED`. Its first relocation overlay re-found the
+exact bytes under the sibling spelling with an underscore. The later read-only
+retirement audit and preservation run copied every unique non-Git file into the
+retained raw workspace and independently reverified it. Current locator
+resolution is therefore governed by
+`pipeline/legacy_workspace_relocation_overlay_20260825_v1.json`: ten required
+external evidence files resolve to the private preservation package and SEO
+Working Package `v0.4` resolves to its exact retained repository copy. The old
+`pipeline/recovered_seo_documents_relocation_v1.json` remains historical
+relocation evidence. Neither overlay changes document content, role, date or
+copy authority, and the old underscore workspace has not been deleted.
 
 No registered SEO workbook contains an exact `1042` or `КИ1042` row, so there
 is no approved individual SEO Passport or marketplace name for this Artwork.
