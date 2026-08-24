@@ -1,0 +1,73 @@
+{
+  "schema": "hmos.matrix-prep-15-visual-qa.v1",
+  "status": "PASS_WITH_NONBLOCKING_SOURCE_RESOLUTION_WARNINGS",
+  "date": "2026-08-24",
+  "stage": "MATRIX_PREP_15",
+  "review_scope": {
+    "artwork_count": 15,
+    "media_master_reviewed_count": 240,
+    "common_slide_reviewed_count": 150,
+    "exact_size_slide06_reviewed_count": 90,
+    "failed_output_count": 0,
+    "blocked_artwork_count": 0
+  },
+  "review_method": [
+    "All 240 files were independently opened and decoded at full technical resolution.",
+    "All 16 files for Artwork 518 were inspected individually.",
+    "All 16 files for each of the other 14 Artworks were inspected in temporary per-Artwork overview sheets containing the complete output set.",
+    "The temporary overview sheets were created outside the Stage 15 output root and removed after review; no contact-sheet output was retained."
+  ],
+  "checks": {
+    "correct_artwork_subject": "PASS",
+    "source_swap_absent": "PASS",
+    "crop_and_geometry": "PASS",
+    "required_slide_set_present": "PASS",
+    "watermark_visible": "PASS",
+    "slide06_size_highlight_matches_variant": "PASS",
+    "slide06_seller_article_matches_artwork_and_size": "PASS",
+    "text_layout_has_no_obvious_clipping_or_overlap": "PASS",
+    "blocking_visual_defects": "NONE_OBSERVED"
+  },
+  "nonblocking_warnings": [
+    {
+      "artwork_id": "518",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; the output is renderable, but very fine detail may be softer than with a larger source."
+    },
+    {
+      "artwork_id": "525",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; the output is renderable, but very fine detail may be softer than with a larger source."
+    },
+    {
+      "artwork_id": "396",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; the output is renderable, but very fine detail may be softer than with a larger source."
+    },
+    {
+      "artwork_id": "598",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; the output is renderable, but very fine detail may be softer than with a larger source."
+    }
+  ],
+  "evidence": {
+    "execution_result": {
+      "path": "pipeline/matrix_prep_15_execution_result_v1.json",
+      "sha256": "ce46cedc8791b8a9baf5b6baae756d2c273670827941bffe691334f61989908a"
+    },
+    "runtime_receipt": {
+      "path": "generator/runtime/.runtime/controlled-stage-15-all-v1/CONTROLLED_STAGE_15_RECEIPT.json",
+      "sha256": "65f7f63fb949a684206c8aaec2490660f019220ac7b0db0d2c2d2f36732e17fc"
+    },
+    "output_manifest_digest": "325d78dffbe996c780a7efb4bb80e7c3df96e8995bf6afadd41c641b6a5d0d84"
+  },
+  "scope_limits": {
+    "wb_approved": false,
+    "release_approved": false,
+    "publication_approved": false,
+    "network_upload_approved": false,
+    "push_approved": false,
+    "marketplace_copy_final_for_all_future_use": false
+  },
+  "review_note": "The approved marketplace copy remains working version 1 and may later be replaced by a newer user-approved version. This QA closes the visual review of this exact Stage 15 output only."
+}

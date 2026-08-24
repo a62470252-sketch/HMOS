@@ -22,15 +22,20 @@ class ManualVisualQaTests(unittest.TestCase):
         self.assertEqual(
             summary,
             {
-                "status": "BLOCKED",
-                "manual_status": "BLOCKED_BATCH_VISUAL_QA_INCOMPLETE",
+                "status": "PILOT_PASS_BATCH_BLOCKED",
+                "manual_status": "PILOT_PASS_BATCH_VISUAL_QA_INCOMPLETE",
                 "artwork_id": "1042",
                 "preview_receipt_sha256": (
-                    "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f"
+                    "614ae688027d86b876fa354ed12c463b7752b5ecb907a5e1b8c5b78e117f6e69"
+                ),
+                "visual_qa_record_sha256": (
+                    "004a38da0504acc530fbc61526a44e19121cb8d205a1e0289edef8845badee6d"
                 ),
                 "reviewed_slides": 11,
                 "required_slides": 11,
                 "blocker_count": 1,
+                "pilot_visual_ready": True,
+                "batch_visual_qa_complete": False,
                 "configuration_changes_applied": True,
                 "new_preview_executed": True,
                 "render_executed": True,
@@ -49,9 +54,12 @@ class ManualVisualQaTests(unittest.TestCase):
             "status": "BLOCKED",
             "artwork_id": "1043",
             "preview_receipt_sha256": "0" * 64,
+            "visual_qa_record_sha256": "0" * 64,
             "reviewed_slides": 10,
             "required_slides": True,
             "blocker_codes": ("VQ1042-R4-99_HOSTILE",),
+            "pilot_visual_ready": False,
+            "batch_visual_qa_complete": True,
             "configuration_changes_applied": False,
             "new_preview_executed": False,
             "render_executed": False,

@@ -1,0 +1,54 @@
+{
+  "schema": "hmos.remaining-14-registry-create-authority.v1",
+  "status": "USER_CONFIRMED_AUTHORIZED_PENDING_EXECUTION",
+  "date": "2026-08-23",
+  "decision": "decisions/2026-08-23-remaining-14-official-registry-create.md",
+  "decision_sha256": "ce4f463f38ed3a2f13a9e62e2f45c80b9d0a5a7db06c96cc7ee426cc9646e9a0",
+  "bound_request": {
+    "path": "pipeline/remaining_14_registry_create_request_v1.json",
+    "sha256": "aad08c51965aa2d27bb413310f77a4d75bc640d76abb4167522067bd949a6890"
+  },
+  "bound_registry_before": {
+    "path": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+    "sha256": "5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"
+  },
+  "confirmed_common_fields": {
+    "brand": "BR-0001 — HOLSTORY",
+    "category": "CAT-0002 — Картины",
+    "internal_name_pattern": "Интерьерная картина КИ<Artwork Number>",
+    "base_description_pattern": "Интерьерная картина КИ<Artwork Number>. Выпускается в шести размерах: 28 × 35, 35 × 44, 44 × 55, 55 × 70, 80 × 100 и 100 × 120 см.",
+    "material": "MAT-0001 — Холст синтетический",
+    "canvas_material_detail": "полиэстер",
+    "print_technique": "цифровая печать",
+    "country_of_origin": "CTR-0001 — Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка",
+    "collection": null
+  },
+  "authorized_scope": {
+    "create_order": ["1048", "1047", "1050", "1043", "518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598"],
+    "products": 14,
+    "passports": 14,
+    "skus": 84,
+    "variant_codes": 84,
+    "existing_wb_pairs_to_preserve": 13,
+    "missing_wb_pairs_to_leave_empty": 71
+  },
+  "transaction_rules": {
+    "append_only": true,
+    "single_transaction": true,
+    "partial_commit_allowed": false,
+    "replace_only_after_full_validation": true,
+    "rollback_on_any_failure": true,
+    "candidate_identifiers_must_be_rechecked": true
+  },
+  "prohibited_actions": {
+    "source_pixels_read": false,
+    "preview": false,
+    "render": false,
+    "fast_workers": false,
+    "wb_action": false,
+    "release": false,
+    "publication": false,
+    "push": false
+  }
+}

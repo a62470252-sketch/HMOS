@@ -1,0 +1,72 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-preexecution-binding.v1",
+  "status": "BOUND_FOR_ONE_USER_AUTHORIZED_EXECUTION",
+  "date": "2026-08-24",
+  "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v3",
+  "runtime_root_absent_at_binding": true,
+  "preserved_v1_candidate_png_count": 0,
+  "preserved_v2_candidate_png_count": 5,
+  "artwork_order": [
+    "518", "510", "525", "512", "966", "1101", "2008", "1136",
+    "396", "598", "1048", "1042", "1047", "1050", "1043"
+  ],
+  "output_ids_per_artwork": [
+    "01", "02", "03", "04", "05", "06-28x35", "06-35x44",
+    "06-44x55", "06-55x70", "06-80x100", "06-100x120", "07",
+    "08", "09", "10", "11"
+  ],
+  "expected_media_master_output_count": 240,
+  "preview_watermark_present": false,
+  "release_candidate_not_release": true,
+  "marketplace_release_readiness": "BLOCKED",
+  "local_visual_candidate_data_gate": "PASS_REQUIRED",
+  "per_slide_gate_uses_current_slide_id": true,
+  "code": {
+    "project_generator_sha256": "9fa7050ef2e18a9e7d4c066873da323e3c1f90940b92fbd7082a50da65a29b4d",
+    "runtime_config_sha256": "f07c4ab1befd0ce4234301c42d6d9e8fb8fce707d6a22a30b401f0b46257d4c6",
+    "executor_sha256": "d310791be65b94aac80ae4fdfbf88aba2c1876553b43421fe520c60d2a36da32"
+  },
+  "authority": {
+    "decision_sha256": "b9625e15f4609fc7093bce16ca313841f80731c94288b6ff994ee425695104e9",
+    "request_sha256": "104b4d0682c44f3cbceb8d80d4779ccef4b7b2c68df7d14b9df4412179805d01",
+    "readiness_sha256": "b3b6b6f781daa242312922deb320b50ccf46cbb889ba63ed4bd556df1c74359c",
+    "recovery_approval_sha256": "c7124b6dd262a1b621dc29f6695c9bbc067f38dedb32a54aee126b060b37279e",
+    "failed_attempt_sha256": "031e026a5f8f1819c7b734a2f885cbfef901cc0e5d6b7bc8fbeaa8740d98e1f2",
+    "first_failed_attempt_sha256": "9e2450e711dd60b0aec8fb57a299d67122437e264fd28f5a3aa38243457a9f63"
+  },
+  "stage_15_evidence": {
+    "result_sha256": "ce46cedc8791b8a9baf5b6baae756d2c273670827941bffe691334f61989908a",
+    "visual_qa_sha256": "2f46c8683e448731e88eff3b5b50b040a0aaec43e0fb94adf2e722ae96c6af28",
+    "receipt_sha256": "65f7f63fb949a684206c8aaec2490660f019220ac7b0db0d2c2d2f36732e17fc"
+  },
+  "authoritative_inputs": {
+    "source_stage_index_sha256": "93db38b353fcd3fc5df840bade6ae01317baa85434b477c83ef4b5a60824c4dd",
+    "product_data_sha256": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+    "project_base_sha256": "470c310764e70e164dbfc6392707ab9cc2f286e22c4b9cc6e8a72fe98d42d57b",
+    "slide06_template_sha256": "0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf",
+    "source_preparation_sha256": "6af7c9794b5be9d512cc2eae89c54ef7871682c44df6ff055376952775e88001",
+    "source_use_authority_sha256": "d2ba6137771d137120e06da634caa2f33637dada37eeca30712ebaceedb810ef",
+    "batch_preflight_sha256": "df9f153a38037a32ea70627a91679f7027632617fd23765a876a4f6f58b7ec09",
+    "stage_projection_sha256": "d9bd85592731b7eedbdeac48f2a1eb2020dfbc3d0840c2b5e40ef588e07ffd18",
+    "registry_stage_binding_sha256": "283711bb027ec8fa67871a7a470fe71597d93f27b50f9c74ac94050592414962",
+    "content_activation_sha256": "9304b930ee9176f1642d4feb70ccab81a0399327276a0d8cb6c5fba9c173649f",
+    "remaining_14_copy_application_sha256": "d83ae92da84ccc0c9e96dd4c46a09a63a057f24c2b4373272ebc1d5a7e5efa79",
+    "artwork_1042_copy_application_sha256": "249d326a3939f0de8c17c0b6c16b8ffd15a1a841106da3024abd41e1996b02db",
+    "approved_registry_sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+  },
+  "prohibited_actions": {
+    "fast_workers": true,
+    "ocr": true,
+    "desktop_jpg": true,
+    "mobile_files": true,
+    "wb_action_or_upload": true,
+    "product_release": true,
+    "publication": true,
+    "network_upload": true,
+    "git_push": true,
+    "registry_mutation": true,
+    "product_data_mutation": true,
+    "source_file_mutation": true,
+    "overwrite_old_results": true
+  }
+}

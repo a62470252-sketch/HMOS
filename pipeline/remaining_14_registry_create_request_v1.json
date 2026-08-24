@@ -1,0 +1,106 @@
+{
+  "schema": "hmos.remaining-14-registry-create-request.v1",
+  "status": "AWAITING_USER_CONFIRMATION_NO_RESERVATION_NO_WRITE",
+  "date": "2026-08-23",
+  "bound_evidence": {
+    "remaining_14_preparation": {"path":"pipeline/unregistered_14_registry_preparation_v1.json","sha256":"85bb0f6b518d5023ff7b814bf382546658abf7a7a8cc604137100550946f15ec"},
+    "accepted_matrix": {"path":"pipeline/selected_15_format_size_wb_matrix_v1.0.json","sha256":"155e98f57201dd0e1d15c5a577f12d7e4452b8e4a560c750082b55caa87ff3d0"},
+    "approved_registry": {"path":"HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx","sha256":"5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"},
+    "registration_definition": {"path":"HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HOLSTORY_Product_Master_Registry_Registration_Definition_v1.1.md","sha256":"459672a9b8585cf5b5ce40415be078316536ce5d3d4f204d973e95ed5e5417cc"},
+    "current_readiness": {"path":"pipeline/controlled_1_5_15_readiness_v9.json","sha256":"c4cc1724a6090cca52272eae20fd965d7011efdaf8e0d0c7055b2bd8c6d54fb7"},
+    "current_completion_audit": {"path":"pipeline/hmos_mass_generator_completion_audit_v8.json","sha256":"99721f017bfca01e1b156c34868f014562e8fbcd4fd74c83cfc6034c709f584e"}
+  },
+  "exact_scope": {
+    "registered_pilot_artwork_id": "1042",
+    "stage_5_create_order": ["1048", "1047", "1050", "1043"],
+    "later_stage_15_create_order": ["518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598"],
+    "all_create_order": ["1048", "1047", "1050", "1043", "518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598"],
+    "product_count": 14,
+    "passport_count": 14,
+    "sku_count": 84,
+    "variant_code_count": 84
+  },
+  "current_registry_candidates": {
+    "next_product_id": "PROD-000003",
+    "next_passport_id": "PASS-000003",
+    "next_sku_id": "SKU-000007",
+    "candidate_state": "NOT_RESERVED",
+    "registry_drift_invalidates_all_candidates": true
+  },
+  "proposed_common_fields_requiring_user_confirmation": {
+    "brand": "BR-0001 — HOLSTORY",
+    "category": "CAT-0002 — Картины",
+    "internal_name_pattern": "Интерьерная картина КИ<Artwork Number>",
+    "base_description_pattern": "Интерьерная картина КИ<Artwork Number>. Выпускается в шести размерах: 28 × 35, 35 × 44, 44 × 55, 55 × 70, 80 × 100 и 100 × 120 см.",
+    "material": "MAT-0001 — Холст синтетический",
+    "canvas_material_detail": "полиэстер",
+    "print_technique": "цифровая печать",
+    "country_of_origin": "CTR-0001 — Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка"
+  },
+  "optional_fields_left_unassigned": {
+    "collection": null,
+    "storage_conditions": null,
+    "manufacturer": null,
+    "color": null,
+    "execution": null,
+    "reason": "Registration Definition v1.1 marks these fields as when-available or variant-forming; they must not be invented."
+  },
+  "fixed_registration_controls_if_create_is_authorized": {
+    "product_lifecycle_status": "Создан",
+    "passport_status": "Проверен",
+    "sku_status": "Создан",
+    "data_owner": "Company",
+    "product_record_version": "v1.0",
+    "passport_record_version": "v1.1",
+    "sku_record_version": "v1.0",
+    "creation_and_verification_date_rule": "Use the exact authorized Registry Create event date.",
+    "change_basis_rule": "Bind the exact future USER_CONFIRMED Registry Create decision.",
+    "verification_state": "PASS only after all workbook validation checks pass."
+  },
+  "candidate_allocations": [
+    {"artwork_id":"1048","product_id":"PROD-000003","passport_id":"PASS-000003","internal_name":"Интерьерная картина КИ1048","sku_ids":["SKU-000007","SKU-000008","SKU-000009","SKU-000010","SKU-000011","SKU-000012"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"1047","product_id":"PROD-000004","passport_id":"PASS-000004","internal_name":"Интерьерная картина КИ1047","sku_ids":["SKU-000013","SKU-000014","SKU-000015","SKU-000016","SKU-000017","SKU-000018"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"1050","product_id":"PROD-000005","passport_id":"PASS-000005","internal_name":"Интерьерная картина КИ1050","sku_ids":["SKU-000019","SKU-000020","SKU-000021","SKU-000022","SKU-000023","SKU-000024"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"1043","product_id":"PROD-000006","passport_id":"PASS-000006","internal_name":"Интерьерная картина КИ1043","sku_ids":["SKU-000025","SKU-000026","SKU-000027","SKU-000028","SKU-000029","SKU-000030"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"518","product_id":"PROD-000007","passport_id":"PASS-000007","internal_name":"Интерьерная картина КИ518","sku_ids":["SKU-000031","SKU-000032","SKU-000033","SKU-000034","SKU-000035","SKU-000036"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"510","product_id":"PROD-000008","passport_id":"PASS-000008","internal_name":"Интерьерная картина КИ510","sku_ids":["SKU-000037","SKU-000038","SKU-000039","SKU-000040","SKU-000041","SKU-000042"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"525","product_id":"PROD-000009","passport_id":"PASS-000009","internal_name":"Интерьерная картина КИ525","sku_ids":["SKU-000043","SKU-000044","SKU-000045","SKU-000046","SKU-000047","SKU-000048"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"512","product_id":"PROD-000010","passport_id":"PASS-000010","internal_name":"Интерьерная картина КИ512","sku_ids":["SKU-000049","SKU-000050","SKU-000051","SKU-000052","SKU-000053","SKU-000054"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"966","product_id":"PROD-000011","passport_id":"PASS-000011","internal_name":"Интерьерная картина КИ966","sku_ids":["SKU-000055","SKU-000056","SKU-000057","SKU-000058","SKU-000059","SKU-000060"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"1101","product_id":"PROD-000012","passport_id":"PASS-000012","internal_name":"Интерьерная картина КИ1101","sku_ids":["SKU-000061","SKU-000062","SKU-000063","SKU-000064","SKU-000065","SKU-000066"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"2008","product_id":"PROD-000013","passport_id":"PASS-000013","internal_name":"Интерьерная картина КИ2008","sku_ids":["SKU-000067","SKU-000068","SKU-000069","SKU-000070","SKU-000071","SKU-000072"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"1136","product_id":"PROD-000014","passport_id":"PASS-000014","internal_name":"Интерьерная картина КИ1136","sku_ids":["SKU-000073","SKU-000074","SKU-000075","SKU-000076","SKU-000077","SKU-000078"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"396","product_id":"PROD-000015","passport_id":"PASS-000015","internal_name":"Интерьерная картина КИ396","sku_ids":["SKU-000079","SKU-000080","SKU-000081","SKU-000082","SKU-000083","SKU-000084"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]},
+    {"artwork_id":"598","product_id":"PROD-000016","passport_id":"PASS-000016","internal_name":"Интерьерная картина КИ598","sku_ids":["SKU-000085","SKU-000086","SKU-000087","SKU-000088","SKU-000089","SKU-000090"],"variant_codes":["VAR-0001","VAR-0002","VAR-0003","VAR-0004","VAR-0005","VAR-0006"]}
+  ],
+  "seller_and_marketplace_identity_rules": {
+    "seller_articles_copied_exactly_from_matrix": true,
+    "sizes_in_order": ["28х35", "35х44", "44х55", "55х70", "80х100", "100х120"],
+    "existing_wb_article_barcode_pairs_preserved": 13,
+    "missing_wb_article_barcode_pairs_left_unassigned": 71,
+    "wb_identities_invented": 0,
+    "new_size_ids_created": 0
+  },
+  "minimal_user_confirmation_required": {
+    "common_fields_confirmed_for_all_14": false,
+    "registry_create_scope_confirmed": false,
+    "candidate_allocations_confirmed_after_recheck": false,
+    "recommended_confirmation_text": "Подтверждаю для перечисленных 14 картин BR-0001 — HOLSTORY, CAT-0002 — Картины, внутреннее имя «Интерьерная картина КИ<номер>», указанное общее описание, MAT-0001 — Холст синтетический (полиэстер), цифровую печать, CTR-0001 — Россия и комплектацию «Картина на подрамнике; комплект для крепления; защитная упаковка». Collection пока оставить пустой. Разрешаю после повторной проверки реестра выполнить официальный Registry Create: 14 Product, 14 Passport, 84 SKU и 84 VAR по указанному порядку; существующие WB-артикулы и штрихкоды сохранить, отсутствующие не придумывать. Preview, render, fast workers, WB, Release, публикацию и push не запускать."
+  },
+  "scope": {
+    "approved_registry_changed": false,
+    "identifiers_reserved": false,
+    "identifiers_allocated": false,
+    "variant_codes_allocated": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

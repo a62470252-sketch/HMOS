@@ -1,0 +1,42 @@
+{
+  "schema": "hmos.all-15-source-use-authority-rebind-request.v1",
+  "status": "BLOCKED_PENDING_EXACT_USER_REBIND",
+  "date": "2026-08-22",
+  "current_source_preparation_receipt_sha256": "41d07c73980cf940cd57559befe5c02a69f320bd08f1fa2ae2c50fa86491db8c",
+  "historical_source_use_authority_sha256": "296b9cad8c7a642eeb1d83c09a1748950232762592d8fc6750ca87f56e818b5e",
+  "historical_authority_current_for_complete_set": false,
+  "already_bound_full_keys": [
+    "КИ|RECT|510",
+    "КИ|RECT|512",
+    "КИ|RECT|966",
+    "КИ|RECT|1101",
+    "КИ|RECT|1136",
+    "КИ|RECT|1047"
+  ],
+  "rebind_required": [
+    {"full_key":"КИ|RECT|518","source_sha256":"2f3ca0784830b198e5689296a61d5a2af48b9e2e8f11398bd183b98640cdeae1"},
+    {"full_key":"КИ|RECT|525","source_sha256":"8c751a6858fe9c22084ee6fbdc8c10c97e0b8432c565833165739d8c4b92fb7e"},
+    {"full_key":"КИ|RECT|2008","source_sha256":"5565e9ad0259ac1f9cd28670686047862fe9b38043e5f7cade29def1285b674d"},
+    {"full_key":"КИ|RECT|396","source_sha256":"767ec6877465f7dafb59a669d56060ec99a133ac92047f1eb1478032be2ac6a8"},
+    {"full_key":"КИ|RECT|598","source_sha256":"a6710bfb3cac7b2743a5c0d4c1488be7862693e9d1ebf66ceb962d6b29da028d"},
+    {"full_key":"КИ|RECT|1048","source_sha256":"2c65c6ba54a123e9fee181464b7c77cc288c50e0de6382145ad489e2dcce19a2"},
+    {"full_key":"КИ|RECT|1042","source_sha256":"2a64858025f722a1d25ebc24fe381d9b665ffa5c8ff28c014878f32813b08061"},
+    {"full_key":"КИ|RECT|1050","source_sha256":"b0d841ce57de65a92ad9217a8034acf404bfd4db1571150e405052a5463aef4d"},
+    {"full_key":"КИ|RECT|1043","source_sha256":"b2a102d6c76537901f6a21b4ec683cd0ede8058eb765cb523ac3d4d1e3b1f001"}
+  ],
+  "counts": {
+    "required_artworks": 15,
+    "historical_authority_still_matching": 6,
+    "exact_rebind_required": 9
+  },
+  "scope": {
+    "source_use_authority_granted": false,
+    "decode_execution_allowed": false,
+    "render_execution_allowed": false,
+    "preview_execution_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "publication_allowed": false,
+    "push_allowed": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "hmos.mass-generator-completion-audit.v6",
+  "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
+  "date": "2026-08-22",
+  "evidence": {
+    "local_source_preparation": {"path":"pipeline/all_15_local_source_preparation_receipt_v2.json","sha256":"9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"},
+    "photobank_priority_audit": {"path":"pipeline/selected_15_photobank_priority_audit_v1.json","sha256":"6f18341380d5235cd21e64d098c89dfe3ca18a3a77b2b2cc51be05cc74aa4364"},
+    "current_source_use_authority": {"path":"pipeline/all_15_source_use_authority_v2.json","sha256":"d2ba6137771d137120e06da634caa2f33637dada37eeca30712ebaceedb810ef"},
+    "batch_source_stage": {"path":"pipeline/all_15_batch_source_stage_preflight_v3.json","sha256":"80306da05e90f79d812de0549ce76b5d59fa9f2445c677b4f9acebc23f002db1"},
+    "stage_projections": {"path":"pipeline/all_15_batch_stage_projection_v3.json","sha256":"4993baa241b9d744c71380df498802ef68a1523f91750772e228abc0facec758"},
+    "registry_readiness": {"path":"pipeline/artwork_1042_production_registry_readiness_v3.json","sha256":"f20d47a04bef5f8557a77082dac175999476b0ee01751b9bb0815c71aef98ce3"},
+    "previous_pilot_visual_qa": {"path":"pipeline/artwork_1042_current_r2_preview_visual_qa_v1.json","sha256":"caaaf3b79eb227cdac642211d155f535a785a58a912ce9c049a341a098359739"},
+    "marketplace_copy_approval": {"path":"pipeline/artwork_1042_marketplace_copy_approval_v1.json","sha256":"e612bb92bc2cf881e016c6d001ec1534360c3b61700862af6923194dcfdc593d"},
+    "marketplace_copy_application": {"path":"pipeline/artwork_1042_marketplace_copy_application_v1.json","sha256":"249d326a3939f0de8c17c0b6c16b8ffd15a1a841106da3024abd41e1996b02db"},
+    "controlled_stage_readiness": {"path":"pipeline/controlled_1_5_15_readiness_v7.json","sha256":"3eb87bc41eaa588e22a9f08b764fc09cf4dc52bf44392b861ebca33dd74b7bc6"},
+    "active_project": {"path":"generator/runtime/project.base.json","sha256":"3349046557caf151a17add187a1a14a18d742f79699aa53fa1e9320a67570cc2"}
+  },
+  "requirements": [
+    {"id":"APPROVED_LOCAL_SOURCES","state":"COMPLETE_TIER_ONE_R2_PREPARED","proof":{"artworks":15,"shared_masters":15,"exact_size_sources":90,"preflight_passes":45}},
+    {"id":"SOURCE_SELECTION_PRIORITY","state":"COMPLETE_TIER_ONE_R2","proof":{"full_identity_key_count":15,"current_source_stage_usable":true}},
+    {"id":"SOURCE_USE_AND_PROVENANCE","state":"COMPLETE_DIRECT_USER_AUTHORITY_CURRENT_R2","proof":{"source_use_authority_ready":15,"technical_signatures_verified":0,"external_license_audit_performed":false}},
+    {"id":"SKU_AND_SHARED_GEOMETRY","state":"COMPLETE_NO_RENDER","proof":{"media_master_assets_per_artwork":16,"sku_package_cards":11,"exact_size_variants":6}},
+    {"id":"SOURCE_ROUTING_AND_STAGE_PROJECTIONS","state":"COMPLETE_CURRENT_R2_NO_DECODE_NO_RENDER","proof":{"artworks":15,"routes":240,"stage_artwork_counts":[1,5,15],"stage_output_counts":[16,80,240]}},
+    {"id":"ACTIVE_SLIDE06_VISUAL_CORRECTION","state":"COMPLETE_ACTIVE_AND_PREVIOUSLY_PREVIEWED","proof":{"six_size_layout_passed_before_copy_change":true,"selected_size_cm":[28,35],"execution_lock_closed":true}},
+    {"id":"PRODUCTION_REGISTRY","state":"COMPLETE_KI1042_READY_NO_RENDER","proof":{"verified_skus":6,"variant_codes":6,"package_contents_verified":true,"registry_ready_artworks":1}},
+    {"id":"MARKETPLACE_COPY_CONFIGURATION","state":"COMPLETE_USER_CONFIRMED_APPLIED_NO_RENDER","proof":{"hero_subtitle":"Городская улица","marketplace_name_length":51,"wb_picture_value":"города и страны","verified_features":4,"selected_slide06_only":true,"wb_article_invented":false}},
+    {"id":"COMPOSED_PILOT_VISUAL_QA","state":"BLOCKED_NEW_PREVIEW_REQUIRED_AFTER_COPY_CHANGE","proof":{"previous_source_composition_visual_passed":true,"current_copy_configured":true,"current_configuration_previewed":false,"current_configuration_manual_visual_ready":false}},
+    {"id":"CONTROLLED_EXECUTION_1_5_15","state":"BLOCKED_ZERO_OF_THREE","proof":{"ready_stages":0,"required_stages":3,"registry_ready_artworks":1,"execution_authority_present":false}},
+    {"id":"WB_RELEASE_PUBLICATION_PUSH","state":"PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY","proof":{"wb_allowed":false,"release_allowed":false,"publication_allowed":false,"push_allowed":false}}
+  ],
+  "summary": {
+    "completed_requirement_count": 8,
+    "blocked_requirement_count": 2,
+    "prohibited_output_gate_count": 1,
+    "objective_complete": false,
+    "next_blocker": "ONE_NEW_LOCAL_PREVIEW_AND_MANUAL_VISUAL_QA"
+  },
+  "ordered_next_actions": [
+    "Obtain separate one-shot authority for one new local Artwork 1042 Preview at 28×35.",
+    "Review the newly composed slides 01, 06-28x35, 07 and 09 on the new bytes.",
+    "Create complete Registry chains for the other 14 Artworks before five- and fifteen-Artwork execution can be ready.",
+    "Keep execution locked until a later exact controlled-stage authority is granted."
+  ],
+  "scope": {
+    "audit_source_pixels_read": false,
+    "audit_decode_executed": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

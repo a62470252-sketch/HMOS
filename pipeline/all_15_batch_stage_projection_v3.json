@@ -1,0 +1,48 @@
+{
+  "schema": "hmos.all-15-batch-stage-projection.v3",
+  "status": "PASS_NO_DECODE_NO_RENDER",
+  "date": "2026-08-22",
+  "source_generation": "TIER_ONE_PRIORITY_R2_WITH_KI1042_REGISTRY_BINDING",
+  "stage_manifest_sha256": "c8a6a2eecdb0383d055bb5c13d27f3ba6f927e5f399bbd27b47eb0163b982f09",
+  "parent_plan_digest": "43a4db538acd032557d4019d632ca136346fe33d6a991cb3e0d4a4f8b9ff3b0e",
+  "projections": [
+    {
+      "stage": "SOURCE_PREP_1",
+      "artwork_count": 1,
+      "output_count": 16,
+      "shared_artwork_output_count": 7,
+      "exact_size_evidence_output_count": 6,
+      "source_independent_output_count": 3,
+      "projection_digest": "ab5c4432adf6f94562bbe26caa6680d1d3c9436b0a871078173f4d999449a6e5"
+    },
+    {
+      "stage": "PROFILE_PREP_5",
+      "artwork_count": 5,
+      "output_count": 80,
+      "shared_artwork_output_count": 35,
+      "exact_size_evidence_output_count": 30,
+      "source_independent_output_count": 15,
+      "projection_digest": "7e142f31ca65c3d6ef9c9123ff90bc976a48364e767739895607c5b040357319"
+    },
+    {
+      "stage": "MATRIX_PREP_15",
+      "artwork_count": 15,
+      "output_count": 240,
+      "shared_artwork_output_count": 105,
+      "exact_size_evidence_output_count": 90,
+      "source_independent_output_count": 45,
+      "projection_digest": "e90a57d9a97c549d782ce38efd7ff2cc0cfdc5acb557788cc376baac534ca384"
+    }
+  ],
+  "source_mapping_complete": true,
+  "source_content_reviewed": true,
+  "source_provenance_approved": false,
+  "composed_visual_qa_passed": false,
+  "point_of_use_reverification_required": true,
+  "decode_execution_allowed": false,
+  "render_execution_allowed": false,
+  "preview_execution_allowed": false,
+  "wb_action_allowed": false,
+  "release_allowed": false,
+  "push_allowed": false
+}

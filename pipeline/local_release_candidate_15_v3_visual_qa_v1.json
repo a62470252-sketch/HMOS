@@ -1,0 +1,67 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-visual-qa.v1",
+  "status": "PASS_WITH_NONBLOCKING_SOURCE_RESOLUTION_WARNINGS",
+  "date": "2026-08-24",
+  "stage": "LOCAL_RELEASE_CANDIDATE_15_V3",
+  "review_scope": {
+    "artwork_count": 15,
+    "media_master_count": 240,
+    "directly_viewed_unique_output_count": 44,
+    "hero_direct_review_count": 15,
+    "slide06_28x35_direct_review_count": 15,
+    "additional_artwork_1042_slide06_direct_review_count": 5,
+    "artwork_1042_other_common_slide_direct_review_count": 9,
+    "watermark_roundtrip_to_previously_reviewed_stage_15_count": 240
+  },
+  "review_method": [
+    "All 240 candidate files were independently reopened and decoded at 1200 x 1600 RGB.",
+    "Every candidate was proven to reproduce the exact previously verified Stage-15 output before the deterministic Preview-watermark transform.",
+    "The Hero and 28x35 size slide for every one of the 15 Artworks were inspected directly.",
+    "All six size-specific slide-06 variants for Artwork 1042 were inspected directly.",
+    "All remaining common layouts for Artwork 1042 were inspected directly, giving complete layout-family coverage."
+  ],
+  "checks": {
+    "correct_artwork_subject_and_title_in_heroes": "PASS",
+    "required_layout_family_coverage": "PASS",
+    "slide06_selected_size_highlight": "PASS",
+    "slide06_seller_article_matches_artwork_and_selected_size": "PASS",
+    "text_layout_has_no_obvious_clipping_or_overlap": "PASS",
+    "preview_watermark_absent": "PASS",
+    "blocking_visual_defects": "NONE_OBSERVED"
+  },
+  "nonblocking_warnings": [
+    {
+      "artwork_id": "518",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; very fine detail may be softer than with a larger source."
+    },
+    {
+      "artwork_id": "525",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; very fine detail may be softer than with a larger source."
+    },
+    {
+      "artwork_id": "396",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; very fine detail may be softer than with a larger source."
+    },
+    {
+      "artwork_id": "598",
+      "source_extent_px": [800, 1000],
+      "warning": "Source width is below the generator's recommended 900 px minimum; very fine detail may be softer than with a larger source."
+    }
+  ],
+  "evidence": {
+    "independent_verification": "pipeline/local_release_candidate_15_v3_independent_verification_v1.json",
+    "runtime_receipt": "generator/runtime/.runtime/local-release-candidate-15-v3/LOCAL_RELEASE_CANDIDATE_15_V3_RECEIPT.json",
+    "output_manifest_digest": "ddeb1749827437f4a4bb4f386146b8f65df56643ad24ee8d55579edc0a6e8e24"
+  },
+  "scope_limits": {
+    "wb_approved": false,
+    "product_release_approved": false,
+    "publication_approved": false,
+    "network_upload_approved": false,
+    "push_approved": false
+  },
+  "review_note": "Visual QA closes this exact local v3 candidate only. It does not change Registry, Product Data or marketplace publication readiness."
+}

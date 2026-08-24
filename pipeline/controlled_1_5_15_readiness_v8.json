@@ -1,0 +1,100 @@
+{
+  "schema": "hmos.controlled-1-5-15-readiness.v8",
+  "status": "BLOCKED",
+  "date": "2026-08-23",
+  "parent_source_plan_digest": "43a4db538acd032557d4019d632ca136346fe33d6a991cb3e0d4a4f8b9ff3b0e",
+  "source_preparation_receipt_sha256": "9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f",
+  "current_source_use_authority_sha256": "d2ba6137771d137120e06da634caa2f33637dada37eeca30712ebaceedb810ef",
+  "source_use_authority_binding_current": true,
+  "current_source_preview_receipt_sha256": "54f462b1e45dcb70ae4edeccec75f8d180571d6ddfb867abc876f987c4beca7d",
+  "current_source_visual_qa_sha256": "c79537da3288c6cb31335a549cc72ff18b1f3daa5a1ea8b3bfb4e083d8b8ff1a",
+  "marketplace_copy_application_sha256": "249d326a3939f0de8c17c0b6c16b8ffd15a1a841106da3024abd41e1996b02db",
+  "current_source_marketplace_content_configured": true,
+  "current_configuration_previewed": true,
+  "marketplace_copy_visually_reviewed": true,
+  "current_source_marketplace_content_ready": false,
+  "current_preview_failed_slide_ids": ["01"],
+  "ready_stage_count": 0,
+  "required_stage_count": 3,
+  "source_ready_artwork_count": 15,
+  "required_artwork_count": 15,
+  "source_use_authority_ready_artwork_count": 15,
+  "technical_signature_verified_artwork_count": 0,
+  "registry_ready_artwork_count": 1,
+  "manual_visual_ready_artwork_count": 0,
+  "stages": [
+    {
+      "stage": "SOURCE_PREP_1",
+      "projection_digest": "ab5c4432adf6f94562bbe26caa6680d1d3c9436b0a871078173f4d999449a6e5",
+      "artwork_count": 1,
+      "output_count": 16,
+      "source_ready_count": 1,
+      "source_use_authority_ready_count": 1,
+      "registry_ready_count": 1,
+      "manual_visual_reviewed_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false,
+      "blockers": [
+        "MOBILE_HERO_FEATURE_LABELS_OBSCURED_BY_PREVIEW_WATERMARK",
+        "BATCH_VISUAL_QA_INCOMPLETE",
+        "POINT_OF_USE_REVERIFICATION_REQUIRED",
+        "EXECUTION_AUTHORITY_ABSENT"
+      ]
+    },
+    {
+      "stage": "PROFILE_PREP_5",
+      "projection_digest": "7e142f31ca65c3d6ef9c9123ff90bc976a48364e767739895607c5b040357319",
+      "artwork_count": 5,
+      "output_count": 80,
+      "source_ready_count": 5,
+      "source_use_authority_ready_count": 5,
+      "registry_ready_count": 1,
+      "manual_visual_reviewed_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false,
+      "blockers": [
+        "PRODUCT_REGISTRY_INCOMPLETE",
+        "MOBILE_HERO_FEATURE_LABELS_OBSCURED_BY_PREVIEW_WATERMARK",
+        "BATCH_VISUAL_QA_INCOMPLETE",
+        "POINT_OF_USE_REVERIFICATION_REQUIRED",
+        "EXECUTION_AUTHORITY_ABSENT"
+      ]
+    },
+    {
+      "stage": "MATRIX_PREP_15",
+      "projection_digest": "e90a57d9a97c549d782ce38efd7ff2cc0cfdc5acb557788cc376baac534ca384",
+      "artwork_count": 15,
+      "output_count": 240,
+      "source_ready_count": 15,
+      "source_use_authority_ready_count": 15,
+      "registry_ready_count": 1,
+      "manual_visual_reviewed_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false,
+      "blockers": [
+        "PRODUCT_REGISTRY_INCOMPLETE",
+        "MOBILE_HERO_FEATURE_LABELS_OBSCURED_BY_PREVIEW_WATERMARK",
+        "BATCH_VISUAL_QA_INCOMPLETE",
+        "POINT_OF_USE_REVERIFICATION_REQUIRED",
+        "EXECUTION_AUTHORITY_ABSENT"
+      ]
+    }
+  ],
+  "blockers": [
+    "MOBILE_HERO_FEATURE_LABELS_OBSCURED_BY_PREVIEW_WATERMARK",
+    "PRODUCT_REGISTRY_INCOMPLETE_FOR_14_ARTWORKS",
+    "BATCH_VISUAL_QA_INCOMPLETE",
+    "POINT_OF_USE_REVERIFICATION_REQUIRED",
+    "EXECUTION_AUTHORITY_ABSENT"
+  ],
+  "scope": {
+    "readiness_decode_executed": false,
+    "readiness_render_executed": false,
+    "readiness_preview_executed": false,
+    "fast_workers_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "publication_allowed": false,
+    "push_allowed": false
+  }
+}

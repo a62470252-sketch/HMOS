@@ -1,0 +1,63 @@
+{
+  "schema": "hmos.local-release-candidate-15-zero-output-recovery-request.v1",
+  "status": "AWAITING_USER_CONFIRMATION",
+  "date": "2026-08-24",
+  "this_file_is_not_execution_authority": true,
+  "reason": "The first consumed attempt produced zero candidate PNG files because marketplace Release readiness was incorrectly used as the local visual-candidate gate.",
+  "failed_attempt_evidence": {
+    "path": "pipeline/local_release_candidate_15_failed_attempt_v1.json",
+    "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v1",
+    "candidate_png_count": 0,
+    "preserve_failed_root": true
+  },
+  "requested_recovery": {
+    "one_time_execution": true,
+    "new_isolated_root": "generator/runtime/.runtime/local-release-candidate-15-v2",
+    "old_results_overwritten": false,
+    "artwork_count": 15,
+    "outputs_per_artwork": 16,
+    "media_master_png_count": 240,
+    "width_px": 1200,
+    "height_px": 1600,
+    "colour_mode": "RGB",
+    "preview_watermark_present": false,
+    "sequential": true,
+    "approved_sources_reverified_and_read_again": true
+  },
+  "local_visual_candidate_data_gate": {
+    "must_pass_before_first_output": true,
+    "verified_stage_15_technical_and_visual_evidence_required": true,
+    "all_current_visual_content_bindings_required": true,
+    "permitted_marketplace_release_blockers_for_common_outputs": [
+      "category_approved",
+      "collection_approved",
+      "brand_safe_verified"
+    ],
+    "additional_permitted_marketplace_release_blocker_for_size_06_outputs": "size_release_allowed",
+    "any_other_missing_field_blocks": true,
+    "marketplace_release_readiness_remains_blocked": true,
+    "registry_or_product_data_fields_may_not_be_filled_or_changed": true,
+    "candidate_may_not_be_called_ready_for_publication": true
+  },
+  "verification": {
+    "all_240_png_reopened": true,
+    "exact_dimensions_and_rgb_required": true,
+    "watermark_absence_roundtrip_against_verified_stage_15_required": true,
+    "manual_visual_qa_required": true
+  },
+  "prohibited_actions": {
+    "fast_workers": true,
+    "ocr": true,
+    "desktop_jpg": true,
+    "mobile_files": true,
+    "wb_action_or_upload": true,
+    "product_release": true,
+    "publication": true,
+    "network_upload": true,
+    "git_push": true,
+    "registry_mutation": true,
+    "product_data_mutation": true,
+    "source_file_mutation": true,
+    "overwrite_old_results": true
+  }
+}

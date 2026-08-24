@@ -103,6 +103,26 @@ def _stage_fixture(root: Path):
 
 
 class BatchSourceStagePreflightTests(unittest.TestCase):
+    def test_tracked_receipt_is_exact_current_configuration_repin(self) -> None:
+        content = subject.TRACKED_RECEIPT.read_bytes()
+        value = json.loads(content.decode("utf-8"))
+        self.assertEqual(subject.TRACKED_RECEIPT.name, "all_15_local_source_preparation_receipt_v3.json")
+        self.assertEqual(sha256(content).hexdigest(), subject.TRACKED_RECEIPT_SHA256)
+        self.assertEqual(
+            subject._tracked_identities(),
+            (
+                "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+                "93db38b353fcd3fc5df840bade6ae01317baa85434b477c83ef4b5a60824c4dd",
+                subject.SOURCE_AUTHORITY_RECEIPT_SHA256,
+            ),
+        )
+        self.assertTrue(value["configuration_repin_user_authorized"])
+        self.assertEqual(
+            value["source_authority_receipt_sha256"],
+            subject.SOURCE_AUTHORITY_RECEIPT_SHA256,
+        )
+        self.assertTrue(all(flag is False for flag in value["configuration_repin_scope"].values()))
+
     def _prepare(self, root: Path):
         stage_path, product_value, product_sha, stage_sha = _stage_fixture(root)
 
@@ -125,7 +145,7 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             patch.object(
                 subject,
                 "_tracked_identities",
-                return_value=(product_sha, stage_sha),
+                return_value=(product_sha, stage_sha, "5" * 64),
             ),
             patch.object(
                 subject.data_authority,
@@ -165,7 +185,8 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             plan = self._prepare(Path(raw))
             summary = subject.safe_batch_source_stage_summary(plan)
             rendered = json.dumps(summary, sort_keys=True)
-        self.assertEqual(summary["status"], subject.STATUS)
+            self.assertEqual(summary["status"], subject.STATUS)
+            self.assertEqual(summary["source_preparation_receipt_sha256"], "5" * 64)
         self.assertEqual(summary["artwork_count"], 15)
         self.assertEqual(summary["output_count"], 240)
         self.assertEqual(summary["shared_artwork_output_count"], 105)
@@ -286,14 +307,14 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
 
     def test_tracked_actual_projection_records_exact_closed_stage_chain(self) -> None:
         value = json.loads(
-            (PIPELINE / "all_15_batch_stage_projection_v1.json").read_text(
+            (PIPELINE / "all_15_batch_stage_projection_v2.json").read_text(
                 encoding="utf-8"
             )
         )
         self.assertEqual(value["status"], "PASS_NO_DECODE_NO_RENDER")
         self.assertEqual(
             value["parent_plan_digest"],
-            "7113f9dc64fea6d2dd386719860c5b681581de467c55bc356ecd8aa14c2db534",
+            "43a4db538acd032557d4019d632ca136346fe33d6a991cb3e0d4a4f8b9ff3b0e",
         )
         self.assertEqual(
             [item["stage"] for item in value["projections"]],
@@ -356,7 +377,7 @@ class BatchSourceStagePreflightTests(unittest.TestCase):
             with patch.object(
                 subject,
                 "_tracked_identities",
-                return_value=(product_sha, stage_sha),
+                return_value=(product_sha, stage_sha, "5" * 64),
             ):
                 with self.assertRaises(subject.BatchSourceStagePreflightError) as caught:
                     subject.prepare_batch_source_stage(stage_path)

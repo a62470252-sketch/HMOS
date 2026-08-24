@@ -1,0 +1,57 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-execution-readiness.v1",
+  "status": "READY_USER_CONFIRMED_FRESH_V3",
+  "date": "2026-08-24",
+  "runtime_root_v3": "generator/runtime/.runtime/local-release-candidate-15-v3",
+  "runtime_root_v3_absent": true,
+  "planned_media_master_count": 240,
+  "sequential_required": true,
+  "preview_watermark_required": false,
+  "local_visual_candidate_only": true,
+  "marketplace_release_readiness": "BLOCKED",
+  "preserved_attempts": {
+    "v1_candidate_png_count": 0,
+    "v1_marker_sha256": "c2c240e8d0a0edfbd872a91cb7f8ca4dc43fbb78ded97af5467125691a616b54",
+    "v2_candidate_png_count": 5,
+    "v2_marker_sha256": "1c30749d9b4c432cdce8837d513eca88145b88fd2e2dcc9dff493884adce4551",
+    "must_remain_unchanged": true
+  },
+  "authority": {
+    "decision_sha256": "b9625e15f4609fc7093bce16ca313841f80731c94288b6ff994ee425695104e9",
+    "request_sha256": "104b4d0682c44f3cbceb8d80d4779ccef4b7b2c68df7d14b9df4412179805d01",
+    "approval_sha256": "c7124b6dd262a1b621dc29f6695c9bbc067f38dedb32a54aee126b060b37279e",
+    "v1_attempt_evidence_sha256": "9e2450e711dd60b0aec8fb57a299d67122437e264fd28f5a3aa38243457a9f63",
+    "v2_attempt_evidence_sha256": "031e026a5f8f1819c7b734a2f885cbfef901cc0e5d6b7bc8fbeaa8740d98e1f2"
+  },
+  "accepted_current_inputs": {
+    "stage_15_result_sha256": "ce46cedc8791b8a9baf5b6baae756d2c273670827941bffe691334f61989908a",
+    "stage_15_visual_qa_sha256": "2f46c8683e448731e88eff3b5b50b040a0aaec43e0fb94adf2e722ae96c6af28",
+    "stage_15_receipt_sha256": "65f7f63fb949a684206c8aaec2490660f019220ac7b0db0d2c2d2f36732e17fc",
+    "source_stage_index_sha256": "93db38b353fcd3fc5df840bade6ae01317baa85434b477c83ef4b5a60824c4dd",
+    "product_data_sha256": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+    "project_base_sha256": "470c310764e70e164dbfc6392707ab9cc2f286e22c4b9cc6e8a72fe98d42d57b",
+    "approved_registry_sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+  },
+  "corrected_gate": {
+    "project_generator_sha256": "9fa7050ef2e18a9e7d4c066873da323e3c1f90940b92fbd7082a50da65a29b4d",
+    "batch_gate_checked_output_count": 240,
+    "batch_gate_status": "PASS",
+    "per_slide_gate_uses_current_slide_id": true,
+    "marketplace_release_readiness_remains_blocked": true,
+    "unexpected_missing_field_count": 0
+  },
+  "capacity": {
+    "free_space_check_passed": true,
+    "observed_free_bytes": 87669956608,
+    "estimated_candidate_bytes_upper_bound": 600000000
+  },
+  "readiness_did_not": {
+    "read_source_pixels": true,
+    "decode_sources": true,
+    "render": true,
+    "create_candidate_output": true,
+    "change_registry": true,
+    "change_product_data": true,
+    "change_sources": true
+  }
+}

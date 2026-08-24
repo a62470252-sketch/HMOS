@@ -1,0 +1,74 @@
+{
+  "schema": "hmos.controlled-1-5-15-readiness.v14",
+  "status": "COMPLETE_ALL_CONTROLLED_STAGES",
+  "date": "2026-08-24",
+  "ready_stage_count": 3,
+  "required_stage_count": 3,
+  "source_ready_artwork_count": 15,
+  "source_use_authority_ready_artwork_count": 15,
+  "registry_ready_artwork_count": 15,
+  "registry_to_stage_bound_artwork_count": 15,
+  "manual_visual_ready_artwork_count": 15,
+  "stages": [
+    {
+      "stage": "SOURCE_PREP_1",
+      "artwork_count": 1,
+      "output_count": 16,
+      "state": "COMPLETE_HISTORICAL_CONTROLLED_EXECUTION",
+      "execution_result": {
+        "path": "pipeline/artwork_1042_controlled_stage_1_execution_result_v1.json",
+        "sha256": "2a3aae044dc941c134b3cae76d384d32d26def2bddd22eb7545655754d6fcff4"
+      },
+      "visual_qa": {
+        "path": "pipeline/artwork_1042_controlled_stage_1_visual_qa_v1.json",
+        "sha256": "f168a4481d5b606babe6d16ae5fe3c25ca151f57f821e90462ed9a9a34fce9db"
+      },
+      "blockers": []
+    },
+    {
+      "stage": "PROFILE_PREP_5",
+      "artwork_count": 5,
+      "output_count": 80,
+      "state": "COMPLETE_HISTORICAL_CONTROLLED_EXECUTION",
+      "execution_receipt": {
+        "path": "generator/runtime/.runtime/controlled-stage-5-urban-v1/CONTROLLED_STAGE_5_RECEIPT.json",
+        "sha256": "4be3789baaa68d072ee3f18c6d9cf108b28514e5d37d789596e87c79a9769657"
+      },
+      "visual_qa": {
+        "path": "pipeline/profile_prep_5_visual_qa_v1.json",
+        "sha256": "5a50b07f02ee7293cc02a5a03659747d9c1309944b40c7f044c563584b4d339d"
+      },
+      "blockers": []
+    },
+    {
+      "stage": "MATRIX_PREP_15",
+      "artwork_count": 15,
+      "output_count": 240,
+      "state": "COMPLETE_CURRENT_CONTROLLED_EXECUTION",
+      "execution_result": {
+        "path": "pipeline/matrix_prep_15_execution_result_v1.json",
+        "sha256": "ce46cedc8791b8a9baf5b6baae756d2c273670827941bffe691334f61989908a"
+      },
+      "visual_qa": {
+        "path": "pipeline/matrix_prep_15_visual_qa_v1.json",
+        "sha256": "2f46c8683e448731e88eff3b5b50b040a0aaec43e0fb94adf2e722ae96c6af28"
+      },
+      "blockers": [],
+      "nonblocking_source_resolution_warning_artworks": ["518", "525", "396", "598"]
+    }
+  ],
+  "blockers": [],
+  "scope": {
+    "stage_15_source_pixels_read": true,
+    "stage_15_decode_executed": true,
+    "stage_15_controlled_render_executed": true,
+    "stage_15_media_master_output_count": 240,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "network_upload_executed": false,
+    "push_executed": false
+  },
+  "interpretation": "The controlled 1-to-5-to-15 preparation objective is complete. WB, Release, publication, network upload and push remain separate prohibited gates and are not part of this completion."
+}

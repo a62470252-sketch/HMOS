@@ -1,0 +1,87 @@
+{
+  "schema": "hmos.controlled-1-5-15-readiness.v5",
+  "status": "BLOCKED",
+  "date": "2026-08-22",
+  "parent_source_plan_digest": "43a4db538acd032557d4019d632ca136346fe33d6a991cb3e0d4a4f8b9ff3b0e",
+  "source_preparation_receipt_sha256": "9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f",
+  "current_source_use_authority_sha256": "d2ba6137771d137120e06da634caa2f33637dada37eeca30712ebaceedb810ef",
+  "source_use_authority_binding_current": true,
+  "prior_pilot_visual_qa_applies_to_current_source": false,
+  "ready_stage_count": 0,
+  "required_stage_count": 3,
+  "source_ready_artwork_count": 15,
+  "required_artwork_count": 15,
+  "source_use_authority_ready_artwork_count": 15,
+  "technical_signature_verified_artwork_count": 0,
+  "registry_ready_artwork_count": 1,
+  "manual_visual_ready_artwork_count": 0,
+  "stages": [
+    {
+      "stage": "SOURCE_PREP_1",
+      "projection_digest": "ab5c4432adf6f94562bbe26caa6680d1d3c9436b0a871078173f4d999449a6e5",
+      "artwork_count": 1,
+      "output_count": 16,
+      "source_ready_count": 1,
+      "source_use_authority_ready_count": 1,
+      "registry_ready_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false,
+      "blockers": [
+        "BATCH_VISUAL_QA_INCOMPLETE",
+        "POINT_OF_USE_REVERIFICATION_REQUIRED",
+        "EXECUTION_AUTHORITY_ABSENT"
+      ]
+    },
+    {
+      "stage": "PROFILE_PREP_5",
+      "projection_digest": "7e142f31ca65c3d6ef9c9123ff90bc976a48364e767739895607c5b040357319",
+      "artwork_count": 5,
+      "output_count": 80,
+      "source_ready_count": 5,
+      "source_use_authority_ready_count": 5,
+      "registry_ready_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false,
+      "blockers": [
+        "PRODUCT_REGISTRY_INCOMPLETE",
+        "BATCH_VISUAL_QA_INCOMPLETE",
+        "POINT_OF_USE_REVERIFICATION_REQUIRED",
+        "EXECUTION_AUTHORITY_ABSENT"
+      ]
+    },
+    {
+      "stage": "MATRIX_PREP_15",
+      "projection_digest": "e90a57d9a97c549d782ce38efd7ff2cc0cfdc5acb557788cc376baac534ca384",
+      "artwork_count": 15,
+      "output_count": 240,
+      "source_ready_count": 15,
+      "source_use_authority_ready_count": 15,
+      "registry_ready_count": 1,
+      "manual_visual_ready_count": 0,
+      "stage_ready": false,
+      "blockers": [
+        "PRODUCT_REGISTRY_INCOMPLETE",
+        "BATCH_VISUAL_QA_INCOMPLETE",
+        "POINT_OF_USE_REVERIFICATION_REQUIRED",
+        "EXECUTION_AUTHORITY_ABSENT"
+      ]
+    }
+  ],
+  "blockers": [
+    "CURRENT_SOURCE_PILOT_VISUAL_QA_REQUIRED",
+    "PRODUCT_REGISTRY_INCOMPLETE_FOR_14_ARTWORKS",
+    "BATCH_VISUAL_QA_INCOMPLETE",
+    "POINT_OF_USE_REVERIFICATION_REQUIRED",
+    "EXECUTION_AUTHORITY_ABSENT"
+  ],
+  "scope": {
+    "decode_execution_allowed": false,
+    "render_execution_allowed": false,
+    "preview_execution_allowed": false,
+    "fast_workers_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "publication_allowed": false,
+    "push_allowed": false
+  }
+}

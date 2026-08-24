@@ -1,0 +1,95 @@
+{
+  "schema": "hmos.mass-generator-completion-audit.v2",
+  "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
+  "date": "2026-08-22",
+  "evidence": {
+    "local_source_preparation": {"path":"pipeline/all_15_local_source_preparation_receipt_v2.json","sha256":"9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"},
+    "photobank_priority_audit": {"path":"pipeline/selected_15_photobank_priority_audit_v1.json","sha256":"6f18341380d5235cd21e64d098c89dfe3ca18a3a77b2b2cc51be05cc74aa4364"},
+    "historical_source_use_authority": {"path":"pipeline/all_15_source_use_authority_v1.json","sha256":"296b9cad8c7a642eeb1d83c09a1748950232762592d8fc6750ca87f56e818b5e"},
+    "source_use_rebind_request": {"path":"pipeline/all_15_source_use_authority_rebind_request_v1.json","sha256":"b35ce2c4e26930fd0bf732c26eabe16c27c319cd85a758d7c89cae7ba3c9b05e"},
+    "batch_source_stage": {"path":"pipeline/all_15_batch_source_stage_preflight_v2.json","sha256":"ccf01c33f9a892e29f0eb8adc8e89b4b2430ea58e53e0d9159f429c17b9e2873"},
+    "stage_projections": {"path":"pipeline/all_15_batch_stage_projection_v2.json","sha256":"d318d34bbc6f233964bf9871fe31f862bc389e56d9ceade55d4a56d983cbb3b2"},
+    "registry_readiness": {"path":"pipeline/artwork_1042_production_registry_readiness_v1.json","sha256":"89de93a95f2ff01156e9eb42d300b62e71597088306ba5c90097a2b0a0c57ba9"},
+    "historical_pilot_visual_qa": {"path":"pipeline/artwork_1042_corrected_preview_visual_qa_v1.json","sha256":"12e743db4bf464346eeef20457f845d06f5b6ec8e6140616137b86f053ca6f47"},
+    "controlled_stage_readiness": {"path":"pipeline/controlled_1_5_15_readiness_v3.json","sha256":"c13047688462fd48e38df19b71ea8c4e2770ffaadb4d4d005612bb1dd6ece312"},
+    "slide06_candidate": {"path":"pipeline/artwork_1042_size_slide_candidate_v1.json","sha256":"a4b7ca420e9c74fb21e6645db2ad2e905afa507ba8357423ccafc4c4f23e038c"},
+    "slide06_activation": {"path":"pipeline/artwork_1042_size_slide_activation_v1.json","sha256":"f3195cf51571682ed562cddb7856c9c6734b0c4c33daa68639af1e1c7911a2bb"},
+    "active_project": {"path":"generator/runtime/project.base.json","sha256":"4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"}
+  },
+  "requirements": [
+    {
+      "id": "APPROVED_LOCAL_SOURCES",
+      "state": "COMPLETE_TIER_ONE_R2_PREPARED",
+      "proof": {"artworks":15,"tier_one_reprepared":9,"historical_tier_one_matches":6,"shared_masters":15,"exact_size_sources":90,"preflight_passes":45}
+    },
+    {
+      "id": "SOURCE_SELECTION_PRIORITY",
+      "state": "COMPLETE_TIER_ONE_R2",
+      "proof": {"full_identity_key_count":15,"frozen_selected_count":0,"unique_tier_one_candidate_count":15,"repreparation_completed_count":9,"current_source_stage_usable":true}
+    },
+    {
+      "id": "SOURCE_USE_AND_PROVENANCE",
+      "state": "BLOCKED_REBIND_REQUIRED_FOR_NINE_NEW_HASHES",
+      "proof": {"source_use_authority_ready":6,"source_use_authority_required":15,"exact_rebind_required":9,"technical_signatures_verified":0,"external_license_audit_performed":false,"technical_signature_is_independent_blocker":false}
+    },
+    {
+      "id": "SKU_AND_SHARED_GEOMETRY",
+      "state": "COMPLETE_NO_RENDER",
+      "proof": {"pinned_geometry_neutral_shared_slides":10,"exact_size_slide_ids":1,"exact_size_variants":6,"media_master_assets_per_artwork":16,"sku_package_cards":11}
+    },
+    {
+      "id": "SOURCE_ROUTING_AND_STAGE_PROJECTIONS",
+      "state": "COMPLETE_CURRENT_R2_NO_DECODE_NO_RENDER",
+      "proof": {"artworks":15,"routes":240,"shared_pixel_routes":105,"exact_size_evidence_routes":90,"source_independent_routes":45,"stage_artwork_counts":[1,5,15],"stage_output_counts":[16,80,240]}
+    },
+    {
+      "id": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
+      "state": "COMPLETE_ACTIVE_NO_RENDER",
+      "proof": {"candidate_ready":true,"candidate_active":true,"active_template_sha256":"0ea5aef8fa85ffbd78e5e22bdb8f1e836a75bffce62ba1d67ca6f0cbeb172fcf","identity_fallbacks_displayed":false,"execution_lock_closed":true}
+    },
+    {
+      "id": "PRODUCTION_REGISTRY",
+      "state": "BLOCKED_MISSING_CORPORATE_IDENTITIES",
+      "proof": {"product_verified":false,"verified_skus":0,"required_verified_skus":6,"verified_passport_links":0,"required_verified_passport_links":6,"package_contents_verified":false}
+    },
+    {
+      "id": "COMPOSED_PILOT_VISUAL_QA",
+      "state": "BLOCKED_CURRENT_SOURCE_NOT_PREVIEWED",
+      "proof": {"historical_preview_attempt":4,"historical_preview_passed":true,"historical_source_superseded":true,"current_source_previewed":false,"current_source_visual_qa_ready":false}
+    },
+    {
+      "id": "CONTROLLED_EXECUTION_1_5_15",
+      "state": "BLOCKED_ZERO_OF_THREE",
+      "proof": {"ready_stages":0,"required_stages":3,"execution_authority_present":false}
+    },
+    {
+      "id": "WB_RELEASE_PUBLICATION_PUSH",
+      "state": "PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY",
+      "proof": {"wb_allowed":false,"release_allowed":false,"publication_allowed":false,"push_allowed":false}
+    }
+  ],
+  "summary": {
+    "completed_requirement_count": 5,
+    "blocked_requirement_count": 4,
+    "prohibited_output_gate_count": 1,
+    "objective_complete": false,
+    "next_blocker": "SOURCE_USE_AUTHORITY_REBIND"
+  },
+  "ordered_next_actions": [
+    "Receive exact source-use authority for the nine new tier-one source hashes without inferring a signature or external license audit.",
+    "Receive an authorized corporate Registry Create result for one Product, one Passport, and six exact SKUs.",
+    "Run a new exact current-source Artwork 1042 pilot Preview only under a separate one-shot authorization.",
+    "Recompute controlled readiness and authorize SOURCE_PREP_1 only after every pilot gate passes."
+  ],
+  "scope": {
+    "audit_source_pixels_read": false,
+    "audit_decode_executed": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

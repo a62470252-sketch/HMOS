@@ -1,0 +1,95 @@
+{
+  "schema": "hmos.mass-generator-completion-audit.v5",
+  "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
+  "date": "2026-08-22",
+  "evidence": {
+    "local_source_preparation": {"path":"pipeline/all_15_local_source_preparation_receipt_v2.json","sha256":"9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"},
+    "photobank_priority_audit": {"path":"pipeline/selected_15_photobank_priority_audit_v1.json","sha256":"6f18341380d5235cd21e64d098c89dfe3ca18a3a77b2b2cc51be05cc74aa4364"},
+    "current_source_use_authority": {"path":"pipeline/all_15_source_use_authority_v2.json","sha256":"d2ba6137771d137120e06da634caa2f33637dada37eeca30712ebaceedb810ef"},
+    "batch_source_stage": {"path":"pipeline/all_15_batch_source_stage_preflight_v3.json","sha256":"80306da05e90f79d812de0549ce76b5d59fa9f2445c677b4f9acebc23f002db1"},
+    "stage_projections": {"path":"pipeline/all_15_batch_stage_projection_v3.json","sha256":"4993baa241b9d744c71380df498802ef68a1523f91750772e228abc0facec758"},
+    "registry_readiness": {"path":"pipeline/artwork_1042_production_registry_readiness_v3.json","sha256":"f20d47a04bef5f8557a77082dac175999476b0ee01751b9bb0815c71aef98ce3"},
+    "current_pilot_visual_qa": {"path":"pipeline/artwork_1042_current_r2_preview_visual_qa_v1.json","sha256":"caaaf3b79eb227cdac642211d155f535a785a58a912ce9c049a341a098359739"},
+    "controlled_stage_readiness": {"path":"pipeline/controlled_1_5_15_readiness_v6.json","sha256":"176905a96d686e2bc1e03d67d2ab18f69bad68963e8d6e5a2fff763f0b0552ea"},
+    "slide06_candidate": {"path":"pipeline/artwork_1042_size_slide_candidate_v1.json","sha256":"a4b7ca420e9c74fb21e6645db2ad2e905afa507ba8357423ccafc4c4f23e038c"},
+    "slide06_activation": {"path":"pipeline/artwork_1042_size_slide_activation_v1.json","sha256":"f3195cf51571682ed562cddb7856c9c6734b0c4c33daa68639af1e1c7911a2bb"},
+    "active_project": {"path":"generator/runtime/project.base.json","sha256":"4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"}
+  },
+  "requirements": [
+    {
+      "id": "APPROVED_LOCAL_SOURCES",
+      "state": "COMPLETE_TIER_ONE_R2_PREPARED",
+      "proof": {"artworks":15,"tier_one_reprepared":9,"historical_tier_one_matches":6,"shared_masters":15,"exact_size_sources":90,"preflight_passes":45}
+    },
+    {
+      "id": "SOURCE_SELECTION_PRIORITY",
+      "state": "COMPLETE_TIER_ONE_R2",
+      "proof": {"full_identity_key_count":15,"frozen_selected_count":0,"unique_tier_one_candidate_count":15,"repreparation_completed_count":9,"current_source_stage_usable":true}
+    },
+    {
+      "id": "SOURCE_USE_AND_PROVENANCE",
+      "state": "COMPLETE_DIRECT_USER_AUTHORITY_CURRENT_R2",
+      "proof": {"source_use_authority_ready":15,"source_use_authority_required":15,"technical_signatures_verified":0,"external_license_audit_performed":false,"absence_of_c2pa_jumbf_is_independent_blocker":false}
+    },
+    {
+      "id": "SKU_AND_SHARED_GEOMETRY",
+      "state": "COMPLETE_NO_RENDER",
+      "proof": {"pinned_geometry_neutral_shared_slides":10,"exact_size_slide_ids":1,"exact_size_variants":6,"media_master_assets_per_artwork":16,"sku_package_cards":11}
+    },
+    {
+      "id": "SOURCE_ROUTING_AND_STAGE_PROJECTIONS",
+      "state": "COMPLETE_CURRENT_R2_NO_DECODE_NO_RENDER",
+      "proof": {"artworks":15,"routes":240,"shared_pixel_routes":105,"exact_size_evidence_routes":90,"source_independent_routes":45,"stage_artwork_counts":[1,5,15],"stage_output_counts":[16,80,240]}
+    },
+    {
+      "id": "ACTIVE_SLIDE06_VISUAL_CORRECTION",
+      "state": "COMPLETE_ACTIVE_AND_CURRENT_R2_PREVIEWED",
+      "proof": {"candidate_ready":true,"candidate_active":true,"current_r2_preview_attempt":5,"six_size_layout_passed":true,"selected_size_cm":[28,35],"execution_lock_closed":true}
+    },
+    {
+      "id": "PRODUCTION_REGISTRY",
+      "state": "COMPLETE_KI1042_READY_NO_RENDER",
+      "proof": {"product_id_present":true,"passport_id_present":true,"verified_skus":6,"required_verified_skus":6,"verified_passport_links":6,"required_verified_passport_links":6,"variant_codes":6,"package_contents_verified":true,"registry_ready_artworks":1}
+    },
+    {
+      "id": "COMPOSED_PILOT_VISUAL_QA",
+      "state": "BLOCKED_MARKETPLACE_COPY_INCOMPLETE",
+      "proof": {"current_source_previewed":true,"current_source_composition_visual_passed":true,"failed_visual_layout_slides":[],"marketplace_content_ready":false,"content_blocked_slides":["01","06-28x35","07"]}
+    },
+    {
+      "id": "CONTROLLED_EXECUTION_1_5_15",
+      "state": "BLOCKED_ZERO_OF_THREE",
+      "proof": {"ready_stages":0,"required_stages":3,"registry_ready_artworks":1,"execution_authority_present":false}
+    },
+    {
+      "id": "WB_RELEASE_PUBLICATION_PUSH",
+      "state": "PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY",
+      "proof": {"wb_allowed":false,"release_allowed":false,"publication_allowed":false,"push_allowed":false}
+    }
+  ],
+  "summary": {
+    "completed_requirement_count": 7,
+    "blocked_requirement_count": 2,
+    "prohibited_output_gate_count": 1,
+    "objective_complete": false,
+    "next_blocker": "PILOT_MARKETPLACE_COPY"
+  },
+  "ordered_next_actions": [
+    "Approve the expanded marketplace name and verified characteristics for slide 01.",
+    "Replace the stale slide-06 registration note with the verified seller article or other user-approved current copy.",
+    "Approve verified material facts for slide 07.",
+    "After content correction, obtain a separate one-shot Preview authority for the new bytes.",
+    "Create complete Registry chains for the other 14 Artworks before five- and fifteen-Artwork execution can be ready."
+  ],
+  "scope": {
+    "audit_source_pixels_read": false,
+    "audit_decode_executed": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

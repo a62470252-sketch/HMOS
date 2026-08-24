@@ -1,0 +1,53 @@
+{
+  "schema": "hmos.marketplace-copy-authority-preparation.v1",
+  "status": "PREPARED_NOT_CONNECTED_OWNER_APPROVAL_REQUIRED",
+  "date": "2026-08-22",
+  "module": {
+    "path": "generator/runtime/marketplace_copy_authority.py",
+    "bytes": 14214,
+    "sha256": "e224b548cb563fe148e041239f32c6cd00ee08b7f0ba0981fe01c03a21d686de"
+  },
+  "tests": {
+    "path": "generator/tests/test_marketplace_copy_authority.py",
+    "bytes": 9025,
+    "sha256": "ab986c1f6347b581bff4db6c2f11f77c7ead0cf851b38eb3373a78aa0be6dfe7",
+    "focused_passed": 5
+  },
+  "candidate": {
+    "path": "pipeline/artwork_1042_marketplace_copy_correction_request_v1.json",
+    "sha256": "7aec87b460e6b8ddeef8e12a07b1b8fbb123db06d1eaad32993feffa6839e858",
+    "status": "USER_APPROVAL_REQUIRED_NO_ACTIVE_CHANGE"
+  },
+  "authority_contract": {
+    "required_approval_schema": "hmos.marketplace-copy-approval.v1",
+    "required_approval_status": "USER_CONFIRMED",
+    "requires_exact_artwork_identity": true,
+    "requires_exact_selected_size": true,
+    "requires_exact_verified_seller_article": true,
+    "requires_exact_wb_picture_dictionary": true,
+    "requires_material_claims_authorized": true,
+    "requires_four_verified_feature_facts": true,
+    "marketplace_name_maximum_characters": 60,
+    "placeholder_copy_rejected": true,
+    "commitment_revalidated": true
+  },
+  "connection_state": {
+    "imported_by_project_generator": false,
+    "active_project_changed": false,
+    "active_slide06_identity_policy_changed": false,
+    "active_registry_changed": false,
+    "approval_record_created": false
+  },
+  "scope": {
+    "source_file_read": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

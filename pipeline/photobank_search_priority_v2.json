@@ -1,0 +1,49 @@
+{
+  "schema": "hmos.photobank-search-priority.v2",
+  "date": "2026-08-24",
+  "status": "USER_CONFIRMED",
+  "active_root": "<USERPROFILE>/Desktop/Все картины/фото банк",
+  "identity_rule": "EXACT_SELLER_TYPE_PLUS_SHAPE_FAMILY_PLUS_ARTWORK_NUMBER",
+  "search_priority": [
+    {
+      "tier": 1,
+      "name": "EDITED_PRIMARY",
+      "folders": [
+        "РЕДАКТИРОВАННЫЕ"
+      ]
+    },
+    {
+      "tier": 2,
+      "name": "UNEDITED_FALLBACK",
+      "folders": [
+        "НЕРЕДАКТИРОВАННЫЕ"
+      ]
+    }
+  ],
+  "excluded_from_active_search": [
+    "ки по горизонтали",
+    "КИ прямоуг. 1 - 1000",
+    "КИ прямоуг. 1000 - 2000",
+    "КИ прямоуг. 2000 - 3000",
+    "КИ прямоуг. 3000-4000",
+    "КИ прямоуг. 4000-5000 (1)"
+  ],
+  "supersedes": {
+    "record": "decisions/2026-08-22-photobank-full-key-and-search-priority.md",
+    "scope": "SOURCE_SEARCH_ORDER_ONLY"
+  },
+  "source_state": "UPDATED_FILES_REQUIRE_NEW_AUDIT_AND_HASH_BINDING_BEFORE_PIXEL_USE",
+  "prohibited_by_this_record": [
+    "PIXEL_DECODE",
+    "PREVIEW",
+    "RENDER",
+    "FAST_WORKERS",
+    "WB",
+    "RELEASE",
+    "PUBLICATION",
+    "NETWORK_UPLOAD",
+    "REGISTRY_CHANGE",
+    "PRODUCT_DATA_CHANGE",
+    "PUSH"
+  ]
+}

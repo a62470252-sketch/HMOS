@@ -1,0 +1,38 @@
+{
+  "schema": "hmos.recovered-seo-documents-relocation.v1",
+  "status": "VERIFIED_PATH_RELOCATION",
+  "recorded_on": "2026-08-23",
+  "base_register": {
+    "file": "pipeline/recovered_seo_documents_v1.json",
+    "sha256": "1422334f693f4c4f20336e6a2dadc90792afd71cf24fcb5ddca25d3b9930f3ef"
+  },
+  "relocation": {
+    "root_alias": "LEGACY_RAW_WORKSPACE",
+    "registered_value": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED",
+    "verified_current_value": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED",
+    "difference": "The current directory has an underscore between HMOS and SORTED.",
+    "registered_document_count": 14,
+    "found_document_count": 14,
+    "exact_sha256_match_count": 14,
+    "missing_document_count": 0,
+    "changed_document_count": 0
+  },
+  "authority_boundary": {
+    "changes_document_content": false,
+    "changes_document_role": false,
+    "changes_analytics_dates": false,
+    "approves_marketplace_copy": false,
+    "may_modify_source_files": false,
+    "purpose": "Preserve a verified current locator without rewriting the accepted base register."
+  },
+  "actions": {
+    "source_files_modified": false,
+    "source_files_copied": false,
+    "preview": false,
+    "card_render": false,
+    "wb": false,
+    "release": false,
+    "publication": false,
+    "push": false
+  }
+}

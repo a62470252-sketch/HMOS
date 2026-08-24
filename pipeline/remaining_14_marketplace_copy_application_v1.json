@@ -1,0 +1,104 @@
+{
+  "schema": "hmos.remaining-14-marketplace-copy-application.v1",
+  "status": "USER_CONFIRMED_APPLIED_NO_RENDER",
+  "date": "2026-08-24",
+  "working_version": "1",
+  "authority": {
+    "candidate": {
+      "path": "pipeline/remaining_14_marketplace_copy_owner_review_v1.json",
+      "sha256": "1f9e755befa0e268a48746fab2e90825ea50f801b931e6c799588aa108356d94"
+    },
+    "approval": {
+      "path": "pipeline/remaining_14_marketplace_copy_approval_v1.json",
+      "sha256": "a2be3d9de433b3c156c6c27585cd904ae4847b684395ca2a7d0506b16ecb6641"
+    },
+    "decision": {
+      "path": "decisions/2026-08-24-remaining-14-marketplace-copy-working-v1-activation.md",
+      "sha256": "845368b5ea89cb39a5273ad9f9a5f1a90d0b243a74375efe16c80f8c14897afb"
+    },
+    "product_data": {
+      "path": "generator/runtime/product_data.local.json",
+      "sha256": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089"
+    },
+    "approved_registry": {
+      "path": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+      "sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+    },
+    "wb_picture_dictionary_sha256": "6539c91cdf662c6d3709107dbb2d0b087477d605577b860b4b198b02913bcf79"
+  },
+  "active_components": {
+    "authority_module": {
+      "path": "generator/runtime/remaining_14_marketplace_copy_authority.py",
+      "sha256": "6ed014eb6bdbec8a26734e9270ee64356a5094e54f93626de649c54303de6891"
+    },
+    "generator": {
+      "path": "generator/runtime/project_generator.py",
+      "sha256": "d3d68cbb5da87a615e3755a33883bcf988da1afbcf1ce1489396b5000111542d"
+    },
+    "matrix_claim_boundary": {
+      "path": "generator/runtime/matrix_prep_15_no_render_activation_authority.py",
+      "sha256": "08e186eb4eba49bc81675b9bf66f994a7c9f308b840584aa1df23d244099787a"
+    }
+  },
+  "applied_artworks": [
+    {"artwork_id":"518","title":"Чёрный кот в золоте","category":"Животные","wb_picture_value":"животные"},
+    {"artwork_id":"510","title":"Женщина в золоте","category":"Люди","wb_picture_value":"портрет"},
+    {"artwork_id":"525","title":"Египетская кошка","category":"Животные","wb_picture_value":"животные"},
+    {"artwork_id":"512","title":"Золотые листья","category":"Люди","wb_picture_value":"портрет"},
+    {"artwork_id":"966","title":"Золотой воин","category":"Люди","wb_picture_value":"люди"},
+    {"artwork_id":"1101","title":"Розовые пионы","category":"Цветы","wb_picture_value":"цветы и растения"},
+    {"artwork_id":"2008","title":"Пастельные цветы","category":"Цветы","wb_picture_value":"цветы и растения"},
+    {"artwork_id":"1136","title":"Бирюзовые пионы","category":"Цветы","wb_picture_value":"цветы и растения"},
+    {"artwork_id":"396","title":"Нежные пионы","category":"Цветы","wb_picture_value":"цветы и растения"},
+    {"artwork_id":"598","title":"Розовые цветы","category":"Цветы","wb_picture_value":"цветы и растения"},
+    {"artwork_id":"1048","title":"Дождливый мегаполис","category":"Города и архитектура","wb_picture_value":"города и страны"},
+    {"artwork_id":"1047","title":"Такси большого города","category":"Города и архитектура","wb_picture_value":"города и страны"},
+    {"artwork_id":"1050","title":"Город после дождя","category":"Города и архитектура","wb_picture_value":"города и страны"},
+    {"artwork_id":"1043","title":"Золотой город","category":"Города и архитектура","wb_picture_value":"города и страны"}
+  ],
+  "application_totals": {
+    "newly_authorized_artworks": 14,
+    "preserved_artwork_1042_authority": 1,
+    "individual_marketplace_copy_artworks_total": 15,
+    "exact_seller_articles_revalidated": 84,
+    "marketplace_names_created_from_approved_pattern": 84,
+    "selected_size_marketplace_names_active": 14,
+    "seo_description_templates_active": 14,
+    "category_conflicts_resolved": 2,
+    "wb_articles_created": 0,
+    "barcodes_created": 0,
+    "corporate_identifiers_created": 0
+  },
+  "no_render_validation": {
+    "authority_tests_passed": 5,
+    "integration_tests_passed": 4,
+    "application_verifier_tests_passed": 3,
+    "standard_runtime_validation": "PASS_NO_WRITE_CONFIG_VALIDATION",
+    "source_stage_status": "PASS_NO_DECODE_NO_RENDER",
+    "source_stage_artworks": 15,
+    "source_stage_outputs": 240,
+    "registry_ready_artworks": 15,
+    "individual_marketplace_copy_artworks": 15,
+    "isolated_python": "3.13.15",
+    "isolated_flags": ["-I", "-S", "-E", "-B"],
+    "real_sources_used": false,
+    "outputs_written": false,
+    "execution_unlocked": false
+  },
+  "scope": {
+    "active_configuration_changed": true,
+    "registry_changed": false,
+    "product_data_changed": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "mobile_output_created": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "network_upload_executed": false,
+    "push_executed": false
+  }
+}

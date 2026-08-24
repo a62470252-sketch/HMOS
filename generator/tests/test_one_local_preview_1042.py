@@ -11,6 +11,7 @@ from unittest import mock
 
 
 GENERATOR = Path(__file__).resolve().parents[1]
+ROOT = GENERATOR.parent
 RUNTIME = GENERATOR / "runtime"
 ENTRY = RUNTIME / "one_local_preview_1042.py"
 PROJECT_GENERATOR = RUNTIME / "project_generator.py"
@@ -39,6 +40,9 @@ def marker_payload(source_stage_sha256: str = "2" * 64) -> dict[str, object]:
             "SOURCE_ROUTING_PREFLIGHT_PASS_NO_DECODE_NO_RENDER"
         ),
         "source_stage_index_sha256": source_stage_sha256,
+        "product_data_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_PRODUCT_DATA_SHA256
+        ),
         "runtime_binding_sha256": "1" * 64,
         "project_base_sha256": (
             runtime_config.ONE_LOCAL_PREVIEW_PROJECT_BASE_SHA256
@@ -53,6 +57,21 @@ def marker_payload(source_stage_sha256: str = "2" * 64) -> dict[str, object]:
             hashlib.sha256(
                 runtime_config.ONE_LOCAL_PREVIEW_SLIDE06_ACTIVATION.read_bytes()
             ).hexdigest()
+        ),
+        "source_preparation_receipt_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_SOURCE_PREPARATION_SHA256
+        ),
+        "marketplace_copy_approval_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_MARKETPLACE_APPROVAL_SHA256
+        ),
+        "marketplace_copy_application_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_MARKETPLACE_APPLICATION_SHA256
+        ),
+        "mobile_hero_correction_application_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_MOBILE_HERO_CORRECTION_SHA256
+        ),
+        "approved_registry_sha256": (
+            runtime_config.ONE_LOCAL_PREVIEW_APPROVED_REGISTRY_SHA256
         ),
         "created_at": "2026-08-21T00:00:00+00:00",
     }
@@ -93,6 +112,11 @@ class OneLocalPreviewLockTests(unittest.TestCase):
                     marker,
                 ),
                 mock.patch.object(sys, "argv", argv),
+                mock.patch.object(
+                    runtime_config,
+                    "_validate_one_local_preview_bound_files",
+                    lambda _payload: None,
+                ),
             ):
                 with runtime_config.authorized_one_local_preview(
                     marker,
@@ -125,10 +149,17 @@ class OneLocalPreviewLockTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            with mock.patch.object(
-                runtime_config,
-                "ONE_LOCAL_PREVIEW_MARKER",
-                marker,
+            with (
+                mock.patch.object(
+                    runtime_config,
+                    "ONE_LOCAL_PREVIEW_MARKER",
+                    marker,
+                ),
+                mock.patch.object(
+                    runtime_config,
+                    "_validate_one_local_preview_bound_files",
+                    lambda _payload: None,
+                ),
             ):
                 with mock.patch.object(
                     sys,
@@ -183,6 +214,11 @@ class OneLocalPreviewLockTests(unittest.TestCase):
             with (
                 mock.patch.object(runtime_config, "ONE_LOCAL_PREVIEW_MARKER", marker),
                 mock.patch.object(sys, "argv", argv),
+                mock.patch.object(
+                    runtime_config,
+                    "_validate_one_local_preview_bound_files",
+                    lambda _payload: None,
+                ),
                 runtime_config.authorized_one_local_preview(
                     marker,
                     source_stage_index=stage,
@@ -202,11 +238,11 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
 
     def test_entry_is_exact_one_artwork_one_size_and_ten_plus_one(self) -> None:
         self.assertIn('EXPECTED_SHARED_SHA256 = (', self.source)
-        self.assertIn('"one-local-preview-1042-28x35-r4"', self.source)
-        self.assertNotIn('"one-local-preview-1042-28x35-r3"', self.source)
+        self.assertIn('"one-local-preview-1042-28x35-r7"', self.source)
+        self.assertNotIn('"one-local-preview-1042-28x35-r6"', self.source)
         self.assertEqual(
             runtime_config.ONE_LOCAL_PREVIEW_DECISION.name,
-            "2026-08-22-artwork-1042-corrected-slide-06-local-preview.md",
+            "2026-08-23-artwork-1042-mobile-hero-correction-and-local-preview.md",
         )
         self.assertIn('"06-28x35"', self.source)
         self.assertEqual(
@@ -216,6 +252,7 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertIn("--mode", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX)
         self.assertIn("preview", runtime_config.ONE_LOCAL_PREVIEW_ARGUMENT_PREFIX)
         self.assertIn("one_local_preview_source_stage.local.json", self.source)
+        self.assertIn("EXPECTED_PRODUCT_ARTWORK_IDS", self.source)
         self.assertNotIn('"--mode",\n            "release"', self.source)
 
     def test_authority_is_consumed_before_render_and_finalized_after(self) -> None:
@@ -253,7 +290,32 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertIn("SLIDE06_ACTIVATION", self.source)
         self.assertIn('"ACTIVE_NO_RENDER_VERIFIED"', self.source)
 
-    def test_corrected_slide06_bindings_match_exact_tracked_bytes(self) -> None:
+    def test_consumed_preview_bindings_match_active_bytes(self) -> None:
+        self.assertIn(
+            "RECONSTRUCTED_BYTE_IDENTICAL",
+            runtime_config.ONE_LOCAL_PREVIEW_PROJECT_GENERATOR.name,
+        )
+        self.assertIn("registry_create_remaining_14", str(runtime_config.ONE_LOCAL_PREVIEW_APPROVED_REGISTRY))
+        self.assertIn("before_remaining14_5d10b6efa1ef", runtime_config.ONE_LOCAL_PREVIEW_APPROVED_REGISTRY.name)
+        reconstruction_receipt = (
+            ROOT / "pipeline" / "reconstructed_preview_7_generator_binding_v1.json"
+        )
+        reconstruction_content = reconstruction_receipt.read_bytes()
+        self.assertEqual(
+            hashlib.sha256(reconstruction_content).hexdigest(),
+            "98cbdd195b1ccd29a51ae7c851bd58f3ffc3e0aaba86d39bae29f1106cea98e5",
+        )
+        reconstruction = json.loads(reconstruction_content.decode("utf-8"))
+        self.assertEqual(
+            reconstruction["status"],
+            "RECONSTRUCTED_BYTE_IDENTICAL_SHA256_VERIFIED",
+        )
+        self.assertFalse(
+            reconstruction["classification"]["historical_original_found"]
+        )
+        self.assertTrue(
+            reconstruction["classification"]["reconstructed_after_event"]
+        )
         expected = (
             (
                 runtime_config.ONE_LOCAL_PREVIEW_PROJECT_BASE,
@@ -269,10 +331,28 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
             ),
         )
         for path, expected_sha256 in expected:
-            self.assertEqual(
-                hashlib.sha256(path.read_bytes()).hexdigest(),
-                expected_sha256,
-            )
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(actual, expected_sha256)
+        copy_expected = (
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_MARKETPLACE_APPROVAL,
+                runtime_config.ONE_LOCAL_PREVIEW_MARKETPLACE_APPROVAL_SHA256,
+            ),
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_MARKETPLACE_APPLICATION,
+                runtime_config.ONE_LOCAL_PREVIEW_MARKETPLACE_APPLICATION_SHA256,
+            ),
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_MOBILE_HERO_CORRECTION,
+                runtime_config.ONE_LOCAL_PREVIEW_MOBILE_HERO_CORRECTION_SHA256,
+            ),
+            (
+                runtime_config.ONE_LOCAL_PREVIEW_APPROVED_REGISTRY,
+                runtime_config.ONE_LOCAL_PREVIEW_APPROVED_REGISTRY_SHA256,
+            ),
+        )
+        for path, expected_sha256 in copy_expected:
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected_sha256)
 
     def test_no_network_process_or_wb_release_write_surface(self) -> None:
         imports = {
@@ -302,13 +382,15 @@ class OneLocalPreviewEntryTests(unittest.TestCase):
         self.assertNotIn("Popen", self.source)
         self.assertIn('"wb_actions": 0', self.source)
         self.assertIn('"release_actions": 0', self.source)
+        self.assertIn('"publication_actions": 0', self.source)
         self.assertIn('"push_actions": 0', self.source)
 
     def test_entry_requires_isolated_frozen_runtime_and_exact_sources(self) -> None:
         self.assertIn("_assert_isolated_interpreter", self.source)
         self.assertIn("verify_binding", self.source)
         self.assertIn("_assert_distribution", self.source)
-        self.assertIn("run_source_routing_preflight", self.source)
+        self.assertIn("prepare_source_routing_for_product", self.source)
+        self.assertIn("safe_source_routing_summary", self.source)
         self.assertIn("read_verified_shared_artwork_source_bytes", self.source)
         self.assertIn("validate_verified_shared_artwork_source_payload", self.source)
         self.assertIn("authorized_one_local_preview", self.source)

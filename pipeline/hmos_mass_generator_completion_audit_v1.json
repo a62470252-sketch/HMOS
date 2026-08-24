@@ -7,6 +7,10 @@
       "path": "pipeline/all_15_local_source_preparation_receipt_v1.json",
       "sha256": "6d52215a3758f223a45f3b5f5357e3e2f5a30848a4e4f171f0024ff2bbd4437b"
     },
+    "photobank_priority_audit": {
+      "path": "pipeline/selected_15_photobank_priority_audit_v1.json",
+      "sha256": "6f18341380d5235cd21e64d098c89dfe3ca18a3a77b2b2cc51be05cc74aa4364"
+    },
     "source_use_authority": {
       "path": "pipeline/all_15_source_use_authority_v1.json",
       "sha256": "296b9cad8c7a642eeb1d83c09a1748950232762592d8fc6750ca87f56e818b5e"
@@ -37,7 +41,7 @@
     },
     "slide06_activation": {
       "path": "pipeline/artwork_1042_size_slide_activation_v1.json",
-      "sha256": "f7f9b7ae286132c41747c9135bdd6f0116980714a4438d326d38bb6340247b61"
+      "sha256": "f3195cf51571682ed562cddb7856c9c6734b0c4c33daa68639af1e1c7911a2bb"
     },
     "active_project": {
       "path": "generator/runtime/project.base.json",
@@ -54,6 +58,18 @@
         "exact_size_sources": 90,
         "preflight_passes": 45,
         "media_master_routes": 240
+      }
+    },
+    {
+      "id": "SOURCE_SELECTION_PRIORITY",
+      "state": "BLOCKED_NINE_SOURCE_REBUILDS_REQUIRED",
+      "proof": {
+        "full_identity_key_count": 15,
+        "frozen_selected_count": 0,
+        "unique_tier_one_candidate_count": 15,
+        "historical_sources_matching_tier_one_count": 6,
+        "source_rebuild_required_count": 9,
+        "current_source_preparation_usable_for_execution": false
       }
     },
     {
@@ -146,12 +162,13 @@
   ],
   "summary": {
     "completed_requirement_count": 6,
-    "blocked_requirement_count": 2,
+    "blocked_requirement_count": 3,
     "prohibited_output_gate_count": 1,
     "objective_complete": false,
-    "next_blocker": "PRODUCTION_REGISTRY"
+    "next_blocker": "SOURCE_SELECTION_PRIORITY"
   },
   "ordered_next_actions": [
+    "Rebuild the nine mismatched source records from the exact tier-one photobank candidates under a new exact no-render source-preparation permission.",
     "Receive an authorized corporate Registry Create result for one Product, one Passport, and six exact SKUs.",
     "Recompute controlled readiness and authorize SOURCE_PREP_1 only after all pilot gates pass.",
     "Advance to PROFILE_PREP_5 and MATRIX_PREP_15 only after the prior stage passes."

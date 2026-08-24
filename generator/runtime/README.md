@@ -31,10 +31,21 @@ geometry-neutral pins; the historical product-bearing forms of
 than inheriting either result.
 
 The exact text-free slide-`06` follow-up is active at no-render scope. It uses
-the reviewed six-card `4 + 2` layout, consumes only exact size geometry
-evidence, and displays no seller/WB/SKU/Variant Code/barcode/lifecycle fallback
-identity. The ordinary execution lock remains closed. The separately authorized
-corrected Preview later completed once; its capability is consumed.
+the reviewed six-card `4 + 2` layout and consumes only exact size geometry
+evidence. A later user-confirmed copy decision permits the exact seller-article
+line only on `06-28x35`; WB/SKU/Variant Code/barcode/lifecycle identity remains
+forbidden. The ordinary execution lock remains closed. The separately authorized
+corrected Preview `R6` completed once and confirmed slide `06`; its capability
+is consumed.
+
+`marketplace_copy_authority.py` now validates the exact owner-confirmed
+KИ1042/28×35 copy record against the verified Product/SKU facts. The active
+generator applies `Городская улица`, the exact WB name and picture value, four
+verified features, and `Подарок`; only `06-28x35` receives the exact seller
+article line. The serialized plan is rechecked before the still-closed
+execution boundary. It grants no Preview/render/WB/Release/publication/push
+capability. Preview `R6` confirmed the applied copy; its separate one-shot
+authority is consumed.
 
 The reproducible aggregate command is `source_routing_preflight.py`. It accepts
 the ignored product catalog, shared locator, and per-size locator explicitly or
@@ -68,27 +79,41 @@ arguments fail closed.
 
 That frozen no-write result now keeps three independent states visible: the
 all-15 source stage passes without decode/render, production Registry readiness
-for Artwork `1042` is blocked, and the corrected `1042` pilot passes visual
-layout inspection. Batch visual QA remains blocked because one pilot does not
-approve all `15` Artworks. The visual-QA module is pure and path-free; it cannot
-read the Preview, change a slide certificate, or unlock execution.
+for Artwork `1042` is `READY`, and current-source pilot visual QA passes.
+Preview `R7` was inspected on all `11` desktop slides and all `11` mobile slides
+at `320 px`, with Hero also checked at `375/430 px`; the corrected feature labels
+are readable above the Preview watermark. Batch visual QA remains blocked
+because one pilot cannot approve all `15` Artworks. The visual-QA module is pure
+and path-free; it cannot read the Preview, change a slide certificate, or unlock
+execution.
 
-The same locked request additionally composes those accepted facts into a pure
-controlled-stage readiness plan. It reports exact `1/5/15` Artwork scopes and
-`16/80/240` route scopes, while keeping ready stages at `0/3`: source
+The historical locked request additionally composed those accepted facts into
+the pure controlled-stage readiness v13 plan. It reported exact `1/5/15`
+Artwork scopes and `16/80/240` route scopes, while keeping ready stages at `0/3`: source
 preparation and direct source-use authority are `15/15`, technical signature
-verification is `0/15`, and production Registry readiness plus manual visual
-QA are each `0/15`. `controlled_stage_readiness.py` is a
+verification is `0/15`, production Registry readiness is `15/15`, and manual
+visual QA is `1/15`. Stage `1` still requires point-of-use source revalidation
+and separate execution authority; stages `5` and `15` additionally require
+batch visual QA. `controlled_stage_readiness.py` is a
 path-free no-effect traffic light; it cannot read a source, change a slide, or
 start Preview/render/WB/Release/push.
 
-`registry_registration_request.py` turns the current Artwork `1042` Registry
-gaps into a precise non-registering request: one Product, one Passport, and six
-SKU rows for the exact accepted sizes. It intentionally keeps corporate IDs at
-`0/8`, Variant Codes at `0/6`, and the Create-event flag false. The Approved
-Registration Definition does not authorize the generator to allocate those
-values, so this module can describe the missing official work but cannot edit
-the Registry or make the readiness gate pass.
+That pre-execution state is now superseded as current truth. The exact
+one-shot `controlled_stage_15.py` authority was consumed and completed:
+`15/15` approved sources were reverified at point of use and exactly `240/240`
+watermarked RGB PNG Media Masters at `1200 x 1600` were created sequentially
+and independently verified. Current durable records are
+`pipeline/matrix_prep_15_execution_result_v1.json` and
+`pipeline/matrix_prep_15_visual_qa_v1.json`. Ordinary execution is still
+locked; rerun, fast workers, WB, Release, publication, network upload and push
+remain prohibited.
+
+`registry_registration_request.py` remains the historical fail-closed
+pre-Create request definition. The current frozen summary no longer presents
+that stale request as active: exact stage-to-Registry verification reports
+registration `COMPLETED`, corporate identifiers `8/8`, and Variant Codes
+`6/6`. Neither module can edit the Registry, render a card, or unlock
+execution.
 
 The exact Artwork `1042` visual correction request is now applied under direct
 user authority. It binds the active slide `01/03/05` certificate digests, the
@@ -99,17 +124,28 @@ one-shot Preview tested those changes: the Hero, Interior, Details, and
 watermark findings are closed, while slide `06` remains blocked by stale baked
 copy and overlapping missing-SKU status.
 
-A later sequence of three exact one-shot entries is the only consumed render exception to the
+A later sequence of seven exact one-shot entries is the only consumed render exception to the
 ordinary rules above. It selected Artwork `1042` from the verified stage,
 revalidated the 16-output plan and point-of-use shared bytes, and passed those
 bytes directly to the in-memory decoder for one local `28 x 35 cm` Preview.
 Fast workers stayed disabled and WB, Release, publication, and push stayed at
 zero. The ordinary entry and frozen validation launcher remain no-write; all
-three historical Artwork `1042` Preview capabilities are consumed. The exact
-text-free slide-`06` background and non-overlapping layout are now active. One
-fourth corrected Preview completed once through a separate R4 capability that
-bound the active project, generator, template, and activation evidence. All
-four capabilities are consumed; any later/different Preview remains prohibited.
+seven Artwork `1042` Preview capabilities are consumed. Preview `R7` binds the
+current source, active configuration, and accepted historical execution
+evidence. It confirms slides `02` through `11` and the corrected mobile Hero at
+all three widths. Any later/different Preview remains prohibited without a new
+exact authorization.
+
+Working marketplace copy v1 is now connected without render for the remaining
+14 Artworks through the exact owner-confirmed Approval and pure
+`remaining_14_marketplace_copy_authority.py` boundary. Together with the
+separate KИ1042 approval, individual titles, plots, categories, WB picture
+values, SEO and descriptions are present for `15/15` Artworks. The new batch
+creates `84` deterministic six-size marketplace names from already registered
+sizes and articles; it creates no WB article, barcode or corporate identifier.
+Artworks `518` and `525` use category `Животные`. Standard validation remains
+no-write/no-decode with execution locked; this copy activation is not visual
+QA, Stage-15 execution, WB, Release or publication authority.
 
 See `../README.md` and the repository-root `CURRENT_STATE.md` for the current
 safe workflow. Retained historical filenames are `EVIDENCE_ONLY` under this

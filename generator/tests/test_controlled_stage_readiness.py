@@ -45,32 +45,31 @@ def _source_summary() -> dict[str, object]:
         "release_allowed": False,
         "push_allowed": False,
         "plan_digest": PLAN_DIGEST,
+        "source_preparation_receipt_sha256": (
+            source_use_authority.PREPARATION_RECEIPT_SHA256
+        ),
     }
 
 
 def _registry_summary() -> dict[str, object]:
     return {
-        "status": "BLOCKED",
+        "status": "READY",
         "registry_tables_present": True,
-        "product_identity_present": False,
+        "product_identity_present": True,
+        "passport_identity_present": True,
         "size_variant_count": 6,
-        "declared_sku_identity_count": 0,
-        "validated_sku_binding_count": 0,
-        "product_row_verified": False,
-        "verified_sku_row_count": 0,
-        "verified_passport_link_count": 0,
-        "shared_package_contents_verified": False,
+        "declared_sku_identity_count": 6,
+        "declared_variant_code_count": 6,
+        "validated_sku_binding_count": 6,
+        "product_row_verified": True,
+        "passport_row_verified": True,
+        "verified_sku_row_count": 6,
+        "verified_passport_link_count": 6,
+        "shared_package_contents_verified": True,
         "required_size_variant_count": 6,
         "required_sku_row_count": 6,
         "required_passport_link_count": 6,
-        "blockers": [
-            "PRODUCT_ID_MISSING_OR_INVALID",
-            "SIX_SKU_IDS_MISSING_OR_INVALID",
-            "PRODUCT_ROW_NOT_VERIFIED",
-            "SIX_SKU_ROWS_NOT_VERIFIED",
-            "SIX_PASSPORT_LINKS_NOT_VERIFIED",
-            "SHARED_PACKAGE_CONTENTS_NOT_VERIFIED",
-        ],
+        "blockers": [],
         "decode_execution_allowed": False,
         "render_execution_allowed": False,
         "preview_execution_allowed": False,
@@ -141,9 +140,24 @@ class ControlledStageReadinessTests(unittest.TestCase):
         self.assertTrue(
             all(item.technical_signature_verified_count == 0 for item in plan.stages)
         )
-        self.assertTrue(all(item.registry_observed_count == 1 for item in plan.stages))
+        self.assertTrue(
+            all(
+                item.registry_observed_count == item.artwork_count
+                for item in plan.stages
+            )
+        )
         self.assertTrue(all(item.manual_visual_reviewed_count == 1 for item in plan.stages))
-        self.assertTrue(all(item.blockers == subject.BLOCKERS for item in plan.stages))
+        self.assertEqual(plan.stages[0].blockers, subject.PILOT_BLOCKERS)
+        self.assertTrue(
+            all(
+                item.blockers == subject.BATCH_BLOCKERS
+                for item in plan.stages[1:]
+            )
+        )
+        self.assertTrue(
+            all(item.registry_ready_count == item.artwork_count for item in plan.stages)
+        )
+        self.assertTrue(all(item.manual_visual_ready_count == 1 for item in plan.stages))
         self.assertTrue(all(item.stage_ready is False for item in plan.stages))
 
     def test_safe_summary_is_path_free_and_grants_no_action(self) -> None:
@@ -158,8 +172,8 @@ class ControlledStageReadinessTests(unittest.TestCase):
                 "required_artwork_count": 15,
                 "source_use_authority_ready_artwork_count": 15,
                 "technical_signature_verified_artwork_count": 0,
-                "registry_ready_artwork_count": 0,
-                "manual_visual_ready_artwork_count": 0,
+                "registry_ready_artwork_count": 15,
+                "manual_visual_ready_artwork_count": 1,
                 "stage_artwork_counts": [1, 5, 15],
                 "stage_output_counts": [16, 80, 240],
                 "decode_execution_allowed": False,
@@ -174,9 +188,9 @@ class ControlledStageReadinessTests(unittest.TestCase):
         self.assertNotIn("\\", rendered)
         self.assertNotIn("C:/", rendered)
 
-    def test_tracked_v2_receipt_matches_current_authority_counts(self) -> None:
+    def test_tracked_v13_receipt_matches_current_runtime_counts(self) -> None:
         receipt = json.loads(
-            (ROOT / "pipeline" / "controlled_1_5_15_readiness_v2.json").read_text(
+            (ROOT / "pipeline" / "controlled_1_5_15_readiness_v13.json").read_text(
                 encoding="utf-8-sig"
             )
         )
@@ -191,8 +205,15 @@ class ControlledStageReadinessTests(unittest.TestCase):
             "manual_visual_ready_artwork_count",
         ):
             self.assertEqual(summary[key], receipt[key])
-        self.assertEqual(receipt["schema"], "hmos.controlled-1-5-15-readiness.v2")
-        self.assertNotIn("SOURCE_PROVENANCE_UNAPPROVED", receipt["blockers"])
+        self.assertEqual(receipt["schema"], "hmos.controlled-1-5-15-readiness.v13")
+        self.assertIs(receipt["runtime_readiness_integration_current"], True)
+        self.assertIs(receipt["pilot_visual_ready"], True)
+        self.assertIs(receipt["batch_visual_qa_complete"], False)
+        self.assertTrue(all(value is False for value in receipt["scope"].values()))
+        self.assertNotIn(
+            "CONTROLLED_RUNTIME_READINESS_INTEGRATION_STALE",
+            receipt["blockers"],
+        )
 
     def test_ready_or_mutated_evidence_fails_with_fixed_code(self) -> None:
         hostile_inputs: list[tuple[dict[str, object], dict[str, object]]] = []
@@ -200,15 +221,16 @@ class ControlledStageReadinessTests(unittest.TestCase):
             ("source_provenance_approved", True),
             ("preview_execution_allowed", True),
             ("source_mapping_complete", False),
+            ("source_preparation_receipt_sha256", "9" * 64),
         ):
             changed = _source_summary()
             changed[key] = value
             hostile_inputs.append((changed, _registry_summary()))
         changed_registry = _registry_summary()
-        changed_registry["product_row_verified"] = True
+        changed_registry["product_row_verified"] = False
         hostile_inputs.append((_source_summary(), changed_registry))
         changed_registry = _registry_summary()
-        changed_registry["blockers"] = []
+        changed_registry["blockers"] = ["PRODUCT_ROW_NOT_VERIFIED"]
         hostile_inputs.append((_source_summary(), changed_registry))
         for source, registry in hostile_inputs:
             with self.subTest(source=source, registry=registry):
@@ -248,6 +270,18 @@ class ControlledStageReadinessTests(unittest.TestCase):
             "^CSR001_READINESS_INVALID$",
         ):
             self._plan(source_authority_plan=authority)
+
+    def test_registry_to_stage_binding_digest_drift_fails_closed(self) -> None:
+        with mock.patch.object(
+            subject.batch_source_stage_preflight,
+            "REGISTRY_TO_STAGE_BINDING_RESULT_SHA256",
+            "0" * 64,
+        ):
+            with self.assertRaisesRegex(
+                subject.ControlledStageReadinessError,
+                "^CSR001_READINESS_INVALID$",
+            ):
+                self._plan()
 
     def test_module_has_no_file_decode_render_network_or_process_calls(self) -> None:
         tree = ast.parse((RUNTIME / "controlled_stage_readiness.py").read_text(encoding="utf-8"))

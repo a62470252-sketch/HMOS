@@ -15,6 +15,10 @@ PROJECT_PATH = RUNTIME / "project.base.json"
 REQUEST_PATH = ROOT / "pipeline" / "artwork_1042_visual_correction_request_v1.json"
 APPLICATION_PATH = ROOT / "pipeline" / "artwork_1042_visual_corrections_applied_v1.json"
 ACTIVATION_PATH = ROOT / "pipeline" / "artwork_1042_size_slide_activation_v1.json"
+COPY_APPLICATION_PATH = ROOT / "pipeline" / "artwork_1042_marketplace_copy_application_v1.json"
+MOBILE_HERO_APPLICATION_PATH = (
+    ROOT / "pipeline" / "artwork_1042_mobile_hero_correction_application_v1.json"
+)
 sys.path.insert(0, str(RUNTIME))
 
 import slide_geometry_policy  # noqa: E402
@@ -42,17 +46,31 @@ class Artwork1042VisualCorrectionRequestTests(unittest.TestCase):
         cls.activation = json.loads(
             ACTIVATION_PATH.read_text(encoding="utf-8-sig")
         )
+        cls.copy_application = json.loads(
+            COPY_APPLICATION_PATH.read_text(encoding="utf-8-sig")
+        )
+        cls.mobile_hero_application = json.loads(
+            MOBILE_HERO_APPLICATION_PATH.read_text(encoding="utf-8-sig")
+        )
         cls.slides = {item["id"]: item for item in cls.project["slides"]}
         cls.changes = {item["slide_id"]: item for item in cls.request["changes"]}
 
-    def test_original_application_is_historical_and_activation_binds_current(self) -> None:
+    def test_prior_applications_are_historical_and_mobile_correction_binds_current(self) -> None:
         self.assertNotEqual(
             _sha256(PROJECT_PATH),
             self.application["applied_project_base_sha256"],
         )
-        self.assertEqual(
+        self.assertNotEqual(
             _sha256(PROJECT_PATH),
             self.activation["active_bindings"]["project_base"]["sha256"],
+        )
+        self.assertNotEqual(
+            _sha256(PROJECT_PATH),
+            self.copy_application["active_components"]["project"]["sha256"],
+        )
+        self.assertEqual(
+            _sha256(PROJECT_PATH),
+            self.mobile_hero_application["active_components"]["project"]["sha256"],
         )
         self.assertEqual(
             self.application["status"],
@@ -172,7 +190,11 @@ class Artwork1042VisualCorrectionRequestTests(unittest.TestCase):
         )
         self.assertNotIn("Для любого пространства", rendered)
         self.assertEqual(slide["qa_expected_texts"], ["Шесть размеров"])
-        self.assertEqual(status_block["text"], change["status_text"])
+        self.assertNotIn("text", status_block)
+        self.assertEqual(
+            status_block["slide_field"],
+            "approved_seller_article_status",
+        )
         self.assertEqual(status_block["font_size"], change["status_font_size"])
         self.assertEqual(status_block["min_font_size"], change["status_min_font_size"])
         self.assertEqual(slide["template"], self.activation["active_bindings"]["template"]["path"].removeprefix("generator/runtime/"))

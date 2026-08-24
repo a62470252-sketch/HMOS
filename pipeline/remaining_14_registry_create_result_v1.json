@@ -1,0 +1,100 @@
+{
+  "schema": "hmos.remaining-14-registry-create-result.v1",
+  "status": "PASS_OFFICIAL_REGISTRY_CREATE_COMPLETED",
+  "date": "2026-08-23",
+  "authority": {
+    "decision": {"path":"decisions/2026-08-23-remaining-14-official-registry-create.md","sha256":"ce4f463f38ed3a2f13a9e62e2f45c80b9d0a5a7db06c96cc7ee426cc9646e9a0"},
+    "authorization": {"path":"pipeline/remaining_14_registry_create_authority_v1.json","sha256":"a908c94bc93e2237f7f6008305dccb7ab853ef747c26ba7c2d3540dbddd56058"},
+    "request": {"path":"pipeline/remaining_14_registry_create_request_v1.json","sha256":"aad08c51965aa2d27bb413310f77a4d75bc640d76abb4167522067bd949a6890"},
+    "accepted_matrix": {"path":"pipeline/selected_15_format_size_wb_matrix_v1.0.json","sha256":"155e98f57201dd0e1d15c5a577f12d7e4452b8e4a560c750082b55caa87ff3d0"}
+  },
+  "registry_transaction": {
+    "approved_registry": {"path":"HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx","sha256_before":"5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2","sha256_after":"bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"},
+    "validated_candidate": {"path":"outputs/019fe660-1c60-7011-b0c0-76c840d95014/registry_create_remaining_14/HMOS_Product_Master_Registry_v1.1_registered_candidate_2026-08-23.xlsx","sha256":"bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"},
+    "recoverable_before_copy": {"path":"outputs/019fe660-1c60-7011-b0c0-76c840d95014/registry_create_remaining_14/HMOS_Product_Master_Registry_v1.1_before_remaining14_5d10b6efa1ef.xlsx","sha256":"5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"},
+    "mode": "single_local_append_only_transaction",
+    "partial_commit": false,
+    "replacement_after_full_validation": true,
+    "rollback_copy_preserved": true
+  },
+  "exact_create_order": ["1048", "1047", "1050", "1043", "518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598"],
+  "created": {
+    "products": 14,
+    "passports": 14,
+    "skus": 84,
+    "variant_codes": 84,
+    "ledger_entries": 112,
+    "change_events": 126
+  },
+  "registry_totals": {
+    "products": 16,
+    "passports": 16,
+    "skus": 90,
+    "variant_codes": 90,
+    "corporate_objects": 122,
+    "ledger_entries": 122,
+    "change_events": 138,
+    "registry_ready_artworks": 15
+  },
+  "allocated_ranges": {
+    "products": ["PROD-000003", "PROD-000016"],
+    "passports": ["PASS-000003", "PASS-000016"],
+    "skus": ["SKU-000007", "SKU-000090"],
+    "ledger_entries": ["LED-000011", "LED-000122"],
+    "change_events": ["CHG-000013", "CHG-000138"],
+    "variant_codes_per_product": ["VAR-0001", "VAR-0006"]
+  },
+  "next_unreserved_candidates": {
+    "product": "PROD-000017",
+    "passport": "PASS-000017",
+    "sku": "SKU-000091",
+    "variant_per_registered_product": "VAR-0007",
+    "state": "NOT RESERVED"
+  },
+  "marketplace_identity_preservation": {
+    "seller_articles_registered_exactly": 84,
+    "existing_wb_article_barcode_pairs_preserved_in_bound_matrix": 13,
+    "missing_wb_article_barcode_pairs_left_empty": 71,
+    "wb_identities_invented": 0,
+    "barcodes_invented": 0,
+    "new_size_ids_created": 0
+  },
+  "confirmed_common_fields": {
+    "brand": "BR-0001 — HOLSTORY",
+    "category": "CAT-0002 — Картины",
+    "internal_name_pattern": "Интерьерная картина КИ<номер>",
+    "material": "MAT-0001 — Холст синтетический",
+    "material_detail": "полиэстер",
+    "print_technique": "цифровая печать",
+    "country_of_origin": "CTR-0001 — Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка",
+    "collection": null
+  },
+  "validation": {
+    "artifact_tool_formula_checks": 14,
+    "artifact_tool_formula_pass": 14,
+    "artifact_tool_formula_fail": 0,
+    "overall": "PASS",
+    "formula_errors": 0,
+    "visual_qa_render_count": 16,
+    "visual_qa_result": "PASS",
+    "old_rows_byte_semantics_preserved": true
+  },
+  "generator_state_after_registry_create": {
+    "registry_ready_artworks": 15,
+    "registry_to_stage_bound_artworks": 1,
+    "manual_visual_ready_artworks": 1,
+    "controlled_stages_ready": 0,
+    "note": "The corporate Registry is complete for all 15 Artworks. The remaining 14 identities are not yet bound into the generator stage configuration."
+  },
+  "scope": {
+    "source_pixels_read": false,
+    "artwork_preview_executed": false,
+    "artwork_render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

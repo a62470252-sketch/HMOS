@@ -13,18 +13,23 @@ import manual_visual_qa
 import source_use_authority
 
 
-VERSION = "3.0"
+VERSION = "8.0"
 STATUS = "CONTROLLED_STAGES_BLOCKED"
+REGISTRY_TO_STAGE_BINDING_RESULT_SHA256 = (
+    "283711bb027ec8fa67871a7a470fe71597d93f27b50f9c74ac94050592414962"
+)
 STAGES = (
     batch_preparation_stages.STAGE_SOURCE_PREP_1,
     batch_preparation_stages.STAGE_PROFILE_PREP_5,
     batch_preparation_stages.STAGE_MATRIX_PREP_15,
 )
-BLOCKERS = (
-    "PRODUCT_REGISTRY_INCOMPLETE",
-    "BATCH_VISUAL_QA_INCOMPLETE",
+PILOT_BLOCKERS = (
     "POINT_OF_USE_REVERIFICATION_REQUIRED",
     "EXECUTION_AUTHORITY_ABSENT",
+)
+BATCH_BLOCKERS = (
+    "BATCH_VISUAL_QA_INCOMPLETE",
+    *PILOT_BLOCKERS,
 )
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -85,7 +90,7 @@ class ControlledStageReadinessPlan:
     __reduce_ex__ = _deny_serialization
 
 
-def _registry_summary_is_current_blocked(value: object) -> bool:
+def _registry_summary_is_current_ready(value: object) -> bool:
     try:
         return bool(
             type(value) is dict
@@ -93,10 +98,13 @@ def _registry_summary_is_current_blocked(value: object) -> bool:
                 "status",
                 "registry_tables_present",
                 "product_identity_present",
+                "passport_identity_present",
                 "size_variant_count",
                 "declared_sku_identity_count",
+                "declared_variant_code_count",
                 "validated_sku_binding_count",
                 "product_row_verified",
+                "passport_row_verified",
                 "verified_sku_row_count",
                 "verified_passport_link_count",
                 "shared_package_contents_verified",
@@ -111,32 +119,29 @@ def _registry_summary_is_current_blocked(value: object) -> bool:
                 "release_execution_allowed",
                 "push_allowed",
             }
-            and value.get("status") == "BLOCKED"
+            and value.get("status") == "READY"
             and value.get("registry_tables_present") is True
-            and value.get("product_identity_present") is False
+            and value.get("product_identity_present") is True
+            and value.get("passport_identity_present") is True
             and type(value.get("size_variant_count")) is int
             and value.get("size_variant_count") == 6
             and type(value.get("declared_sku_identity_count")) is int
-            and value.get("declared_sku_identity_count") == 0
+            and value.get("declared_sku_identity_count") == 6
+            and type(value.get("declared_variant_code_count")) is int
+            and value.get("declared_variant_code_count") == 6
             and type(value.get("validated_sku_binding_count")) is int
-            and value.get("validated_sku_binding_count") == 0
-            and value.get("product_row_verified") is False
+            and value.get("validated_sku_binding_count") == 6
+            and value.get("product_row_verified") is True
+            and value.get("passport_row_verified") is True
             and type(value.get("verified_sku_row_count")) is int
-            and value.get("verified_sku_row_count") == 0
+            and value.get("verified_sku_row_count") == 6
             and type(value.get("verified_passport_link_count")) is int
-            and value.get("verified_passport_link_count") == 0
-            and value.get("shared_package_contents_verified") is False
+            and value.get("verified_passport_link_count") == 6
+            and value.get("shared_package_contents_verified") is True
             and value.get("required_size_variant_count") == 6
             and value.get("required_sku_row_count") == 6
             and value.get("required_passport_link_count") == 6
-            and value.get("blockers") == [
-                "PRODUCT_ID_MISSING_OR_INVALID",
-                "SIX_SKU_IDS_MISSING_OR_INVALID",
-                "PRODUCT_ROW_NOT_VERIFIED",
-                "SIX_SKU_ROWS_NOT_VERIFIED",
-                "SIX_PASSPORT_LINKS_NOT_VERIFIED",
-                "SHARED_PACKAGE_CONTENTS_NOT_VERIFIED",
-            ]
+            and value.get("blockers") == []
             and value.get("decode_execution_allowed") is False
             and value.get("render_execution_allowed") is False
             and value.get("preview_execution_allowed") is False
@@ -231,6 +236,8 @@ def plan_controlled_stage_readiness(
             or source_summary.get("source_provenance_approved") is not False
             or source_summary.get("composed_visual_qa_passed") is not False
             or source_summary.get("point_of_use_reverification_required") is not True
+            or source_summary.get("source_preparation_receipt_sha256")
+            != use_authority.preparation_receipt_sha256
             or any(
                 source_summary.get(key) is not False
                 for key in (
@@ -242,9 +249,14 @@ def plan_controlled_stage_readiness(
                     "push_allowed",
                 )
             )
-            or not _registry_summary_is_current_blocked(registry_readiness)
-            or visual_plan.status != manual_visual_qa.STATUS_BLOCKED
-            or visual_plan.blocker_codes != ("BATCH_VISUAL_QA_INCOMPLETE",)
+            or not _registry_summary_is_current_ready(registry_readiness)
+            or batch_source_stage_preflight.REGISTRY_TO_STAGE_BINDING_RESULT_SHA256
+            != REGISTRY_TO_STAGE_BINDING_RESULT_SHA256
+            or visual_plan.status != manual_visual_qa.STATUS_PILOT_PASS
+            or visual_plan.blocker_codes
+            != ("BATCH_VISUAL_QA_INCOMPLETE",)
+            or visual_plan.pilot_visual_ready is not True
+            or visual_plan.batch_visual_qa_complete is not False
         ):
             raise ControlledStageReadinessError()
         entries: list[StageReadiness] = []
@@ -269,12 +281,17 @@ def plan_controlled_stage_readiness(
                     source_ready_count=stage_plan.artwork_count,
                     source_use_authority_ready_count=stage_plan.artwork_count,
                     technical_signature_verified_count=0,
-                    registry_observed_count=1,
-                    registry_ready_count=0,
+                    registry_observed_count=stage_plan.artwork_count,
+                    registry_ready_count=stage_plan.artwork_count,
                     manual_visual_reviewed_count=1,
-                    manual_visual_ready_count=0,
+                    manual_visual_ready_count=1,
                     stage_ready=False,
-                    blockers=BLOCKERS,
+                    blockers=(
+                        PILOT_BLOCKERS
+                        if stage_name
+                        == batch_preparation_stages.STAGE_SOURCE_PREP_1
+                        else BATCH_BLOCKERS
+                    ),
                 )
             )
         values = {
@@ -287,8 +304,8 @@ def plan_controlled_stage_readiness(
             "required_artwork_count": 15,
             "source_use_authority_ready_artwork_count": use_authority.artwork_count,
             "technical_signature_verified_artwork_count": 0,
-            "registry_ready_artwork_count": 0,
-            "manual_visual_ready_artwork_count": 0,
+            "registry_ready_artwork_count": 15,
+            "manual_visual_ready_artwork_count": 1,
             "decode_execution_allowed": False,
             "render_execution_allowed": False,
             "preview_execution_allowed": False,
@@ -341,17 +358,23 @@ def validate_controlled_stage_readiness(
                 and type(item.technical_signature_verified_count) is int
                 and item.technical_signature_verified_count == 0
                 and type(item.registry_observed_count) is int
-                and item.registry_observed_count == 1
+                and item.registry_observed_count == item.artwork_count
                 and type(item.registry_ready_count) is int
-                and item.registry_ready_count == 0
+                and item.registry_ready_count == item.artwork_count
                 and type(item.manual_visual_reviewed_count) is int
                 and item.manual_visual_reviewed_count == 1
                 and type(item.manual_visual_ready_count) is int
-                and item.manual_visual_ready_count == 0
+                and item.manual_visual_ready_count == 1
                 and type(item.stage_ready) is bool
                 and item.stage_ready is False
                 and type(item.blockers) is tuple
-                and item.blockers == BLOCKERS
+                and item.blockers
+                == (
+                    PILOT_BLOCKERS
+                    if item.stage
+                    == batch_preparation_stages.STAGE_SOURCE_PREP_1
+                    else BATCH_BLOCKERS
+                )
                 for item in plan.stages
             )
             and type(plan.ready_stage_count) is int
@@ -365,9 +388,9 @@ def validate_controlled_stage_readiness(
             and type(plan.technical_signature_verified_artwork_count) is int
             and plan.technical_signature_verified_artwork_count == 0
             and type(plan.registry_ready_artwork_count) is int
-            and plan.registry_ready_artwork_count == 0
+            and plan.registry_ready_artwork_count == 15
             and type(plan.manual_visual_ready_artwork_count) is int
-            and plan.manual_visual_ready_artwork_count == 0
+            and plan.manual_visual_ready_artwork_count == 1
             and type(plan.decode_execution_allowed) is bool
             and plan.decode_execution_allowed is False
             and type(plan.render_execution_allowed) is bool

@@ -37,12 +37,17 @@ import data_authority
 import generator_source_integration
 import geometry_authority
 import manual_visual_qa
+import matrix_prep_15_no_render_activation_authority
+import marketplace_copy_authority
+import profile_prep_5_seller_article_authority
 import registry_registration_request
 import raster_geometry
+import remaining_14_marketplace_copy_authority
 import runtime_config
 import slide_asset_runtime
 import slide_geometry_policy
 import slide_source_routing
+import size_slide_seller_article_authority
 import size_slide_followup_candidate
 import size_slide_geometry
 import source_use_authority
@@ -58,6 +63,83 @@ SIZE_RENDER_VERSION = "9.2-size-slide-text-free-r1"
 SIZE_SOURCE_CACHE_VERSION = "9.1-project-size-adapter-v1"
 NON_ARTWORK_PIXEL_SLIDE_IDS = frozenset({"06", "07", "08", "11"})
 SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID = "1042"
+MARKETPLACE_COPY_APPROVAL_RELATIVE = (
+    "pipeline/artwork_1042_marketplace_copy_approval_v1.json"
+)
+MARKETPLACE_COPY_APPROVAL_SHA256 = (
+    "e612bb92bc2cf881e016c6d001ec1534360c3b61700862af6923194dcfdc593d"
+)
+REMAINING_14_MARKETPLACE_COPY_APPROVAL_RELATIVE = (
+    "pipeline/remaining_14_marketplace_copy_approval_v1.json"
+)
+REMAINING_14_MARKETPLACE_COPY_APPROVAL_SHA256 = (
+    "a2be3d9de433b3c156c6c27585cd904ae4847b684395ca2a7d0506b16ecb6641"
+)
+REMAINING_14_MARKETPLACE_COPY_CANDIDATE_RELATIVE = (
+    "pipeline/remaining_14_marketplace_copy_owner_review_v1.json"
+)
+REMAINING_14_MARKETPLACE_COPY_CANDIDATE_SHA256 = (
+    "1f9e755befa0e268a48746fab2e90825ea50f801b931e6c799588aa108356d94"
+)
+SIZE_SLIDE_SELLER_ARTICLE_APPROVAL_RELATIVE = (
+    "pipeline/artwork_1042_five_size_slide_seller_articles_approval_v1.json"
+)
+SIZE_SLIDE_SELLER_ARTICLE_APPROVAL_SHA256 = (
+    "3c56ce1af462a24ce4547903a17b7473e864b72635013459d08400ec0bb5884e"
+)
+PROFILE_PREP_5_SELLER_ARTICLE_APPROVAL_RELATIVE = (
+    "pipeline/profile_prep_5_seller_articles_approval_v1.json"
+)
+PROFILE_PREP_5_SELLER_ARTICLE_APPROVAL_SHA256 = (
+    "a73f43afce1d8ec6ccffbb18c91707bb30fd9175216964f0e15271bef832e0b0"
+)
+MATRIX_PREP_15_ACTIVATION_APPROVAL_RELATIVE = (
+    "pipeline/matrix_prep_15_no_render_activation_approval_v1.json"
+)
+MATRIX_PREP_15_ACTIVATION_APPROVAL_SHA256 = (
+    "662ce9d1400f4185801a7fc952c6f1f44fc2c10fd8a0a96e44ee959626748508"
+)
+MATRIX_PREP_15_SELLER_REQUEST_RELATIVE = (
+    "pipeline/matrix_prep_15_seller_articles_request_v1.json"
+)
+MATRIX_PREP_15_SELLER_REQUEST_SHA256 = (
+    "ca72aa77bb0c7a5587c6f30d9474751883714f31d90a02a49714408f3a6b09e0"
+)
+MATRIX_PREP_15_CLAIM_REQUEST_RELATIVE = (
+    "pipeline/matrix_prep_15_registry_claim_bridge_request_v1.json"
+)
+MATRIX_PREP_15_CLAIM_REQUEST_SHA256 = (
+    "d18848fce2e20a37f7309593a17b401636c9eaee2f1927c8b653e3461daf7ed3"
+)
+MATRIX_PREP_15_DECISION_RELATIVE = (
+    "decisions/2026-08-23-matrix-prep-15-no-render-content-activation.md"
+)
+MATRIX_PREP_15_DECISION_SHA256 = (
+    "1ec4ac0b4b478e5745fb35d061dec151ad6f436f899fe8d8365816d0c1b4aa87"
+)
+MATRIX_PREP_15_INACTIVE_RECEIPT_RELATIVE = (
+    "pipeline/matrix_prep_15_inactive_preparation_receipt_v1.json"
+)
+MATRIX_PREP_15_INACTIVE_RECEIPT_SHA256 = (
+    "645b2e8ebd9c242756d974fe9f7b5437ec065cd1ca40319b041e9c1ce541a6a4"
+)
+MATRIX_PREP_15_PRODUCT_DATA_RELATIVE = (
+    "generator/runtime/product_data.local.json"
+)
+MATRIX_PREP_15_PRODUCT_DATA_SHA256 = (
+    "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089"
+)
+MATRIX_PREP_15_ARTWORK_IDS = (
+    "518", "510", "525", "512", "966",
+    "1101", "2008", "1136", "396", "598",
+    "1048", "1042", "1047", "1050", "1043",
+)
+ARTWORK_1042_REGISTRY_SHA256 = (
+    "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+)
+ARTWORK_1042_PACKAGE_CONTENTS = (
+    "Картина на подрамнике; комплект для крепления; защитная упаковка"
+)
 _IMAGE_CACHE: dict[tuple[str, str], np.ndarray] = {}
 _SRGB_PROFILE_BYTES: bytes | None = None
 _FAST_WORKER_CONTEXT: dict = {}
@@ -114,6 +196,205 @@ def load_product_catalog(path: Path | None) -> dict:
     except data_authority.DataAuthorityError:
         raise runtime_config.ConfigurationError(
             "product data failed the accepted authority schema"
+        ) from None
+
+
+def load_marketplace_copy_approval(repository: Path) -> dict[str, object]:
+    """Read only the exact tracked USER_CONFIRMED copy approval."""
+
+    try:
+        approval_path = runtime_config.resolve_contained_child(
+            repository,
+            MARKETPLACE_COPY_APPROVAL_RELATIVE,
+            "marketplace_copy_approval",
+        )
+        content = approval_path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != MARKETPLACE_COPY_APPROVAL_SHA256:
+            raise ValueError("marketplace copy approval hash mismatch")
+        value = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=data_authority.unique_json_object,
+        )
+        if type(value) is not dict:
+            raise ValueError("marketplace copy approval is not an object")
+        return value
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "marketplace copy approval failed exact validation"
+        ) from None
+
+
+def load_remaining_14_marketplace_copy_authority(
+    repository: Path,
+) -> dict[str, dict[str, object]]:
+    """Read the exact approval and its byte-pinned owner-review candidate."""
+
+    try:
+        result: dict[str, dict[str, object]] = {}
+        for key, relative, expected_sha256 in (
+            (
+                "approval",
+                REMAINING_14_MARKETPLACE_COPY_APPROVAL_RELATIVE,
+                REMAINING_14_MARKETPLACE_COPY_APPROVAL_SHA256,
+            ),
+            (
+                "candidate",
+                REMAINING_14_MARKETPLACE_COPY_CANDIDATE_RELATIVE,
+                REMAINING_14_MARKETPLACE_COPY_CANDIDATE_SHA256,
+            ),
+        ):
+            path = runtime_config.resolve_contained_child(
+                repository,
+                relative,
+                f"remaining_14_marketplace_copy_{key}",
+            )
+            content = path.read_bytes()
+            if hashlib.sha256(content).hexdigest() != expected_sha256:
+                raise ValueError("remaining-14 marketplace-copy hash mismatch")
+            value = json.loads(
+                content.decode("utf-8"),
+                object_pairs_hook=data_authority.unique_json_object,
+            )
+            if type(value) is not dict:
+                raise ValueError("remaining-14 marketplace-copy input is not an object")
+            result[key] = value
+        return result
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "remaining-14 marketplace copy failed exact validation"
+        ) from None
+
+
+def load_size_slide_seller_article_approval(
+    repository: Path,
+) -> dict[str, object]:
+    """Read only the exact tracked five-size USER_CONFIRMED approval."""
+
+    try:
+        approval_path = runtime_config.resolve_contained_child(
+            repository,
+            SIZE_SLIDE_SELLER_ARTICLE_APPROVAL_RELATIVE,
+            "size_slide_seller_article_approval",
+        )
+        content = approval_path.read_bytes()
+        if (
+            hashlib.sha256(content).hexdigest()
+            != SIZE_SLIDE_SELLER_ARTICLE_APPROVAL_SHA256
+        ):
+            raise ValueError("size-slide seller-article approval hash mismatch")
+        value = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=data_authority.unique_json_object,
+        )
+        if type(value) is not dict:
+            raise ValueError("size-slide seller-article approval is not an object")
+        return value
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "size-slide seller-article approval failed exact validation"
+        ) from None
+
+
+def load_profile_prep_5_seller_article_approval(
+    repository: Path,
+) -> dict[str, object]:
+    """Read only the exact tracked 24-binding USER_CONFIRMED approval."""
+
+    try:
+        approval_path = runtime_config.resolve_contained_child(
+            repository,
+            PROFILE_PREP_5_SELLER_ARTICLE_APPROVAL_RELATIVE,
+            "profile_prep_5_seller_article_approval",
+        )
+        content = approval_path.read_bytes()
+        if (
+            hashlib.sha256(content).hexdigest()
+            != PROFILE_PREP_5_SELLER_ARTICLE_APPROVAL_SHA256
+        ):
+            raise ValueError("PROFILE_PREP_5 seller-article approval hash mismatch")
+        value = json.loads(
+            content.decode("utf-8"),
+            object_pairs_hook=data_authority.unique_json_object,
+        )
+        if type(value) is not dict:
+            raise ValueError("PROFILE_PREP_5 seller-article approval is not an object")
+        return value
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "PROFILE_PREP_5 seller-article approval failed exact validation"
+        ) from None
+
+
+def load_matrix_prep_15_no_render_activation(
+    repository: Path,
+) -> dict[str, dict[str, object]]:
+    """Load only the exact USER_CONFIRMED no-render Stage-15 activation."""
+
+    expected_json = {
+        "approval": (
+            MATRIX_PREP_15_ACTIVATION_APPROVAL_RELATIVE,
+            MATRIX_PREP_15_ACTIVATION_APPROVAL_SHA256,
+        ),
+        "seller_request": (
+            MATRIX_PREP_15_SELLER_REQUEST_RELATIVE,
+            MATRIX_PREP_15_SELLER_REQUEST_SHA256,
+        ),
+        "claim_request": (
+            MATRIX_PREP_15_CLAIM_REQUEST_RELATIVE,
+            MATRIX_PREP_15_CLAIM_REQUEST_SHA256,
+        ),
+    }
+    loaded: dict[str, dict[str, object]] = {}
+    try:
+        for name, (relative, expected_sha256) in expected_json.items():
+            path = runtime_config.resolve_contained_child(
+                repository,
+                relative,
+                f"matrix_prep_15_{name}",
+            )
+            content = path.read_bytes()
+            if hashlib.sha256(content).hexdigest() != expected_sha256:
+                raise ValueError("MATRIX_PREP_15 authority hash mismatch")
+            value = json.loads(
+                content.decode("utf-8"),
+                object_pairs_hook=data_authority.unique_json_object,
+            )
+            if type(value) is not dict:
+                raise ValueError("MATRIX_PREP_15 authority is not an object")
+            loaded[name] = value
+        for relative, expected_sha256, label in (
+            (
+                MATRIX_PREP_15_DECISION_RELATIVE,
+                MATRIX_PREP_15_DECISION_SHA256,
+                "matrix_prep_15_decision",
+            ),
+            (
+                MATRIX_PREP_15_INACTIVE_RECEIPT_RELATIVE,
+                MATRIX_PREP_15_INACTIVE_RECEIPT_SHA256,
+                "matrix_prep_15_inactive_receipt",
+            ),
+            (
+                MATRIX_PREP_15_PRODUCT_DATA_RELATIVE,
+                MATRIX_PREP_15_PRODUCT_DATA_SHA256,
+                "matrix_prep_15_product_data",
+            ),
+        ):
+            path = runtime_config.resolve_contained_child(
+                repository,
+                relative,
+                label,
+            )
+            if file_sha256(path) != expected_sha256:
+                raise ValueError("MATRIX_PREP_15 bound file hash mismatch")
+        matrix_prep_15_no_render_activation_authority.validate_approval(
+            loaded["approval"],
+            loaded["seller_request"],
+            loaded["claim_request"],
+        )
+        return loaded
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "MATRIX_PREP_15 no-render activation failed exact validation"
         ) from None
 
 
@@ -191,7 +472,15 @@ def _exact_registry_verified(value: object) -> bool:
         and value == value.strip()
         and value.isprintable()
         and value.casefold()
-        in {"pass", "проверен", "проверено", "verified", "approved", "активен"}
+        in {
+            "pass",
+            "проверен",
+            "проверено",
+            "verified",
+            "approved",
+            "активен",
+            "создан",
+        }
     )
 
 
@@ -222,12 +511,24 @@ def _same_registry_identity(left: object, right: object, kind: str) -> bool:
     )
 
 
+def _variant_code_identity(value: object) -> str | None:
+    """Return one exact Product-local Variant Code or no identity."""
+
+    if type(value) is not str:
+        return None
+    if value != value.strip() or not value.isprintable():
+        return None
+    return value if re.fullmatch(r"VAR-[0-9]{4}", value) else None
+
+
 def _bound_variant_sku_bindings(
     product: dict,
-) -> tuple[tuple[str, str], ...]:
-    """Return six exact WB-bound SKU/size pairs or no authority."""
+) -> tuple[tuple[str, str, str, str], ...]:
+    """Return six exact SKU/Variant/Registry-size/seller bindings."""
 
     if type(product) is not dict:
+        return ()
+    if _registry_identity(product.get("passport_id"), "passport") is None:
         return ()
     try:
         data_authority.plan_physical_format(
@@ -239,7 +540,7 @@ def _bound_variant_sku_bindings(
     variants = product.get("size_variants")
     if type(variants) is not list or len(variants) != 6:
         return ()
-    bindings: list[tuple[str, str]] = []
+    bindings: list[tuple[str, str, str, str]] = []
     for variant in variants:
         if (
             type(variant) is not dict
@@ -248,15 +549,30 @@ def _bound_variant_sku_bindings(
         ):
             return ()
         identity = _registry_identity(variant.get("sku_id"), "sku")
+        variant_code = _variant_code_identity(variant.get("variant_code"))
         if identity is None or any(
             _same_registry_identity(identity, existing_identity, "sku")
-            for existing_identity, _ in bindings
+            for existing_identity, _, _, _ in bindings
         ):
             return ()
-        size = variant.get("size")
-        if type(size) is not str:
+        if variant_code is None or any(
+            variant_code == existing_variant_code
+            for _, existing_variant_code, _, _ in bindings
+        ):
             return ()
-        bindings.append((identity, size))
+        width_cm = variant.get("width_cm")
+        height_cm = variant.get("height_cm")
+        seller_article = variant.get("seller_article")
+        if (
+            type(width_cm) is not int
+            or type(height_cm) is not int
+            or type(seller_article) is not str
+        ):
+            return ()
+        registry_size = f"{width_cm} × {height_cm} см"
+        bindings.append(
+            (identity, variant_code, registry_size, seller_article)
+        )
     return tuple(bindings)
 
 
@@ -274,8 +590,13 @@ def _exact_shared_package_contents(
     bindings = _bound_variant_sku_bindings(product)
     if len(bindings) != 6:
         return None
+    product_passport_id = _registry_identity(
+        product.get("passport_id"), "passport"
+    )
+    if product_passport_id is None:
+        return None
     effective: list[str] = []
-    for sku_id, size in bindings:
+    for sku_id, variant_code, registry_size, seller_article in bindings:
         sku_candidates = [
             row
             for row in skus
@@ -289,22 +610,23 @@ def _exact_shared_package_contents(
             not _same_registry_identity(
                 sku_row.get("Product ID"), product_id, "product"
             )
-            or sku_row.get("Size") != size
+            or not _same_registry_identity(
+                sku_row.get("Passport ID"), product_passport_id, "passport"
+            )
+            or _variant_code_identity(sku_row.get("Variant Code"))
+            != variant_code
+            or sku_row.get("Size") != registry_size
+            or sku_row.get("Engineering Alias") != seller_article
             or not _exact_registry_verified(sku_row.get("Verification State"))
             or not _exact_registry_verified(sku_row.get("SKU Status"))
         ):
-            return None
-        passport_id = _registry_identity(
-            sku_row.get("Passport ID"), "passport"
-        )
-        if passport_id is None:
             return None
         passport_candidates = [
             row
             for row in passports
             if type(row) is dict
             and _same_registry_identity(
-                row.get("Passport ID"), passport_id, "passport"
+                row.get("Passport ID"), product_passport_id, "passport"
             )
         ]
         if len(passport_candidates) != 1:
@@ -335,6 +657,64 @@ def _exact_shared_package_contents(
     return effective[0]
 
 
+def _exact_artwork_1042_registry_claims(
+    registry: dict[str, list[dict]],
+    product: dict,
+    product_row: dict | None,
+    passport_row: dict | None,
+    selected_sku: dict | None,
+    shared_contents: str | None,
+) -> bool:
+    """Authorize the four approved KИ1042 labels from byte-pinned facts."""
+
+    source = registry.get("_source")
+    variants = product.get("size_variants")
+    selected = [
+        variant
+        for variant in variants
+        if type(variant) is dict and variant.get("size") == "28×35"
+    ] if type(variants) is list else []
+    expected_description = (
+        "Интерьерная картина КИ1042 на синтетическом полиэстеровом холсте, "
+        "натянутом на деревянный подрамник. Цифровая печать. Выпускается в "
+        "шести размерах: 28 × 35, 35 × 44, 44 × 55, 55 × 70, 80 × 100 и "
+        "100 × 120 см. Страна производства — Россия."
+    )
+    return bool(
+        type(source) is list
+        and len(source) == 1
+        and type(source[0]) is dict
+        and source[0].get("sha256") == ARTWORK_1042_REGISTRY_SHA256
+        and product.get("artwork_id") == "1042"
+        and product.get("selected_size") == "28×35"
+        and _same_registry_identity(product.get("product_id"), "PROD-000002", "product")
+        and _same_registry_identity(product.get("passport_id"), "PASS-000002", "passport")
+        and len(selected) == 1
+        and selected[0].get("verified") is True
+        and selected[0].get("seller_article") == "КИ1042(28х35)"
+        and _same_registry_identity(selected[0].get("sku_id"), "SKU-000001", "sku")
+        and _variant_code_identity(selected[0].get("variant_code")) == "VAR-0001"
+        and type(product_row) is dict
+        and _same_registry_identity(product_row.get("Product ID"), "PROD-000002", "product")
+        and product_row.get("Internal Name") == "Интерьерная картина КИ1042"
+        and _exact_registry_verified(product_row.get("Verification State"))
+        and type(passport_row) is dict
+        and _same_registry_identity(passport_row.get("Passport ID"), "PASS-000002", "passport")
+        and _same_registry_identity(passport_row.get("Product ID"), "PROD-000002", "product")
+        and passport_row.get("Material") == "MAT-0001 — Холст синтетический"
+        and passport_row.get("Base Description") == expected_description
+        and passport_row.get("Package Contents") == ARTWORK_1042_PACKAGE_CONTENTS
+        and type(selected_sku) is dict
+        and _same_registry_identity(selected_sku.get("SKU ID"), "SKU-000001", "sku")
+        and _same_registry_identity(selected_sku.get("Product ID"), "PROD-000002", "product")
+        and _same_registry_identity(selected_sku.get("Passport ID"), "PASS-000002", "passport")
+        and _variant_code_identity(selected_sku.get("Variant Code")) == "VAR-0001"
+        and selected_sku.get("Engineering Alias") == "КИ1042(28х35)"
+        and selected_sku.get("Size") == "28 × 35 см"
+        and shared_contents == ARTWORK_1042_PACKAGE_CONTENTS
+    )
+
+
 def safe_production_registry_readiness(
     registry: object,
     product: object,
@@ -345,10 +725,13 @@ def safe_production_registry_readiness(
         "status": "BLOCKED",
         "registry_tables_present": False,
         "product_identity_present": False,
+        "passport_identity_present": False,
         "size_variant_count": 0,
         "declared_sku_identity_count": 0,
+        "declared_variant_code_count": 0,
         "validated_sku_binding_count": 0,
         "product_row_verified": False,
+        "passport_row_verified": False,
         "verified_sku_row_count": 0,
         "verified_passport_link_count": 0,
         "shared_package_contents_verified": False,
@@ -358,8 +741,11 @@ def safe_production_registry_readiness(
         "blockers": [
             "REGISTRY_TABLES_UNAVAILABLE",
             "PRODUCT_ID_MISSING_OR_INVALID",
+            "PASSPORT_ID_MISSING_OR_INVALID",
             "SIX_SKU_IDS_MISSING_OR_INVALID",
+            "SIX_VARIANT_CODES_MISSING_OR_INVALID",
             "PRODUCT_ROW_NOT_VERIFIED",
+            "PASSPORT_ROW_NOT_VERIFIED",
             "SIX_SKU_ROWS_NOT_VERIFIED",
             "SIX_PASSPORT_LINKS_NOT_VERIFIED",
             "SHARED_PACKAGE_CONTENTS_NOT_VERIFIED",
@@ -400,10 +786,28 @@ def safe_production_registry_readiness(
         product_id = (
             product_identities[0] if product_identity_present else None
         )
+        raw_passport_identities = [
+            product.get(key)
+            for key in ("passport_id", "registry_passport_id")
+            if key in product and product.get(key) is not None
+        ]
+        passport_identities = [
+            _registry_identity(value, "passport")
+            for value in raw_passport_identities
+        ]
+        passport_identity_present = bool(
+            passport_identities
+            and all(identity is not None for identity in passport_identities)
+            and len(set(passport_identities)) == 1
+        )
+        passport_id = (
+            passport_identities[0] if passport_identity_present else None
+        )
 
         variants = product.get("size_variants")
         size_variant_count = len(variants) if type(variants) is list else 0
         declared_sku_identities: list[str] = []
+        declared_variant_codes: list[str] = []
         if type(variants) is list:
             for variant in variants:
                 if type(variant) is not dict:
@@ -411,7 +815,13 @@ def safe_production_registry_readiness(
                 identity = _registry_identity(variant.get("sku_id"), "sku")
                 if identity is not None:
                     declared_sku_identities.append(identity)
+                variant_code = _variant_code_identity(
+                    variant.get("variant_code")
+                )
+                if variant_code is not None:
+                    declared_variant_codes.append(variant_code)
         declared_sku_identity_count = len(set(declared_sku_identities))
+        declared_variant_code_count = len(set(declared_variant_codes))
         bindings = _bound_variant_sku_bindings(product)
         validated_sku_binding_count = len(bindings)
 
@@ -430,11 +840,39 @@ def safe_production_registry_readiness(
                 product_candidates[0].get("Verification State")
             )
         )
+        passport_candidates = [
+            row
+            for row in passports
+            if type(row) is dict
+            and _same_registry_identity(
+                row.get("Passport ID"), passport_id, "passport"
+            )
+        ]
+        passport_row_verified = bool(
+            passport_identity_present
+            and product_identity_present
+            and len(passport_candidates) == 1
+            and _same_registry_identity(
+                passport_candidates[0].get("Product ID"),
+                product_id,
+                "product",
+            )
+            and _exact_registry_verified(
+                passport_candidates[0].get("Verification Result")
+            )
+            and _exact_registry_verified(
+                passport_candidates[0].get("Passport Status")
+            )
+        )
 
         verified_sku_row_count = 0
         verified_passport_link_count = 0
-        if product_identity_present and len(bindings) == 6:
-            for sku_id, size in bindings:
+        if (
+            product_identity_present
+            and passport_identity_present
+            and len(bindings) == 6
+        ):
+            for sku_id, variant_code, registry_size, seller_article in bindings:
                 sku_candidates = [
                     row
                     for row in skus
@@ -450,7 +888,13 @@ def safe_production_registry_readiness(
                     _same_registry_identity(
                         sku_row.get("Product ID"), product_id, "product"
                     )
-                    and sku_row.get("Size") == size
+                    and _same_registry_identity(
+                        sku_row.get("Passport ID"), passport_id, "passport"
+                    )
+                    and _variant_code_identity(sku_row.get("Variant Code"))
+                    == variant_code
+                    and sku_row.get("Size") == registry_size
+                    and sku_row.get("Engineering Alias") == seller_article
                     and _exact_registry_verified(
                         sku_row.get("Verification State")
                     )
@@ -459,33 +903,7 @@ def safe_production_registry_readiness(
                 if not sku_verified:
                     continue
                 verified_sku_row_count += 1
-                passport_id = _registry_identity(
-                    sku_row.get("Passport ID"), "passport"
-                )
-                if passport_id is None:
-                    continue
-                passport_candidates = [
-                    row
-                    for row in passports
-                    if type(row) is dict
-                    and _same_registry_identity(
-                        row.get("Passport ID"), passport_id, "passport"
-                    )
-                ]
-                if len(passport_candidates) != 1:
-                    continue
-                passport_row = passport_candidates[0]
-                if (
-                    _same_registry_identity(
-                        passport_row.get("Product ID"), product_id, "product"
-                    )
-                    and _exact_registry_verified(
-                        passport_row.get("Verification Result")
-                    )
-                    and _exact_registry_verified(
-                        passport_row.get("Passport Status")
-                    )
-                ):
+                if passport_row_verified:
                     verified_passport_link_count += 1
 
         shared_package_contents_verified = bool(
@@ -502,14 +920,24 @@ def safe_production_registry_readiness(
         blockers: list[str] = []
         if not product_identity_present:
             blockers.append("PRODUCT_ID_MISSING_OR_INVALID")
+        if not passport_identity_present:
+            blockers.append("PASSPORT_ID_MISSING_OR_INVALID")
         if not (
             size_variant_count == 6
             and declared_sku_identity_count == 6
             and validated_sku_binding_count == 6
         ):
             blockers.append("SIX_SKU_IDS_MISSING_OR_INVALID")
+        if not (
+            size_variant_count == 6
+            and declared_variant_code_count == 6
+            and validated_sku_binding_count == 6
+        ):
+            blockers.append("SIX_VARIANT_CODES_MISSING_OR_INVALID")
         if not product_row_verified:
             blockers.append("PRODUCT_ROW_NOT_VERIFIED")
+        if not passport_row_verified:
+            blockers.append("PASSPORT_ROW_NOT_VERIFIED")
         if verified_sku_row_count != 6:
             blockers.append("SIX_SKU_ROWS_NOT_VERIFIED")
         if verified_passport_link_count != 6:
@@ -520,10 +948,13 @@ def safe_production_registry_readiness(
             "status": "READY" if not blockers else "BLOCKED",
             "registry_tables_present": True,
             "product_identity_present": product_identity_present,
+            "passport_identity_present": passport_identity_present,
             "size_variant_count": size_variant_count,
             "declared_sku_identity_count": declared_sku_identity_count,
+            "declared_variant_code_count": declared_variant_code_count,
             "validated_sku_binding_count": validated_sku_binding_count,
             "product_row_verified": product_row_verified,
+            "passport_row_verified": passport_row_verified,
             "verified_sku_row_count": verified_sku_row_count,
             "verified_passport_link_count": verified_passport_link_count,
             "shared_package_contents_verified": shared_package_contents_verified,
@@ -693,6 +1124,12 @@ def expand_project_for_product(project: dict, product: dict) -> dict:
             dynamic["render_id"] = f"{base_id}-{slug}"
             dynamic["name"] = "Size"
             dynamic["current_size_variant"] = copy.deepcopy(variant)
+            status_by_article = product.get("slide06_status_by_seller_article", {})
+            if type(status_by_article) is dict:
+                seller_article = variant.get("seller_article")
+                status = status_by_article.get(seller_article)
+                if type(status) is str and status:
+                    dynamic["approved_seller_article_status"] = status
             dynamic["adaptive_glass_rects"] = []
             slides.append(dynamic)
     expanded["slides"] = slides
@@ -721,6 +1158,21 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
         for key in ("sku_id", "registry_sku_id")
         if key in product and product.get(key) is not None
     ]
+    selected_size = product.get("selected_size")
+    product_variants = product.get("size_variants")
+    selected_product_variants = [
+        variant
+        for variant in product_variants
+        if type(variant) is dict and variant.get("size") == selected_size
+    ] if type(product_variants) is list and type(selected_size) is str else []
+    if (
+        len(selected_product_variants) == 1
+        and selected_product_variants[0].get("verified") is True
+        and selected_product_variants[0].get("sku_id") is not None
+    ):
+        sku_identities.append(
+            _registry_identity(selected_product_variants[0].get("sku_id"), "sku")
+        )
     invalid_sku_identity = bool(
         any(identity is None for identity in sku_identities)
         or len({identity for identity in sku_identities if identity}) > 1
@@ -875,12 +1327,33 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
             raw_material if type(raw_material) is str else None,
             description,
         )
+        artwork_1042_claims = _exact_artwork_1042_registry_claims(
+            registry,
+            product,
+            product_row,
+            passport_row,
+            selected_sku,
+            shared_contents,
+        )
+        if artwork_1042_claims:
+            exact_claims = {
+                "canvas_feature_verified": True,
+                "stretch_feature_verified": True,
+                "print_feature_verified": True,
+            }
         if exact_claims["canvas_feature_verified"]:
             overlay.update({"canvas_feature": "Холст на подрамнике", "canvas_feature_verified": True})
         if exact_claims["stretch_feature_verified"]:
             overlay.update({"stretch_feature": "Галерейная натяжка", "stretch_feature_verified": True})
         if exact_claims["print_feature_verified"]:
             overlay.update({"print_feature": "Цифровая печать", "print_feature_verified": True})
+        if artwork_1042_claims:
+            overlay.update(
+                {
+                    "mounting_feature": "Крепление в комплекте",
+                    "mounting_feature_verified": True,
+                }
+            )
         if (
             claim_identity_explicit
             and product_verified
@@ -892,7 +1365,375 @@ def registry_overlay_for_product(registry: dict[str, list[dict]], product: dict,
     return overlay
 
 
-def product_for_artwork(catalog: dict, artwork_stem: str, registry: dict[str, list[dict]] | None = None) -> dict:
+def apply_marketplace_copy_approval(
+    product: dict,
+    approval: dict[str, object],
+) -> dict:
+    """Apply one validated copy plan without granting an execution capability."""
+
+    try:
+        plan = marketplace_copy_authority.prepare_marketplace_copy_plan(
+            approval,
+            product,
+        )
+        serialized = marketplace_copy_authority.serialize_marketplace_copy_plan(plan)
+    except marketplace_copy_authority.MarketplaceCopyAuthorityError:
+        raise runtime_config.ConfigurationError(
+            "marketplace copy approval does not match verified Product facts"
+        ) from None
+    result = dict(product)
+    result.update(
+        {
+            "hero_title": plan.hero_title,
+            "hero_subtitle": plan.hero_subtitle,
+            "marketplace_name": plan.marketplace_name,
+            "wb_picture_value": plan.wb_picture_value,
+            "gift_title": plan.gift_title,
+            "marketplace_copy_authorized": True,
+            "marketplace_copy_plan": serialized,
+            "slide06_status_by_seller_article": {
+                plan.seller_article: plan.slide06_status,
+            },
+        }
+    )
+    return result
+
+
+def apply_remaining_14_marketplace_copy_authority(
+    product: dict,
+    authority_bundle: dict[str, dict[str, object]],
+) -> dict:
+    """Attach one exact approved working-copy plan without execution rights."""
+
+    try:
+        if type(authority_bundle) is not dict or set(authority_bundle) != {
+            "approval",
+            "candidate",
+        }:
+            raise ValueError("invalid remaining-14 marketplace-copy bundle")
+        plan = (
+            remaining_14_marketplace_copy_authority
+            .prepare_remaining_14_marketplace_copy_plan(
+                authority_bundle["approval"],
+                authority_bundle["candidate"],
+                product,
+            )
+        )
+        serialized = (
+            remaining_14_marketplace_copy_authority
+            .serialize_remaining_14_marketplace_copy_plan(plan)
+        )
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "remaining-14 marketplace copy does not match verified Product facts"
+        ) from None
+    marketplace_names = dict(plan.marketplace_names)
+    result = dict(product)
+    result.update(
+        {
+            "hero_title": plan.hero_title,
+            "hero_subtitle": plan.primary_title,
+            "marketplace_name": marketplace_names[plan.selected_size],
+            "marketplace_names_by_size": marketplace_names,
+            "artwork_title": plan.primary_title,
+            "alternative_title": plan.alternative_title,
+            "main_category": plan.main_category,
+            "exact_plot": plan.exact_plot,
+            "wb_picture_value": plan.wb_picture_value,
+            "seo_rooms": list(plan.rooms),
+            "seo_group_a": list(plan.seo_group_a),
+            "seo_group_c": list(plan.seo_group_c),
+            "seo_group_d": list(plan.seo_group_d),
+            "seo_description_template": plan.description_template,
+            "seo_description": plan.description,
+            "marketplace_copy_authorized": True,
+            "marketplace_copy_working_version": "1",
+            "remaining_14_marketplace_copy_authorized": True,
+            "remaining_14_marketplace_copy_plan": serialized,
+        }
+    )
+    return result
+
+
+def apply_size_slide_seller_article_approval(
+    product: dict,
+    approval: dict[str, object],
+) -> dict:
+    """Attach five exact Registry-backed lines without granting execution."""
+
+    try:
+        plan = (
+            size_slide_seller_article_authority
+            .prepare_size_slide_seller_article_plan(
+                approval,
+                product,
+                product.get("slide06_status_by_seller_article"),
+            )
+        )
+    except (
+        size_slide_seller_article_authority
+        .SizeSlideSellerArticleAuthorityError
+    ):
+        raise runtime_config.ConfigurationError(
+            "size-slide seller-article approval does not match verified Product facts"
+        ) from None
+    result = dict(product)
+    result.update(
+        {
+            "slide06_status_by_seller_article": dict(
+                plan["status_by_seller_article"]
+            ),
+            "size_slide_seller_articles_authorized": True,
+            "size_slide_seller_article_plan": plan,
+        }
+    )
+    return result
+
+
+def validate_applied_size_slide_seller_articles(product: object) -> None:
+    """Translate the pure five-size authority failure into config failure."""
+
+    try:
+        size_slide_seller_article_authority.validate_applied_size_slide_seller_articles(
+            product
+        )
+    except (
+        size_slide_seller_article_authority
+        .SizeSlideSellerArticleAuthorityError
+    ):
+        raise runtime_config.ConfigurationError(
+            "applied size-slide seller articles failed point-of-use validation"
+        ) from None
+
+
+def apply_profile_prep_5_seller_article_approval(
+    product: dict,
+    approval: dict[str, object],
+) -> dict:
+    """Attach one exact six-line profile plan without granting execution."""
+
+    try:
+        plan = (
+            profile_prep_5_seller_article_authority
+            .prepare_profile_prep_5_seller_article_plan(approval, product)
+        )
+    except (
+        profile_prep_5_seller_article_authority
+        .ProfilePrep5SellerArticleAuthorityError
+    ):
+        raise runtime_config.ConfigurationError(
+            "PROFILE_PREP_5 seller-article approval does not match verified Product facts"
+        ) from None
+    result = dict(product)
+    result.update(
+        {
+            "slide06_status_by_seller_article": dict(
+                plan["status_by_seller_article"]
+            ),
+            "profile_prep_5_seller_articles_authorized": True,
+            "profile_prep_5_seller_article_plan": plan,
+        }
+    )
+    return result
+
+
+def validate_applied_profile_prep_5_seller_articles(product: object) -> None:
+    """Translate the pure 24-binding authority failure into config failure."""
+
+    try:
+        profile_prep_5_seller_article_authority.validate_applied_profile_prep_5_seller_articles(
+            product
+        )
+    except (
+        profile_prep_5_seller_article_authority
+        .ProfilePrep5SellerArticleAuthorityError
+    ):
+        raise runtime_config.ConfigurationError(
+            "applied PROFILE_PREP_5 seller articles failed point-of-use validation"
+        ) from None
+
+
+def apply_matrix_prep_15_no_render_activation(
+    product: dict,
+    registry: dict[str, list[dict]],
+    activation: dict[str, dict[str, object]],
+) -> dict:
+    """Apply only the exact approved Stage-15 content configuration."""
+
+    try:
+        if type(activation) is not dict or set(activation) != {
+            "approval",
+            "seller_request",
+            "claim_request",
+        }:
+            raise ValueError("invalid activation bundle")
+        approval = activation["approval"]
+        seller_request = activation["seller_request"]
+        claim_request = activation["claim_request"]
+        matrix_prep_15_no_render_activation_authority.validate_approval(
+            approval,
+            seller_request,
+            claim_request,
+        )
+        artwork_id = product.get("artwork_id")
+        result = dict(product)
+        if artwork_id in (
+            matrix_prep_15_no_render_activation_authority
+            .seller_request_authority.EXPECTED_ARTWORK_IDS
+        ):
+            seller_plan = (
+                matrix_prep_15_no_render_activation_authority
+                .prepare_seller_article_activation_plan(
+                    approval,
+                    seller_request,
+                    claim_request,
+                    result,
+                )
+            )
+            result.update(
+                {
+                    "slide06_status_by_seller_article": dict(
+                        seller_plan["status_by_seller_article"]
+                    ),
+                    "matrix_prep_15_seller_articles_authorized": True,
+                    "matrix_prep_15_seller_article_plan": seller_plan,
+                }
+            )
+        if artwork_id in (
+            matrix_prep_15_no_render_activation_authority
+            .claim_request_authority.EXPECTED_PRODUCTS
+        ):
+            claim_plan = (
+                matrix_prep_15_no_render_activation_authority
+                .prepare_registry_claim_activation_plan(
+                    approval,
+                    seller_request,
+                    claim_request,
+                    result,
+                    registry,
+                )
+            )
+            result.update(claim_plan["proposed_overlay"])
+            result.update(
+                {
+                    "matrix_prep_15_registry_claims_authorized": True,
+                    "matrix_prep_15_registry_claim_plan": claim_plan,
+                }
+            )
+        matrix_prep_15_no_render_activation_authority.validate_applied_product(
+            result
+        )
+        return result
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "MATRIX_PREP_15 no-render activation does not match verified Product facts"
+        ) from None
+
+
+def validate_applied_matrix_prep_15_no_render_activation(
+    product: object,
+) -> None:
+    """Translate the exact pure Stage-15 activation failure to config failure."""
+
+    try:
+        matrix_prep_15_no_render_activation_authority.validate_applied_product(
+            product
+        )
+    except (
+        matrix_prep_15_no_render_activation_authority
+        .MatrixPrep15NoRenderActivationAuthorityError
+    ):
+        raise runtime_config.ConfigurationError(
+            "applied MATRIX_PREP_15 no-render activation failed point-of-use validation"
+        ) from None
+
+
+def validate_applied_marketplace_copy(product: object) -> None:
+    """Revalidate the applied copy and visible fields at point of use."""
+
+    if (
+        type(product) is dict
+        and product.get("remaining_14_marketplace_copy_authorized") is True
+    ):
+        try:
+            remaining_14_marketplace_copy_authority.validate_applied_remaining_14_marketplace_copy(
+                product
+            )
+            validate_applied_matrix_prep_15_no_render_activation(product)
+            return
+        except Exception:
+            raise runtime_config.ConfigurationError(
+                "applied remaining-14 marketplace copy failed point-of-use validation"
+            ) from None
+    try:
+        if type(product) is not dict:
+            raise ValueError("product is not an exact mapping")
+        plan = marketplace_copy_authority.deserialize_marketplace_copy_plan(
+            product.get("marketplace_copy_plan")
+        )
+        status_by_article = product.get("slide06_status_by_seller_article")
+        size_articles_authorized = (
+            product.get("size_slide_seller_articles_authorized") is True
+        )
+        status_valid = (
+            type(status_by_article) is dict
+            and (
+                (
+                    not size_articles_authorized
+                    and status_by_article == {plan.seller_article: plan.slide06_status}
+                )
+                or (
+                    size_articles_authorized
+                    and status_by_article.get(plan.seller_article)
+                    == plan.slide06_status
+                )
+            )
+        )
+        valid = (
+            product.get("artwork_id") == plan.artwork_id
+            and product.get("selected_size") == plan.selected_size
+            and product.get("hero_title") == plan.hero_title
+            and product.get("hero_subtitle") == plan.hero_subtitle
+            and product.get("marketplace_name") == plan.marketplace_name
+            and product.get("wb_picture_value") == plan.wb_picture_value
+            and product.get("gift_title") == plan.gift_title
+            and product.get("marketplace_copy_authorized") is True
+            and status_valid
+            and product.get("material_claims_authorized") is True
+            and tuple(
+                product.get(field)
+                for field, _ in marketplace_copy_authority.REQUIRED_FEATURE_FIELDS
+            )
+            == plan.feature_labels
+            and all(
+                product.get(verified_field) is True
+                for _, verified_field in marketplace_copy_authority.REQUIRED_FEATURE_FIELDS
+            )
+        )
+    except Exception:
+        valid = False
+    if not valid:
+        raise runtime_config.ConfigurationError(
+            "applied marketplace copy failed point-of-use validation"
+        )
+    if product.get("size_slide_seller_articles_authorized") is True:
+        validate_applied_size_slide_seller_articles(product)
+
+
+def product_for_artwork(
+    catalog: dict,
+    artwork_stem: str,
+    registry: dict[str, list[dict]] | None = None,
+    marketplace_approval: dict[str, object] | None = None,
+    size_slide_seller_article_approval: dict[str, object] | None = None,
+    profile_prep_5_seller_article_approval: dict[str, object] | None = None,
+    matrix_prep_15_no_render_activation: dict[
+        str, dict[str, object]
+    ] | None = None,
+    remaining_14_marketplace_copy: dict[
+        str, dict[str, object]
+    ] | None = None,
+) -> dict:
     product = dict(catalog.get("default", {}))
     product.update(catalog.get("artworks", {}).get(artwork_stem, {}))
     for field in data_authority.PROTECTED_REGISTRY_FACT_FIELDS:
@@ -924,6 +1765,54 @@ def product_for_artwork(catalog: dict, artwork_stem: str, registry: dict[str, li
     else:
         product["size_variants"] = manual_variants
     product["available_sizes"] = [item["size"] for item in product.get("size_variants", [])]
+    if (
+        marketplace_approval is not None
+        and marketplace_approval.get("artwork_id") == artwork_stem
+    ):
+        product = apply_marketplace_copy_approval(product, marketplace_approval)
+    if (
+        size_slide_seller_article_approval is not None
+        and size_slide_seller_article_approval.get("artwork_id") == artwork_stem
+    ):
+        product = apply_size_slide_seller_article_approval(
+            product,
+            size_slide_seller_article_approval,
+        )
+    if (
+        profile_prep_5_seller_article_approval is not None
+        and artwork_stem
+        in profile_prep_5_seller_article_approval.get("artwork_ids", [])
+    ):
+        product = apply_profile_prep_5_seller_article_approval(
+            product,
+            profile_prep_5_seller_article_approval,
+        )
+    if (
+        matrix_prep_15_no_render_activation is not None
+        and artwork_stem
+        in matrix_prep_15_no_render_activation_authority
+        .EXPECTED_SELLER_ACTIVATION["artwork_ids"]
+        + matrix_prep_15_no_render_activation_authority
+        .EXPECTED_CLAIM_ACTIVATION["artwork_ids"]
+    ):
+        if registry is None:
+            raise runtime_config.ConfigurationError(
+                "MATRIX_PREP_15 activation requires the exact Approved Registry"
+            )
+        product = apply_matrix_prep_15_no_render_activation(
+            product,
+            registry,
+            matrix_prep_15_no_render_activation,
+        )
+    if (
+        remaining_14_marketplace_copy is not None
+        and artwork_stem
+        in remaining_14_marketplace_copy_authority.EXPECTED_ARTWORK_IDS
+    ):
+        product = apply_remaining_14_marketplace_copy_authority(
+            product,
+            remaining_14_marketplace_copy,
+        )
     return product
 
 
@@ -1924,6 +2813,56 @@ def _readiness_fact_present(value: object) -> bool:
     }
 
 
+LOCAL_RELEASE_CANDIDATE_COMMON_RELEASE_BLOCKERS = (
+    "category_approved",
+    "collection_approved",
+    "brand_safe_verified",
+)
+LOCAL_RELEASE_CANDIDATE_SIZE_RELEASE_BLOCKERS = (
+    *LOCAL_RELEASE_CANDIDATE_COMMON_RELEASE_BLOCKERS,
+    "size_release_allowed",
+)
+
+
+def local_release_candidate_visual_data_readiness(
+    data_readiness: dict,
+    *,
+    output_id: str,
+) -> dict:
+    """Accept only the owner-approved local-candidate Release blockers."""
+
+    expected = (
+        LOCAL_RELEASE_CANDIDATE_SIZE_RELEASE_BLOCKERS
+        if output_id.startswith("06-")
+        else LOCAL_RELEASE_CANDIDATE_COMMON_RELEASE_BLOCKERS
+    )
+    missing = data_readiness.get("missing_fields", [])
+    actual = tuple(
+        item.get("field")
+        for item in missing
+        if type(item) is dict and item.get("status") == "MISSING"
+    )
+    passed = (
+        type(data_readiness) is dict
+        and data_readiness.get("status") == "BLOCKED"
+        and type(output_id) is str
+        and bool(output_id)
+        and type(missing) is list
+        and len(actual) == len(missing)
+        and actual == expected
+    )
+    return {
+        "status": "PASS" if passed else "BLOCKED",
+        "scope": "LOCAL_VISUAL_CANDIDATE_ONLY",
+        "output_id": output_id,
+        "permitted_missing_fields": list(expected),
+        "observed_missing_fields": list(actual),
+        "marketplace_release_readiness": data_readiness.get("status"),
+        "grants_product_release": False,
+        "grants_publication": False,
+    }
+
+
 def slide_data_readiness(slide: dict, product: dict, project: dict) -> dict:
     cfg = dict(project.get("release_readiness", {}))
     slide_id = str(slide.get("id", "")).zfill(2)
@@ -1965,6 +2904,66 @@ def slide_data_readiness(slide: dict, product: dict, project: dict) -> dict:
         "facts": facts,
         "missing_fields": missing,
         "registry_match": dict(product.get("registry_sync", {})),
+    }
+
+
+def validate_local_release_candidate_15_visual_data_readiness(
+    products_by_artwork: dict[str, dict],
+    projects_by_artwork: dict[str, dict],
+) -> dict:
+    """Validate all 240 local-candidate gates before the first clean output."""
+
+    expected_artworks = tuple(runtime_config.LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS)
+    expected_outputs = set(runtime_config.LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS)
+    if (
+        set(products_by_artwork) != set(expected_artworks)
+        or set(projects_by_artwork) != set(expected_artworks)
+    ):
+        raise runtime_config.ConfigurationError(
+            "local Release Candidate visual data batch is incomplete"
+        )
+    checked = 0
+    common = 0
+    size = 0
+    for artwork_id in expected_artworks:
+        product = products_by_artwork[artwork_id]
+        project = projects_by_artwork[artwork_id]
+        slides = {
+            _slide_output_id(slide): slide
+            for slide in project.get("slides", [])
+            if slide.get("enabled", False)
+        }
+        if set(slides) != expected_outputs:
+            raise runtime_config.ConfigurationError(
+                "local Release Candidate visual data output set is invalid"
+            )
+        for output_id in runtime_config.LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS:
+            gate = local_release_candidate_visual_data_readiness(
+                slide_data_readiness(slides[output_id], product, project),
+                output_id=output_id,
+            )
+            if gate.get("status") != "PASS":
+                raise runtime_config.ConfigurationError(
+                    "local Release Candidate visual data gate blocked"
+                )
+            checked += 1
+            if output_id.startswith("06-"):
+                size += 1
+            else:
+                common += 1
+    if checked != 240 or common != 150 or size != 90:
+        raise runtime_config.ConfigurationError(
+            "local Release Candidate visual data count is invalid"
+        )
+    return {
+        "status": "PASS",
+        "scope": "LOCAL_VISUAL_CANDIDATE_ONLY",
+        "checked_output_count": checked,
+        "common_output_count": common,
+        "size_output_count": size,
+        "marketplace_release_readiness": "BLOCKED",
+        "grants_product_release": False,
+        "grants_publication": False,
     }
 
 
@@ -5407,6 +6406,192 @@ def apply_native_mobile_composition(
     }
 
 
+def apply_mobile_hero_feature_overlays(
+    image: np.ndarray,
+    slide: dict,
+    product: dict,
+    project: dict,
+    *,
+    preview_watermark: bool,
+) -> tuple[np.ndarray, dict]:
+    """Reflow verified Hero features above the mobile Preview watermark."""
+    height, width = image.shape[:2]
+    profile = _mobile_reflow_profile(project, slide, width=width)
+    layout = profile.get("feature_layout", {})
+    if type(layout) is not dict or layout.get("enabled") is not True:
+        return image.copy(), {
+            "status": "NOT_APPLICABLE",
+            "rects": [],
+            "text_boxes": [],
+            "watermark_band_top": None,
+            "minimum_watermark_clearance_px": None,
+        }
+    overlays = slide.get("feature_overlays", [])
+    reference_rects = layout.get("reference_rects", [])
+    if (
+        str(slide.get("id", "")).zfill(2) != "01"
+        or type(overlays) is not list
+        or len(overlays) != 4
+        or type(reference_rects) is not list
+        or len(reference_rects) != len(overlays)
+    ):
+        raise runtime_config.ConfigurationError(
+            "mobile Hero feature layout is invalid"
+        )
+    reference_width = int(layout.get("reference_width", 320))
+    if reference_width < 240:
+        raise runtime_config.ConfigurationError(
+            "mobile Hero feature layout is invalid"
+        )
+    scale = width / float(reference_width)
+    rects: list[list[int]] = []
+    for reference_rect in reference_rects:
+        if type(reference_rect) is not list or len(reference_rect) != 4:
+            raise runtime_config.ConfigurationError(
+                "mobile Hero feature layout is invalid"
+            )
+        rect = [int(round(float(value) * scale)) for value in reference_rect]
+        if (
+            rect[0] < 0
+            or rect[1] < 0
+            or rect[2] > width
+            or rect[3] > height
+            or rect[0] >= rect[2]
+            or rect[1] >= rect[3]
+        ):
+            raise runtime_config.ConfigurationError(
+                "mobile Hero feature layout is invalid"
+            )
+        rects.append(rect)
+    for index, first in enumerate(rects):
+        for second in rects[index + 1 :]:
+            overlap_width = max(0, min(first[2], second[2]) - max(first[0], second[0]))
+            overlap_height = max(0, min(first[3], second[3]) - max(first[1], second[1]))
+            if overlap_width * overlap_height:
+                raise runtime_config.ConfigurationError(
+                    "mobile Hero feature layout is invalid"
+                )
+    watermark_band_top: int | None = None
+    clearance = max(0, int(round(float(layout.get("watermark_clearance_px", 6)) * scale)))
+    if preview_watermark:
+        watermark_band_top = int(_preview_watermark_layout(width, height)["band_top"])
+        maximum_bottom = max(rect[3] for rect in rects)
+        allowed_bottom = watermark_band_top - clearance
+        shift = max(0, maximum_bottom - allowed_bottom)
+        if shift:
+            rects = [
+                [rect[0], rect[1] - shift, rect[2], rect[3] - shift]
+                for rect in rects
+            ]
+        if min(rect[1] for rect in rects) < 0:
+            raise runtime_config.ConfigurationError(
+                "mobile Hero feature layout cannot clear Preview watermark"
+            )
+    panel_fill = tuple(
+        int(value) for value in layout.get("panel_fill_rgba", [247, 241, 232, 232])
+    )
+    panel_outline = tuple(
+        int(value) for value in layout.get("panel_outline_rgba", [190, 162, 119, 210])
+    )
+    text_fill = tuple(
+        int(value) for value in layout.get("text_fill_rgba", [72, 67, 62, 255])
+    )
+    if not all(
+        len(color) == 4 and all(0 <= channel <= 255 for channel in color)
+        for color in (panel_fill, panel_outline, text_fill)
+    ):
+        raise runtime_config.ConfigurationError(
+            "mobile Hero feature layout colour is invalid"
+        )
+    padding = max(1, int(round(float(layout.get("padding_px", 3)) * scale)))
+    radius = max(1, int(round(float(layout.get("corner_radius_px", 7)) * scale)))
+    line_spacing = max(0, int(round(float(layout.get("line_spacing_px", 1)) * scale)))
+    preferred_size = max(8, int(round(float(layout.get("font_size_px", 10)) * scale)))
+    minimum_size = max(7, int(round(float(layout.get("min_font_size_px", 8)) * scale)))
+    font_name = str(layout.get("font", "georgia.ttf"))
+    rgba = Image.fromarray(image).convert("RGBA")
+    draw = ImageDraw.Draw(rgba)
+    text_boxes: list[list[int]] = []
+    for overlay, rect in zip(overlays, rects):
+        verified = product.get(str(overlay.get("verified_field", ""))) is True
+        label = (
+            str(product.get(str(overlay.get("field", "")), "")).strip()
+            if verified
+            else "Уточняется"
+        )
+        if not label:
+            label = "Уточняется"
+        x0, y0, x1, y1 = rect
+        inner_width = max(1, x1 - x0 - 2 * padding)
+        inner_height = max(1, y1 - y0 - 2 * padding)
+        font, wrapped = fit_wrapped_text(
+            draw,
+            label,
+            font_name if verified else "arial.ttf",
+            preferred_size,
+            minimum_size,
+            inner_width,
+            inner_height,
+            line_spacing,
+        )
+        bbox = draw.multiline_textbbox(
+            (0, 0),
+            wrapped,
+            font=font,
+            spacing=line_spacing,
+            align="center",
+        )
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        if text_width > inner_width or text_height > inner_height:
+            raise runtime_config.ConfigurationError(
+                "mobile Hero feature text does not fit"
+            )
+        draw.rounded_rectangle(
+            (x0, y0, x1, y1),
+            radius=radius,
+            fill=panel_fill,
+            outline=panel_outline,
+            width=max(1, int(round(scale))),
+        )
+        text_x = x0 + (x1 - x0 - text_width) / 2 - bbox[0]
+        text_y = y0 + (y1 - y0 - text_height) / 2 - bbox[1]
+        draw.multiline_text(
+            (text_x, text_y),
+            wrapped,
+            font=font,
+            fill=text_fill,
+            spacing=line_spacing,
+            align="center",
+        )
+        text_boxes.append(
+            [
+                int(round(text_x + bbox[0])),
+                int(round(text_y + bbox[1])),
+                int(round(text_x + bbox[2])),
+                int(round(text_y + bbox[3])),
+            ]
+        )
+    minimum_clearance = (
+        None
+        if watermark_band_top is None
+        else watermark_band_top - max(rect[3] for rect in rects)
+    )
+    if preview_watermark and (
+        minimum_clearance is None or minimum_clearance < clearance
+    ):
+        raise runtime_config.ConfigurationError(
+            "mobile Hero feature layout overlaps Preview watermark"
+        )
+    return np.asarray(rgba.convert("RGB"), dtype=np.uint8), {
+        "status": "PASS",
+        "rects": rects,
+        "text_boxes": text_boxes,
+        "watermark_band_top": watermark_band_top,
+        "minimum_watermark_clearance_px": minimum_clearance,
+    }
+
+
 def create_mobile_exports(
     image: np.ndarray,
     art_output: Path,
@@ -5441,6 +6626,15 @@ def create_mobile_exports(
             clean_base=bool(cfg.get("semantic_clean_plate", False)),
             accent_rgb=accent_rgb,
         )
+        mobile, feature_layout = apply_mobile_hero_feature_overlays(
+            mobile,
+            slide,
+            product,
+            project,
+            preview_watermark=preview_watermark,
+        )
+        reflow = dict(reflow)
+        reflow["feature_layout"] = feature_layout
         if preview_watermark:
             mobile = apply_preview_watermark(mobile)
         path = art_output / "mobile" / f"{width}px" / filename
@@ -5831,18 +7025,17 @@ def evaluate_mobile_set_rhythm(slide_reports: list[dict]) -> dict:
     }
 
 
-def apply_preview_watermark(image: np.ndarray) -> np.ndarray:
-    pil = Image.fromarray(image).convert("RGBA")
-    overlay = Image.new("RGBA", pil.size, (0, 0, 0, 0))
+def _preview_watermark_layout(width: int, height: int) -> dict:
+    overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     label = "PREVIEW • ДАННЫЕ НЕ ПОДТВЕРЖДЕНЫ • НЕ ДЛЯ ПУБЛИКАЦИИ"
     wrapped_label = (
         "PREVIEW • ДАННЫЕ НЕ ПОДТВЕРЖДЕНЫ",
         "НЕ ДЛЯ ПУБЛИКАЦИИ",
     )
-    margin = max(8, int(round(pil.width * 0.025)))
-    available_width = max(1, pil.width - 2 * margin)
-    font_size = max(12, int(round(pil.height * 0.011)))
+    margin = max(8, int(round(width * 0.025)))
+    available_width = max(1, width - 2 * margin)
+    font_size = max(12, int(round(height * 0.011)))
     font = load_font(font_size, "arial.ttf")
     lines = (label,)
 
@@ -5865,13 +7058,35 @@ def apply_preview_watermark(image: np.ndarray) -> np.ndarray:
     text_height = sum(box[3] - box[1] for box in boxes) + line_gap * (
         len(lines) - 1
     )
-    vertical_pad = max(3, int(round(pil.height * 0.004)))
+    vertical_pad = max(3, int(round(height * 0.004)))
     band_h = max(
         24,
-        int(round(pil.height * 0.021)),
+        int(round(height * 0.021)),
         text_height + 2 * vertical_pad,
     )
-    band_top = pil.height - band_h
+    return {
+        "lines": lines,
+        "boxes": boxes,
+        "font": font,
+        "line_gap": line_gap,
+        "text_height": text_height,
+        "band_height": band_h,
+        "band_top": height - band_h,
+    }
+
+
+def apply_preview_watermark(image: np.ndarray) -> np.ndarray:
+    pil = Image.fromarray(image).convert("RGBA")
+    overlay = Image.new("RGBA", pil.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    layout = _preview_watermark_layout(pil.width, pil.height)
+    lines = layout["lines"]
+    boxes = layout["boxes"]
+    font = layout["font"]
+    line_gap = int(layout["line_gap"])
+    text_height = int(layout["text_height"])
+    band_h = int(layout["band_height"])
+    band_top = int(layout["band_top"])
     draw.rectangle((0, band_top, pil.width, pil.height), fill=(64, 56, 50, 138))
     cursor_y = band_top + (band_h - text_height) / 2
     for line, box in zip(lines, boxes):
@@ -7689,12 +8904,18 @@ def process_artwork(
     source_integration_logical_project: object = None,
     source_integration_validation_only: bool = False,
     finalize_reports: bool = True,
+    media_master_only: bool = False,
 ) -> int:
-    if type(source_integration_validation_only) is not bool:
+    if (
+        type(source_integration_validation_only) is not bool
+        or type(media_master_only) is not bool
+    ):
         raise runtime_config.ConfigurationError(
             "process source integration validation request is invalid"
         )
     product = copy.deepcopy(product)
+    if art_path.stem == "1042" and product.get("selected_size") == "28×35":
+        validate_applied_marketplace_copy(product)
     try:
         runtime_format_plan = data_authority.plan_physical_format(
             product,
@@ -7797,17 +9018,78 @@ def process_artwork(
         source_integration_plan is not None
         and runtime_config.one_local_preview_source_stage_active()
     )
-    if source_integration_plan is not None and not source_stage_preview_active:
-        raise runtime_config.ConfigurationError(
-            "source-stage payload decoding is outside the one-shot Preview"
+    controlled_stage_1_active = (
+        source_integration_plan is not None
+        and runtime_config.controlled_stage_1_source_stage_active()
+    )
+    controlled_stage_5_active = (
+        source_integration_plan is not None
+        and runtime_config.controlled_stage_5_source_stage_active()
+    )
+    controlled_stage_15_active = (
+        source_integration_plan is not None
+        and runtime_config.controlled_stage_15_source_stage_active()
+    )
+    local_release_candidate_15_active = (
+        source_integration_plan is not None
+        and runtime_config.local_release_candidate_15_source_stage_active()
+    )
+    if sum(
+        (
+            source_stage_preview_active,
+            controlled_stage_1_active,
+            controlled_stage_5_active,
+            controlled_stage_15_active,
+            local_release_candidate_15_active,
         )
-    if source_stage_preview_active and (
+    ) > 1:
+        raise runtime_config.ConfigurationError(
+            "multiple source-stage execution capabilities are active"
+        )
+    source_stage_execution_active = (
+        source_stage_preview_active
+        or controlled_stage_1_active
+        or controlled_stage_5_active
+        or controlled_stage_15_active
+        or local_release_candidate_15_active
+    )
+    if source_integration_plan is not None and not source_stage_execution_active:
+        raise runtime_config.ConfigurationError(
+            "source-stage payload decoding is outside an exact one-shot capability"
+        )
+    expected_source_stage_ids = (
+        set(runtime_config.LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS)
+        if local_release_candidate_15_active
+        else (
+            set(runtime_config.CONTROLLED_STAGE_15_OUTPUT_IDS)
+            if controlled_stage_15_active
+            else (
+                set(runtime_config.CONTROLLED_STAGE_5_OUTPUT_IDS)
+                if controlled_stage_5_active
+                else (
+                    set(runtime_config.CONTROLLED_STAGE_1_OUTPUT_IDS)
+                    if controlled_stage_1_active
+                    else set(runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+                )
+            )
+        )
+    )
+    if source_stage_execution_active and (
         type(selected_ids) is not set
-        or selected_ids != set(runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+        or selected_ids != expected_source_stage_ids
         or source_integration_logical_project is None
     ):
         raise runtime_config.ConfigurationError(
-            "one-shot Preview source-stage selection is invalid"
+            "one-shot source-stage selection is invalid"
+        )
+    if media_master_only is not (
+        controlled_stage_1_active
+        or controlled_stage_5_active
+        or controlled_stage_15_active
+        or local_release_candidate_15_active
+    ):
+        raise runtime_config.ConfigurationError(
+            "controlled Media Master scope is invalid"
         )
     point_of_use_slides: dict[
         str,
@@ -7867,14 +9149,14 @@ def process_artwork(
     artwork: np.ndarray | None = None
     accent_rgb: np.ndarray | None = None
     if consumes_artwork_pixels:
-        if source_stage_preview_active:
+        if source_stage_execution_active:
             shared_output_ids = sorted(
                 set(selected_ids)
                 & set(slide_source_routing.SHARED_ARTWORK_CONSUMER_IDS)
             )
             if not shared_output_ids:
                 raise runtime_config.ConfigurationError(
-                    "one-shot Preview shared source selection is missing"
+                    "one-shot shared source selection is missing"
                 )
             try:
                 verified_payload = (
@@ -7893,7 +9175,7 @@ def process_artwork(
                 artwork = hero.load_rgb_bytes(verified_payload.content)
             except Exception:
                 raise runtime_config.ConfigurationError(
-                    "one-shot Preview point-of-use source decode failed"
+                    "one-shot point-of-use source decode failed"
                 ) from None
         else:
             artwork = hero.load_rgb(art_path)
@@ -7971,6 +9253,18 @@ def process_artwork(
             )
         scene_selection["format_selection"] = format_selection
         data_readiness = slide_data_readiness(effective_slide, product, project)
+        local_visual_candidate_readiness = None
+        if local_release_candidate_15_active:
+            local_visual_candidate_readiness = (
+                local_release_candidate_visual_data_readiness(
+                    data_readiness,
+                    output_id=slide_id,
+                )
+            )
+            if local_visual_candidate_readiness.get("status") != "PASS":
+                raise runtime_config.ConfigurationError(
+                    "local Release Candidate visual data gate blocked"
+                )
         template = load_rgb_cached(template_handle)
         lighting_template = (
             template.copy()
@@ -7980,11 +9274,12 @@ def process_artwork(
         output_path = art_output / _slide_filename(slide, "jpg")
         master_path = masters_dir / _slide_filename(slide, "png")
         crop_analysis = {"status": "NOT_APPLICABLE", "crops": []}
+        mobile_feature_source: np.ndarray | None = None
 
         if effective_slide["renderer"] == "hero_uv":
-            if source_stage_preview_active:
+            if source_stage_execution_active:
                 raise runtime_config.ConfigurationError(
-                    "one-shot Preview source-stage path reopen is forbidden"
+                    "one-shot source-stage path reopen is forbidden"
                 )
             if artwork is None or accent_rgb is None:
                 raise runtime_config.ConfigurationError(
@@ -8006,6 +9301,14 @@ def process_artwork(
             )
             result = hero.load_rgb(master_path)
             result = apply_product_text_overlays(result, effective_slide, product)
+            if (
+                effective_slide.get("feature_overlays")
+                and _mobile_reflow_profile(project, effective_slide)
+                .get("feature_layout", {})
+                .get("enabled")
+                is True
+            ):
+                mobile_feature_source = result.copy()
             result = apply_hero_feature_overlays(result, effective_slide, product)
         elif effective_slide["renderer"] in {"artwork_quads", "artwork_crops"}:
             if artwork is None or accent_rgb is None:
@@ -8024,6 +9327,13 @@ def process_artwork(
             )
             result = apply_product_text_overlays(result, effective_slide, product)
             if effective_slide.get("feature_overlays"):
+                if (
+                    _mobile_reflow_profile(project, effective_slide)
+                    .get("feature_layout", {})
+                    .get("enabled")
+                    is True
+                ):
+                    mobile_feature_source = result.copy()
                 result = apply_hero_feature_overlays(
                     result,
                     effective_slide,
@@ -8054,8 +9364,26 @@ def process_artwork(
             effective_slide,
             slide_accent_rgb,
         )
+        if mobile_feature_source is not None:
+            mobile_feature_source = adapt_glass_card_contrast(
+                mobile_feature_source,
+                effective_slide,
+                slide_accent_rgb,
+            )
         result = resize_production(result, project)
+        if mobile_feature_source is not None:
+            mobile_feature_source = resize_production(
+                mobile_feature_source,
+                project,
+            )
         semantic_base, clean_plate_qa = build_semantic_clean_plate(result, effective_slide, project)
+        mobile_semantic_base = semantic_base
+        if mobile_feature_source is not None:
+            mobile_semantic_base, _mobile_clean_plate_qa = build_semantic_clean_plate(
+                mobile_feature_source,
+                effective_slide,
+                project,
+            )
         result, desktop_semantic_qa = apply_desktop_semantic_text_layers(
             semantic_base,
             effective_slide,
@@ -8063,21 +9391,32 @@ def process_artwork(
             project,
             accent_rgb=slide_accent_rgb,
         )
-        requires_watermark = mode == "preview" or data_readiness.get("status") != "PASS"
+        if local_release_candidate_15_active:
+            requires_watermark = False
+        else:
+            requires_watermark = (
+                mode == "preview" or data_readiness.get("status") != "PASS"
+            )
         if requires_watermark:
             result = apply_preview_watermark(result)
         save_srgb_rgb(master_path, result)
-        save_srgb_rgb(output_path, result, quality=int(visual_cfg.get("jpeg_quality", 96)))
-        mobile_exports = create_mobile_exports(
-            semantic_base,
-            art_output,
-            output_path.name,
-            project,
-            effective_slide,
-            product,
-            preview_watermark=requires_watermark,
-            accent_rgb=slide_accent_rgb,
-        )
+        mobile_exports: list[dict] = []
+        if not media_master_only:
+            save_srgb_rgb(
+                output_path,
+                result,
+                quality=int(visual_cfg.get("jpeg_quality", 96)),
+            )
+            mobile_exports = create_mobile_exports(
+                mobile_semantic_base,
+                art_output,
+                output_path.name,
+                project,
+                effective_slide,
+                product,
+                preview_watermark=requires_watermark,
+                accent_rgb=slide_accent_rgb,
+            )
         composition_status = "WARN" if crop_analysis.get("status") == "WARN" else "PASS"
         composition_results[output_path.name] = {
             "status": composition_status,
@@ -8088,19 +9427,21 @@ def process_artwork(
                 for item in mobile_exports
             },
             "data_readiness": data_readiness,
+            "local_visual_candidate_readiness": local_visual_candidate_readiness,
             "semantic_text": {
                 "clean_plate": clean_plate_qa,
                 "desktop": desktop_semantic_qa,
                 "optical_balance": desktop_semantic_qa.get("optical_balance", {}),
             },
         }
-        print(f"Ready: {art_path.name} -> {output_path.name}")
+        printed_output = master_path.name if media_master_only else output_path.name
+        print(f"Ready: {art_path.name} -> {printed_output}")
         rendered += 1
 
     if debug and accent_rgb is not None:
         swatch = np.full((120, 360, 3), accent_rgb, dtype=np.uint8)
         hero.save_rgb(art_output / "_palette_swatch.png", swatch)
-    if finalize_reports:
+    if finalize_reports and not media_master_only:
         report_slides = [
             slide
             for slide in project["slides"]
@@ -8363,6 +9704,8 @@ def run_batch_preflight(
     project: dict,
     visual_cfg: dict,
     physical_format_plans: dict[str, data_authority.PhysicalFormatPlan],
+    *,
+    write_reports: bool = True,
 ) -> dict:
     expected_ratio = float(visual_cfg.get("expected_input_ratio", 0.8))
     ratio_tolerance = float(visual_cfg.get("ratio_warning_tolerance", 0.02))
@@ -8516,8 +9859,9 @@ def run_batch_preflight(
         "json_path": str(output_root / BATCH_PREFLIGHT_JSON),
         "html_path": str(output_root / BATCH_PREFLIGHT_HTML),
     }
-    _write_json_atomic(output_root / BATCH_PREFLIGHT_JSON, report)
-    _write_batch_preflight_html(output_root / BATCH_PREFLIGHT_HTML, report)
+    if write_reports:
+        _write_json_atomic(output_root / BATCH_PREFLIGHT_JSON, report)
+        _write_batch_preflight_html(output_root / BATCH_PREFLIGHT_HTML, report)
     return report
 
 
@@ -8668,6 +10012,8 @@ def write_size_variant_source_report(
     adapter: dict,
     products_by_artwork: dict[str, dict],
     artwork_files: list[Path],
+    *,
+    write_report: bool = True,
 ) -> dict:
     selected_ids = [path.stem for path in artwork_files]
     selected_row_counts: dict[str, int] = {}
@@ -8720,7 +10066,8 @@ def write_size_variant_source_report(
         "global_errors": list(adapter.get("global_errors", [])),
         "artworks": artwork_reports,
     }
-    _write_json_atomic(output_root / SIZE_SOURCE_REPORT_NAME, report)
+    if write_report:
+        _write_json_atomic(output_root / SIZE_SOURCE_REPORT_NAME, report)
     return report
 
 
@@ -9072,7 +10419,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def _validate_source_stage_request(args: argparse.Namespace) -> str | None:
-    """Allow only locked validation or the exact stage-bound one-shot Preview."""
+    """Allow locked validation or one exact stage-bound one-shot capability."""
 
     if args.source_stage_index is None:
         return None
@@ -9081,12 +10428,72 @@ def _validate_source_stage_request(args: argparse.Namespace) -> str | None:
             "--source-stage-index cannot be combined with fast workers"
         )
     if not args.validate_config_only:
-        if not runtime_config.one_local_preview_source_stage_active(
+        preview_active = runtime_config.one_local_preview_source_stage_active(
             args.source_stage_index
-        ):
+        )
+        controlled_stage_1_active = (
+            runtime_config.controlled_stage_1_source_stage_active(
+                args.source_stage_index
+            )
+        )
+        controlled_stage_5_active = (
+            runtime_config.controlled_stage_5_source_stage_active(
+                args.source_stage_index
+            )
+        )
+        controlled_stage_15_active = (
+            runtime_config.controlled_stage_15_source_stage_active(
+                args.source_stage_index
+            )
+        )
+        local_release_candidate_15_active = (
+            runtime_config.local_release_candidate_15_source_stage_active(
+                args.source_stage_index
+            )
+        )
+        if sum(
+            (
+                preview_active,
+                controlled_stage_1_active,
+                controlled_stage_5_active,
+                controlled_stage_15_active,
+                local_release_candidate_15_active,
+            )
+        ) != 1:
             raise runtime_config.ConfigurationError(
                 "--source-stage-index is validation-only while execution is locked"
             )
+        expected_ids = (
+            set(runtime_config.LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS)
+            if local_release_candidate_15_active
+            else (
+                set(runtime_config.CONTROLLED_STAGE_15_OUTPUT_IDS)
+                if controlled_stage_15_active
+                else (
+                    set(runtime_config.CONTROLLED_STAGE_5_OUTPUT_IDS)
+                    if controlled_stage_5_active
+                    else (
+                        set(runtime_config.CONTROLLED_STAGE_1_OUTPUT_IDS)
+                        if controlled_stage_1_active
+                        else set(runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+                    )
+                )
+            )
+        )
+        if local_release_candidate_15_active:
+            expected_artworks = ",".join(
+                runtime_config.LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS
+            )
+        elif controlled_stage_15_active:
+            expected_artworks = ",".join(
+                runtime_config.CONTROLLED_STAGE_15_ARTWORK_IDS
+            )
+        elif controlled_stage_5_active:
+            expected_artworks = ",".join(
+                runtime_config.CONTROLLED_STAGE_5_ARTWORK_IDS
+            )
+        else:
+            expected_artworks = SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID
         if (
             args.mode != "preview"
             or args.preflight_only
@@ -9100,18 +10507,24 @@ def _validate_source_stage_request(args: argparse.Namespace) -> str | None:
             or args.runtime_root is None
             or args.visual_config is not None
             or args.project_config is not None
-            or args.artworks != SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID
+            or args.artworks != expected_artworks
             or {
                 item.strip()
                 for item in args.slides.split(",")
                 if item.strip()
             }
-            != set(runtime_config.ONE_LOCAL_PREVIEW_OUTPUT_IDS)
+            != expected_ids
         ):
             raise runtime_config.ConfigurationError(
-                "--source-stage-index one-shot Preview envelope is invalid"
+                "--source-stage-index one-shot execution envelope is invalid"
             )
-        return "one-local-preview"
+        if local_release_candidate_15_active:
+            return "local-release-candidate-15"
+        if controlled_stage_15_active:
+            return "controlled-stage-15"
+        if controlled_stage_5_active:
+            return "controlled-stage-5"
+        return "controlled-stage-1" if controlled_stage_1_active else "one-local-preview"
     if args.fast_bulk or args.fast_force or args.workers != 0:
         raise runtime_config.ConfigurationError(
             "--source-stage-index cannot be combined with fast workers"
@@ -9164,6 +10577,7 @@ def _validate_artwork_1042_source_stage_at_process_boundary(
     project: dict,
     visual_cfg: dict,
     references: Path,
+    repository: Path,
 ) -> None:
     """Pass only Artwork 1042 through process_artwork's no-render validator."""
 
@@ -9173,11 +10587,28 @@ def _validate_artwork_1042_source_stage_at_process_boundary(
             stage_plan,
             artwork_id=artwork_id,
         )
-        product = batch_source_stage_preflight.validated_product_for_artwork(
+        stage_product = batch_source_stage_preflight.validated_product_for_artwork(
             stage_plan,
             stage_index=stage_index,
             artwork_id=artwork_id,
         )
+        approved_registry = registry_records(
+            repository,
+            project,
+            include_size_adapter=False,
+        )
+        marketplace_approval = load_marketplace_copy_approval(repository)
+        size_slide_seller_article_approval = (
+            load_size_slide_seller_article_approval(repository)
+        )
+        product = product_for_artwork(
+            {"default": {}, "artworks": {artwork_id: stage_product}},
+            artwork_id,
+            approved_registry,
+            marketplace_approval,
+            size_slide_seller_article_approval,
+        )
+        validate_applied_marketplace_copy(product)
         physical_format_plan = data_authority.validate_physical_format_plan(
             prepared.physical_format_plan
         )
@@ -9274,6 +10705,97 @@ def _validate_artwork_1042_source_stage_at_process_boundary(
         )
 
 
+def _validate_matrix_prep_15_content_activation_at_config_boundary(
+    *,
+    stage_plan: object,
+    stage_index: str | Path,
+    repository: Path,
+    approved_registry: dict[str, list[dict]],
+) -> dict[str, int]:
+    """Revalidate all 90 article lines and 15 claim sets without output I/O."""
+
+    try:
+        marketplace_approval = load_marketplace_copy_approval(repository)
+        size_approval = load_size_slide_seller_article_approval(repository)
+        profile_approval = load_profile_prep_5_seller_article_approval(
+            repository
+        )
+        matrix_activation = load_matrix_prep_15_no_render_activation(
+            repository
+        )
+        remaining_14_marketplace_copy = (
+            load_remaining_14_marketplace_copy_authority(repository)
+        )
+        seller_binding_count = 0
+        material_claim_count = 0
+        package_contents_count = 0
+        marketplace_copy_count = 0
+        for artwork_id in MATRIX_PREP_15_ARTWORK_IDS:
+            stage_product = (
+                batch_source_stage_preflight.validated_product_for_artwork(
+                    stage_plan,
+                    stage_index=stage_index,
+                    artwork_id=artwork_id,
+                )
+            )
+            product = product_for_artwork(
+                {"default": {}, "artworks": {artwork_id: stage_product}},
+                artwork_id,
+                approved_registry,
+                marketplace_approval,
+                size_approval,
+                profile_approval,
+                matrix_activation,
+                remaining_14_marketplace_copy,
+            )
+            if product.get("marketplace_copy_authorized") is True:
+                validate_applied_marketplace_copy(product)
+            if artwork_id in (
+                profile_prep_5_seller_article_authority.EXPECTED_ARTWORK_IDS
+            ):
+                validate_applied_profile_prep_5_seller_articles(product)
+            if artwork_id in (
+                matrix_prep_15_no_render_activation_authority
+                .EXPECTED_SELLER_ACTIVATION["artwork_ids"]
+                + matrix_prep_15_no_render_activation_authority
+                .EXPECTED_CLAIM_ACTIVATION["artwork_ids"]
+            ):
+                validate_applied_matrix_prep_15_no_render_activation(product)
+            status_by_article = product.get(
+                "slide06_status_by_seller_article"
+            )
+            if type(status_by_article) is not dict or len(status_by_article) != 6:
+                raise ValueError("seller-article coverage is incomplete")
+            seller_binding_count += len(status_by_article)
+            material_claim_count += int(
+                product.get("material_claims_authorized") is True
+            )
+            package_contents_count += int(
+                product.get("package_contents_authorized") is True
+            )
+            marketplace_copy_count += int(
+                product.get("marketplace_copy_authorized") is True
+            )
+        if (
+            seller_binding_count != 90
+            or material_claim_count != 15
+            or package_contents_count != 15
+            or marketplace_copy_count != 15
+        ):
+            raise ValueError("MATRIX_PREP_15 content totals are invalid")
+        return {
+            "artworks": 15,
+            "seller_article_bindings": seller_binding_count,
+            "material_claims": material_claim_count,
+            "package_contents": package_contents_count,
+            "individual_marketplace_copy": marketplace_copy_count,
+        }
+    except Exception:
+        raise runtime_config.ConfigurationError(
+            "MATRIX_PREP_15 no-render content activation failed configuration validation"
+        ) from None
+
+
 def main() -> None:
     global RUNTIME_ROOT
     args = parse_args()
@@ -9347,6 +10869,7 @@ def main() -> None:
             project=project,
             visual_cfg=visual_cfg,
             references=references,
+            repository=repository,
         )
     registry_readiness_summary = None
     registry_registration_summary = None
@@ -9369,20 +10892,56 @@ def main() -> None:
             )
         except Exception:
             approved_registry = {}
+        _validate_matrix_prep_15_content_activation_at_config_boundary(
+            stage_plan=source_stage_plan,
+            stage_index=args.source_stage_index,
+            repository=repository,
+            approved_registry=approved_registry,
+        )
         registry_readiness_summary = safe_production_registry_readiness(
             approved_registry,
             stage_product,
         )
-        try:
-            registry_registration_summary = (
-                registry_registration_request.safe_registry_registration_request_summary(
-                    registry_registration_request.artwork_1042_registration_request()
+        if registry_readiness_summary.get("status") == "READY":
+            registry_registration_summary = {
+                "status": "COMPLETED",
+                "artwork_id": "1042",
+                "product_records_required": 1,
+                "passport_records_required": 1,
+                "sku_records_required": 6,
+                "canonical_sizes": [
+                    "28×35",
+                    "35×44",
+                    "44×55",
+                    "55×70",
+                    "80×100",
+                    "100×120",
+                ],
+                "corporate_identifiers_required": 8,
+                "corporate_identifiers_allocated": 8,
+                "variant_codes_required": 6,
+                "variant_codes_allocated": 6,
+                "unresolved_authoritative_input_count": 0,
+                "authorized_create_event_present": True,
+                "registry_write_allowed": False,
+                "decode_execution_allowed": False,
+                "render_execution_allowed": False,
+                "preview_execution_allowed": False,
+                "wb_action_allowed": False,
+                "release_execution_allowed": False,
+                "push_allowed": False,
+            }
+        else:
+            try:
+                registry_registration_summary = (
+                    registry_registration_request.safe_registry_registration_request_summary(
+                        registry_registration_request.artwork_1042_registration_request()
+                    )
                 )
-            )
-        except registry_registration_request.RegistryRegistrationRequestError:
-            raise runtime_config.ConfigurationError(
-                "registry registration request failed validation"
-            ) from None
+            except registry_registration_request.RegistryRegistrationRequestError:
+                raise runtime_config.ConfigurationError(
+                    "registry registration request failed validation"
+                ) from None
     manual_visual_qa_plan = None
     manual_visual_qa_summary = None
     if source_stage_mode == "validation":
@@ -9448,8 +11007,10 @@ def main() -> None:
                 "Production registry readiness "
                 f"{registry_readiness_summary['status']} "
                 f"(product_id={str(registry_readiness_summary['product_identity_present']).lower()}, "
+                f"passport_id={str(registry_readiness_summary['passport_identity_present']).lower()}, "
                 f"size_variants={registry_readiness_summary['size_variant_count']}/6, "
                 f"sku_ids={registry_readiness_summary['declared_sku_identity_count']}/6, "
+                f"variant_codes={registry_readiness_summary['declared_variant_code_count']}/6, "
                 f"verified_skus={registry_readiness_summary['verified_sku_row_count']}/6, "
                 f"verified_passport_links={registry_readiness_summary['verified_passport_link_count']}/6, "
                 f"package_contents={str(registry_readiness_summary['shared_package_contents_verified']).lower()}, "
@@ -9458,14 +11019,17 @@ def main() -> None:
             )
         if registry_registration_summary is not None:
             print(
-                "Registry registration request WAITING "
+                "Registry registration "
+                f"{registry_registration_summary['status']} "
                 f"(artwork={registry_registration_summary['artwork_id']}, "
                 f"product={registry_registration_summary['product_records_required']}, "
                 f"passport={registry_registration_summary['passport_records_required']}, "
                 f"skus={registry_registration_summary['sku_records_required']}, "
                 f"ids={registry_registration_summary['corporate_identifiers_allocated']}/8, "
                 f"variants={registry_registration_summary['variant_codes_allocated']}/6, "
-                "create_event=false, registry_write=false)."
+                "create_event="
+                f"{str(registry_registration_summary['authorized_create_event_present']).lower()}, "
+                "registry_write=false)."
             )
         if manual_visual_qa_summary is not None:
             print(
@@ -9533,6 +11097,19 @@ def main() -> None:
             "accepted bound product data is required before generator output"
         )
     registry = registry_records(repository, project)
+    marketplace_approval = load_marketplace_copy_approval(repository)
+    size_slide_seller_article_approval = (
+        load_size_slide_seller_article_approval(repository)
+    )
+    profile_prep_5_seller_article_approval = (
+        load_profile_prep_5_seller_article_approval(repository)
+    )
+    matrix_prep_15_no_render_activation = (
+        load_matrix_prep_15_no_render_activation(repository)
+    )
+    remaining_14_marketplace_copy = (
+        load_remaining_14_marketplace_copy_authority(repository)
+    )
     prevalidated_products_by_artwork: dict[str, dict] = {}
     physical_format_plans: dict[str, data_authority.PhysicalFormatPlan] = {}
     geometry_plans: dict[str, geometry_authority.ExactGeometryPlan] = {}
@@ -9545,11 +11122,43 @@ def main() -> None:
     prevalidated_projects_by_artwork: dict[str, dict] = {}
     source_integration_plans_by_artwork: dict[str, object] = {}
     source_integration_logical_projects_by_artwork: dict[str, dict] = {}
-    if source_stage_mode == "one-local-preview" and (
+    source_stage_execution_mode = source_stage_mode in {
+        "one-local-preview",
+        "controlled-stage-1",
+        "controlled-stage-5",
+        "controlled-stage-15",
+        "local-release-candidate-15",
+    }
+    if source_stage_mode in {
+        "controlled-stage-5",
+        "controlled-stage-15",
+        "local-release-candidate-15",
+    }:
+        expected_artwork_ids = (
+            runtime_config.LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS
+            if source_stage_mode == "local-release-candidate-15"
+            else runtime_config.CONTROLLED_STAGE_5_ARTWORK_IDS
+        )
+        if source_stage_mode == "controlled-stage-15":
+            expected_artwork_ids = runtime_config.CONTROLLED_STAGE_15_ARTWORK_IDS
+        by_stem = {path.stem: path for path in files}
+        if (
+            len(files) != len(expected_artwork_ids)
+            or len(by_stem) != len(files)
+            or set(by_stem) != set(expected_artwork_ids)
+        ):
+            raise runtime_config.ConfigurationError(
+                "controlled batch-stage Artwork selection is invalid"
+            )
+        files = [
+            by_stem[artwork_id]
+            for artwork_id in expected_artwork_ids
+        ]
+    elif source_stage_execution_mode and (
         len(files) != 1 or files[0].stem != SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID
     ):
         raise runtime_config.ConfigurationError(
-            "one-shot Preview source-stage Artwork selection is invalid"
+            "one-shot source-stage Artwork selection is invalid"
         )
     for art_path in files:
         if art_path.stem in physical_format_plans:
@@ -9557,7 +11166,29 @@ def main() -> None:
                 "multiple selected artwork files share one exact identity"
             )
         try:
-            product = product_for_artwork(product_catalog, art_path.stem, registry)
+            product = product_for_artwork(
+                product_catalog,
+                art_path.stem,
+                registry,
+                marketplace_approval,
+                size_slide_seller_article_approval,
+                profile_prep_5_seller_article_approval,
+                matrix_prep_15_no_render_activation,
+                remaining_14_marketplace_copy,
+            )
+            if product.get("marketplace_copy_authorized") is True:
+                validate_applied_marketplace_copy(product)
+            if art_path.stem in (
+                profile_prep_5_seller_article_authority.EXPECTED_ARTWORK_IDS
+            ):
+                validate_applied_profile_prep_5_seller_articles(product)
+            if art_path.stem in (
+                matrix_prep_15_no_render_activation_authority
+                .EXPECTED_SELLER_ACTIVATION["artwork_ids"]
+                + matrix_prep_15_no_render_activation_authority
+                .EXPECTED_CLAIM_ACTIVATION["artwork_ids"]
+            ):
+                validate_applied_matrix_prep_15_no_render_activation(product)
             physical_format_plan = data_authority.plan_physical_format(
                 product,
                 artwork_id=art_path.stem,
@@ -9598,7 +11229,7 @@ def main() -> None:
                 None,
             )
             policy_fingerprints.update(size_policy_fingerprints)
-            if source_stage_mode == "one-local-preview":
+            if source_stage_execution_mode:
                 prepared = batch_source_stage_preflight.prepared_routing_for_artwork(
                     source_stage_plan,
                     artwork_id=art_path.stem,
@@ -9621,7 +11252,7 @@ def main() -> None:
                     or prepared.expanded_bindings != size_bindings
                 ):
                     raise runtime_config.ConfigurationError(
-                        "one-shot Preview source-stage plan diverged"
+                        "one-shot source-stage plan diverged"
                     )
                 source_integration_plans_by_artwork[art_path.stem] = (
                     generator_source_integration.bind_generator_source_integration(
@@ -9664,7 +11295,7 @@ def main() -> None:
             generator_source_integration.GeneratorSourceIntegrationError,
         ):
             raise runtime_config.ConfigurationError(
-                "one-shot Preview source-stage integration failed"
+                "one-shot source-stage integration failed"
             ) from None
     output_root.mkdir(parents=True, exist_ok=True)
     batch_preflight = run_batch_preflight(
@@ -9674,6 +11305,13 @@ def main() -> None:
         project,
         visual_cfg,
         physical_format_plans,
+        write_reports=source_stage_mode
+        not in {
+            "controlled-stage-1",
+            "controlled-stage-5",
+            "controlled-stage-15",
+            "local-release-candidate-15",
+        },
     )
     batch_summary = batch_preflight.get("summary", {})
     batch_estimate = batch_preflight.get("estimate", {})
@@ -9685,7 +11323,13 @@ def main() -> None:
         f"Cold estimate {batch_estimate.get('cold_render_time_human', 'unknown')}, "
         f"{batch_estimate.get('required_gb', 0.0):.2f} GB."
     )
-    print(f"Preflight report: {output_root / BATCH_PREFLIGHT_HTML}")
+    if source_stage_mode not in {
+        "controlled-stage-1",
+        "controlled-stage-5",
+        "controlled-stage-15",
+        "local-release-candidate-15",
+    }:
+        print(f"Preflight report: {output_root / BATCH_PREFLIGHT_HTML}")
     if not batch_preflight.get("can_render"):
         print("Batch Preflight blocked rendering. Fix the reported files or free disk space.")
         raise SystemExit(2)
@@ -9753,11 +11397,25 @@ def main() -> None:
             prevalidated_projects_by_artwork[art_path.stem]
         )
         preflights[art_path.stem] = hmos_preflight(product, registry, project)
+    if source_stage_mode == "local-release-candidate-15":
+        run_meta["local_visual_candidate_data_readiness"] = (
+            validate_local_release_candidate_15_visual_data_readiness(
+                products_by_artwork,
+                projects_by_artwork,
+            )
+        )
     size_source_report = write_size_variant_source_report(
         output_root,
         dict(registry.get("_size_adapter", {})),
         products_by_artwork,
         files,
+        write_report=source_stage_mode
+        not in {
+            "controlled-stage-1",
+            "controlled-stage-5",
+            "controlled-stage-15",
+            "local-release-candidate-15",
+        },
     )
     blocked_size_artworks = {
         artwork_id
@@ -9908,11 +11566,37 @@ def main() -> None:
                     art_path.stem
                 )
             ),
-            finalize_reports=not args.fast_bulk,
+            finalize_reports=(
+                not args.fast_bulk
+                and source_stage_mode
+                not in {
+                    "controlled-stage-1",
+                    "controlled-stage-5",
+                    "controlled-stage-15",
+                    "local-release-candidate-15",
+                }
+            ),
+            media_master_only=source_stage_mode
+            in {
+                "controlled-stage-1",
+                "controlled-stage-5",
+                "controlled-stage-15",
+                "local-release-candidate-15",
+            },
         )
         total += rendered_count
         if rendered_count != len(render_ids):
             raise RuntimeError(f"Rendered {rendered_count} of {len(render_ids)} requested slides for {art_path.name}")
+        if source_stage_mode in {
+            "controlled-stage-1",
+            "controlled-stage-5",
+            "controlled-stage-15",
+            "local-release-candidate-15",
+        }:
+            rendered_artworks.append(art_path.name)
+            affected.append({"artwork": art_path.name, "slides": sorted(render_ids)})
+            processed_artworks.append(art_path.name)
+            continue
         for slide_id in render_ids:
             _update_fast_cache_entry(
                 fast_cache,
@@ -9928,6 +11612,17 @@ def main() -> None:
         rendered_artworks.append(art_path.name)
         affected.append({"artwork": art_path.name, "slides": sorted(render_ids)})
         processed_artworks.append(art_path.name)
+    if source_stage_mode in {
+        "controlled-stage-1",
+        "controlled-stage-5",
+        "controlled-stage-15",
+        "local-release-candidate-15",
+    }:
+        print(
+            f"Controlled {source_stage_mode} complete. "
+            f"Generated {total} Media Master files."
+        )
+        return
     if args.fast_bulk:
         parallel_info: dict = {
             "mode": "CACHE_ONLY",

@@ -1,0 +1,71 @@
+{
+  "schema": "hmos.profile-prep-5-visual-qa.v1",
+  "status": "PASS_TECHNICAL_STAGE_OUTPUT_CONTENT_FOLLOWUP_REQUIRED",
+  "date": "2026-08-23",
+  "stage": "PROFILE_PREP_5",
+  "artwork_ids": [
+    "1048",
+    "1042",
+    "1047",
+    "1050",
+    "1043"
+  ],
+  "controlled_receipt_sha256": "4be3789baaa68d072ee3f18c6d9cf108b28514e5d37d789596e87c79a9769657",
+  "authorization_marker_sha256": "fb2f65f5af2e13281585b7cb18a87a624f10e4fadaa8940939e3a7ae309ae1af",
+  "decision_sha256": "74dddfcc51e87ec0136a21600ba03001b19bdc4f99952f285ce810a9e8897b1b",
+  "seller_article_application_sha256": "45c343e5dfa6171270b378be7f2b1865f55ee1384a7d917f46b8c82ddb99cee7",
+  "executor_sha256": "2ca3eba3835928c9618b2029285f67516b36a292b2ef098839c2cc2ad44a657a",
+  "media_master_output_count": 80,
+  "reviewed_output_count": 80,
+  "artwork_count": 5,
+  "output_count_per_artwork": 16,
+  "common_slide_output_count": 50,
+  "exact_size_slide06_output_count": 30,
+  "independent_hash_and_image_recheck": {
+    "status": "PASS",
+    "records_checked": 80,
+    "hash_mismatch_count": 0,
+    "image_mismatch_count": 0,
+    "required_format": "PNG",
+    "required_colour_mode": "RGB",
+    "required_extent_px": [
+      1200,
+      1600
+    ]
+  },
+  "visual_checks": {
+    "correct_artwork_by_artwork": true,
+    "slide06_selected_size_highlight_matches_output": true,
+    "slide06_exact_seller_article_matches_artwork_and_size": true,
+    "slide06_variant_pass_count": 30,
+    "visible_overlap_or_clipping_found": false,
+    "preview_watermark_visible": true
+  },
+  "content_followup": {
+    "required": true,
+    "artwork_ids": [
+      "1048",
+      "1047",
+      "1050",
+      "1043"
+    ],
+    "unapproved_fields_left_as_placeholders": [
+      "marketplace title",
+      "hero characteristics",
+      "material claims"
+    ],
+    "placeholder_text_was_not_invented_or_replaced": true
+  },
+  "source_pixels_reverified_and_decoded": true,
+  "old_results_overwritten": false,
+  "desktop_jpg_output_count": 0,
+  "mobile_output_count": 0,
+  "release_output_count": 0,
+  "fast_workers_used": false,
+  "wb_actions": 0,
+  "release_actions": 0,
+  "publication_actions": 0,
+  "push_actions": 0,
+  "release_approved": false,
+  "matrix_prep_15_authorized": false
+}

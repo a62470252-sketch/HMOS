@@ -138,12 +138,37 @@ Artwork. All `45/45` standalone shared, six-size, and routing preflights pass.
 partition without decode or render. The path-free receipt is
 `pipeline/all_15_local_source_preparation_receipt_v1.json`; it is not a
 raster/render adapter and does not unlock the rendering entry point.
-The separate standard-library `runtime/source_provenance_preflight.py` re-finds
-those exact source hashes in an explicitly selected bank and inspects only
-JPEG/PNG structure and embedded provenance containers. Its accepted path-free
-observation found no embedded C2PA/JUMBF manifest in any of the 15 sources, so
-signature validation and provenance approval remain false. It performs no
-pixel decode, write, render, or publication action.
+The later user-confirmed full-key/search rule keeps this receipt as historical
+evidence only: exact identity is `seller type + shape family + number`, and
+photobank lookup must use the six selected primary folders before
+`РЕДАКТИРОВАННЫЕ` and `НЕРЕДАКТИРОВАННЫЕ`. The path-free audit
+`pipeline/selected_15_photobank_priority_audit_v1.json` found only `6/15`
+historical hashes matching their unique first-tier candidates. The other `9`
+were subsequently rebuilt under exact one-shot user authority into a new
+controlled root. The current
+`pipeline/all_15_local_source_preparation_receipt_v2.json` binds all `15`
+first-tier source hashes, `15` shared masters, `90` size variants, and `45/45`
+passing no-render preflights. The originals and old controlled roots were not
+modified. Source-use authority remained bound to the old receipt and therefore
+matched only the six unchanged hashes at that checkpoint. The later exact
+direct rebind now binds the v2 receipt and nine-key/hash request in
+`pipeline/all_15_source_use_authority_v2.json`, so current source-use authority
+is ready for `15/15`. Technical signatures remain `0/15`, external license
+audit remains false, and every execution/output flag remains false. Changed
+bytes still fail closed. The later configuration-only repin is recorded in
+`pipeline/all_15_local_source_preparation_receipt_v3.json`: it preserves the
+v2 source-authority hashes and binds the current Product Data workbook and
+all-15 source-stage index without changing any source bytes.
+`runtime/photobank_identity_policy.py` exposes the pure identity and exact tier
+constants; it performs no filesystem access, decode, transform, or render.
+The separate standard-library `runtime/source_provenance_preflight.py`
+historically re-found the prior receipt's exact source hashes and inspected
+only JPEG/PNG structure and embedded provenance containers. That accepted
+path-free observation found no embedded C2PA/JUMBF manifest in the prior set;
+it is not silently relabelled as a current observation for the nine changed
+hashes. Direct current source-use authority does not depend on that manifest,
+while signature validation and provenance approval remain false. The module
+performs no pixel decode, write, render, or publication action.
 `runtime/generator_source_integration.py` is the next isolated preparation
 boundary. It binds all `16` path-free source fingerprints to the exact
 transported geometry-policy fingerprints and can reverify shared bytes without
@@ -176,19 +201,36 @@ Artwork `1042` plan through the locked process validator without decode.
 The standalone preflight also accepts one exact optional `--scope` value:
 `SOURCE_PREP_1`, `PROFILE_PREP_5`, or `MATRIX_PREP_15`. It projects the same
 sealed parent plan into `16/80/240` path-free routes and keeps every execution
-flag false; the tracked actual result is
-`pipeline/all_15_batch_stage_projection_v1.json`.
+flag false; the current tracked results are
+`pipeline/all_15_batch_source_stage_preflight_v4.json` and
+`pipeline/all_15_batch_stage_projection_v4.json`.
 
-Three later decision-hash-bound one-shot entries were exact exceptions to those
+Seven later decision-hash-bound one-shot entries were exact exceptions to those
 ordinary no-decode rules for Artwork `1042` / `28 x 35 cm` local Previews only.
 Each revalidated the stage-selected plan and point-of-use source bytes, passed
 those bytes directly to the in-memory decoder, and kept fast workers disabled.
 Every run completed with zero WB, Release, publication, and push actions. All
-three capabilities are consumed; the ordinary generator remains locked and no
-new Preview is authorized. The latest rendered bytes retain one historical
-blocker on slide `06`. Its exact text-free replacement background, six-card
-layout, and no-identity-copy renderer contract are now active without render;
-one separately authorized Preview is still required for visual confirmation.
+seven capabilities are consumed; the ordinary generator remains locked and no
+new Preview is authorized. Preview `R7` visually confirms the current source,
+marketplace copy, corrected slide `06`, slides `02` through `11`, and the
+corrected mobile slide `01`. All four feature labels are readable above the
+Preview watermark at `320/375/430 px`; the pilot visual-QA blocker is closed.
+This does not complete visual QA for the other fourteen Artworks.
+
+The completed Preview retains its exact historical code and Registry binding.
+Because no separately stored old generator file existed, the bound code is an
+explicitly labelled after-the-event reconstruction accepted only by exact
+SHA-256 in `pipeline/reconstructed_preview_7_generator_binding_v1.json`; it is
+not an active execution candidate. The active `project_generator.py` remains
+bound to the current Approved Registry.
+
+The current no-effect readiness integration is recorded in
+`pipeline/controlled_1_5_15_readiness_v13.json`. The runtime now consumes the
+exact all-15 Registry-to-stage result and the accepted Preview `R7` pilot review,
+so it reports Registry `15/15` and manual visual QA `1/15` without reading
+pixels or producing output. All controlled stages remain blocked: stage `1`
+still needs point-of-use source revalidation and separate exact execution
+authority, while stages `5` and `15` also need batch visual QA.
 
 `runtime/slide_source_routing.py` separately records the held logical source
 partition: seven shared Artwork-pixel slides, logical `06` as exact-size
@@ -291,6 +333,12 @@ $env:PYTHONDONTWRITEBYTECODE='1'
 python -m unittest discover -s generator/tests -v
 ```
 
+The current suite contains `732` tests. `717` ordinary tests pass under the
+standard runner; the `15` runtime-binding tests pass under their required
+isolated frozen interpreter. The exact controlled Stage-15 run is complete and
+verified at `240/240` PNG outputs, but it grants no general render, WB, Release,
+publication, upload or push capability.
+
 Legacy `.bat` launchers were not promoted because they can install dependencies,
 create files, open windows, or invoke OCR. Retained historical operator/version
 filenames are governed by `runtime/AGENTS.md` and
@@ -305,3 +353,13 @@ binding planner and exact SKU `10+1` planner do not unlock rendering or package
 writes.
 
 Publication, Release rendering, WB upload, and mass generation remain blocked.
+
+The exact owner-confirmed KИ1042 marketplace-copy package remains active in the
+locked path with its six size-specific seller articles. A separate 2026-08-24
+Approval now connects working copy v1 for the remaining 14 Artworks without
+render. It adds approved titles, plots, categories, WB picture values, SEO,
+descriptions and `84` deterministic six-size marketplace names; `518` and `525`
+use category `Животные`. Individual copy is therefore configured for `15/15`
+Artworks. No WB article, barcode or corporate identifier is invented. This is
+configuration authority only: batch visual QA, Stage-15 execution, WB,
+Release, publication and push remain blocked.

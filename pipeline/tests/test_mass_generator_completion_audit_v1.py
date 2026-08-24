@@ -25,10 +25,10 @@ class MassGeneratorCompletionAuditTests(unittest.TestCase):
             {
                 "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
                 "completed_requirements": 6,
-                "blocked_requirements": 2,
+                "blocked_requirements": 3,
                 "ready_stages": 0,
                 "required_stages": 3,
-                "next_blocker": "PRODUCTION_REGISTRY",
+                "next_blocker": "SOURCE_SELECTION_PRIORITY",
                 "objective_complete": False,
                 "source_pixels_read": False,
                 "decode_executed": False,
@@ -47,6 +47,10 @@ class MassGeneratorCompletionAuditTests(unittest.TestCase):
         audit = json.loads(AUDIT.read_text(encoding="utf-8"))
         states = {item["id"]: item["state"] for item in audit["requirements"]}
         self.assertEqual(states["APPROVED_LOCAL_SOURCES"], "COMPLETE_PREPARED")
+        self.assertEqual(
+            states["SOURCE_SELECTION_PRIORITY"],
+            "BLOCKED_NINE_SOURCE_REBUILDS_REQUIRED",
+        )
         self.assertEqual(states["SKU_AND_SHARED_GEOMETRY"], "COMPLETE_NO_RENDER")
         self.assertEqual(states["ACTIVE_SLIDE06_VISUAL_CORRECTION"], "COMPLETE_ACTIVE_NO_RENDER")
         self.assertEqual(states["PRODUCTION_REGISTRY"], "BLOCKED_MISSING_CORPORATE_IDENTITIES")

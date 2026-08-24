@@ -1,0 +1,50 @@
+{
+  "schema": "hmos.reconstructed-preview-generator-binding.v1",
+  "status": "RECONSTRUCTED_BYTE_IDENTICAL_SHA256_VERIFIED",
+  "date": "2026-08-23",
+  "artwork_id": "1042",
+  "selected_size": "28×35",
+  "preview_attempt": 7,
+  "classification": {
+    "historical_original_found": false,
+    "reconstructed_after_event": true,
+    "byte_identical_by_sha256": true,
+    "active_execution_candidate": false
+  },
+  "authority": {
+    "path": "decisions/2026-08-23-reconstructed-preview-generator-binding.md",
+    "sha256": "a4f334b0b40cbef4def2d40ebb52270d6bca0263f28193a0013c168a7d3d2225",
+    "user_confirmed": true
+  },
+  "reconstruction": {
+    "source_active_generator": {
+      "path": "generator/runtime/project_generator.py",
+      "sha256": "ff5c860f6e47e584d100bf6cd273c2af4e386ef409bf31b093b9507fd3890552"
+    },
+    "single_historical_binding_restored": {
+      "field": "ARTWORK_1042_REGISTRY_SHA256",
+      "active_value": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba",
+      "historical_value": "5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"
+    },
+    "output": {
+      "path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/preview_7_historical_bindings/RECONSTRUCTED_BYTE_IDENTICAL_project_generator_36433c77ec70.py",
+      "sha256": "36433c77ec70d87f1a23aaed0c1e0ccb3b7966af37dc978a0fe009f8cfd822a8",
+      "bytes": 474899
+    }
+  },
+  "historical_preview_registry": {
+    "path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/registry_create_remaining_14/HMOS_Product_Master_Registry_v1.1_before_remaining14_5d10b6efa1ef.xlsx",
+    "sha256": "5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"
+  },
+  "scope": {
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

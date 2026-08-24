@@ -1,0 +1,85 @@
+{
+  "schema": "hmos.artwork-1042-mobile-hero-corrected-preview-visual-qa.v1",
+  "status": "PASS_PILOT_CURRENT_SOURCE_VISUAL_QA",
+  "date": "2026-08-23",
+  "artwork_id": "1042",
+  "size_cm": [28, 35],
+  "preview_attempt": 7,
+  "authority": {
+    "decision_sha256": "107facc8c0fb5e9febcd2abe4299452fc389f1d0f018f710268c253a5384767f",
+    "mobile_hero_correction_application_sha256": "f815c211f05e8a2b8dcf2fe50cb5fb6f577220dc26fb7f9a78b6c2d0300bd872",
+    "prior_visual_qa_sha256": "c79537da3288c6cb31335a549cc72ff18b1f3daa5a1ea8b3bfb4e083d8b8ff1a"
+  },
+  "preview_receipt": {
+    "sha256": "614ae688027d86b876fa354ed12c463b7752b5ecb907a5e1b8c5b78e117f6e69",
+    "authorization_marker_sha256": "15c9d1dfb30b7e7ca4fb8bdd5fdef7bd42785434193c839885dc367d69999c71",
+    "status": "ONE_LOCAL_PREVIEW_1042_28X35_R7_COMPLETE",
+    "desktop_count": 11,
+    "master_count": 11,
+    "mobile_320_count": 11,
+    "mobile_375_count": 11,
+    "mobile_430_count": 11,
+    "fast_workers_used": false,
+    "wb_actions": 0,
+    "release_actions": 0,
+    "publication_actions": 0,
+    "push_actions": 0
+  },
+  "change_containment": {
+    "compared_core_card_file_count": 55,
+    "unchanged_core_card_file_count": 52,
+    "changed_core_card_file_count": 3,
+    "relative_file_set_unchanged": true,
+    "changed_relative_paths": [
+      "mobile/320px/01_Hero.jpg",
+      "mobile/375px/01_Hero.jpg",
+      "mobile/430px/01_Hero.jpg"
+    ],
+    "desktop_changed": false,
+    "masters_changed": false,
+    "mobile_slides_02_through_11_changed": false,
+    "contact_sheet_sha256": "efc06702899d59228d1c6b8439c6e99a4983e7ddc9d9c583b8c5d232ccff1ac4"
+  },
+  "manual_inspection_scope": {
+    "mobile_320_inspected": ["01"],
+    "mobile_375_inspected": ["01"],
+    "mobile_430_inspected": ["01"],
+    "unchanged_files_inherit_attempt_6_review": true,
+    "ocr_executed": false
+  },
+  "findings": [
+    {
+      "code": "VQ1042-R7-01_MOBILE_HERO_FEATURES_ABOVE_WATERMARK_PASS",
+      "slide": "01",
+      "severity": "PASS",
+      "finding": "At 320, 375 and 430 px, all four confirmed feature labels are fully visible in a two-by-two grid above the Preview watermark band without overlap or clipping."
+    },
+    {
+      "code": "VQ1042-R7-02_CHANGE_CONTAINMENT_PASS",
+      "slide": "01-11",
+      "severity": "PASS",
+      "finding": "Byte comparison with Preview attempt 6 found changes only in the three intended mobile Hero files. The eleven desktop cards, eleven masters and mobile slides 02 through 11 are unchanged."
+    },
+    {
+      "code": "VQ1042-R7-03_PILOT_CURRENT_SOURCE_VISUAL_QA_PASS",
+      "slide": "01-11",
+      "severity": "PASS",
+      "finding": "The prior full attempt-6 review remains valid for all unchanged files, and the only prior blocking layout defect now passes targeted visual inspection."
+    }
+  ],
+  "failed_visual_layout_slides": [],
+  "current_configuration_previewed": true,
+  "marketplace_copy_visually_reviewed": true,
+  "pilot_visual_ready": true,
+  "corrected_preview_required": false,
+  "batch_visual_qa_complete": false,
+  "scope": {
+    "preview_executed": true,
+    "render_executed": true,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

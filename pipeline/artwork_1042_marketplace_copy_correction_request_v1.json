@@ -1,0 +1,99 @@
+{
+  "schema": "hmos.artwork-1042-marketplace-copy-correction-request.v1",
+  "status": "USER_APPROVAL_REQUIRED_NO_ACTIVE_CHANGE",
+  "date": "2026-08-22",
+  "artwork_id": "1042",
+  "selected_size": "28×35",
+  "bound_inputs": {
+    "current_preview_visual_qa": {"path":"pipeline/artwork_1042_current_r2_preview_visual_qa_v1.json","sha256":"caaaf3b79eb227cdac642211d155f535a785a58a912ce9c049a341a098359739"},
+    "approved_registry": {"path":"HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx","sha256":"5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"},
+    "production_rules": {"path":"HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.8.md","sha256":"d548d2aef65054b9258d9c64e3ad455d5c111fa338f4c2625293c20cb01bdb38"},
+    "recovered_seo_documents": {"path":"pipeline/recovered_seo_documents_v1.json","sha256":"1422334f693f4c4f20336e6a2dadc90792afd71cf24fcb5ddca25d3b9930f3ef"},
+    "current_project": {"path":"generator/runtime/project.base.json","sha256":"4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"},
+    "current_product_data": {"sha256":"fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705"},
+    "current_shared_source": {"sha256":"b65191f5e57723e0f3d498dcad3f454bb07b180d40a10ed5300fbdc9bf82c637","extent_px":[900,1125]}
+  },
+  "confirmed_facts": {
+    "registry_internal_name": "Интерьерная картина КИ1042",
+    "registry_internal_name_is_marketplace_copy": false,
+    "seller_article": "КИ1042(28х35)",
+    "wb_article": null,
+    "wb_article_may_be_invented": false,
+    "product_type": "интерьерная картина",
+    "parts": 1,
+    "material_base": "синтетический холст",
+    "canvas_material": "полиэстер",
+    "stretcher_material": "дерево",
+    "print_technique": "цифровая печать",
+    "gallery_wrap": true,
+    "mounting_kit_included": true,
+    "country_of_origin": "Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка"
+  },
+  "visual_observation": {
+    "status": "OWNER_REVIEW_REQUIRED_FOR_MARKETPLACE_WORDING",
+    "factual_plot": "Стилизованная городская улица с высотными зданиями, автомобилями, людьми и отражениями на мокрой дороге",
+    "prominent_colors": ["голубой","синий","бирюзовый","оранжевый","красный","розовый","черный"],
+    "style": "современная стилизованная городская сцена"
+  },
+  "seo_search_result": {
+    "registered_workbooks_searched": 12,
+    "exact_matches_for_1042_or_ki1042": 0,
+    "individual_seo_passport_found": false,
+    "approved_marketplace_name_found": false,
+    "current_analytics_baseline_available": true
+  },
+  "proposed_changes": [
+    {
+      "slide_id": "01",
+      "operation": "REPLACE_PLACEHOLDERS_WITH_OWNER_APPROVED_COPY_AND_VERIFIED_FEATURES",
+      "hero_title": "Интерьерная картина",
+      "hero_subtitle": "Городская улица",
+      "marketplace_name_selected_size": "Картина на стену Городская улица на холсте 28×35 см",
+      "marketplace_name_length": 51,
+      "wb_picture_value": "города и страны",
+      "feature_labels": ["Холст на подрамнике","Галерейная натяжка","Цифровая печать","Крепление в комплекте"],
+      "approval_required": true
+    },
+    {
+      "slide_id": "06-28x35",
+      "operation": "REPLACE_STALE_POST_REGISTRATION_STATUS_WITH_EXACT_SELLER_ARTICLE",
+      "current_status": "Артикул выбранного размера появится после регистрации SKU",
+      "proposed_status": "Артикул продавца: КИ1042(28х35)",
+      "wb_article_displayed": false,
+      "approval_required": true
+    },
+    {
+      "slide_id": "07",
+      "operation": "CONNECT_ALREADY_APPROVED_REGISTRY_AND_PRODUCTION_FACTS_TO_EXISTING_GUARD",
+      "baked_claims": ["Холст с цифровой печатью","Холст на подрамнике","Галерейная натяжка"],
+      "new_fact_discovery_required": false,
+      "registry_mutation_required": false,
+      "active_code_change_required": true,
+      "approval_required": true
+    },
+    {
+      "slide_id": "09",
+      "operation": "RETAIN_NEUTRAL_GIFT_POSITIONING",
+      "title": "Подарок",
+      "approval_required": true
+    }
+  ],
+  "minimum_owner_confirmation": {
+    "required": true,
+    "exact_text": "Подтверждаю: «Городская улица», название WB «Картина на стену Городская улица на холсте 28×35 см», рисунок «города и страны», артикул продавца на слайде 06 и нейтральный слайд «Подарок»."
+  },
+  "scope": {
+    "active_configuration_changed": false,
+    "registry_changed": false,
+    "source_pixels_read_for_new_operation": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

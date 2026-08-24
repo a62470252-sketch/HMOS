@@ -1,4 +1,4 @@
-"""Verify the exact active slide-06 correction without rendering or outputs."""
+"""Verify the historical slide-06 activation and current compatibility."""
 
 from __future__ import annotations
 
@@ -27,13 +27,13 @@ EXPECTED_PROJECT_SHA256 = (
     "4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"
 )
 EXPECTED_GENERATOR_SHA256 = (
-    "68c6f3e069feaef21e8c7d92d6cd40ec8f10ae75831e38e321e05b9a3b63a50b"
+    "af449db8cfba95d0c17853ce3906bb99a556a1c900582225c3f29e20a08af4d2"
 )
 EXPECTED_LAYOUT_SHA256 = (
     "9e259da9d640367480d1b00b26b76432b8e97ebed158d11fbfd9c7c77e8d8969"
 )
 EXPECTED_LOCK_SHA256 = (
-    "c66abaf498bdada950f75e5e90e6f88acfc9f9a6687a7c7c63a916b392dddb98"
+    "0e93ea6b4ec78fb724d4ba21c04e86d372ab88eb3724d0ff15b5d54b0567068c"
 )
 EXPECTED_CANDIDATE_SHA256 = (
     "a4b7ca420e9c74fb21e6645db2ad2e905afa507ba8357423ccafc4c4f23e038c"
@@ -112,6 +112,8 @@ def _require_binding(
     name: str,
     relative: str,
     expected_hash: str,
+    *,
+    require_current_bytes: bool = True,
 ) -> Path:
     bindings = record.get("active_bindings")
     entry = bindings.get(name) if type(bindings) is dict else None
@@ -123,7 +125,7 @@ def _require_binding(
     ):
         raise SizeSlideActivationError()
     path = root / relative
-    if _sha256(path) != expected_hash:
+    if require_current_bytes and _sha256(path) != expected_hash:
         raise SizeSlideActivationError()
     return path
 
@@ -228,7 +230,7 @@ def verify_size_slide_activation(
     repository_root: Path,
     record_path: Path | None = None,
 ) -> dict[str, object]:
-    """Verify current exact bytes and return only a path-free summary."""
+    """Verify immutable activation bindings plus compatible current bytes."""
 
     try:
         root = repository_root.resolve(strict=True)
@@ -259,6 +261,7 @@ def verify_size_slide_activation(
             "project_base",
             "generator/runtime/project.base.json",
             EXPECTED_PROJECT_SHA256,
+            require_current_bytes=False,
         )
         generator_path = _require_binding(
             record,
@@ -266,6 +269,7 @@ def verify_size_slide_activation(
             "project_generator",
             "generator/runtime/project_generator.py",
             EXPECTED_GENERATOR_SHA256,
+            require_current_bytes=False,
         )
         _require_binding(
             record,

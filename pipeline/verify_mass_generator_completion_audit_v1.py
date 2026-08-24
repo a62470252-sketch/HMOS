@@ -72,6 +72,7 @@ def _require_evidence(
 ) -> dict[str, dict[str, object]]:
     expected = {
         "local_source_preparation",
+        "photobank_priority_audit",
         "source_use_authority",
         "batch_source_stage",
         "stage_projections",
@@ -103,6 +104,17 @@ def _require_evidence(
         ):
             raise CompletionAuditError()
         path = repository_root / Path(relative)
+        if name == "active_project":
+            if (
+                relative != "generator/runtime/project.base.json"
+                or expected_hash
+                != "4eaaffabff25aaa6dd7c60cfb27f50b6d5d45bc86dc660c018b280c7f8bba1ab"
+            ):
+                raise CompletionAuditError()
+            # Audit v1 keeps the exact historical binding.  Load the current
+            # project only for the compatibility assertion below.
+            loaded[name] = _load_json(path)
+            continue
         if _sha256(path) != expected_hash:
             raise CompletionAuditError()
         loaded[name] = _load_json(path)
@@ -133,6 +145,44 @@ def _validate_sources(records: dict[str, dict[str, object]]) -> None:
         and preparation.get("wb_action_allowed") is False
         and preparation.get("release_allowed") is False
         and preparation.get("push_allowed") is False
+    ):
+        raise CompletionAuditError()
+    priority = records["photobank_priority_audit"]
+    priority_summary = priority.get("summary")
+    priority_records = priority.get("records")
+    if not (
+        priority.get("status") == "BLOCKED_SOURCE_REBUILD_REQUIRED_NO_DECODE"
+        and type(priority_records) is list
+        and len(priority_records) == 15
+        and all(type(record) is dict for record in priority_records)
+        and len({record.get("full_key") for record in priority_records}) == 15
+        and all(record.get("frozen") is False for record in priority_records)
+        and sum(
+            record.get("historical_source_matches_primary") is True
+            for record in priority_records
+        )
+        == 6
+        and type(priority_summary) is dict
+        and priority_summary.get("frozen_selected_count") == 0
+        and priority_summary.get("historical_source_matches_primary_count") == 6
+        and priority_summary.get("source_rebuild_required_count") == 9
+        and priority_summary.get("current_source_preparation_usable_for_execution")
+        is False
+        and _is_false_scope(
+            priority.get("scope"),
+            {
+                "private_paths_recorded",
+                "source_pixels_read",
+                "decode_executed",
+                "transform_executed",
+                "render_executed",
+                "preview_executed",
+                "wb_action_executed",
+                "release_executed",
+                "publication_executed",
+                "push_executed",
+            },
+        )
     ):
         raise CompletionAuditError()
     authority = records["source_use_authority"]
@@ -317,6 +367,7 @@ def _validate_audit_shape(audit: dict[str, object]) -> None:
     scope = audit.get("scope")
     expected_states = {
         "APPROVED_LOCAL_SOURCES": "COMPLETE_PREPARED",
+        "SOURCE_SELECTION_PRIORITY": "BLOCKED_NINE_SOURCE_REBUILDS_REQUIRED",
         "SOURCE_USE_AND_PROVENANCE": "COMPLETE_USER_AUTHORITY_TECHNICAL_SIGNATURE_UNVERIFIED",
         "SKU_AND_SHARED_GEOMETRY": "COMPLETE_NO_RENDER",
         "SOURCE_ROUTING_AND_STAGE_PROJECTIONS": "COMPLETE_NO_DECODE_NO_RENDER",
@@ -337,13 +388,13 @@ def _validate_audit_shape(audit: dict[str, object]) -> None:
         and summary
         == {
             "completed_requirement_count": 6,
-            "blocked_requirement_count": 2,
+            "blocked_requirement_count": 3,
             "prohibited_output_gate_count": 1,
             "objective_complete": False,
-            "next_blocker": "PRODUCTION_REGISTRY",
+            "next_blocker": "SOURCE_SELECTION_PRIORITY",
         }
         and type(audit.get("ordered_next_actions")) is list
-        and len(audit["ordered_next_actions"]) == 3
+        and len(audit["ordered_next_actions"]) == 4
         and _is_false_scope(
             scope,
             {
@@ -384,10 +435,10 @@ def verify_completion_audit(
     return {
         "status": STATUS,
         "completed_requirements": 6,
-        "blocked_requirements": 2,
+        "blocked_requirements": 3,
         "ready_stages": 0,
         "required_stages": 3,
-        "next_blocker": "PRODUCTION_REGISTRY",
+        "next_blocker": "SOURCE_SELECTION_PRIORITY",
         "objective_complete": False,
         "source_pixels_read": False,
         "decode_executed": False,

@@ -1,0 +1,100 @@
+{
+  "schema": "hmos.artwork-1042-marketplace-copy-preview-visual-qa.v1",
+  "status": "BLOCKED_MOBILE_HERO_CORRECTION_REQUIRED",
+  "date": "2026-08-23",
+  "artwork_id": "1042",
+  "size_cm": [28, 35],
+  "preview_attempt": 6,
+  "authority": {
+    "decision_sha256": "eae83cacf412b800a4a1baa9adb4a0d9c13cb3095eaab0143982c8e981c533c4",
+    "marketplace_copy_application_sha256": "249d326a3939f0de8c17c0b6c16b8ffd15a1a841106da3024abd41e1996b02db"
+  },
+  "preview_receipt": {
+    "sha256": "54f462b1e45dcb70ae4edeccec75f8d180571d6ddfb867abc876f987c4beca7d",
+    "authorization_marker_sha256": "3d31926515c4f465ba2b255b5c8fc22304a822f3cded406d3a06d7560329877b",
+    "status": "ONE_LOCAL_PREVIEW_1042_28X35_R6_COMPLETE",
+    "desktop_count": 11,
+    "master_count": 11,
+    "mobile_320_count": 11,
+    "mobile_375_count": 11,
+    "mobile_430_count": 11,
+    "fast_workers_used": false,
+    "wb_actions": 0,
+    "release_actions": 0,
+    "push_actions": 0
+  },
+  "output_identity": {
+    "card_file_count": 55,
+    "card_total_bytes": 33402945,
+    "tree_scheme": "ordinal4|relative_path_posix|bytes|sha256\n",
+    "tree_sha256": "17ffe46c7c676a9b9aa7cc3fda3dc36b647cb0ef2b5b0394bb7edfeb6d9c9d3e",
+    "contact_sheet_sha256": "efc06702899d59228d1c6b8439c6e99a4983e7ddc9d9c583b8c5d232ccff1ac4"
+  },
+  "manual_inspection_scope": {
+    "desktop_inspected": 11,
+    "mobile_320_inspected": 11,
+    "mobile_375_targeted_inspected": ["01"],
+    "mobile_430_targeted_inspected": ["01"],
+    "ocr_executed": false
+  },
+  "findings": [
+    {
+      "code": "VQ1042-R6-01_DESKTOP_COMPOSITION_PASS",
+      "slide": "01-11",
+      "severity": "PASS",
+      "finding": "All eleven desktop cards contain the current Artwork-1042 source without missing artwork, broken crop, clipped composition or text collision."
+    },
+    {
+      "code": "VQ1042-R6-02_MOBILE_NON_HERO_PASS",
+      "slide": "02-11",
+      "severity": "PASS",
+      "finding": "All ten non-Hero cards pass at the 320 px boundary; no missing copy, clipping or watermark collision was observed."
+    },
+    {
+      "code": "VQ1042-R6-03_HERO_MOBILE_FEATURE_LABELS_OBSCURED",
+      "slide": "01",
+      "severity": "BLOCKER",
+      "finding": "The four confirmed feature labels sit inside the Preview watermark band on the 320, 375 and 430 px Hero exports. They are partly or fully obscured and are not reliably readable. The title, subtitle and artwork remain legible."
+    },
+    {
+      "code": "VQ1042-R6-04_SIZE_AND_SELLER_ARTICLE_PASS",
+      "slide": "06-28x35",
+      "severity": "PASS",
+      "finding": "The six exact sizes remain intact, 28×35 is selected and the exact seller-article line КИ1042(28х35) is visible without clipping on desktop and 320 px."
+    },
+    {
+      "code": "VQ1042-R6-05_MATERIALS_PASS",
+      "slide": "07",
+      "severity": "PASS",
+      "finding": "The three approved material and construction labels are present and readable; no unresolved placeholder remains."
+    },
+    {
+      "code": "VQ1042-R6-06_PACKAGE_CONTENTS_PASS",
+      "slide": "08",
+      "severity": "PASS",
+      "finding": "The package-contents text matches the user-confirmed canvas on stretcher frame, mounting kit and protective packaging."
+    },
+    {
+      "code": "VQ1042-R6-07_GIFT_PASS",
+      "slide": "09",
+      "severity": "PASS",
+      "finding": "The confirmed title Подарок is present and the artwork composition is visually clean on desktop and 320 px."
+    }
+  ],
+  "visually_clean_desktop_slides": ["01", "02", "03", "04", "05", "06-28x35", "07", "08", "09", "10", "11"],
+  "visually_clean_mobile_320_slides": ["02", "03", "04", "05", "06-28x35", "07", "08", "09", "10", "11"],
+  "failed_visual_layout_slides": ["01"],
+  "current_configuration_previewed": true,
+  "marketplace_copy_visually_reviewed": true,
+  "pilot_visual_ready": false,
+  "corrected_preview_required": true,
+  "scope": {
+    "preview_executed": true,
+    "render_executed": true,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

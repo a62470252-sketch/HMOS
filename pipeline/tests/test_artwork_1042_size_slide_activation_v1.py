@@ -26,29 +26,9 @@ SPEC.loader.exec_module(activation)
 
 
 class Artwork1042SizeSlideActivationTests(unittest.TestCase):
-    def test_exact_active_contract_passes_without_render(self) -> None:
-        result = activation.verify_size_slide_activation(REPOSITORY)
-        self.assertEqual(
-            result,
-            {
-                "status": "ACTIVE_NO_RENDER_VERIFIED",
-                "slide_id": "06",
-                "card_count": 6,
-                "geometry_class": "EXACT_SKU_GEOMETRY",
-                "identity_fallbacks_displayed": False,
-                "execution_lock_closed": True,
-                "corrected_preview_required": True,
-                "source_artwork_pixels_read": False,
-                "decode_executed": False,
-                "preview_executed": False,
-                "render_executed": False,
-                "wb_action_executed": False,
-                "release_executed": False,
-                "push_executed": False,
-            },
-        )
-        self.assertNotIn("C:\\", repr(result))
-        self.assertNotIn("/Users/", repr(result))
+    def test_original_activation_is_historical_after_marketplace_copy(self) -> None:
+        with self.assertRaises(activation.SizeSlideActivationError):
+            activation.verify_size_slide_activation(REPOSITORY)
 
     def test_record_preserves_preview_and_output_blocks(self) -> None:
         record = json.loads(RECORD.read_text(encoding="utf-8"))

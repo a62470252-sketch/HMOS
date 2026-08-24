@@ -1,0 +1,32 @@
+{
+  "schema": "hmos.all-15-source-use-authority.v2",
+  "status": "USER_SOURCE_USE_AUTHORITY_ACCEPTED",
+  "date": "2026-08-22",
+  "decision_sha256": "aac84c07f1f0cf1b9a7c68306b7cc1a404260bc3971bbea048bda37381e3e726",
+  "preparation_receipt_sha256": "9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f",
+  "historical_source_use_authority_sha256": "296b9cad8c7a642eeb1d83c09a1748950232762592d8fc6750ca87f56e818b5e",
+  "authority_rebind_request_sha256": "b35ce2c4e26930fd0bf732c26eabe16c27c319cd85a758d7c89cae7ba3c9b05e",
+  "provenance_observation_sha256": "b85456b94e699fbca73913ffb959613aec4ba9346f84993f1e72720ef09c4e7c",
+  "provenance_observation_current_for_complete_set": false,
+  "artwork_count": 15,
+  "historical_authority_still_matching_artwork_count": 6,
+  "exact_rebind_accepted_artwork_count": 9,
+  "source_use_authority_ready_artwork_count": 15,
+  "user_source_use_authority": true,
+  "embedded_manifest_artwork_count": 0,
+  "technical_signature_verified_artwork_count": 0,
+  "external_license_audit_performed": false,
+  "absence_of_c2pa_jumbf_is_independent_source_use_blocker": false,
+  "point_of_use_reverification_required": true,
+  "current_source_composed_content_visual_qa_approved": false,
+  "scope": {
+    "decode_execution_allowed": false,
+    "render_execution_allowed": false,
+    "preview_execution_allowed": false,
+    "fast_workers_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "publication_allowed": false,
+    "push_allowed": false
+  }
+}

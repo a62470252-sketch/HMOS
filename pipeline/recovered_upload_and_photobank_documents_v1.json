@@ -1,0 +1,228 @@
+{
+  "schema": "hmos.recovered-upload-photobank-documents.v1",
+  "status": "RECOVERED_LOCAL_DOCUMENT_INDEX",
+  "recorded_on": "2026-08-22",
+  "path_aliases": {
+    "USER_DESKTOP": "<USERPROFILE>/Desktop",
+    "LEGACY_RAW_WORKSPACE": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED"
+  },
+  "authority_boundary": {
+    "upload_excels": "PRODUCT_EXISTENCE_AND_EXACT_SELLER_ARTICLE_AUTHORITY",
+    "photobank_reports": "OPERATIONAL_AUDIT_EVIDENCE_ONLY",
+    "may_create_or_remove_products": false,
+    "may_invent_wb_identifiers": false,
+    "may_modify_source_files": false
+  },
+  "planned_upload_catalogs": {
+    "root_alias": "LEGACY_RAW_WORKSPACE",
+    "relative_path": "HOLSTORY_LOCAL_SOURCE_VAULT/2026-08-09/planned_upload_catalogs",
+    "file_count": 16,
+    "seller_article_rows": 26055,
+    "breakdown": {
+      "ki_rectangular": 16800,
+      "ki_square": 8805,
+      "kid_square": 450
+    },
+    "files": [
+      {
+        "name": "100х120 обновлённый.xlsx",
+        "bytes": 272318,
+        "sha256": "0e84118d017a422fbe069ad0a2714c295e43fd1862a6e7b3457ecad8a8936edb",
+        "seller_article_rows": 2800
+      },
+      {
+        "name": "28х35 обновлённый.xlsx",
+        "bytes": 271535,
+        "sha256": "0bf07869ba6ffb2f68fbe5d92f89108a34ced00e99f0213520339836459540d2",
+        "seller_article_rows": 2800
+      },
+      {
+        "name": "35х44 обновлённый.xlsx",
+        "bytes": 271120,
+        "sha256": "4a26c8d8d38e3816fe4bbf5b9d0714b9e77747dab11f920fe03566f6c2115930",
+        "seller_article_rows": 2800
+      },
+      {
+        "name": "40х40(1)обновлённый.xlsx",
+        "bytes": 179268,
+        "sha256": "ac0cdb98c1b6b2431cd396e172529a436f124f8194801c537247b39ce6717447",
+        "seller_article_rows": 1761
+      },
+      {
+        "name": "44х55 обновлённый.xlsx",
+        "bytes": 271189,
+        "sha256": "76e2342f596627adfd90f5ffcec2196854866596eb8449024ad3f5270330e946",
+        "seller_article_rows": 2800
+      },
+      {
+        "name": "50х50 обновлённый.xlsx",
+        "bytes": 181402,
+        "sha256": "76eca3e19c564a198c294753ff76160aca729c903ea519b39995a3475b776265",
+        "seller_article_rows": 1761
+      },
+      {
+        "name": "55х70 обновлённый.xlsx",
+        "bytes": 271095,
+        "sha256": "53eb0fd23161c103ce34ce681f971cfe503c3414d87fd62697da74fdc40ac46b",
+        "seller_article_rows": 2800
+      },
+      {
+        "name": "60х60 обновлённый.xlsx",
+        "bytes": 181370,
+        "sha256": "1fbd527286f6642de465a010511051b293d42492f20001220ccec647d1424394",
+        "seller_article_rows": 1761
+      },
+      {
+        "name": "80х100 обновлённый.xlsx",
+        "bytes": 270840,
+        "sha256": "9e8cf44f9516527f0c45754bf7dee583b7c9bdf47c36f0d18c49b650ee95205e",
+        "seller_article_rows": 2800
+      },
+      {
+        "name": "80х80 обновлённый.xlsx",
+        "bytes": 181383,
+        "sha256": "6d91c084290a3790b8cf94b8fd14b84efe2cd184eeb9ecfb718c47ca3bde4394",
+        "seller_article_rows": 1761
+      },
+      {
+        "name": "95х95 обновлённый.xlsx",
+        "bytes": 182018,
+        "sha256": "ae7646ebf48df7aee971a2410f23e1c902860e1e2f440dfb1dfd388ef6e5cfc4",
+        "seller_article_rows": 1761
+      },
+      {
+        "name": "КИД 40х40 обновлённый.xlsx",
+        "bytes": 32038,
+        "sha256": "ed3ddbf563952bffafd1b63f79b88cf04712a3db1d8f649bb3ffe16a955a6f93",
+        "seller_article_rows": 90
+      },
+      {
+        "name": "КИД 50х50 обновлённы.xlsx",
+        "bytes": 31949,
+        "sha256": "c3b464a8a3246634db8ec1414acfb3857c15c35b607aa1acd557a572775fbc32",
+        "seller_article_rows": 90
+      },
+      {
+        "name": "КИД 60х60 обновлённый.xlsx",
+        "bytes": 32042,
+        "sha256": "276d9e3aa4747e75e8064e8949e92247bf04269b6c2656f2282fb71964562812",
+        "seller_article_rows": 90
+      },
+      {
+        "name": "КИД 80х80 обновлённый.xlsx",
+        "bytes": 32042,
+        "sha256": "9456178bf49c27f5339b4cf3579c783f69a108f9077dacce719270936d24d53a",
+        "seller_article_rows": 90
+      },
+      {
+        "name": "КИД 95х95 обновлённый.xlsx",
+        "bytes": 32049,
+        "sha256": "410e18435cb4e7ee67afb821efe6e1df4009d515945bc5e8361436b40c383d85",
+        "seller_article_rows": 90
+      }
+    ]
+  },
+  "full_photobank_freeze_audit": {
+    "root_alias": "USER_DESKTOP",
+    "relative_path": "заморозка карточек по несоответствию фотобанка.xlsx",
+    "bytes": 138253,
+    "sha256": "e3f3049f3a288d9b659cce750912f3ae867f515df0aa34d67f43b2f44f8535cf",
+    "scope": {
+      "sku_rows": 26055,
+      "unique_artworks": 4651,
+      "frozen_artwork_keys": 393,
+      "affected_sku": 2235,
+      "admitted_artwork_keys": 4258,
+      "not_found_artworks": 261,
+      "not_found_affected_sku": 1556
+    },
+    "sheets": [
+      "Сводка",
+      "Все конфликты",
+      "Не_найдено",
+      "Конфликт_файлов",
+      "Неверная_форма",
+      "Межартикульные",
+      "Неясная_форма",
+      "Дубли_редактир",
+      "Источники"
+    ]
+  },
+  "working_group_documents": {
+    "root_alias": "USER_DESKTOP",
+    "relative_path": "Все картины/HOLSTORY_GROUPS_WORKING",
+    "working_upload_files": [
+      ["40х40(1)обновлённый_HOLSTORY_GROUPS_WORKING.xlsx", 202822, "0bc0aa47bb656e645a561fb4f87aaacc44aa2bc6e1ee6e55b1ab2c98e35b7ad5"],
+      ["44х55 1_HOLSTORY_GROUPS_WORKING.xlsx", 292061, "fb51d8ec6f33657b79c94d2956c4c7842c174270b264ee198563f919ab613fda"],
+      ["44х55 2_HOLSTORY_GROUPS_WORKING.xlsx", 331683, "0ae0b2e37919dd64006bc95131f14ad600eb2eb3448e0ba71f0e7c5d2c436ea4"],
+      ["44х55 3_HOLSTORY_GROUPS_WORKING.xlsx", 323439, "8996a194dc2551512612284fa17cd22f717bb0a88e287547e6cbaf02753e92fa"],
+      ["50х50 обновлённый_HOLSTORY_GROUPS_WORKING.xlsx", 204190, "0be3e1efbd4cecc146042becf74c61cbad41409b55858d1469a9e501a8951632"],
+      ["60х60 обновлённый_HOLSTORY_GROUPS_WORKING.xlsx", 202680, "427147dc6d56058f31912b46bee0e1604fc0ef3485d7ca1b63b3801185dfb915"],
+      ["80х80 обновлённый_HOLSTORY_GROUPS_WORKING.xlsx", 202973, "75ddae483802a1bfec8595833a7758362c091a1d61610bd1a53cec78bf2d96cf"],
+      ["95х95 обновлённый_HOLSTORY_GROUPS_WORKING.xlsx", 198861, "49c2f0b9f32e264155fb3878d0d06e4a6159fb6a61fe8a6a097afbb6c8d59212"],
+      ["КИ120х96 (2)_HOLSTORY_GROUPS_WORKING.xlsx", 178500, "98a7e521807c429c9c6bb9c15800c2796f7d287b0df19b92dd77edee7ea47191"],
+      ["КИ120х96_HOLSTORY_GROUPS_WORKING.xlsx", 135856, "5a50daf458f04c1aa5644a8a12b7293a720cf57296e0099f5b2fa3ea2e16d335"],
+      ["КИ28х35(1)_HOLSTORY_GROUPS_WORKING.xlsx", 135515, "ab8a5a91c5334652b8e0b5373f38d201c5e6b37a9cf9bda6d0d132fe82708702"],
+      ["КИ28х35(2))_HOLSTORY_GROUPS_WORKING.xlsx", 178000, "c26e3ce5b12d4a5ae907fba397cb7228e23aef007bd9612b8fc993af12cfcdcc"],
+      ["КИ35х44(1)_HOLSTORY_GROUPS_WORKING.xlsx", 318831, "a16f40474c28f1fd64eed7cce8dcb0f92f8927cd792e37b968a1f660d0377caa"],
+      ["КИ35х44(2)_HOLSTORY_GROUPS_WORKING.xlsx", 265595, "de751abf06549bde41b8560c7557d1140b845708251059f6295a321fda396a3f"]
+    ],
+    "reports": [
+      {
+        "name": "HOLSTORY_WB_Group_Mapping_WB_Ready_Report_UPDATED_2026-07-27.xlsx",
+        "bytes": 1128159,
+        "sha256": "63b12af414d63c8a585fcc80e948282899a55c0063810f20487205c703ca2a22",
+        "observed_counts": {
+          "available_images": 1903,
+          "processed_upload_rows": 8342,
+          "written_rows": 7307,
+          "not_in_cluster_rows": 1035,
+          "waiting_records": 2646
+        }
+      },
+      {
+        "name": "HOLSTORY_Visual_Waiting_List_44x55_v1.0.xlsx",
+        "bytes": 92098,
+        "sha256": "cec75129cca331188911d076f268a1cd720e0e9dcafe70b3c9644ae14ac6fbb4",
+        "waiting_records": 896
+      },
+      {
+        "name": "HOLSTORY_Visual_Waiting_List_Rectangular_76_v1.0.xlsx",
+        "bytes": 17348,
+        "sha256": "66fc2d43a0dae6c39c93c3e293b941ba556ad53566d4da0554da9390d533a3a2",
+        "waiting_records": 76
+      },
+      {
+        "name": "HOLSTORY_Visual_Waiting_List_Square_1674_v1.0.xlsx",
+        "bytes": 217046,
+        "sha256": "25aaa6cecb15b6daa461b5aa51ef72434a4e8b7d5405e5a7bf03f058d4125972",
+        "waiting_records": 1674
+      },
+      {
+        "name": "HOLSTORY_Visual_Cluster_Normalization_Manifest_v1.0.csv",
+        "bytes": 346414,
+        "sha256": "a904aa43b76155246fa03fe09dbf8aaba9300da75cd78703d7c5835b131a751d"
+      },
+      {
+        "name": "HOLSTORY_Batch_29_Audit_2026-07-30.xlsx",
+        "bytes": 3096027,
+        "sha256": "e6ab0f1e62a1c8217b2940a85603e5e3bb139b0a59c34b356214446d019f4d0c"
+      },
+      {
+        "name": "HOLSTORY_Unclassified_Artwork_Intake_Registry_Batch_30_2026-07-30.xlsx",
+        "bytes": 1317615,
+        "sha256": "5e796cce04ab057e1272ed549753dd7a3538aa3b787940d75decdee18e9974e9"
+      }
+    ]
+  },
+  "preservation": {
+    "source_files_modified": false,
+    "source_files_copied_into_git": false,
+    "hashes_recorded_for_relocation_detection": true,
+    "requires_reverification_before_operational_use": true,
+    "wb_action": false,
+    "release_action": false,
+    "publication_action": false,
+    "push_action": false
+  }
+}

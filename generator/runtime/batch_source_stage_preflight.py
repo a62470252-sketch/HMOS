@@ -32,7 +32,19 @@ LOCAL_STAGE_NAME = "FIFTEEN_ARTWORK_ACCEPTED_MATRIX"
 TRACKED_RECEIPT = (
     REPOSITORY_ROOT
     / "pipeline"
-    / "all_15_local_source_preparation_receipt_v1.json"
+    / "all_15_local_source_preparation_receipt_v3.json"
+)
+TRACKED_RECEIPT_SHA256 = (
+    "6af7c9794b5be9d512cc2eae89c54ef7871682c44df6ff055376952775e88001"
+)
+SOURCE_AUTHORITY_RECEIPT_SHA256 = (
+    "9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"
+)
+CONFIGURATION_REPIN_DECISION_SHA256 = (
+    "008c117cc03a52af5e0137e608e669b34a058f6cd19ba7db773263a23fac0468"
+)
+REGISTRY_TO_STAGE_BINDING_RESULT_SHA256 = (
+    "283711bb027ec8fa67871a7a470fe71597d93f27b50f9c74ac94050592414962"
 )
 PROJECT_PATH = RUNTIME_ROOT / "project.base.json"
 MAX_STAGE_BYTES = 1_048_576
@@ -140,17 +152,27 @@ def _read_unique_json(path: Path, *, code: str) -> tuple[dict[str, object], byte
     return value, content
 
 
-def _tracked_identities() -> tuple[str, str]:
-    value, _content = _read_unique_json(
+def _tracked_identities() -> tuple[str, str, str]:
+    value, content = _read_unique_json(
         TRACKED_RECEIPT,
         code=TRACKED_RECEIPT_INVALID,
     )
     binding = value.get("local_combined_binding")
     if (
-        value.get("schema")
-        != "hmos.all-15-local-source-preparation-receipt.v1"
-        or value.get("status") != "PASS_LOCAL_NO_RENDER"
+        _sha256_bytes(content) != TRACKED_RECEIPT_SHA256
+        or value.get("schema")
+        != "hmos.all-15-local-source-preparation-receipt.v3"
+        or value.get("status") != "PASS_LOCAL_NO_CARD_RENDER"
         or value.get("local_source_preparation_user_authorized") is not True
+        or value.get("configuration_repin_user_authorized") is not True
+        or value.get("configuration_repin_decision_sha256")
+        != CONFIGURATION_REPIN_DECISION_SHA256
+        or value.get("previous_source_preparation_receipt_sha256")
+        != SOURCE_AUTHORITY_RECEIPT_SHA256
+        or value.get("source_authority_receipt_sha256")
+        != SOURCE_AUTHORITY_RECEIPT_SHA256
+        or value.get("registry_to_stage_binding_result_sha256")
+        != REGISTRY_TO_STAGE_BINDING_RESULT_SHA256
         or value.get("source_content_reviewed") is not True
         or value.get("source_provenance_approved") is not False
         or type(binding) is not dict
@@ -158,7 +180,11 @@ def _tracked_identities() -> tuple[str, str]:
         or not _valid_sha256(binding.get("stage_manifest_sha256"))
     ):
         raise _error(TRACKED_RECEIPT_INVALID)
-    return binding["product_data_sha256"], binding["stage_manifest_sha256"]
+    return (
+        binding["product_data_sha256"],
+        binding["stage_manifest_sha256"],
+        value["source_authority_receipt_sha256"],
+    )
 
 
 def _expected_profile(artwork_id: str) -> str:
@@ -248,6 +274,7 @@ class BatchSourceStagePlan:
     version: str
     status: str
     plan_digest: str
+    source_preparation_receipt_sha256: str
     artwork_count: int
     output_count: int
     shared_artwork_output_count: int
@@ -315,7 +342,9 @@ def prepare_batch_source_stage(stage_index: str | Path) -> BatchSourceStagePlan:
         stage_path,
         code=STAGE_MANIFEST_INVALID,
     )
-    tracked_product_sha, tracked_stage_sha = _tracked_identities()
+    tracked_product_sha, tracked_stage_sha, tracked_receipt_sha = (
+        _tracked_identities()
+    )
     if _sha256_bytes(stage_content) != tracked_stage_sha:
         raise _error(STAGE_MANIFEST_INVALID)
     entries = _stage_entries(stage)
@@ -403,6 +432,7 @@ def prepare_batch_source_stage(stage_index: str | Path) -> BatchSourceStagePlan:
         version=VERSION,
         status=STATUS,
         plan_digest=_digest(_plan_material(prepared_tuple)),
+        source_preparation_receipt_sha256=tracked_receipt_sha,
         artwork_count=15,
         output_count=240,
         shared_artwork_output_count=105,
@@ -434,6 +464,7 @@ def _shape_valid(value: object) -> bool:
             and value.version == VERSION
             and value.status == STATUS
             and _valid_sha256(value.plan_digest)
+            and _valid_sha256(value.source_preparation_receipt_sha256)
             and type(value._prepared) is tuple
             and len(value._prepared) == 15
             and all(
@@ -567,7 +598,9 @@ def validated_product_for_artwork(
         stage_path,
         code=STAGE_MANIFEST_INVALID,
     )
-    tracked_product_sha, tracked_stage_sha = _tracked_identities()
+    tracked_product_sha, tracked_stage_sha, _tracked_receipt_sha = (
+        _tracked_identities()
+    )
     if (
         _sha256_bytes(stage_content) != tracked_stage_sha
         or artwork_id not in {
@@ -620,6 +653,9 @@ def safe_batch_source_stage_summary(value: object) -> dict[str, object]:
         "version": value.version,
         "status": value.status,
         "plan_digest": value.plan_digest,
+        "source_preparation_receipt_sha256": (
+            value.source_preparation_receipt_sha256
+        ),
         "artwork_count": value.artwork_count,
         "output_count": value.output_count,
         "shared_artwork_output_count": value.shared_artwork_output_count,

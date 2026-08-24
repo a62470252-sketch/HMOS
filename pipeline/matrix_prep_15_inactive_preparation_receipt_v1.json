@@ -1,0 +1,60 @@
+{
+  "schema": "hmos.matrix-prep-15-inactive-preparation-receipt.v1",
+  "version": "1.0",
+  "status": "PASS_PREPARATION_ONLY_AWAITING_USER_CONFIRMATION",
+  "date": "2026-08-23",
+  "stage": "MATRIX_PREP_15",
+  "seller_article_preparation": {
+    "artworks": 10,
+    "bindings": 60,
+    "request_path": "pipeline/matrix_prep_15_seller_articles_request_v1.json",
+    "request_sha256": "ca72aa77bb0c7a5587c6f30d9474751883714f31d90a02a49714408f3a6b09e0",
+    "validator_path": "generator/runtime/matrix_prep_15_seller_article_request.py",
+    "validator_sha256": "7ac9572731410729a230699c951bb3d86be3aa9dfa6fd193eed9c932ffcf9f32",
+    "current_product_registry_matches": 60,
+    "active_before_confirmation": 0,
+    "user_activation_authority_present": false
+  },
+  "registry_claim_bridge_preparation": {
+    "artworks": 14,
+    "request_path": "pipeline/matrix_prep_15_registry_claim_bridge_request_v1.json",
+    "request_sha256": "d18848fce2e20a37f7309593a17b401636c9eaee2f1927c8b653e3461daf7ed3",
+    "validator_path": "generator/runtime/matrix_prep_15_registry_claim_bridge_request.py",
+    "validator_sha256": "4befe06b6dcf21761d45c5c34d0eac9cfb129c1b3ebbdbc35903f364791eece6",
+    "exact_product_passport_sku_chains_passed": 14,
+    "exact_product_passport_sku_chains_failed": 0,
+    "active_before_confirmation": 0,
+    "individual_copy_authorized": false,
+    "user_activation_authority_present": false
+  },
+  "verification": {
+    "seller_article_request_tests": {"passed": 4, "failed": 0},
+    "registry_claim_bridge_request_tests": {"passed": 4, "failed": 0},
+    "json_files_parsed": 3,
+    "json_files_failed": 0,
+    "diff_check": "PASS",
+    "active_generator_path": "generator/runtime/project_generator.py",
+    "active_generator_sha256": "2657997602274fa054f7ff1ba3f0a7c71efe28a983e349104aa442b938586903",
+    "active_generator_changed_by_preparation": false
+  },
+  "remaining_before_matrix_prep_15": {
+    "seller_article_request_user_confirmation": true,
+    "registry_claim_bridge_user_confirmation": true,
+    "owner_approved_individual_copy_missing_artworks": 14,
+    "matrix_prep_15_execution_authority": false,
+    "matrix_prep_15_composed_visual_qa_complete": false
+  },
+  "scope": {
+    "active_configuration_changed": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "mobile_files_created": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

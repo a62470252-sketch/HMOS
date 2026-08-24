@@ -310,7 +310,7 @@ class GeneratorSourceIntegrationTests(unittest.TestCase):
             ):
                 assert_code(self, subject.INTEGRATION_PLAN_INVALID, operation)
 
-    def test_core_payload_read_is_only_inside_exact_one_shot_preview(self) -> None:
+    def test_core_payload_read_is_only_inside_exact_one_shot_capability(self) -> None:
         integration_source = (
             RUNTIME / "generator_source_integration.py"
         ).read_text(encoding="utf-8")
@@ -351,15 +351,20 @@ class GeneratorSourceIntegrationTests(unittest.TestCase):
         one_shot = process_source.index(
             "one_local_preview_source_stage_active"
         )
+        controlled_stage = process_source.index(
+            "controlled_stage_1_source_stage_active"
+        )
         payload_read = process_source.index(
             "read_verified_shared_artwork_payload"
         )
         payload_decode = process_source.index("hero.load_rgb_bytes")
         self.assertLess(lock, one_shot)
+        self.assertLess(one_shot, controlled_stage)
+        self.assertLess(controlled_stage, payload_read)
         self.assertLess(one_shot, payload_read)
         self.assertLess(payload_read, payload_decode)
         self.assertIn(
-            '"source-stage payload decoding is outside the one-shot Preview"',
+            '"source-stage payload decoding is outside an exact one-shot capability"',
             process_source,
         )
         self.assertNotIn("source_integration_plan", worker_source)

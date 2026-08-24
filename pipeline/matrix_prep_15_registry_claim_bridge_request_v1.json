@@ -1,0 +1,89 @@
+{
+  "schema": "hmos.matrix-prep-15-registry-claim-bridge-request.v1",
+  "version": "1.0",
+  "status": "AWAITING_USER_CONFIRMATION",
+  "date": "2026-08-23",
+  "stage": "MATRIX_PREP_15",
+  "purpose": "Prepare a fail-closed no-render bridge from exact accepted common authorities and current Approved Registry rows to visible shared-slide claims for the remaining 14 artworks.",
+  "artwork_ids": [
+    "1048",
+    "1047",
+    "1050",
+    "1043",
+    "518",
+    "510",
+    "525",
+    "512",
+    "966",
+    "1101",
+    "2008",
+    "1136",
+    "396",
+    "598"
+  ],
+  "registry_identities": [
+    {"artwork_id":"1048","product_id":"PROD-000003","passport_id":"PASS-000003","first_sku_id":"SKU-000007"},
+    {"artwork_id":"1047","product_id":"PROD-000004","passport_id":"PASS-000004","first_sku_id":"SKU-000013"},
+    {"artwork_id":"1050","product_id":"PROD-000005","passport_id":"PASS-000005","first_sku_id":"SKU-000019"},
+    {"artwork_id":"1043","product_id":"PROD-000006","passport_id":"PASS-000006","first_sku_id":"SKU-000025"},
+    {"artwork_id":"518","product_id":"PROD-000007","passport_id":"PASS-000007","first_sku_id":"SKU-000031"},
+    {"artwork_id":"510","product_id":"PROD-000008","passport_id":"PASS-000008","first_sku_id":"SKU-000037"},
+    {"artwork_id":"525","product_id":"PROD-000009","passport_id":"PASS-000009","first_sku_id":"SKU-000043"},
+    {"artwork_id":"512","product_id":"PROD-000010","passport_id":"PASS-000010","first_sku_id":"SKU-000049"},
+    {"artwork_id":"966","product_id":"PROD-000011","passport_id":"PASS-000011","first_sku_id":"SKU-000055"},
+    {"artwork_id":"1101","product_id":"PROD-000012","passport_id":"PASS-000012","first_sku_id":"SKU-000061"},
+    {"artwork_id":"2008","product_id":"PROD-000013","passport_id":"PASS-000013","first_sku_id":"SKU-000067"},
+    {"artwork_id":"1136","product_id":"PROD-000014","passport_id":"PASS-000014","first_sku_id":"SKU-000073"},
+    {"artwork_id":"396","product_id":"PROD-000015","passport_id":"PASS-000015","first_sku_id":"SKU-000079"},
+    {"artwork_id":"598","product_id":"PROD-000016","passport_id":"PASS-000016","first_sku_id":"SKU-000085"}
+  ],
+  "exact_common_facts": {
+    "brand": "BR-0001 — HOLSTORY",
+    "category": "CAT-0002 — Картины",
+    "material": "MAT-0001 — Холст синтетический",
+    "material_detail": "полиэстер",
+    "print_technique": "цифровая печать",
+    "country_of_origin": "CTR-0001 — Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка",
+    "gallery_wrap": true
+  },
+  "proposed_visible_claims": {
+    "canvas_feature": "Холст на подрамнике",
+    "stretch_feature": "Галерейная натяжка",
+    "print_feature": "Цифровая печать",
+    "mounting_feature": "Крепление в комплекте"
+  },
+  "authority": {
+    "user_activation_authority_present": false,
+    "matrix_prep_15_execution_authority_present": false,
+    "approved_registry_sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba",
+    "registry_create_result_sha256": "a1afbc73f44893edb0fa0f7abe400d735de935913a0634fe31f350ff38ce8ae2",
+    "registry_create_decision_sha256": "ce4f463f38ed3a2f13a9e62e2f45c80b9d0a5a7db06c96cc7ee426cc9646e9a0",
+    "common_geometry_decision_sha256": "32c54cfa095d7c40343d708362ecc89fc8524cc308afd2f8256bbf0b3faab614",
+    "remaining_14_preparation_sha256": "85bb0f6b518d5023ff7b814bf382546658abf7a7a8cc604137100550946f15ec",
+    "remaining_14_preparation_decision_sha256": "51bfcc06a59964a6d58e832148cbbb1df45ecf6e7c364e479961703921ca972a"
+  },
+  "fail_closed_rules": {
+    "require_exact_current_registry_hash": true,
+    "require_exact_product_passport_and_six_sku_chain": true,
+    "require_verified_registry_rows": true,
+    "require_identical_package_contents_in_passport_and_all_skus": true,
+    "reject_changed_material_description_or_identity": true,
+    "grant_no_individual_title_subject_seo_or_marketplace_copy": true,
+    "grant_no_execution_capability": true
+  },
+  "recommended_confirmation_text": "Разрешаю без рендера исправить передачу уже подтверждённых общих характеристик из текущего Approved Registry на общие слайды для картин 1048, 1047, 1050, 1043, 518, 510, 525, 512, 966, 1101, 2008, 1136, 396 и 598. Использовать только подтверждённые значения: холст на подрамнике, галерейная натяжка, цифровая печать и крепление в комплекте. Индивидуальные названия, сюжеты, SEO и другие сведения не добавлять. Пиксели не читать; Preview, render, fast workers, мобильные файлы, WB, Release, публикацию и push не запускать.",
+  "scope": {
+    "active_configuration_changed": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "mobile_files_created": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

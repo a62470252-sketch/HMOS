@@ -1,0 +1,114 @@
+{
+  "schema": "hmos.mass-generator-completion-audit.v13",
+  "status": "OBJECTIVE_COMPLETE_CONTROLLED_GENERATOR_PREPARATION",
+  "date": "2026-08-24",
+  "supersedes_current_state_of": [
+    "pipeline/hmos_mass_generator_completion_audit_v12.json",
+    "pipeline/controlled_1_5_15_readiness_v13.json"
+  ],
+  "evidence": {
+    "controlled_stage_readiness": {
+      "path": "pipeline/controlled_1_5_15_readiness_v14.json",
+      "sha256": "14b558bbc599bb7d7a20ab3d078ec8d89fbe1e9aaf8ebbb3b0b7b9cdbb02c620"
+    },
+    "matrix_prep_15_execution_result": {
+      "path": "pipeline/matrix_prep_15_execution_result_v1.json",
+      "sha256": "ce46cedc8791b8a9baf5b6baae756d2c273670827941bffe691334f61989908a"
+    },
+    "matrix_prep_15_visual_qa": {
+      "path": "pipeline/matrix_prep_15_visual_qa_v1.json",
+      "sha256": "2f46c8683e448731e88eff3b5b50b040a0aaec43e0fb94adf2e722ae96c6af28"
+    },
+    "runtime_receipt": {
+      "path": "generator/runtime/.runtime/controlled-stage-15-all-v1/CONTROLLED_STAGE_15_RECEIPT.json",
+      "sha256": "65f7f63fb949a684206c8aaec2490660f019220ac7b0db0d2c2d2f36732e17fc"
+    },
+    "approved_registry": {
+      "path": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+      "sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+    },
+    "source_stage_index": {
+      "classification": "ignored local all-15 source-stage index; private absolute path intentionally omitted",
+      "sha256": "93db38b353fcd3fc5df840bade6ae01317baa85434b477c83ef4b5a60824c4dd"
+    }
+  },
+  "requirements": [
+    {
+      "id": "APPROVED_LOCAL_SOURCES",
+      "state": "COMPLETE_15_OF_15_POINT_OF_USE_REVERIFIED"
+    },
+    {
+      "id": "SOURCE_USE_AND_PROVENANCE",
+      "state": "COMPLETE_DIRECT_USER_AUTHORITY_CURRENT_R2",
+      "limits": "No claim of technical signature or external licence audit."
+    },
+    {
+      "id": "PRODUCTION_REGISTRY_AND_STAGE_BINDING",
+      "state": "COMPLETE_15_PRODUCTS_15_PASSPORTS_90_SKUS_90_VARIANTS"
+    },
+    {
+      "id": "SELLER_ARTICLES_AND_SIX_SIZE_ROUTING",
+      "state": "COMPLETE_90_OF_90"
+    },
+    {
+      "id": "MARKETPLACE_COPY_CONFIGURATION",
+      "state": "COMPLETE_WORKING_VERSION_1_FOR_15_OF_15",
+      "limits": "The owner may later replace working version 1 with a new approved version."
+    },
+    {
+      "id": "CONTROLLED_EXECUTION_1_5_15",
+      "state": "COMPLETE_3_OF_3",
+      "proof": {
+        "matrix_prep_15_artwork_count": 15,
+        "matrix_prep_15_media_master_count": 240,
+        "verified_png_count": 240,
+        "output_manifest_digest": "325d78dffbe996c780a7efb4bb80e7c3df96e8995bf6afadd41c641b6a5d0d84"
+      }
+    },
+    {
+      "id": "MATRIX_PREP_15_VISUAL_QA",
+      "state": "COMPLETE_PASS_WITH_NONBLOCKING_SOURCE_RESOLUTION_WARNINGS",
+      "proof": {
+        "reviewed_outputs": 240,
+        "failed_outputs": 0,
+        "warning_artworks": ["518", "525", "396", "598"]
+      }
+    },
+    {
+      "id": "CURRENT_GENERATOR_REGRESSION",
+      "state": "COMPLETE_ALL_732_TESTS_PASS",
+      "proof": {
+        "ordinary_tests_passed": 717,
+        "frozen_runtime_tests_passed": 15,
+        "failed_tests": 0,
+        "runner_note": "Four frozen-bound test classes intentionally reject the ordinary interpreter and passed under their required isolated frozen interpreter."
+      }
+    },
+    {
+      "id": "WB_RELEASE_PUBLICATION_PUSH",
+      "state": "OUTSIDE_COMPLETED_OBJECTIVE_AND_STILL_PROHIBITED_WITHOUT_SEPARATE_AUTHORITY"
+    }
+  ],
+  "summary": {
+    "controlled_generator_preparation_objective_complete": true,
+    "stage_15_current_output_count": 240,
+    "stage_15_verified_output_count": 240,
+    "blocking_defect_count": 0,
+    "nonblocking_source_resolution_warning_count": 4,
+    "remaining_required_action_for_this_objective": null
+  },
+  "scope": {
+    "source_pixels_read_for_authorized_stage_15": true,
+    "decode_executed_for_authorized_stage_15": true,
+    "controlled_render_executed_for_authorized_stage_15": true,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "network_upload_executed": false,
+    "push_executed": false,
+    "registry_mutation_during_stage_15": false,
+    "product_data_mutation_during_stage_15": false,
+    "source_file_mutation_during_stage_15": false
+  }
+}

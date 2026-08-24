@@ -1,0 +1,105 @@
+{
+  "schema": "hmos.artwork-1042-current-r2-preview-visual-qa.v1",
+  "status": "BLOCKED_CONTENT_CORRECTION_REQUIRED",
+  "date": "2026-08-22",
+  "artwork_id": "1042",
+  "size_cm": [28, 35],
+  "preview_attempt": 5,
+  "current_source": {
+    "stage_index_sha256": "c8a6a2eecdb0383d055bb5c13d27f3ba6f927e5f399bbd27b47eb0163b982f09",
+    "product_data_sha256": "fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705",
+    "shared_source_sha256": "b65191f5e57723e0f3d498dcad3f454bb07b180d40a10ed5300fbdc9bf82c637",
+    "source_extent_px": [900, 1125]
+  },
+  "preview_receipt": {
+    "sha256": "62999cef5bfb75a81e078957da355475fe56a7491e96b11cd6801d6d4455c2bb",
+    "authorization_marker_sha256": "7cd0d94ab41ffc0aaf9033e7808ceb83f853904847d91e04739e4747576c8bd2",
+    "status": "ONE_LOCAL_PREVIEW_1042_28X35_R5_COMPLETE",
+    "desktop_count": 11,
+    "master_count": 11,
+    "mobile_320_count": 11,
+    "mobile_375_count": 11,
+    "mobile_430_count": 11,
+    "fast_workers_used": false,
+    "wb_actions": 0,
+    "release_actions": 0,
+    "push_actions": 0
+  },
+  "output_identity": {
+    "card_file_count": 55,
+    "card_total_bytes": 31539777,
+    "tree_scheme": "ordinal4|relative_path_posix|bytes|sha256\n",
+    "tree_sha256": "abbced5c209a97d08eece2f445f65d6a3e4c902c496e4b7f5fd72a023a4d04d0",
+    "contact_sheet_sha256": "644d2cfe634f4518478805f1b3cad996d0e9e8e9f33c04142cfe9f3ad9925d1d"
+  },
+  "manual_inspection_scope": {
+    "desktop_inspected": 11,
+    "mobile_320_inspected": 11,
+    "ocr_executed": false
+  },
+  "findings": [
+    {
+      "code": "VQ1042-R5-01_CURRENT_SOURCE_COMPOSITION_PASS",
+      "slide": "01-11",
+      "severity": "PASS",
+      "finding": "The current R2 Artwork-1042 source is present, visually coherent and consistently routed across all eleven desktop cards and all eleven 320 px cards; no broken crop, missing artwork frame, text collision or clipped layout was observed."
+    },
+    {
+      "code": "VQ1042-R5-02_HERO_COPY_UNRESOLVED",
+      "slide": "01",
+      "severity": "BLOCKER",
+      "finding": "The Hero card still displays the unresolved name and characteristics placeholders, so it is not approved marketplace copy."
+    },
+    {
+      "code": "VQ1042-R5-03_SIZE_SLIDE_REGISTRATION_COPY_STALE",
+      "slide": "06-28x35",
+      "severity": "BLOCKER",
+      "finding": "The six-size layout and selected 28x35 geometry are visually correct, but the note says the selected article will appear after SKU registration even though the exact six SKU registrations already exist. The copy must be replaced with current verified identity text or another user-approved statement."
+    },
+    {
+      "code": "VQ1042-R5-04_MATERIALS_UNRESOLVED",
+      "slide": "07",
+      "severity": "BLOCKER",
+      "finding": "The Materials card still states that materials are being clarified. No verified material facts have yet replaced the placeholder."
+    },
+    {
+      "code": "VQ1042-R5-05_PACKAGE_CONTENTS_PASS",
+      "slide": "08",
+      "severity": "PASS",
+      "finding": "The package-contents text matches the user-confirmed contents: canvas on stretcher frame, mounting kit and protective packaging."
+    },
+    {
+      "code": "VQ1042-R5-06_GIFT_CONTENT_REVIEW_LIMIT",
+      "slide": "09",
+      "severity": "CONTENT_REVIEW_LIMIT",
+      "finding": "The Gift card is visually clean, but this visual inspection does not independently approve the Gift positioning for publication."
+    }
+  ],
+  "visually_clean_slides": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06-28x35",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11"
+  ],
+  "content_blocked_slides": ["01", "06-28x35", "07"],
+  "failed_visual_layout_slides": [],
+  "current_source_previewed": true,
+  "current_source_composition_visual_passed": true,
+  "marketplace_content_ready": false,
+  "scope": {
+    "preview_executed": true,
+    "render_executed": true,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

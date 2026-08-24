@@ -1,0 +1,208 @@
+{
+  "authority": {
+    "accepted_matrix": {
+      "path": "pipeline/selected_15_format_size_wb_matrix_v1.0.json",
+      "sha256": "155e98f57201dd0e1d15c5a577f12d7e4452b8e4a560c750082b55caa87ff3d0"
+    },
+    "approved_registry": {
+      "path": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+      "sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+    },
+    "decision": {
+      "path": "decisions/2026-08-23-remaining-14-registry-to-stage-binding.md",
+      "sha256": "93070be7cf5468f89bf1e768205af29c56e00a370c6583eac125fd716f53b8db"
+    },
+    "registry_create_request": {
+      "path": "pipeline/remaining_14_registry_create_request_v1.json",
+      "sha256": "aad08c51965aa2d27bb413310f77a4d75bc640d76abb4167522067bd949a6890"
+    }
+  },
+  "binding": {
+    "artworks": [
+      {
+        "artwork_id": "1048",
+        "passport_id": "PASS-000003",
+        "product_id": "PROD-000003",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "1047",
+        "passport_id": "PASS-000004",
+        "product_id": "PROD-000004",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "1050",
+        "passport_id": "PASS-000005",
+        "product_id": "PROD-000005",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "1043",
+        "passport_id": "PASS-000006",
+        "product_id": "PROD-000006",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "518",
+        "passport_id": "PASS-000007",
+        "product_id": "PROD-000007",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "510",
+        "passport_id": "PASS-000008",
+        "product_id": "PROD-000008",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "525",
+        "passport_id": "PASS-000009",
+        "product_id": "PROD-000009",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "512",
+        "passport_id": "PASS-000010",
+        "product_id": "PROD-000010",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "966",
+        "passport_id": "PASS-000011",
+        "product_id": "PROD-000011",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "1101",
+        "passport_id": "PASS-000012",
+        "product_id": "PROD-000012",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "2008",
+        "passport_id": "PASS-000013",
+        "product_id": "PROD-000013",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "1136",
+        "passport_id": "PASS-000014",
+        "product_id": "PROD-000014",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "396",
+        "passport_id": "PASS-000015",
+        "product_id": "PROD-000015",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      },
+      {
+        "artwork_id": "598",
+        "passport_id": "PASS-000016",
+        "product_id": "PROD-000016",
+        "registry_match": "PASS",
+        "seller_article_count": 6,
+        "sku_count": 6,
+        "variant_code_count": 6
+      }
+    ],
+    "bound_passports_total": 15,
+    "bound_products_total": 15,
+    "bound_skus_total": 90,
+    "newly_bound_artworks": 14,
+    "newly_bound_passports": 14,
+    "newly_bound_products": 14,
+    "newly_bound_skus": 84,
+    "newly_bound_variant_codes": 84,
+    "registry_to_stage_bound_artworks_total": 15
+  },
+  "date": "2026-08-23",
+  "schema": "hmos.remaining-14-registry-to-stage-binding-result.v1",
+  "scope": {
+    "decode_executed": false,
+    "execution_lock_opened": false,
+    "fast_workers_executed": false,
+    "preview_executed": false,
+    "publication_executed": false,
+    "push_executed": false,
+    "release_executed": false,
+    "render_executed": false,
+    "source_pixels_read": false,
+    "wb_action_executed": false
+  },
+  "status": "PASS_CONFIG_BOUND_NO_RENDER",
+  "transaction": {
+    "approved_registry_changed": false,
+    "non_registry_product_facts_changed": false,
+    "product_data": {
+      "path": "generator/runtime/product_data.local.json",
+      "sha256_after": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+      "sha256_before": "fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705"
+    },
+    "recoverable_backups": [
+      {
+        "path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/registry_to_stage_binding_remaining_14/product_data.local.before_fd7139a27cbd.json",
+        "sha256": "fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705"
+      },
+      {
+        "path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/registry_to_stage_binding_remaining_14/stage_product_data.local.before_fd7139a27cbd.json",
+        "sha256": "fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705"
+      },
+      {
+        "path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/registry_to_stage_binding_remaining_14/stage15.local.before_c8a6a2eecdb0.json",
+        "sha256": "c8a6a2eecdb0383d055bb5c13d27f3ba6f927e5f399bbd27b47eb0163b982f09"
+      }
+    ],
+    "source_stage_index": {
+      "changed_field": "product_data_sha256",
+      "path": "C:\\Users\\anna-\\Desktop\\Все картины\\HMOS_CONTROLLED_TIER1_R2_20260822\\stage15.local.json",
+      "sha256_after": "93db38b353fcd3fc5df840bade6ae01317baa85434b477c83ef4b5a60824c4dd",
+      "sha256_before": "c8a6a2eecdb0383d055bb5c13d27f3ba6f927e5f399bbd27b47eb0163b982f09"
+    },
+    "stage_product_data": {
+      "path": "C:\\Users\\anna-\\Desktop\\Все картины\\HMOS_CONTROLLED_ALL_15\\product_data.local.json",
+      "sha256_after": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+      "sha256_before": "fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705"
+    }
+  }
+}

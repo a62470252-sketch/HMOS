@@ -1,0 +1,48 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-fresh-completion-request.v1",
+  "status": "AWAITING_USER_CONFIRMATION",
+  "date": "2026-08-24",
+  "this_file_is_not_execution_authority": true,
+  "reason": "The authorized v2 recovery stopped after five clean common slides because the per-slide gate received a stale output-ID variable. The all-240 pre-render gate itself passed.",
+  "preserve_failed_attempts": [
+    "generator/runtime/.runtime/local-release-candidate-15-v1",
+    "generator/runtime/.runtime/local-release-candidate-15-v2"
+  ],
+  "requested_execution": {
+    "one_time_execution": true,
+    "new_isolated_root": "generator/runtime/.runtime/local-release-candidate-15-v3",
+    "approved_sources_reverified_and_read_again": true,
+    "sequential": true,
+    "artwork_count": 15,
+    "outputs_per_artwork": 16,
+    "media_master_png_count": 240,
+    "width_px": 1200,
+    "height_px": 1600,
+    "colour_mode": "RGB",
+    "preview_watermark_present": false,
+    "overwrite_existing_results": false
+  },
+  "required_code_correction": {
+    "per_slide_gate_must_receive_current_slide_id": true,
+    "all_240_gates_must_pass_before_first_output": true,
+    "any_unlisted_missing_field_blocks": true,
+    "marketplace_release_readiness_remains_blocked": true
+  },
+  "required_verification": {
+    "all_240_png_reopened": true,
+    "watermark_absence_roundtrip_against_verified_stage_15": true,
+    "manual_visual_qa": true
+  },
+  "prohibited_actions": {
+    "fast_workers": true,
+    "wb_action_or_upload": true,
+    "product_release": true,
+    "publication": true,
+    "network_upload": true,
+    "git_push": true,
+    "registry_mutation": true,
+    "product_data_mutation": true,
+    "source_file_mutation": true,
+    "overwrite_old_results": true
+  }
+}

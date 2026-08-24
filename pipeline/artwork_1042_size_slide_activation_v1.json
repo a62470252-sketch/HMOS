@@ -19,7 +19,7 @@
     },
     "project_generator": {
       "path": "generator/runtime/project_generator.py",
-      "sha256": "68c6f3e069feaef21e8c7d92d6cd40ec8f10ae75831e38e321e05b9a3b63a50b"
+      "sha256": "af449db8cfba95d0c17853ce3906bb99a556a1c900582225c3f29e20a08af4d2"
     },
     "layout_contract": {
       "path": "generator/runtime/size_slide_followup_candidate.py",
@@ -27,7 +27,7 @@
     },
     "execution_lock": {
       "path": "generator/runtime/runtime_config.py",
-      "sha256": "c66abaf498bdada950f75e5e90e6f88acfc9f9a6687a7c7c63a916b392dddb98"
+      "sha256": "0e93ea6b4ec78fb724d4ba21c04e86d372ab88eb3724d0ff15b5d54b0567068c"
     },
     "template": {
       "path": "generator/runtime/layered_templates/06_Sizes_TEXT_FREE_GEOMETRY_CLEAN_AI_R1.png",

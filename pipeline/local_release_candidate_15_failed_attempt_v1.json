@@ -1,0 +1,54 @@
+{
+  "schema": "hmos.local-release-candidate-15-failed-attempt.v1",
+  "status": "BLOCKED_ZERO_CANDIDATE_OUTPUT",
+  "date": "2026-08-24",
+  "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v1",
+  "runtime_root_preserved": true,
+  "authorization_marker": {
+    "status": "CONSUMED_BEFORE_RENDER",
+    "sha256": "c2c240e8d0a0edfbd872a91cb7f8ca4dc43fbb78ded97af5467125691a616b54"
+  },
+  "completed_before_block": {
+    "approved_sources_reverified_and_read": 15,
+    "staged_source_png_count": 15,
+    "generated_mask_png_count": 3,
+    "project_overlay_count": 1,
+    "sequential_execution": true
+  },
+  "candidate_output": {
+    "expected_png_count": 240,
+    "actual_png_count": 0,
+    "first_artwork_empty_output_directory": "518/masters",
+    "old_results_overwritten": false
+  },
+  "block": {
+    "outer_code": "LRC15_RENDER_FAILED",
+    "generator_message": "local Release Candidate requires PASS data readiness",
+    "point": "before the first clean Media Master save",
+    "cause_class": "MARKETPLACE_RELEASE_READINESS_USED_FOR_LOCAL_VISUAL_CANDIDATE",
+    "missing_field_counts_across_240_planned_outputs": {
+      "category_approved": 240,
+      "collection_approved": 240,
+      "brand_safe_verified": 240,
+      "size_release_allowed": 90
+    },
+    "unexpected_missing_field_count": 0
+  },
+  "interpretation": {
+    "marketplace_release_readiness": "BLOCKED",
+    "local_visual_candidate_created": false,
+    "registry_or_product_data_must_not_be_falsely_marked_ready": true,
+    "fresh_exact_recovery_authority_required": true
+  },
+  "external_actions": {
+    "fast_workers": 0,
+    "wb_actions": 0,
+    "product_release_actions": 0,
+    "publication_actions": 0,
+    "network_upload_actions": 0,
+    "push_actions": 0,
+    "registry_mutations": 0,
+    "product_data_mutations": 0,
+    "source_file_mutations": 0
+  }
+}

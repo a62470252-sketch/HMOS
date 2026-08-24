@@ -1,0 +1,143 @@
+{
+  "schema": "hmos.unregistered-14-registry-preparation.v1",
+  "status": "PREPARED_NO_IDENTIFIERS_NO_REGISTRY_WRITE",
+  "date": "2026-08-22",
+  "bound_evidence": {
+    "accepted_matrix": {
+      "path": "pipeline/selected_15_format_size_wb_matrix_v1.0.json",
+      "sha256": "155e98f57201dd0e1d15c5a577f12d7e4452b8e4a560c750082b55caa87ff3d0"
+    },
+    "current_source_preparation": {
+      "path": "pipeline/all_15_local_source_preparation_receipt_v2.json",
+      "sha256": "9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"
+    },
+    "current_stage_projection": {
+      "path": "pipeline/all_15_batch_stage_projection_v3.json",
+      "sha256": "4993baa241b9d744c71380df498802ef68a1523f91750772e228abc0facec758"
+    },
+    "approved_registry": {
+      "path": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+      "sha256": "5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2"
+    },
+    "registered_ki1042_readiness": {
+      "path": "pipeline/artwork_1042_production_registry_readiness_v3.json",
+      "sha256": "f20d47a04bef5f8557a77082dac175999476b0ee01751b9bb0815c71aef98ce3"
+    },
+    "production_rules": {
+      "path": "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.8.md",
+      "sha256": "d548d2aef65054b9258d9c64e3ad455d5c111fa338f4c2625293c20cb01bdb38"
+    },
+    "artwork_1042_official_create_decision": {
+      "path": "decisions/2026-08-22-artwork-1042-official-registry-create.md",
+      "sha256": "75a83b1359484f080bd38ca488569c86016d4db6364e395d8a1ae587a6628be1"
+    },
+    "product_depth_decision": {
+      "path": "decisions/2026-08-11-product-depth-one-cm-correction.md",
+      "sha256": "9c96fe7bb5a3e23bf8a89c897fa8cbeb93bade09c3573670c290541a65b792f0"
+    }
+  },
+  "stage_scopes": {
+    "source_prep_1_registered": ["1042"],
+    "profile_prep_5_order": ["1048", "1042", "1047", "1050", "1043"],
+    "profile_prep_5_registration_required": ["1048", "1047", "1050", "1043"],
+    "matrix_prep_15_order": ["518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598", "1048", "1042", "1047", "1050", "1043"],
+    "matrix_prep_15_registration_required": ["518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598", "1048", "1047", "1050", "1043"]
+  },
+  "canonical_sizes": {
+    "matrix_values": ["28х35", "35х44", "44х55", "55х70", "80х100", "100х120"],
+    "registry_display_values": ["28 × 35 см", "35 × 44 см", "44 × 55 см", "55 × 70 см", "80 × 100 см", "100 × 120 см"],
+    "new_size_ids_required": false
+  },
+  "required_create_records": {
+    "product_count": 14,
+    "product_passport_count": 14,
+    "sku_count": 84,
+    "variant_code_count": 84,
+    "corporate_identifier_count": 112,
+    "exact_seller_article_count": 84,
+    "existing_wb_article_count": 13,
+    "existing_barcode_count": 13,
+    "wb_article_not_assigned_count": 71
+  },
+  "already_authoritative_common_facts": {
+    "seller_type": "КИ",
+    "format": "VERTICAL",
+    "size_variant_count_per_product": 6,
+    "seller_article_format": "КИ<Artwork Number>(<Width>х<Height>)",
+    "gallery_wrap_required_for_all_holstory_paintings": true,
+    "moisture_resistant_surface_for_all_holstory_paintings": true,
+    "product_depth_cm": 1,
+    "rear_construction_when_shown": {
+      "pine_stretcher": true,
+      "central_metal_mount": true,
+      "perimeter_staples": true,
+      "gallery_wrapped_edges": true
+    },
+    "group_profile_assignments_are_visual_only": true
+  },
+  "not_transferable_from_ki1042_without_direct_decision": {
+    "brand_assignment": "BR-0001 — HOLSTORY",
+    "category_assignment": "CAT-0002 — Картины",
+    "internal_name_pattern": "Интерьерная картина КИ<Artwork Number>",
+    "material_base": "синтетический холст",
+    "canvas_material": "полиэстер",
+    "print_technique": "цифровая печать",
+    "country_of_origin": "Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка"
+  },
+  "recommended_controlled_create_order": {
+    "first_create_scope_after_pilot_content_approval": ["1048", "1047", "1050", "1043"],
+    "second_create_scope_after_stage_5_pass": ["518", "510", "525", "512", "966", "1101", "2008", "1136", "396", "598"],
+    "recommendation_is_create_authority": false
+  },
+  "records": [
+    {"artwork_id":"518","group_profile_id":"GP-CEREMONIAL-FIGURE-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"510","group_profile_id":"GP-CEREMONIAL-FIGURE-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"525","group_profile_id":"GP-CEREMONIAL-FIGURE-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"512","group_profile_id":"GP-CEREMONIAL-FIGURE-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"966","group_profile_id":"GP-CEREMONIAL-FIGURE-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"1101","group_profile_id":"GP-LIGHT-LARGE-FLORAL-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"2008","group_profile_id":"GP-LIGHT-LARGE-FLORAL-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"1136","group_profile_id":"GP-LIGHT-LARGE-FLORAL-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"396","group_profile_id":"GP-LIGHT-LARGE-FLORAL-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"598","group_profile_id":"GP-LIGHT-LARGE-FLORAL-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"1048","group_profile_id":"GP-URBAN-REFLECTIONS-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"1047","group_profile_id":"GP-URBAN-REFLECTIONS-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"1050","group_profile_id":"GP-URBAN-REFLECTIONS-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0},
+    {"artwork_id":"1043","group_profile_id":"GP-URBAN-REFLECTIONS-01","seller_type":"КИ","format":"VERTICAL","size_count":6,"seller_article_count":6,"identifiers_allocated":0,"variant_codes_allocated":0}
+  ],
+  "unresolved_authoritative_inputs": [
+    "AUTHORIZED_REGISTRY_CREATE_EVENT_FOR_EXACT_FIRST_FOUR_OR_ALL_FOURTEEN_SCOPE",
+    "BRAND_BR_0001_ASSIGNMENT_TO_THE_EXACT_SCOPE",
+    "CATEGORY_CAT_0002_ASSIGNMENT_TO_THE_EXACT_SCOPE",
+    "INTERNAL_NAME_PATTERN_FOR_THE_EXACT_SCOPE",
+    "COMMON_OR_PER_PRODUCT_MATERIAL_AND_PASSPORT_DESCRIPTION",
+    "COMMON_OR_PER_PRODUCT_PACKAGE_CONTENTS_AUTHORITY",
+    "COUNTRY_OF_ORIGIN_FOR_THE_EXACT_SCOPE",
+    "COLLECTION_ASSIGNMENT_PER_GROUP_OR_PRODUCT",
+    "CREATION_MODIFICATION_LIFECYCLE_CHANGE_BASIS_AND_DATA_OWNER",
+    "PASSPORT_SOURCE_EVIDENCE_AND_VERIFICATION_RESULT",
+    "FOURTEEN_PRODUCT_FOURTEEN_PASSPORT_EIGHTY_FOUR_SKU_AND_EIGHTY_FOUR_VARIANT_ALLOCATIONS"
+  ],
+  "identity_rules": {
+    "seller_article_is_corporate_identifier": false,
+    "wb_article_is_corporate_identifier": false,
+    "seller_articles_must_be_copied_exactly_from_matrix": true,
+    "existing_wb_articles_and_barcodes_must_be_preserved_exactly": true,
+    "missing_wb_articles_or_barcodes_may_be_invented": false,
+    "corporate_identifiers_or_variant_codes_may_be_invented": false
+  },
+  "scope": {
+    "approved_registry_changed": false,
+    "identifiers_allocated": false,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

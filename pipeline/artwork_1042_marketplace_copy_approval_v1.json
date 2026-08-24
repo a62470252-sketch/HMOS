@@ -1,0 +1,38 @@
+{
+  "schema": "hmos.marketplace-copy-approval.v1",
+  "version": "1.0",
+  "status": "USER_CONFIRMED",
+  "artwork_id": "1042",
+  "selected_size": "28×35",
+  "seller_article": "КИ1042(28х35)",
+  "copy": {
+    "hero_title": "Интерьерная картина",
+    "hero_subtitle": "Городская улица",
+    "marketplace_name": "Картина на стену Городская улица на холсте 28×35 см",
+    "wb_picture_value": "города и страны",
+    "feature_labels": [
+      "Холст на подрамнике",
+      "Галерейная натяжка",
+      "Цифровая печать",
+      "Крепление в комплекте"
+    ],
+    "gift_title": "Подарок",
+    "slide06_status": "Артикул продавца: КИ1042(28х35)"
+  },
+  "authority": {
+    "user_confirmed": true,
+    "candidate_sha256": "7aec87b460e6b8ddeef8e12a07b1b8fbb123db06d1eaad32993feffa6839e858",
+    "decision_sha256": "7c75dc0ab62eb1940509577bcca6b3a913b3b67eade9523f30aa72bd3881a627",
+    "wb_picture_dictionary_sha256": "6539c91cdf662c6d3709107dbb2d0b087477d605577b860b4b198b02913bcf79"
+  },
+  "scope": {
+    "active_configuration_changed": false,
+    "preview_execution_allowed": false,
+    "render_execution_allowed": false,
+    "fast_workers_allowed": false,
+    "wb_action_allowed": false,
+    "release_execution_allowed": false,
+    "publication_allowed": false,
+    "push_allowed": false
+  }
+}

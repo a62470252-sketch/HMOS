@@ -1,0 +1,46 @@
+{
+  "schema": "hmos.local-release-candidate-15-v2-partial-attempt.v1",
+  "status": "BLOCKED_PARTIAL_CANDIDATE_OUTPUT",
+  "date": "2026-08-24",
+  "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v2",
+  "runtime_root_preserved": true,
+  "authorization_marker": {
+    "status": "CONSUMED_BEFORE_RENDER",
+    "sha256": "1c30749d9b4c432cdce8837d513eca88145b88fd2e2dcc9dff493884adce4551"
+  },
+  "completed_before_block": {
+    "approved_sources_reverified_and_read": 15,
+    "sequential_execution": true,
+    "candidate_png_count": 5,
+    "artwork_id": "518",
+    "output_ids": ["01", "02", "03", "04", "05"]
+  },
+  "candidate_outputs": [
+    {"filename": "01_Hero.png", "byte_count": 2270076, "sha256": "55924dd5a703e91853e0a854f6b079d0dd39c7ce69f8965d11e909d151e28a60"},
+    {"filename": "02_Atmosphere.png", "byte_count": 2132686, "sha256": "b90cc294de0108b99780d693acc199be208880dd05b0d4417431b27770e0f8ae"},
+    {"filename": "03_Interior.png", "byte_count": 2643729, "sha256": "37d7e597a05728c93f5ac2731d8cc9643f1b712811a8a7290d6216dcbb78c14d"},
+    {"filename": "04_Palette.png", "byte_count": 2422030, "sha256": "86445237bdab920aef503716be6000359253245feb1c315007fb4c5427acc361"},
+    {"filename": "05_Details.png", "byte_count": 2217523, "sha256": "6bffbd88dba2ed224e403af557e27bc423afad596e4784f1db37392017555db7"}
+  ],
+  "block": {
+    "outer_code": "LRC15_RENDER_FAILED",
+    "generator_message": "local Release Candidate visual data gate blocked",
+    "point": "Artwork 518, first size-specific slide 06, before its output save",
+    "cause_class": "PER_SLIDE_GATE_USED_STALE_OUTPUT_ID_VARIABLE",
+    "cause": "The gate received the stale common-slide output ID 11 instead of the current size-specific slide ID.",
+    "batch_gate_before_render": "PASS_240_OF_240",
+    "unexpected_product_data_or_registry_gap": false
+  },
+  "external_actions": {
+    "fast_workers": 0,
+    "wb_actions": 0,
+    "product_release_actions": 0,
+    "publication_actions": 0,
+    "network_upload_actions": 0,
+    "push_actions": 0,
+    "registry_mutations": 0,
+    "product_data_mutations": 0,
+    "source_file_mutations": 0,
+    "old_result_overwrites": 0
+  }
+}

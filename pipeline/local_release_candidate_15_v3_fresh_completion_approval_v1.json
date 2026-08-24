@@ -1,0 +1,37 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-fresh-completion-approval.v1",
+  "status": "USER_CONFIRMED",
+  "date": "2026-08-24",
+  "approved_request": {
+    "path": "pipeline/local_release_candidate_15_v3_fresh_completion_request_v1.json",
+    "sha256": "104b4d0682c44f3cbceb8d80d4779ccef4b7b2c68df7d14b9df4412179805d01"
+  },
+  "preserved_attempts": {
+    "v1_evidence_sha256": "9e2450e711dd60b0aec8fb57a299d67122437e264fd28f5a3aa38243457a9f63",
+    "v2_evidence_sha256": "031e026a5f8f1819c7b734a2f885cbfef901cc0e5d6b7bc8fbeaa8740d98e1f2",
+    "v1_candidate_png_count": 0,
+    "v2_candidate_png_count": 5,
+    "must_remain_unchanged": true
+  },
+  "authority": {
+    "one_fresh_v3_attempt": true,
+    "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v3",
+    "approved_sources_may_be_reverified_and_read_again": true,
+    "sequential_execution": true,
+    "exact_clean_png_count": 240,
+    "local_visual_candidate_only": true,
+    "marketplace_release_readiness_remains_blocked": true
+  },
+  "prohibited_actions": [
+    "FAST_WORKERS",
+    "WB",
+    "PRODUCT_RELEASE",
+    "PUBLICATION",
+    "NETWORK_UPLOAD",
+    "GIT_PUSH",
+    "REGISTRY_MUTATION",
+    "PRODUCT_DATA_MUTATION",
+    "SOURCE_FILE_MUTATION",
+    "OVERWRITE_OLD_RESULTS"
+  ]
+}

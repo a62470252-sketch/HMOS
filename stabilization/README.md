@@ -216,6 +216,12 @@
 - `PHASE_28_SYNTHETIC_OPERATIONAL_AUTHORIZATION_2026-08-13.md` — direct bounded
   synthetic operational authorization, staged technical gates, and exact
   no-action state at authorization recording.
+- `TIER_ONE_NINE_SOURCE_REPREPARATION_2026-08-22.md` — exact completed
+  first-tier rebuild of nine shared masters and `54` six-size variants, with
+  original-file preservation and all card/output gates retained.
+- `NINE_SOURCE_USE_AUTHORITY_REBIND_2026-08-22.md` — direct exact authority
+  rebind for the nine new first-tier hashes, current `15/15` source-use status,
+  and retained Registry/visual/execution/output blocks.
 - `PROPOSED_GITIGNORE_ADDITIONS_v1.txt` — правила для review перед импортом.
 - `rescue/README.md` — правила аварийного снимка генератора.
 - `rescue/herogenerator-9.2.9-source/` — изолированная копия исходников и candidate-шаблонов.

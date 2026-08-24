@@ -1,0 +1,74 @@
+{
+  "version": "2.0",
+  "status": "BLOCKED_STAGE_PRODUCT_REGISTRY_BINDING_MISSING",
+  "artwork_id": "1042",
+  "observation_date": "2026-08-22",
+  "approved_registry": {
+    "sha256": "5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2",
+    "product_row_count": 2,
+    "passport_row_count": 2,
+    "sku_row_count": 6,
+    "populated_package_contents_count": 7,
+    "artwork_product_id": "PROD-000002",
+    "artwork_passport_id": "PASS-000002",
+    "artwork_sku_id_count": 6,
+    "artwork_variant_code_count": 6,
+    "artwork_registry_chain_present": true
+  },
+  "accepted_stage": {
+    "stage_index_sha256": "0c65d1318d0d7ddee551f9dc38a8b45af31c8d3848702550902de7bc7edab52b",
+    "source_preparation_receipt_sha256": "41d07c73980cf940cd57559befe5c02a69f320bd08f1fa2ae2c50fa86491db8c",
+    "plan_digest": "43a4db538acd032557d4019d632ca136346fe33d6a991cb3e0d4a4f8b9ff3b0e",
+    "status": "BATCH_SOURCE_STAGE_PASS_NO_DECODE_NO_RENDER",
+    "artwork_count": 15,
+    "output_count": 240,
+    "product_data_sha256": "e16bdb4bd7870efd2c80cad7cb83db17bd788fced36f40083c48bab0864feb3c",
+    "size_variant_count": 6,
+    "required_size_variant_count": 6,
+    "product_id_present": false,
+    "sku_id_count": 0,
+    "required_sku_id_count": 6
+  },
+  "runtime_result": {
+    "status": "PASS_NO_WRITE_CONFIG_VALIDATION",
+    "source_stage_status": "PASS_NO_DECODE_NO_RENDER",
+    "registry_readiness_status": "BLOCKED",
+    "product_id_present": false,
+    "verified_sku_row_count": 0,
+    "required_verified_sku_row_count": 6,
+    "verified_passport_link_count": 0,
+    "required_verified_passport_link_count": 6,
+    "shared_package_contents_verified": false,
+    "runtime_registration_request_state": "STALE_WAITING_FOR_AUTHORIZED_REGISTRY_CREATE_EVENT",
+    "controlled_stage_ready_count": 0,
+    "required_controlled_stage_count": 3
+  },
+  "readiness": {
+    "approved_registry_ready_for_binding": true,
+    "stage_product_registry_binding_present": false,
+    "runtime_blockers": [
+      "PRODUCT_ID_MISSING_OR_INVALID",
+      "SIX_SKU_IDS_MISSING_OR_INVALID",
+      "PRODUCT_ROW_NOT_VERIFIED",
+      "SIX_SKU_ROWS_NOT_VERIFIED",
+      "SIX_PASSPORT_LINKS_NOT_VERIFIED",
+      "SHARED_PACKAGE_CONTENTS_NOT_VERIFIED"
+    ],
+    "diagnosed_blocker": "REGISTRY_CREATE_RESULT_NOT_BOUND_TO_CURRENT_STAGE_PRODUCT",
+    "next_required_action": "Separately review and bind the exact Approved Registry Product, Passport, six SKU IDs and six Variant Codes to the current ignored R2 stage product, then rerun the frozen no-render validation."
+  },
+  "scope": {
+    "approved_registry_mutated_by_recheck": false,
+    "old_stage_pointer_modified": false,
+    "source_pixels_decoded": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false,
+    "outputs_written_by_runtime": false,
+    "execution_unlocked": false
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "version": "3.0",
+  "status": "READY_NO_RENDER",
+  "artwork_id": "1042",
+  "observation_date": "2026-08-22",
+  "approved_registry": {
+    "sha256": "5d10b6efa1efad9d885d3da86fcd80388c69797547836e9e2f8c634c0adf10d2",
+    "product_id": "PROD-000002",
+    "passport_id": "PASS-000002",
+    "sku_id_count": 6,
+    "variant_code_count": 6,
+    "shared_package_contents_verified": true
+  },
+  "accepted_stage": {
+    "stage_index_sha256": "c8a6a2eecdb0383d055bb5c13d27f3ba6f927e5f399bbd27b47eb0163b982f09",
+    "product_data_sha256": "fd7139a27cbd199d2ca52ed234bb131377b05d5eb152ae52b39f00bec39ac705",
+    "source_preparation_receipt_sha256": "9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f",
+    "plan_digest": "43a4db538acd032557d4019d632ca136346fe33d6a991cb3e0d4a4f8b9ff3b0e",
+    "status": "BATCH_SOURCE_STAGE_PASS_NO_DECODE_NO_RENDER",
+    "artwork_count": 15,
+    "output_count": 240,
+    "product_id_present": true,
+    "passport_id_present": true,
+    "size_variant_count": 6,
+    "sku_id_count": 6,
+    "variant_code_count": 6
+  },
+  "runtime_result": {
+    "status": "PASS_NO_WRITE_CONFIG_VALIDATION",
+    "source_stage_status": "PASS_NO_DECODE_NO_RENDER",
+    "registry_readiness_status": "READY",
+    "verified_sku_row_count": 6,
+    "required_verified_sku_row_count": 6,
+    "verified_passport_link_count": 6,
+    "required_verified_passport_link_count": 6,
+    "shared_package_contents_verified": true,
+    "registry_registration_status": "COMPLETED",
+    "controlled_stage_ready_count": 0,
+    "required_controlled_stage_count": 3,
+    "registry_ready_artwork_count": 1
+  },
+  "remaining_blockers": [
+    "CURRENT_SOURCE_PILOT_VISUAL_QA_REQUIRED",
+    "POINT_OF_USE_REVERIFICATION_REQUIRED",
+    "EXECUTION_AUTHORITY_ABSENT"
+  ],
+  "scope": {
+    "approved_registry_mutated_by_binding": false,
+    "source_pixels_decoded": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false,
+    "outputs_written_by_runtime": false,
+    "execution_unlocked": false
+  }
+}

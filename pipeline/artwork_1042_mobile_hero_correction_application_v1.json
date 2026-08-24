@@ -1,0 +1,68 @@
+{
+  "schema": "hmos.artwork-1042-mobile-hero-correction-application.v1",
+  "status": "USER_CONFIRMED_APPLIED_NO_RENDER",
+  "date": "2026-08-23",
+  "artwork_id": "1042",
+  "selected_size": "28×35",
+  "authority": {
+    "decision": {
+      "path": "decisions/2026-08-23-artwork-1042-mobile-hero-correction-and-local-preview.md",
+      "sha256": "107facc8c0fb5e9febcd2abe4299452fc389f1d0f018f710268c253a5384767f"
+    },
+    "marketplace_copy_application": {
+      "path": "pipeline/artwork_1042_marketplace_copy_application_v1.json",
+      "sha256": "249d326a3939f0de8c17c0b6c16b8ffd15a1a841106da3024abd41e1996b02db"
+    },
+    "preview_r6_visual_qa": {
+      "path": "pipeline/artwork_1042_marketplace_copy_preview_visual_qa_v1.json",
+      "sha256": "c79537da3288c6cb31335a549cc72ff18b1f3daa5a1ea8b3bfb4e083d8b8ff1a"
+    }
+  },
+  "active_components": {
+    "project": {
+      "path": "generator/runtime/project.base.json",
+      "sha256": "470c310764e70e164dbfc6392707ab9cc2f286e22c4b9cc6e8a72fe98d42d57b"
+    },
+    "generator": {
+      "path": "generator/runtime/project_generator.py",
+      "sha256": "36433c77ec70d87f1a23aaed0c1e0ccb3b7966af37dc978a0fe009f8cfd822a8"
+    }
+  },
+  "correction": {
+    "slide_id": "01",
+    "desktop_changed": false,
+    "mobile_widths": [320, 375, 430],
+    "layout": "2x2_ABOVE_PREVIEW_WATERMARK",
+    "reference_width": 320,
+    "reference_rects": [
+      [8, 331, 156, 360],
+      [164, 331, 312, 360],
+      [8, 364, 156, 393],
+      [164, 364, 312, 393]
+    ],
+    "minimum_reference_watermark_clearance_px": 6,
+    "feature_labels_unchanged": true,
+    "source_crop_changed": false,
+    "other_slides_changed": false
+  },
+  "validation": {
+    "python_ast_parse": "PASS",
+    "focused_tests_passed": 25,
+    "mobile_layout_widths_passed": 3,
+    "desktop_feature_path_preserved": true,
+    "mobile_uses_pre_feature_frame": true,
+    "preview_executed": false,
+    "render_executed": false
+  },
+  "scope": {
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

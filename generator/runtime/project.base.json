@@ -319,6 +319,26 @@
     },
     "01": {
       "preserve_rendered": true,
+      "feature_layout": {
+        "enabled": true,
+        "reference_width": 320,
+        "reference_rects": [
+          [8, 331, 156, 360],
+          [164, 331, 312, 360],
+          [8, 364, 156, 393],
+          [164, 364, 312, 393]
+        ],
+        "watermark_clearance_px": 6,
+        "panel_fill_rgba": [247, 241, 232, 232],
+        "panel_outline_rgba": [190, 162, 119, 210],
+        "text_fill_rgba": [72, 67, 62, 255],
+        "padding_px": 3,
+        "corner_radius_px": 7,
+        "font": "georgia.ttf",
+        "font_size_px": 10,
+        "min_font_size_px": 8,
+        "line_spacing_px": 1
+      },
       "zones": [
         {
           "rect": [
@@ -540,7 +560,7 @@
           "panel_opacity": 0,
           "blocks": [
             {
-              "text": "Артикул выбранного размера появится после регистрации SKU",
+              "slide_field": "approved_seller_article_status",
               "role": "status",
               "priority": "secondary",
               "font_size": 14,

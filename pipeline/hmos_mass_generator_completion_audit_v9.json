@@ -1,0 +1,60 @@
+{
+  "schema": "hmos.mass-generator-completion-audit.v9",
+  "status": "BLOCKED_OBJECTIVE_NOT_COMPLETE",
+  "date": "2026-08-23",
+  "evidence": {
+    "local_source_preparation": {"path":"pipeline/all_15_local_source_preparation_receipt_v2.json","sha256":"9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"},
+    "photobank_priority_audit": {"path":"pipeline/selected_15_photobank_priority_audit_v1.json","sha256":"6f18341380d5235cd21e64d098c89dfe3ca18a3a77b2b2cc51be05cc74aa4364"},
+    "current_source_use_authority": {"path":"pipeline/all_15_source_use_authority_v2.json","sha256":"d2ba6137771d137120e06da634caa2f33637dada37eeca30712ebaceedb810ef"},
+    "batch_source_stage": {"path":"pipeline/all_15_batch_source_stage_preflight_v3.json","sha256":"80306da05e90f79d812de0549ce76b5d59fa9f2445c677b4f9acebc23f002db1"},
+    "stage_projections": {"path":"pipeline/all_15_batch_stage_projection_v3.json","sha256":"4993baa241b9d744c71380df498802ef68a1523f91750772e228abc0facec758"},
+    "registry_create_result": {"path":"pipeline/remaining_14_registry_create_result_v1.json","sha256":"a1afbc73f44893edb0fa0f7abe400d735de935913a0634fe31f350ff38ce8ae2"},
+    "approved_registry": {"path":"HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx","sha256":"bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"},
+    "pilot_registry_stage_binding": {"path":"pipeline/artwork_1042_production_registry_readiness_v3.json","sha256":"f20d47a04bef5f8557a77082dac175999476b0ee01751b9bb0815c71aef98ce3"},
+    "current_pilot_visual_qa": {"path":"pipeline/artwork_1042_mobile_hero_corrected_preview_visual_qa_v1.json","sha256":"004a38da0504acc530fbc61526a44e19121cb8d205a1e0289edef8845badee6d"},
+    "mobile_hero_correction": {"path":"pipeline/artwork_1042_mobile_hero_correction_application_v1.json","sha256":"f815c211f05e8a2b8dcf2fe50cb5fb6f577220dc26fb7f9a78b6c2d0300bd872"},
+    "marketplace_copy_approval": {"path":"pipeline/artwork_1042_marketplace_copy_approval_v1.json","sha256":"e612bb92bc2cf881e016c6d001ec1534360c3b61700862af6923194dcfdc593d"},
+    "marketplace_copy_application": {"path":"pipeline/artwork_1042_marketplace_copy_application_v1.json","sha256":"249d326a3939f0de8c17c0b6c16b8ffd15a1a841106da3024abd41e1996b02db"},
+    "controlled_stage_readiness": {"path":"pipeline/controlled_1_5_15_readiness_v10.json","sha256":"1a04e4085a847aa6e2f8fc84eee4ee3813a9d54df6cb7ae866aa5554cf2f5aa1"},
+    "active_project": {"path":"generator/runtime/project.base.json","sha256":"470c310764e70e164dbfc6392707ab9cc2f286e22c4b9cc6e8a72fe98d42d57b"},
+    "active_generator": {"path":"generator/runtime/project_generator.py","sha256":"36433c77ec70d87f1a23aaed0c1e0ccb3b7966af37dc978a0fe009f8cfd822a8"}
+  },
+  "requirements": [
+    {"id":"APPROVED_LOCAL_SOURCES","state":"COMPLETE_TIER_ONE_R2_PREPARED","proof":{"artworks":15,"shared_masters":15,"exact_size_sources":90,"preflight_passes":45}},
+    {"id":"SOURCE_SELECTION_PRIORITY","state":"COMPLETE_TIER_ONE_R2","proof":{"full_identity_key_count":15,"current_source_stage_usable":true}},
+    {"id":"SOURCE_USE_AND_PROVENANCE","state":"COMPLETE_DIRECT_USER_AUTHORITY_CURRENT_R2","proof":{"source_use_authority_ready":15,"technical_signatures_verified":0,"external_license_audit_performed":false}},
+    {"id":"SKU_AND_SHARED_GEOMETRY","state":"COMPLETE_NO_RENDER","proof":{"media_master_assets_per_artwork":16,"sku_package_cards":11,"exact_size_variants":6}},
+    {"id":"SOURCE_ROUTING_AND_STAGE_PROJECTIONS","state":"COMPLETE_CURRENT_R2_NO_DECODE_NO_RENDER","proof":{"artworks":15,"routes":240,"stage_artwork_counts":[1,5,15],"stage_output_counts":[16,80,240]}},
+    {"id":"ACTIVE_SLIDE06_VISUAL_CORRECTION","state":"COMPLETE_ACTIVE_AND_CURRENT_R7_PREVIEWED","proof":{"six_size_layout_passed":true,"selected_size_cm":[28,35],"seller_article_visible":true,"execution_lock_closed":true}},
+    {"id":"PRODUCTION_REGISTRY","state":"COMPLETE_ALL_15_REGISTERED_NO_RENDER","proof":{"registered_products":15,"verified_passports":15,"registered_skus":90,"variant_codes":90,"registry_validation":"14/14 PASS","wb_identities_invented":0}},
+    {"id":"MARKETPLACE_COPY_CONFIGURATION","state":"COMPLETE_USER_CONFIRMED_APPLIED_AND_PREVIEWED","proof":{"hero_subtitle":"Городская улица","wb_picture_value":"города и страны","verified_features":4,"selected_slide06_only":true,"gift_title":"Подарок","wb_article_invented":false}},
+    {"id":"COMPOSED_PILOT_VISUAL_QA","state":"COMPLETE_CURRENT_SOURCE_R7","proof":{"current_configuration_previewed":true,"mobile_hero_widths_reviewed":[320,375,430],"failed_slide_ids":[],"current_configuration_manual_visual_ready":true}},
+    {"id":"REGISTRY_TO_STAGE_BINDING","state":"BLOCKED_REMAINING_14_NOT_BOUND","proof":{"registry_ready_artworks":15,"registry_to_stage_bound_artworks":1,"remaining_bindings":14,"binding_authority_present":false}},
+    {"id":"CONTROLLED_EXECUTION_1_5_15","state":"BLOCKED_ZERO_OF_THREE","proof":{"ready_stages":0,"required_stages":3,"registry_ready_artworks":15,"registry_to_stage_bound_artworks":1,"manual_visual_ready_artworks":1,"execution_authority_present":false}},
+    {"id":"WB_RELEASE_PUBLICATION_PUSH","state":"PROHIBITED_WITHOUT_SEPARATE_USER_AUTHORITY","proof":{"wb_allowed":false,"release_allowed":false,"publication_allowed":false,"push_allowed":false}}
+  ],
+  "summary": {
+    "completed_requirement_count": 9,
+    "blocked_requirement_count": 2,
+    "prohibited_output_gate_count": 1,
+    "objective_complete": false,
+    "next_blocker": "REGISTRY_TO_STAGE_BINDING_AND_BATCH_VISUAL_QA_FOR_REMAINING_14_ARTWORKS"
+  },
+  "ordered_next_actions": [
+    "Obtain exact authority to bind the 14 newly registered Product, Passport, SKU and Variant Code chains into the current generator stage configuration without rendering.",
+    "Re-run the frozen no-render point-of-use validation and require 15/15 Registry-to-stage bindings.",
+    "Perform controlled visual QA for the five- and fifteen-Artwork stages only after separate exact Preview or execution authority.",
+    "Keep execution locked until a later exact controlled-stage authority is granted."
+  ],
+  "scope": {
+    "audit_source_pixels_read": false,
+    "audit_decode_executed": false,
+    "render_executed": false,
+    "preview_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "schema": "hmos.marketplace-copy-owner-review.v1",
+  "status": "DRAFT_OWNER_REVIEW_REQUIRED",
+  "recorded_on": "2026-08-23",
+  "scope": {
+    "artwork_ids": [
+      "518",
+      "510",
+      "525",
+      "512",
+      "966",
+      "1101",
+      "2008",
+      "1136",
+      "396",
+      "598",
+      "1048",
+      "1047",
+      "1050",
+      "1043"
+    ],
+    "sizes": ["28х35", "35х44", "44х55", "55х70", "80х100", "100х120"],
+    "seller_article_pattern": "КИ<Artwork Number>(<size>)",
+    "wb_title_pattern": "Картина на стену <Approved Short Title> на холсте <size with ×> см"
+  },
+  "authority_boundary": {
+    "exact_seller_articles": "VERIFIED_UPLOAD_AUTHORITY",
+    "common_product_facts": "APPROVED_REGISTRY_AUTHORITY",
+    "search_frequency_baseline": "CURRENT_WORKING_ANALYTICS_BASELINE_UNTIL_NEWER_EXPORT",
+    "legacy_grouping": "ANALYTICAL_EVIDENCE_ONLY",
+    "visual_observations": "DRAFT_PROPOSAL_FOR_OWNER_REVIEW",
+    "marketplace_copy": "NOT_APPROVED",
+    "generator_may_consume_this_file": false,
+    "requires_product_owner_approval": true
+  },
+  "common_product_facts": {
+    "brand": "HOLSTORY",
+    "product_type": "Интерьерная картина",
+    "material": "Холст синтетический (полиэстер)",
+    "print_method": "Цифровая печать",
+    "country": "Россия",
+    "package_contents": "Картина на подрамнике; комплект для крепления; защитная упаковка",
+    "registry_base_description_pattern": "Интерьерная картина КИ<Artwork Number>. Выпускается в шести размерах: 28 × 35, 35 × 44, 44 × 55, 55 × 70, 80 × 100 и 100 × 120 см."
+  },
+  "seo_baseline": {
+    "group_a": [
+      "картина на стену для интерьера",
+      "картина на стену",
+      "картина на холсте"
+    ],
+    "observed_frequency_window": "2026-06-28/2026-07-27",
+    "observed_frequencies": {
+      "картина на стену для интерьера": {
+        "WB": 69534,
+        "MPSTATS": 68964
+      },
+      "картина на стену": {
+        "WB": 30127,
+        "MPSTATS": 29919
+      },
+      "картина на холсте": {
+        "WB": 9388,
+        "MPSTATS": 9408,
+        "MarketGuru": 9182
+      }
+    },
+    "forbidden_claims": [
+      "ручная работа",
+      "картина маслом",
+      "натуральный холст",
+      "авторская живопись",
+      "репродукция известного художника"
+    ]
+  },
+  "records": [
+    {
+      "artwork_id": "518",
+      "internal_name": "Интерьерная картина КИ518",
+      "candidate_short_title": "Чёрный кот в золоте",
+      "alternative_title": "Золотой страж",
+      "candidate_main_category": "Животные",
+      "legacy_main_category": "Люди",
+      "legacy_group": "Роскошные образы",
+      "candidate_exact_plot": "Чёрный кот в золотых украшениях",
+      "candidate_wb_picture": "животные",
+      "candidate_rooms": ["гостиная", "спальня", "кабинет"],
+      "candidate_group_c": ["картина с котом", "чёрный кот", "картина с животным"],
+      "candidate_group_d": ["чёрный и золотой", "роскошный интерьер", "загадочный образ"],
+      "candidate_description": "Картина «Чёрный кот в золоте» изображает чёрного кота в выразительных золотых украшениях на тёмном фоне. Контраст чёрного и золотого создаёт яркий интерьерный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["LEGACY_GROUP_CONFLICTS_WITH_VISIBLE_SUBJECT", "OWNER_MUST_APPROVE_TITLE_PLOT_CATEGORY_AND_SEO"]
+    },
+    {
+      "artwork_id": "510",
+      "internal_name": "Интерьерная картина КИ510",
+      "candidate_short_title": "Женщина в золоте",
+      "alternative_title": "Золотая муза",
+      "candidate_main_category": "Люди",
+      "legacy_main_category": "Люди",
+      "legacy_group": "Роскошные образы",
+      "candidate_exact_plot": "Женский портрет с золотыми украшениями",
+      "candidate_wb_picture": "портрет",
+      "candidate_rooms": ["гостиная", "спальня", "кабинет"],
+      "candidate_group_c": ["женский портрет", "женщина в золотых украшениях", "картина с женщиной"],
+      "candidate_group_d": ["чёрный и золотой", "тёмный фон", "роскошный образ"],
+      "candidate_description": "Картина «Женщина в золоте» показывает крупный женский портрет с золотыми украшениями на тёмном фоне. Тёплые золотые оттенки и мягкий свет делают композицию выразительным акцентом для современного интерьера. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "525",
+      "internal_name": "Интерьерная картина КИ525",
+      "candidate_short_title": "Египетская кошка",
+      "alternative_title": "Синяя кошка в золоте",
+      "candidate_main_category": "Животные",
+      "legacy_main_category": "Люди",
+      "legacy_group": "Роскошные образы",
+      "candidate_exact_plot": "Синяя кошка в египетском стиле",
+      "candidate_wb_picture": "животные",
+      "candidate_rooms": ["гостиная", "спальня", "кабинет"],
+      "candidate_group_c": ["картина с кошкой", "египетский стиль", "синяя кошка"],
+      "candidate_group_d": ["синий и золотой", "декоративный стиль", "загадочный образ"],
+      "candidate_description": "Картина «Египетская кошка» изображает синюю кошку в декоративном египетском стиле с золотыми деталями. Сочетание синего и золотого делает композицию заметным акцентом интерьера. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["LEGACY_GROUP_CONFLICTS_WITH_VISIBLE_SUBJECT", "OWNER_MUST_APPROVE_TITLE_PLOT_CATEGORY_AND_SEO"]
+    },
+    {
+      "artwork_id": "512",
+      "internal_name": "Интерьерная картина КИ512",
+      "candidate_short_title": "Золотые листья",
+      "alternative_title": "Чёрное золото",
+      "candidate_main_category": "Люди",
+      "legacy_main_category": "Люди",
+      "legacy_group": "Роскошные образы",
+      "candidate_exact_plot": "Женский портрет в окружении золотых листьев",
+      "candidate_wb_picture": "портрет",
+      "candidate_rooms": ["гостиная", "спальня", "кабинет"],
+      "candidate_group_c": ["женский портрет", "золотые листья", "чёрно-золотая картина"],
+      "candidate_group_d": ["чёрный и золотой", "контрастный интерьер", "роскошный образ"],
+      "candidate_description": "Картина «Золотые листья» показывает женский портрет в окружении крупных золотых листьев на чёрном фоне. Контрастная чёрно-золотая палитра создаёт выразительный интерьерный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "966",
+      "internal_name": "Интерьерная картина КИ966",
+      "candidate_short_title": "Золотой воин",
+      "alternative_title": "Воин древнего города",
+      "candidate_main_category": "Люди",
+      "legacy_main_category": "Люди",
+      "legacy_group": "Мужские образы",
+      "candidate_exact_plot": "Мужчина-воин в золотых доспехах",
+      "candidate_wb_picture": "люди",
+      "candidate_rooms": ["гостиная", "кабинет"],
+      "candidate_group_c": ["картина с воином", "мужчина в доспехах", "древний город"],
+      "candidate_group_d": ["золотой и коричневый", "мужественный образ", "исторический стиль"],
+      "candidate_description": "Картина «Золотой воин» изображает мужчину-воина в золотых доспехах на фоне древнего каменного города. Тёплая палитра и сильный образ подходят для выразительного оформления гостиной или кабинета. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "1101",
+      "internal_name": "Интерьерная картина КИ1101",
+      "candidate_short_title": "Розовые пионы",
+      "alternative_title": "Пионы на голубом фоне",
+      "candidate_main_category": "Цветы",
+      "legacy_main_category": "Цветы",
+      "legacy_group": "Цветочные композиции",
+      "candidate_exact_plot": "Розовые пионы на голубом фоне",
+      "candidate_wb_picture": "цветы и растения",
+      "candidate_rooms": ["гостиная", "спальня"],
+      "candidate_group_c": ["картина с пионами", "розовые цветы", "цветочная композиция"],
+      "candidate_group_d": ["розовый и голубой", "нежная палитра", "романтичный интерьер"],
+      "candidate_description": "Картина «Розовые пионы» изображает крупные розовые цветы на спокойном голубом фоне. Мягкая цветовая гамма помогает создать светлый и уютный интерьерный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_CONFIRM_FLOWER_SPECIES", "OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "2008",
+      "internal_name": "Интерьерная картина КИ2008",
+      "candidate_short_title": "Пастельные цветы",
+      "alternative_title": "Нежное цветение",
+      "candidate_main_category": "Цветы",
+      "legacy_main_category": "Цветы",
+      "legacy_group": "Элегантные цветы",
+      "candidate_exact_plot": "Белые и розовые цветы в пастельных тонах",
+      "candidate_wb_picture": "цветы и растения",
+      "candidate_rooms": ["гостиная", "спальня"],
+      "candidate_group_c": ["картина с цветами", "пастельные цветы", "цветочная композиция"],
+      "candidate_group_d": ["белый розовый и голубой", "светлая палитра", "нежный интерьер"],
+      "candidate_description": "Картина «Пастельные цветы» изображает крупные белые и розовые цветы в мягкой голубой палитре. Светлые оттенки и фактурная композиция создают спокойный интерьерный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "1136",
+      "internal_name": "Интерьерная картина КИ1136",
+      "candidate_short_title": "Бирюзовые пионы",
+      "alternative_title": "Пионы на бирюзовом фоне",
+      "candidate_main_category": "Цветы",
+      "legacy_main_category": "Цветы",
+      "legacy_group": "Цветочные композиции",
+      "candidate_exact_plot": "Розовые пионы на бирюзовом фоне",
+      "candidate_wb_picture": "цветы и растения",
+      "candidate_rooms": ["гостиная", "спальня"],
+      "candidate_group_c": ["картина с пионами", "розовые цветы", "цветочная композиция"],
+      "candidate_group_d": ["розовый и бирюзовый", "яркая палитра", "романтичный интерьер"],
+      "candidate_description": "Картина «Бирюзовые пионы» изображает крупные розовые цветы на насыщенном бирюзовом фоне. Сочетание розового и бирюзового делает композицию свежим и заметным интерьерным акцентом. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_CONFIRM_FLOWER_SPECIES", "OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "396",
+      "internal_name": "Интерьерная картина КИ396",
+      "candidate_short_title": "Нежные пионы",
+      "alternative_title": "Пионы в утреннем свете",
+      "candidate_main_category": "Цветы",
+      "legacy_main_category": "Цветы",
+      "legacy_group": "Цветочные композиции",
+      "candidate_exact_plot": "Светло-розовые пионы на светлом фоне",
+      "candidate_wb_picture": "цветы и растения",
+      "candidate_rooms": ["гостиная", "спальня"],
+      "candidate_group_c": ["картина с пионами", "нежные цветы", "светлая цветочная композиция"],
+      "candidate_group_d": ["розовый и кремовый", "светлая палитра", "нежный интерьер"],
+      "candidate_description": "Картина «Нежные пионы» изображает светло-розовые цветы на мягком кремовом фоне. Спокойная палитра создаёт лёгкий и уютный интерьерный акцент для гостиной или спальни. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_CONFIRM_FLOWER_SPECIES", "OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "598",
+      "internal_name": "Интерьерная картина КИ598",
+      "candidate_short_title": "Розовые цветы",
+      "alternative_title": "Розовые магнолии",
+      "candidate_main_category": "Цветы",
+      "legacy_main_category": "Цветы",
+      "legacy_group": "Цветочные композиции",
+      "candidate_exact_plot": "Крупные розовые цветы на голубом фоне",
+      "candidate_wb_picture": "цветы и растения",
+      "candidate_rooms": ["гостиная", "спальня"],
+      "candidate_group_c": ["картина с цветами", "розовые цветы", "цветочная композиция"],
+      "candidate_group_d": ["розовый и голубой", "пастельная палитра", "нежный интерьер"],
+      "candidate_description": "Картина «Розовые цветы» изображает крупные розовые цветы на фактурном голубом фоне. Пастельное сочетание оттенков создаёт мягкий и выразительный интерьерный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["FLOWER_SPECIES_INTENTIONALLY_NOT_ASSERTED", "OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "1048",
+      "internal_name": "Интерьерная картина КИ1048",
+      "candidate_short_title": "Дождливый мегаполис",
+      "alternative_title": "Огни большого города",
+      "candidate_main_category": "Города и архитектура",
+      "legacy_main_category": "Города и архитектура",
+      "legacy_group": "Городская экспрессия",
+      "candidate_exact_plot": "Дождливая улица мегаполиса с яркими автомобилями",
+      "candidate_wb_picture": "города и страны",
+      "candidate_rooms": ["гостиная", "кабинет", "прихожая"],
+      "candidate_group_c": ["городской пейзаж", "дождливый город", "улица мегаполиса"],
+      "candidate_group_d": ["синий оранжевый и жёлтый", "современный город", "атмосфера дождя"],
+      "candidate_description": "Картина «Дождливый мегаполис» изображает современную городскую улицу после дождя, яркие автомобили и отражения огней на мокром асфальте. Сине-оранжевая палитра создаёт динамичный акцент для современного интерьера. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "1047",
+      "internal_name": "Интерьерная картина КИ1047",
+      "candidate_short_title": "Такси большого города",
+      "alternative_title": "Нью-Йорк под дождём",
+      "candidate_main_category": "Города и архитектура",
+      "legacy_main_category": "Города и архитектура",
+      "legacy_group": "Городская экспрессия",
+      "candidate_exact_plot": "Городская улица с жёлтыми такси и небоскрёбами",
+      "candidate_wb_picture": "города и страны",
+      "candidate_rooms": ["гостиная", "кабинет", "прихожая"],
+      "candidate_group_c": ["городской пейзаж", "жёлтое такси", "город под дождём"],
+      "candidate_group_d": ["синий и жёлтый", "большой город", "атмосфера дождя"],
+      "candidate_description": "Картина «Такси большого города» изображает городскую улицу с жёлтыми такси, небоскрёбами и отражениями на мокром асфальте. Контраст синего и жёлтого создаёт выразительный современный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["SPECIFIC_CITY_NAME_REQUIRES_OWNER_APPROVAL", "OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "1050",
+      "internal_name": "Интерьерная картина КИ1050",
+      "candidate_short_title": "Город после дождя",
+      "alternative_title": "Жёлтое такси",
+      "candidate_main_category": "Города и архитектура",
+      "legacy_main_category": "Города и архитектура",
+      "legacy_group": "Городская экспрессия",
+      "candidate_exact_plot": "Дождливая городская улица с жёлтыми такси",
+      "candidate_wb_picture": "города и страны",
+      "candidate_rooms": ["гостиная", "кабинет", "прихожая"],
+      "candidate_group_c": ["городской пейзаж", "жёлтое такси", "город после дождя"],
+      "candidate_group_d": ["тёмно-синий и жёлтый", "современный город", "атмосфера дождя"],
+      "candidate_description": "Картина «Город после дождя» изображает городскую улицу с жёлтыми такси, высокими зданиями и отражениями на мокром асфальте. Тёмно-синие и жёлтые оттенки создают атмосферный интерьерный акцент. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    },
+    {
+      "artwork_id": "1043",
+      "internal_name": "Интерьерная картина КИ1043",
+      "candidate_short_title": "Золотой город",
+      "alternative_title": "Осенний Нью-Йорк",
+      "candidate_main_category": "Города и архитектура",
+      "legacy_main_category": "Города и архитектура",
+      "legacy_group": "Городская экспрессия",
+      "candidate_exact_plot": "Городская улица с небоскрёбами и золотыми осенними деревьями",
+      "candidate_wb_picture": "города и страны",
+      "candidate_rooms": ["гостиная", "кабинет", "прихожая"],
+      "candidate_group_c": ["городской пейзаж", "осенний город", "улица с небоскрёбами"],
+      "candidate_group_d": ["синий и золотой", "осенняя палитра", "большой город"],
+      "candidate_description": "Картина «Золотой город» изображает городскую улицу с небоскрёбами, автомобилями и деревьями в тёплой осенней палитре. Сочетание синего и золотого делает композицию ярким интерьерным акцентом. Изображение напечатано цифровым способом на синтетическом холсте из полиэстера и натянуто на подрамник. В комплект входят крепления и защитная упаковка. Размер выбранного варианта — <SIZE> см.",
+      "review_flags": ["SPECIFIC_CITY_NAME_REQUIRES_OWNER_APPROVAL", "OWNER_MUST_APPROVE_TITLE_PLOT_AND_SEO"]
+    }
+  ],
+  "source_evidence": [
+    {
+      "source": "recovered_upload_and_photobank_documents_v1",
+      "finding": "All 84 exact seller-article rows exist in the six rectangular upload workbooks; individual title, exact plot, description and WB article are absent."
+    },
+    {
+      "source": "HOLSTORY_WB_Group_Mapping_WB_Ready_Report_UPDATED_2026-07-27.xlsx",
+      "sha256": "63b12af414d63c8a585fcc80e948282899a55c0063810f20487205c703ca2a22",
+      "finding": "All 14 exact artwork numbers occur once with image_available=Да; group labels are evidence, not approval."
+    },
+    {
+      "source": "HOLSTORY_SEO_Working_Package_v0.4_2026-07-29.xlsx",
+      "sha256": "c090b070c4cdb41925f3487b12cac417701a1e1af0e8fa60daf3429054c05abc",
+      "finding": "Current working SEO schema, dictionaries and query-frequency baseline; zero exact target rows and no approved individual SEO passports for these 14 artworks."
+    },
+    {
+      "source": "WB_FILTERS_RECOVERY_MASTER_2026-07-29.md",
+      "sha256": "6539c91cdf662c6d3709107dbb2d0b087477d605577b860b4b198b02913bcf79",
+      "finding": "Evidence dictionary for closed WB field values."
+    },
+    {
+      "source": "all_15_local_source_preparation_receipt_v2.json",
+      "finding": "Approved shared-master identities used for visual observation; source pixels and card rendering were not executed by this review package."
+    }
+  ],
+  "review_artifact": {
+    "root_alias": "CURRENT_RAW_WORKSPACE",
+    "root_value": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED",
+    "relative_path": "outputs/019fe660-1c60-7011-b0c0-76c840d95014/artwork14_marketplace_copy_review_v1/HOLSTORY_14_ARTWORK_MARKETPLACE_COPY_OWNER_REVIEW_DRAFT_v1.xlsx",
+    "bytes": 26719,
+    "sha256": "23abb8b7b68b235fc6db13e34a18ea8d9920cdc75386097be77a4fc9f6b30e42",
+    "sheets": 5,
+    "formula_cells": 252,
+    "formula_errors": 0,
+    "post_export_verification": "PASS"
+  },
+  "checks": {
+    "artwork_count": 14,
+    "size_count_per_artwork": 6,
+    "seller_article_count": 84,
+    "exact_target_rows_found_in_registered_seo_workbooks": 0,
+    "candidate_wb_title_limit": 60,
+    "all_longest_size_candidate_titles_within_limit": true,
+    "legacy_visual_category_conflict_artworks": ["518", "525"]
+  },
+  "prohibited_actions": {
+    "activate_generator_copy": true,
+    "preview": true,
+    "render": true,
+    "fast_workers": true,
+    "wb": true,
+    "release": true,
+    "publication": true,
+    "push": true
+  }
+}

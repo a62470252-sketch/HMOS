@@ -1,0 +1,56 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-owner-visual-rejection.v1",
+  "status": "USER_CONFIRMED_VISUAL_REJECTED",
+  "date": "2026-08-24",
+  "candidate": {
+    "stage": "LOCAL_RELEASE_CANDIDATE_15_V3",
+    "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v3",
+    "media_master_count": 240,
+    "output_manifest_digest": "ddeb1749827437f4a4bb4f386146b8f65df56643ad24ee8d55579edc0a6e8e24",
+    "technical_verification_preserved": true,
+    "owner_visual_acceptance": false,
+    "marketplace_usable": false,
+    "publication_usable": false
+  },
+  "owner_feedback": {
+    "summary": "The visual must show paintings; circles and aperture-driven layouts make the current result unusable.",
+    "blocking_findings": [
+      "The main artwork is presented through circles, ovals or organic apertures instead of as a complete rectangular canvas.",
+      "Some compositions read as abstract graphic placeholders rather than a real painting product.",
+      "The current visual language does not give the buyer a clear, believable view of the painting on canvas."
+    ]
+  },
+  "supersession": {
+    "historical_visual_qa": "pipeline/local_release_candidate_15_v3_visual_qa_v1.json",
+    "superseded_claim": "PASS_WITH_NONBLOCKING_SOURCE_RESOLUTION_WARNINGS as a production-suitability conclusion",
+    "historical_record_must_not_be_edited": true,
+    "technical_file_verification_remains_valid": true
+  },
+  "replacement_requirements": {
+    "main_artwork_shape": "COMPLETE_RECTANGULAR_CANVAS",
+    "circle_oval_or_organic_main_masks_allowed": false,
+    "small_detail_crop_allowed_only_with_full_artwork_visible": true,
+    "interior_must_show_complete_rectangular_canvas": true,
+    "slide06_must_show_actual_artwork_rectangles": true,
+    "slide06_exact_selected_size_and_seller_article_required": true,
+    "mobile_widths_to_review_px": [320, 375, 430]
+  },
+  "next_controlled_step": {
+    "artwork_id": "1042",
+    "size": "28x35",
+    "prototype_slide_ids": ["01", "02", "06-28x35"],
+    "full_matrix_render_allowed": false,
+    "requires_owner_visual_approval_before_expansion": true
+  },
+  "scope_limits": {
+    "registry_change_allowed": false,
+    "product_data_change_allowed": false,
+    "source_file_change_allowed": false,
+    "old_output_overwrite_allowed": false,
+    "wb_allowed": false,
+    "product_release_allowed": false,
+    "publication_allowed": false,
+    "network_upload_allowed": false,
+    "push_allowed": false
+  }
+}

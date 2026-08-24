@@ -1,0 +1,50 @@
+{
+  "schema": "hmos.all-15-registry-bound-stage-configuration.v1",
+  "status": "PASS_EXACT_BINDING_STANDARD_PREFLIGHT_BLOCKED_REPIN_REQUIRED",
+  "date": "2026-08-23",
+  "authority": {
+    "decision": {"path":"decisions/2026-08-23-remaining-14-registry-to-stage-binding.md","sha256":"93070be7cf5468f89bf1e768205af29c56e00a370c6583eac125fd716f53b8db"},
+    "binding_result": {"path":"pipeline/remaining_14_registry_to_stage_binding_result_v1.json","sha256":"283711bb027ec8fa67871a7a470fe71597d93f27b50f9c74ac94050592414962"},
+    "previous_source_preparation_receipt": {"path":"pipeline/all_15_local_source_preparation_receipt_v2.json","sha256":"9dcc2b7a5caae04f4d34032b91e40efce323267179ec41eb168e6a6a1a7d5a1f"}
+  },
+  "current_configuration": {
+    "product_data_sha256": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+    "stage_product_data_sha256": "4058c3f434688f9424aefa688bb98f4239be5ad3bdfbcf8a94c94f4c49bd2089",
+    "stage_manifest_sha256": "93db38b353fcd3fc5df840bade6ae01317baa85434b477c83ef4b5a60824c4dd",
+    "registry_to_stage_bound_artwork_count": 15,
+    "bound_product_count": 15,
+    "bound_passport_count": 15,
+    "bound_sku_count": 90,
+    "runtime_product_catalog_schema_validation": "PASS",
+    "exact_registry_binding_validation": "PASS"
+  },
+  "preserved_source_routing_evidence": {
+    "last_passed_batch_source_stage": {"path":"pipeline/all_15_batch_source_stage_preflight_v3.json","sha256":"80306da05e90f79d812de0549ce76b5d59fa9f2445c677b4f9acebc23f002db1"},
+    "last_passed_stage_projections": {"path":"pipeline/all_15_batch_stage_projection_v3.json","sha256":"4993baa241b9d744c71380df498802ef68a1523f91750772e228abc0facec758"},
+    "non_registry_product_facts_changed": false,
+    "source_paths_changed": false,
+    "source_hashes_changed": false,
+    "source_locators_changed": false,
+    "note": "These routing records prove the pre-binding configuration only. They are preserved evidence, not a current standard preflight for the new hashes."
+  },
+  "standard_no_render_preflight": {
+    "status": "BLOCKED",
+    "code": "BSP004_STAGE_MANIFEST_INVALID",
+    "reason": "generator/runtime/batch_source_stage_preflight.py still selects the immutable v2 source-preparation receipt, which pins the previous Product Data and stage hashes.",
+    "code_changed_by_this_step": false,
+    "tracked_receipt_changed_by_this_step": false,
+    "next_separate_authority_required": "Authorize a narrow code-and-receipt repin for the exact new configuration hashes, then rerun the standard no-render runtime bundle validation."
+  },
+  "scope": {
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false,
+    "execution_lock_opened": false
+  }
+}

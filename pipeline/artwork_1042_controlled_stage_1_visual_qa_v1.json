@@ -1,0 +1,78 @@
+{
+  "schema": "hmos.artwork-1042-controlled-stage-1-visual-qa.v1",
+  "status": "VISUAL_REVIEW_COMPLETE_CONTENT_SCOPE_BLOCKED",
+  "date": "2026-08-23",
+  "stage": "SOURCE_PREP_1",
+  "artwork_id": "1042",
+  "decision_sha256": "550cd8f065f37bb34e2083097528b79dfd8651faab749a465dfb2e15bff464cf",
+  "controlled_stage_1_receipt_sha256": "9fec7b68576981e9372caeb464be3efce31933d5e8867099a9cb226066ca2639",
+  "completed_marker_sha256": "3a2ba2641a78ece3665485b9951f42f92a6c970b9381dcd6d3794489bfa3b0a4",
+  "review_method": "MANUAL_FULL_RESOLUTION_VISUAL_INSPECTION_OF_ALL_16_LOCAL_PNG_FILES",
+  "reviewed_output_count": 16,
+  "shared_output_visual_pass_count": 10,
+  "size_output_layout_pass_count": 6,
+  "size_output_seller_article_visible_count": 1,
+  "size_output_content_scope_blocked_count": 5,
+  "technical_image_integrity_pass": true,
+  "watermark_presence_pass": true,
+  "stage_1_visual_acceptance": false,
+  "finding": {
+    "code": "CS1V001_FIVE_SIZE_SELLER_ARTICLE_LINES_NOT_ACTIVE",
+    "classification": "EXPECTED_UNDER_CURRENT_COPY_AUTHORITY_BUT_INCOMPLETE_FOR_PER_SIZE_SELLER_ARTICLE_REQUIREMENT",
+    "description": "All six slide-06 files highlight their exact selected size. Only 06-28x35 shows its exact full seller article. The other five current outputs omit the seller-article line even though the exact articles are present in Product Data and Approved Registry.",
+    "data_loss": false,
+    "renderer_file_corruption": false,
+    "current_active_copy_authority_matches_render": true,
+    "required_next_no_render_authority": "Approve the exact five remaining seller-article lines for their matching slide-06 outputs and apply the size-bound copy configuration without rendering.",
+    "required_next_render_authority": "After the no-render correction is verified, authorize a new exact local visual render because the completed Stage-1 capability is consumed."
+  },
+  "expected_missing_seller_article_lines": [
+    {
+      "output_id": "06-35x44",
+      "expected_line": "Артикул продавца: КИ1042(35х44)"
+    },
+    {
+      "output_id": "06-44x55",
+      "expected_line": "Артикул продавца: КИ1042(44х55)"
+    },
+    {
+      "output_id": "06-55x70",
+      "expected_line": "Артикул продавца: КИ1042(55х70)"
+    },
+    {
+      "output_id": "06-80x100",
+      "expected_line": "Артикул продавца: КИ1042(80х100)"
+    },
+    {
+      "output_id": "06-100x120",
+      "expected_line": "Артикул продавца: КИ1042(100х120)"
+    }
+  ],
+  "outputs": [
+    {"output_id": "01", "sha256": "09e705c54ba9538cbacf22636d8746d145a57bb77b90585d4ddf9aed5956d066", "visual_status": "PASS"},
+    {"output_id": "02", "sha256": "54f4e810bf0ccfc2d9f551633ad320ef180a8c08a067d08d7fe739955a61a898", "visual_status": "PASS"},
+    {"output_id": "03", "sha256": "fc55d64b8eece775c2c91c5295c5e114506f1f77d5964fa3109e75ccaad9eea4", "visual_status": "PASS"},
+    {"output_id": "04", "sha256": "6352de9cd09160683ff5f9458674a204e6f0b59a1159df6232610a68065980ad", "visual_status": "PASS"},
+    {"output_id": "05", "sha256": "37e8e0e3e31f9ecfc851d41f80c9b87f967905f896f98ee8c82454b4a84cc1c4", "visual_status": "PASS"},
+    {"output_id": "06-28x35", "sha256": "75ff782ef1a69fc3cce6bf578cab7333b8fd223b8d0430a90b1104281a1cae76", "visual_status": "PASS"},
+    {"output_id": "06-35x44", "sha256": "cf44df077707c4e729a7f26e76d1e1278043680505a2ee7a24cdd1fa8756af6e", "visual_status": "CONTENT_SCOPE_BLOCKED"},
+    {"output_id": "06-44x55", "sha256": "562fcf0a47f5da1c5eaac7a1610ba51f35626be6fbfe819b3ee5585ac9f45ad4", "visual_status": "CONTENT_SCOPE_BLOCKED"},
+    {"output_id": "06-55x70", "sha256": "638df28c91a300f5eb417f185b84f0606fc27808f386bde7909d9861aa95062d", "visual_status": "CONTENT_SCOPE_BLOCKED"},
+    {"output_id": "06-80x100", "sha256": "b5d2e7badeae6c0515603340f8b58b72c2afe10298a109ff5ecb2fa606478c69", "visual_status": "CONTENT_SCOPE_BLOCKED"},
+    {"output_id": "06-100x120", "sha256": "5b852874ef08a76000c446f25ffe25fc948153108df446c0a86f8b85991e888c", "visual_status": "CONTENT_SCOPE_BLOCKED"},
+    {"output_id": "07", "sha256": "c761b05989ceeaafd791a2b5bad1a5a4464320831798f54992f107454780e91d", "visual_status": "PASS"},
+    {"output_id": "08", "sha256": "3a7e1e9e4dd2e5988edf044177dbd335f2a7e36446156461a2cad7d408a03040", "visual_status": "PASS"},
+    {"output_id": "09", "sha256": "8295723b55fa62f9e3207dae93edc1d9b86f6b413d8980c12184907e25e3c0a7", "visual_status": "PASS"},
+    {"output_id": "10", "sha256": "731178486331b29578df16bf4ee0f64a4b9c7f4e4dec8f61df4eb49da96da752", "visual_status": "PASS"},
+    {"output_id": "11", "sha256": "de914b3c34cfe1aba2b1a3d00af395515733c54365b44bf3a09e7d188126a8d4", "visual_status": "PASS"}
+  ],
+  "source_pixels_read_during_review": false,
+  "files_modified_during_review": false,
+  "preview_actions": 0,
+  "render_actions_after_controlled_stage": 0,
+  "fast_workers_used": false,
+  "wb_actions": 0,
+  "release_actions": 0,
+  "publication_actions": 0,
+  "push_actions": 0
+}

@@ -29,14 +29,14 @@ SOURCE_STAGE_ARGUMENT = "--source-stage-index"
 SOURCE_STAGE_ARTWORKS = 15
 SOURCE_STAGE_OUTPUTS = 240
 REGISTRY_READINESS_LINE = (
-    "Production registry readiness BLOCKED "
-    "(product_id=false, size_variants=6/6, sku_ids=0/6, "
-    "verified_skus=0/6, verified_passport_links=0/6, "
-    "package_contents=false, decode=false, render=false, preview=false, "
+    "Production registry readiness READY "
+    "(product_id=true, passport_id=true, size_variants=6/6, sku_ids=6/6, "
+    "variant_codes=6/6, verified_skus=6/6, verified_passport_links=6/6, "
+    "package_contents=true, decode=false, render=false, preview=false, "
     "wb=false, release=false, push=false)."
 )
 MANUAL_VISUAL_QA_LINE = (
-    "Manual visual QA BLOCKED "
+    "Manual visual QA PILOT_PASS_BATCH_BLOCKED "
     "(artwork=1042, reviewed_slides=11/11, blockers=1, "
     "config_changes=true, new_preview=false, render=false, "
     "wb=false, release=false, push=false)."
@@ -45,13 +45,13 @@ CONTROLLED_STAGES_LINE = (
     "Controlled stages BLOCKED "
     "(ready_stages=0/3, source=15/15, source_authority=15/15, "
     "signatures=0/15, "
-    "registry=0/15, visual=0/15, preview=false, wb=false, "
+    "registry=15/15, visual=1/15, preview=false, wb=false, "
     "release=false, push=false)."
 )
 REGISTRY_REGISTRATION_LINE = (
-    "Registry registration request WAITING "
-    "(artwork=1042, product=1, passport=1, skus=6, ids=0/8, "
-    "variants=0/6, create_event=false, registry_write=false)."
+    "Registry registration COMPLETED "
+    "(artwork=1042, product=1, passport=1, skus=6, ids=8/8, "
+    "variants=6/6, create_event=true, registry_write=false)."
 )
 
 GENERATOR_RUNTIME = Path(__file__).resolve().parent
@@ -831,20 +831,23 @@ def _run_verified_target(
             "outputs": SOURCE_STAGE_OUTPUTS,
         }
         response["registry_readiness"] = {
-            "status": "BLOCKED",
-            "product_id_present": False,
+            "status": "READY",
+            "product_id_present": True,
+            "passport_id_present": True,
             "size_variants": 6,
             "required_size_variants": 6,
-            "sku_ids": 0,
+            "sku_ids": 6,
             "required_sku_ids": 6,
-            "verified_skus": 0,
+            "variant_codes": 6,
+            "required_variant_codes": 6,
+            "verified_skus": 6,
             "required_verified_skus": 6,
-            "verified_passport_links": 0,
+            "verified_passport_links": 6,
             "required_verified_passport_links": 6,
-            "shared_package_contents_verified": False,
+            "shared_package_contents_verified": True,
         }
-        response["registry_registration_request"] = {
-            "status": "WAITING_FOR_AUTHORIZED_REGISTRY_CREATE_EVENT",
+        response["registry_registration"] = {
+            "status": "COMPLETED",
             "artwork_id": "1042",
             "product_records_required": 1,
             "passport_records_required": 1,
@@ -858,22 +861,24 @@ def _run_verified_target(
                 "100×120",
             ],
             "corporate_identifiers_required": 8,
-            "corporate_identifiers_allocated": 0,
+            "corporate_identifiers_allocated": 8,
             "variant_codes_required": 6,
-            "variant_codes_allocated": 0,
-            "unresolved_authoritative_input_count": 15,
-            "authorized_create_event_present": False,
+            "variant_codes_allocated": 6,
+            "unresolved_authoritative_input_count": 0,
+            "authorized_create_event_present": True,
             "registry_write_allowed": False,
         }
         response["manual_visual_qa"] = {
-            "status": "BLOCKED",
+            "status": "PILOT_PASS_BATCH_BLOCKED",
             "artwork_id": "1042",
             "preview_receipt_sha256": (
-                "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f"
+                "614ae688027d86b876fa354ed12c463b7752b5ecb907a5e1b8c5b78e117f6e69"
             ),
             "reviewed_slides": 11,
             "required_slides": 11,
             "blocker_count": 1,
+            "pilot_visual_ready": True,
+            "batch_visual_qa_complete": False,
             "configuration_changes_applied": True,
         }
         response["controlled_stages"] = {
@@ -884,8 +889,8 @@ def _run_verified_target(
             "required_artwork_count": 15,
             "source_use_authority_ready_artwork_count": 15,
             "technical_signature_verified_artwork_count": 0,
-            "registry_ready_artwork_count": 0,
-            "manual_visual_ready_artwork_count": 0,
+            "registry_ready_artwork_count": 15,
+            "manual_visual_ready_artwork_count": 1,
             "stage_artwork_counts": [1, 5, 15],
             "stage_output_counts": [16, 80, 240],
         }
@@ -943,24 +948,27 @@ def _run_public(argv: Sequence[str]) -> int:
     )
     expected_registry_readiness = (
         {
-            "status": "BLOCKED",
-            "product_id_present": False,
+            "status": "READY",
+            "product_id_present": True,
+            "passport_id_present": True,
             "size_variants": 6,
             "required_size_variants": 6,
-            "sku_ids": 0,
+            "sku_ids": 6,
             "required_sku_ids": 6,
-            "verified_skus": 0,
+            "variant_codes": 6,
+            "required_variant_codes": 6,
+            "verified_skus": 6,
             "required_verified_skus": 6,
-            "verified_passport_links": 0,
+            "verified_passport_links": 6,
             "required_verified_passport_links": 6,
-            "shared_package_contents_verified": False,
+            "shared_package_contents_verified": True,
         }
         if expected_source_stage is not None
         else None
     )
-    expected_registry_registration_request = (
+    expected_registry_registration = (
         {
-            "status": "WAITING_FOR_AUTHORIZED_REGISTRY_CREATE_EVENT",
+            "status": "COMPLETED",
             "artwork_id": "1042",
             "product_records_required": 1,
             "passport_records_required": 1,
@@ -974,11 +982,11 @@ def _run_public(argv: Sequence[str]) -> int:
                 "100×120",
             ],
             "corporate_identifiers_required": 8,
-            "corporate_identifiers_allocated": 0,
+            "corporate_identifiers_allocated": 8,
             "variant_codes_required": 6,
-            "variant_codes_allocated": 0,
-            "unresolved_authoritative_input_count": 15,
-            "authorized_create_event_present": False,
+            "variant_codes_allocated": 6,
+            "unresolved_authoritative_input_count": 0,
+            "authorized_create_event_present": True,
             "registry_write_allowed": False,
         }
         if expected_source_stage is not None
@@ -986,14 +994,16 @@ def _run_public(argv: Sequence[str]) -> int:
     )
     expected_manual_visual_qa = (
         {
-            "status": "BLOCKED",
+            "status": "PILOT_PASS_BATCH_BLOCKED",
             "artwork_id": "1042",
             "preview_receipt_sha256": (
-                "69dd355b87517dd3a6e08e52382b541c2db195654e574748629359dc89545d3f"
+                "614ae688027d86b876fa354ed12c463b7752b5ecb907a5e1b8c5b78e117f6e69"
             ),
             "reviewed_slides": 11,
             "required_slides": 11,
             "blocker_count": 1,
+            "pilot_visual_ready": True,
+            "batch_visual_qa_complete": False,
             "configuration_changes_applied": True,
         }
         if expected_source_stage is not None
@@ -1008,8 +1018,8 @@ def _run_public(argv: Sequence[str]) -> int:
             "required_artwork_count": 15,
             "source_use_authority_ready_artwork_count": 15,
             "technical_signature_verified_artwork_count": 0,
-            "registry_ready_artwork_count": 0,
-            "manual_visual_ready_artwork_count": 0,
+            "registry_ready_artwork_count": 15,
+            "manual_visual_ready_artwork_count": 1,
             "stage_artwork_counts": [1, 5, 15],
             "stage_output_counts": [16, 80, 240],
         }
@@ -1026,8 +1036,8 @@ def _run_public(argv: Sequence[str]) -> int:
         or result.get("execution_unlocked") is not False
         or result.get("source_stage") != expected_source_stage
         or result.get("registry_readiness") != expected_registry_readiness
-        or result.get("registry_registration_request")
-        != expected_registry_registration_request
+        or result.get("registry_registration")
+        != expected_registry_registration
         or result.get("manual_visual_qa") != expected_manual_visual_qa
         or result.get("controlled_stages") != expected_controlled_stages
         or set(result) != {
@@ -1037,7 +1047,7 @@ def _run_public(argv: Sequence[str]) -> int:
                 {
                     "source_stage",
                     "registry_readiness",
-                    "registry_registration_request",
+                    "registry_registration",
                     "manual_visual_qa",
                     "controlled_stages",
                 }

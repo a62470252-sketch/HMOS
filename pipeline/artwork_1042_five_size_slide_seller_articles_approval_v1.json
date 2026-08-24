@@ -1,0 +1,57 @@
+{
+  "schema": "hmos.size-slide-seller-article-approval.v1",
+  "version": "1.0",
+  "status": "USER_CONFIRMED",
+  "artwork_id": "1042",
+  "bindings": [
+    {
+      "output_id": "06-35x44",
+      "size": "35×44",
+      "seller_article": "КИ1042(35х44)",
+      "slide06_status": "Артикул продавца: КИ1042(35х44)"
+    },
+    {
+      "output_id": "06-44x55",
+      "size": "44×55",
+      "seller_article": "КИ1042(44х55)",
+      "slide06_status": "Артикул продавца: КИ1042(44х55)"
+    },
+    {
+      "output_id": "06-55x70",
+      "size": "55×70",
+      "seller_article": "КИ1042(55х70)",
+      "slide06_status": "Артикул продавца: КИ1042(55х70)"
+    },
+    {
+      "output_id": "06-80x100",
+      "size": "80×100",
+      "seller_article": "КИ1042(80х100)",
+      "slide06_status": "Артикул продавца: КИ1042(80х100)"
+    },
+    {
+      "output_id": "06-100x120",
+      "size": "100×120",
+      "seller_article": "КИ1042(100х120)",
+      "slide06_status": "Артикул продавца: КИ1042(100х120)"
+    }
+  ],
+  "authority": {
+    "user_confirmed": true,
+    "decision_path": "decisions/2026-08-23-artwork-1042-five-size-slide-seller-articles.md",
+    "decision_sha256": "e5e3664e4c19f7ae04a38e6f22704c7615b86cbf1ff0adf95a603b3f2e3d25f5",
+    "approved_registry_path": "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+    "approved_registry_sha256": "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+  },
+  "scope": {
+    "active_configuration_changed": true,
+    "source_pixels_read": false,
+    "decode_executed": false,
+    "preview_executed": false,
+    "render_executed": false,
+    "fast_workers_executed": false,
+    "wb_action_executed": false,
+    "release_executed": false,
+    "publication_executed": false,
+    "push_executed": false
+  }
+}

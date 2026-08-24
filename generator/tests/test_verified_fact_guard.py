@@ -27,8 +27,10 @@ def _load_claim_functions() -> dict[str, object]:
         "_exact_registry_verified",
         "_registry_identity",
         "_same_registry_identity",
+        "_variant_code_identity",
         "_bound_variant_sku_bindings",
         "_exact_shared_package_contents",
+        "_exact_artwork_1042_registry_claims",
         "safe_production_registry_readiness",
         "registry_overlay_for_product",
         "hmos_preflight",
@@ -43,6 +45,12 @@ def _load_claim_functions() -> dict[str, object]:
         "re": __import__("re"),
         "unicodedata": __import__("unicodedata"),
         "data_authority": data_authority,
+        "ARTWORK_1042_REGISTRY_SHA256": (
+            "bc398436756468dfef25f039df7373e063c1fa02e83bdeda7c36d8c8f0d816ba"
+        ),
+        "ARTWORK_1042_PACKAGE_CONTENTS": (
+            "Картина на подрамнике; комплект для крепления; защитная упаковка"
+        ),
     }
     exec(compile(ast.fix_missing_locations(module), str(SOURCE), "exec"), namespace)
     return namespace
@@ -408,6 +416,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 "wb_article": None,
                 "barcode": None,
                 "sku_id": f"SKU-{index:06d}",
+                "variant_code": f"VAR-{index:04d}",
                 "verified": True,
                 "source": data_authority.BOUND_VARIANT_SOURCE,
                 "release_allowed": False,
@@ -417,6 +426,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
         product = {
             "artwork_id": "SYNTH-ART",
             "product_id": "PROD-000001",
+            "passport_id": "PASS-000001",
             "binding_contract": dict(data_authority.EXPECTED_BINDING_CONTRACT),
             "binding_verified": True,
             "group_profile_id": "SYNTH-PROFILE",
@@ -438,8 +448,10 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 {
                     "Product ID": "PROD-000001",
                     "SKU ID": f"SKU-{index:06d}",
-                    "Passport ID": f"PASS-{index:06d}",
-                    "Size": variants[index - 1]["size"],
+                    "Passport ID": "PASS-000001",
+                    "Variant Code": f"VAR-{index:04d}",
+                    "Size": f"{sizes[index - 1][0]} × {sizes[index - 1][1]} см",
+                    "Engineering Alias": variants[index - 1]["seller_article"],
                     "SKU Status": "verified",
                     "Verification State": "verified",
                 }
@@ -448,12 +460,12 @@ class VerifiedFactGuardTests(unittest.TestCase):
             "Product Passports": [
                 {
                     "Product ID": "PROD-000001",
-                    "Passport ID": f"PASS-{index:06d}",
+                    "Passport ID": "PASS-000001",
                     "Passport Status": "verified",
                     "Verification Result": "verified",
                     "Package Contents": contents,
                 }
-                for index in range(1, 7)
+                for index in range(1, 2)
             ],
         }
         accepted = module["registry_overlay_for_product"](
@@ -560,7 +572,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
         missing_passport["SKUs"][0].pop("Passport ID")
         hostile_cases.append(("missing_passport", missing_passport, product))
         wrong_size = json.loads(json.dumps(registry, ensure_ascii=False))
-        wrong_size["SKUs"][0]["Size"] = variants[1]["size"]
+        wrong_size["SKUs"][0]["Size"] = "35 × 44 см"
         hostile_cases.append(("wrong_size", wrong_size, product))
         padded_verification = json.loads(json.dumps(registry, ensure_ascii=False))
         padded_verification["SKUs"][0]["Verification State"] = " verified"
@@ -624,6 +636,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 "wb_article": None,
                 "barcode": None,
                 "sku_id": f"SKU-{index:06d}",
+                "variant_code": f"VAR-{index:04d}",
                 "source": data_authority.BOUND_VARIANT_SOURCE,
                 "verified": True,
                 "release_allowed": False,
@@ -633,6 +646,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
         product = {
             "artwork_id": "SYNTH-ART",
             "product_id": "PROD-000001",
+            "passport_id": "PASS-000001",
             "binding_contract": dict(data_authority.EXPECTED_BINDING_CONTRACT),
             "binding_verified": True,
             "group_profile_id": "SYNTH-PROFILE",
@@ -653,8 +667,10 @@ class VerifiedFactGuardTests(unittest.TestCase):
                 {
                     "SKU ID": f"SKU-{index:06d}",
                     "Product ID": "PROD-000001",
-                    "Passport ID": f"PASS-{index:06d}",
-                    "Size": size,
+                    "Passport ID": "PASS-000001",
+                    "Variant Code": f"VAR-{index:04d}",
+                    "Size": f"{dimensions[index - 1][0]} × {dimensions[index - 1][1]} см",
+                    "Engineering Alias": variants[index - 1]["seller_article"],
                     "SKU Status": "verified",
                     "Verification State": "verified",
                 }
@@ -662,13 +678,13 @@ class VerifiedFactGuardTests(unittest.TestCase):
             ],
             "Product Passports": [
                 {
-                    "Passport ID": f"PASS-{index:06d}",
+                    "Passport ID": "PASS-000001",
                     "Product ID": "PROD-000001",
                     "Passport Status": "verified",
                     "Verification Result": "verified",
                     "Package Contents": contents,
                 }
-                for index in range(1, 7)
+                for index in range(1, 2)
             ],
         }
         ready = module["safe_production_registry_readiness"](
@@ -678,6 +694,7 @@ class VerifiedFactGuardTests(unittest.TestCase):
         self.assertEqual(ready["status"], "READY")
         self.assertEqual(ready["size_variant_count"], 6)
         self.assertEqual(ready["declared_sku_identity_count"], 6)
+        self.assertEqual(ready["declared_variant_code_count"], 6)
         self.assertEqual(ready["validated_sku_binding_count"], 6)
         self.assertEqual(ready["verified_sku_row_count"], 6)
         self.assertEqual(ready["verified_passport_link_count"], 6)
@@ -703,8 +720,13 @@ class VerifiedFactGuardTests(unittest.TestCase):
             {
                 **product,
                 "product_id": None,
+                "passport_id": None,
                 "size_variants": [
-                    {key: value for key, value in variant.items() if key != "sku_id"}
+                    {
+                        key: value
+                        for key, value in variant.items()
+                        if key not in {"sku_id", "variant_code"}
+                    }
                     for variant in variants
                 ],
             },
@@ -712,12 +734,16 @@ class VerifiedFactGuardTests(unittest.TestCase):
         self.assertEqual(current_like["status"], "BLOCKED")
         self.assertIs(current_like["registry_tables_present"], True)
         self.assertIs(current_like["product_identity_present"], False)
+        self.assertIs(current_like["passport_identity_present"], False)
         self.assertEqual(current_like["size_variant_count"], 6)
         self.assertEqual(current_like["declared_sku_identity_count"], 0)
+        self.assertEqual(current_like["declared_variant_code_count"], 0)
         self.assertEqual(current_like["verified_sku_row_count"], 0)
         self.assertEqual(current_like["verified_passport_link_count"], 0)
         self.assertIn("PRODUCT_ID_MISSING_OR_INVALID", current_like["blockers"])
+        self.assertIn("PASSPORT_ID_MISSING_OR_INVALID", current_like["blockers"])
         self.assertIn("SIX_SKU_IDS_MISSING_OR_INVALID", current_like["blockers"])
+        self.assertIn("SIX_VARIANT_CODES_MISSING_OR_INVALID", current_like["blockers"])
 
         duplicate_product = json.loads(json.dumps(registry, ensure_ascii=False))
         duplicate_product["Products"].append(

@@ -49,6 +49,10 @@ class ExecutionLockTests(unittest.TestCase):
             "runtime_config": types.SimpleNamespace(
                 ConfigurationError=ValueError,
                 one_local_preview_source_stage_active=lambda *_args: False,
+                controlled_stage_1_source_stage_active=lambda *_args: False,
+                controlled_stage_5_source_stage_active=lambda *_args: False,
+                controlled_stage_15_source_stage_active=lambda *_args: False,
+                local_release_candidate_15_source_stage_active=lambda *_args: False,
             ),
         }
         exec(
@@ -122,7 +126,18 @@ class ExecutionLockTests(unittest.TestCase):
                     "10",
                     "11",
                 ),
+                CONTROLLED_STAGE_1_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_ARTWORK_IDS=(),
+                CONTROLLED_STAGE_15_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_15_ARTWORK_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS=(),
                 one_local_preview_source_stage_active=lambda *_args: True,
+                controlled_stage_1_source_stage_active=lambda *_args: False,
+                controlled_stage_5_source_stage_active=lambda *_args: False,
+                controlled_stage_15_source_stage_active=lambda *_args: False,
+                local_release_candidate_15_source_stage_active=lambda *_args: False,
             ),
         }
         exec(
@@ -158,6 +173,234 @@ class ExecutionLockTests(unittest.TestCase):
                     slides="01,02",
                 )
             )
+
+        controlled_output_ids = (
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06-28x35",
+            "06-35x44",
+            "06-44x55",
+            "06-55x70",
+            "06-80x100",
+            "06-100x120",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11",
+        )
+        controlled_namespace = {
+            "argparse": types.SimpleNamespace(Namespace=object),
+            "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": "1042",
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=ValueError,
+                ONE_LOCAL_PREVIEW_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_1_OUTPUT_IDS=controlled_output_ids,
+                CONTROLLED_STAGE_5_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_ARTWORK_IDS=(),
+                CONTROLLED_STAGE_15_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_15_ARTWORK_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS=(),
+                one_local_preview_source_stage_active=lambda *_args: False,
+                controlled_stage_1_source_stage_active=lambda *_args: True,
+                controlled_stage_5_source_stage_active=lambda *_args: False,
+                controlled_stage_15_source_stage_active=lambda *_args: False,
+                local_release_candidate_15_source_stage_active=lambda *_args: False,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(
+                    ast.Module(body=[node], type_ignores=[])
+                ),
+                str(PROJECT),
+                "exec",
+            ),
+            controlled_namespace,
+        )
+        validate_controlled = controlled_namespace[
+            "_validate_source_stage_request"
+        ]
+        controlled = request(
+            validate_config_only=False,
+            product_data=object(),
+            project_overlay=object(),
+            runtime_root=object(),
+            artworks="1042",
+            slides=",".join(controlled_output_ids),
+        )
+        self.assertEqual(validate_controlled(controlled), "controlled-stage-1")
+        with self.assertRaises(ValueError):
+            validate_controlled(
+                request(
+                    validate_config_only=False,
+                    product_data=object(),
+                    project_overlay=object(),
+                    runtime_root=object(),
+                    artworks="1042",
+                    slides="01,02",
+                )
+            )
+
+        stage_5_namespace = {
+            "argparse": types.SimpleNamespace(Namespace=object),
+            "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": "1042",
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=ValueError,
+                ONE_LOCAL_PREVIEW_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_1_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_OUTPUT_IDS=controlled_output_ids,
+                CONTROLLED_STAGE_5_ARTWORK_IDS=(
+                    "1048", "1042", "1047", "1050", "1043"
+                ),
+                CONTROLLED_STAGE_15_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_15_ARTWORK_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS=(),
+                one_local_preview_source_stage_active=lambda *_args: False,
+                controlled_stage_1_source_stage_active=lambda *_args: False,
+                controlled_stage_5_source_stage_active=lambda *_args: True,
+                controlled_stage_15_source_stage_active=lambda *_args: False,
+                local_release_candidate_15_source_stage_active=lambda *_args: False,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(
+                    ast.Module(body=[node], type_ignores=[])
+                ),
+                str(PROJECT),
+                "exec",
+            ),
+            stage_5_namespace,
+        )
+        validate_stage_5 = stage_5_namespace["_validate_source_stage_request"]
+        stage_5 = request(
+            validate_config_only=False,
+            product_data=object(),
+            project_overlay=object(),
+            runtime_root=object(),
+            artworks="1048,1042,1047,1050,1043",
+            slides=",".join(controlled_output_ids),
+        )
+        self.assertEqual(validate_stage_5(stage_5), "controlled-stage-5")
+        with self.assertRaises(ValueError):
+            validate_stage_5(
+                request(
+                    validate_config_only=False,
+                    product_data=object(),
+                    project_overlay=object(),
+                    runtime_root=object(),
+                    artworks="1042,1048,1047,1050,1043",
+                    slides=",".join(controlled_output_ids),
+                )
+            )
+
+        stage_15_artwork_ids = (
+            "518", "510", "525", "512", "966", "1101", "2008", "1136",
+            "396", "598", "1048", "1042", "1047", "1050", "1043",
+        )
+        stage_15_namespace = {
+            "argparse": types.SimpleNamespace(Namespace=object),
+            "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": "1042",
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=ValueError,
+                ONE_LOCAL_PREVIEW_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_1_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_ARTWORK_IDS=(),
+                CONTROLLED_STAGE_15_OUTPUT_IDS=controlled_output_ids,
+                CONTROLLED_STAGE_15_ARTWORK_IDS=stage_15_artwork_ids,
+                LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS=(),
+                one_local_preview_source_stage_active=lambda *_args: False,
+                controlled_stage_1_source_stage_active=lambda *_args: False,
+                controlled_stage_5_source_stage_active=lambda *_args: False,
+                controlled_stage_15_source_stage_active=lambda *_args: True,
+                local_release_candidate_15_source_stage_active=lambda *_args: False,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(
+                    ast.Module(body=[node], type_ignores=[])
+                ),
+                str(PROJECT),
+                "exec",
+            ),
+            stage_15_namespace,
+        )
+        validate_stage_15 = stage_15_namespace["_validate_source_stage_request"]
+        stage_15 = request(
+            validate_config_only=False,
+            product_data=object(),
+            project_overlay=object(),
+            runtime_root=object(),
+            artworks=",".join(stage_15_artwork_ids),
+            slides=",".join(controlled_output_ids),
+        )
+        self.assertEqual(validate_stage_15(stage_15), "controlled-stage-15")
+        with self.assertRaises(ValueError):
+            validate_stage_15(
+                request(
+                    validate_config_only=False,
+                    product_data=object(),
+                    project_overlay=object(),
+                    runtime_root=object(),
+                    artworks=",".join(reversed(stage_15_artwork_ids)),
+                    slides=",".join(controlled_output_ids),
+                )
+            )
+
+        release_candidate_namespace = {
+            "argparse": types.SimpleNamespace(Namespace=object),
+            "SOURCE_STAGE_PROCESS_VALIDATION_ARTWORK_ID": "1042",
+            "runtime_config": types.SimpleNamespace(
+                ConfigurationError=ValueError,
+                ONE_LOCAL_PREVIEW_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_1_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_5_ARTWORK_IDS=(),
+                CONTROLLED_STAGE_15_OUTPUT_IDS=(),
+                CONTROLLED_STAGE_15_ARTWORK_IDS=(),
+                LOCAL_RELEASE_CANDIDATE_15_OUTPUT_IDS=controlled_output_ids,
+                LOCAL_RELEASE_CANDIDATE_15_ARTWORK_IDS=stage_15_artwork_ids,
+                one_local_preview_source_stage_active=lambda *_args: False,
+                controlled_stage_1_source_stage_active=lambda *_args: False,
+                controlled_stage_5_source_stage_active=lambda *_args: False,
+                controlled_stage_15_source_stage_active=lambda *_args: False,
+                local_release_candidate_15_source_stage_active=lambda *_args: True,
+            ),
+        }
+        exec(
+            compile(
+                ast.fix_missing_locations(
+                    ast.Module(body=[node], type_ignores=[])
+                ),
+                str(PROJECT),
+                "exec",
+            ),
+            release_candidate_namespace,
+        )
+        validate_release_candidate = release_candidate_namespace[
+            "_validate_source_stage_request"
+        ]
+        release_candidate = request(
+            validate_config_only=False,
+            product_data=object(),
+            project_overlay=object(),
+            runtime_root=object(),
+            artworks=",".join(stage_15_artwork_ids),
+            slides=",".join(controlled_output_ids),
+        )
+        self.assertEqual(
+            validate_release_candidate(release_candidate),
+            "local-release-candidate-15",
+        )
 
         project_source = PROJECT.read_text(encoding="utf-8-sig")
         self.assertIn("import batch_source_stage_preflight", project_source)
@@ -340,6 +583,17 @@ class ExecutionLockTests(unittest.TestCase):
                     "size_variants": []
                 },
             ),
+            "registry_records": lambda *_args, **_kwargs: {},
+            "load_marketplace_copy_approval": lambda *_args, **_kwargs: {},
+            "load_size_slide_seller_article_approval": (
+                lambda *_args, **_kwargs: {}
+            ),
+            "product_for_artwork": (
+                lambda _catalog, _artwork, _registry, _approval, _size_approval: {
+                    "size_variants": []
+                }
+            ),
+            "validate_applied_marketplace_copy": lambda _product: None,
             "data_authority": types.SimpleNamespace(
                 validate_physical_format_plan=lambda value: value,
             ),
@@ -391,6 +645,7 @@ class ExecutionLockTests(unittest.TestCase):
             project={},
             visual_cfg={},
             references=Path("references"),
+            repository=Path("repository"),
         )
         self.assertEqual(len(process_calls), 1)
         args, kwargs = process_calls[0]
@@ -481,7 +736,7 @@ class ExecutionLockTests(unittest.TestCase):
         source = function_source(PROJECT, "main")
         catalog = source.index("product_catalog =")
         registry = source.index("registry = registry_records")
-        bound_product = source.index("product_for_artwork(product_catalog, art_path.stem, registry)")
+        bound_product = source.index("product = product_for_artwork(")
         planning = source.index("physical_format_plans")
         geometry_planning = source.index("geometry_plans")
         exact_geometry = source.index("geometry_authority.plan_exact_geometry")
@@ -500,12 +755,7 @@ class ExecutionLockTests(unittest.TestCase):
         worker = function_source(PROJECT, "_fast_render_worker")
         self.assertIn("prevalidated_products_by_artwork", main)
         self.assertIn("prevalidated_projects_by_artwork", main)
-        self.assertEqual(
-            main.count(
-                "product_for_artwork(product_catalog, art_path.stem, registry)"
-            ),
-            1,
-        )
+        self.assertEqual(main.count("product = product_for_artwork("), 1)
         self.assertIn('"product": copy.deepcopy(product)', main)
         self.assertIn('"physical_format_plan": physical_format_plans[art_path.stem]', main)
         self.assertIn('"exact_geometry_plan": geometry_plans[art_path.stem]', main)

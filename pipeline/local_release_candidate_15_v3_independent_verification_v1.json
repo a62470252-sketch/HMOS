@@ -1,0 +1,71 @@
+{
+  "schema": "hmos.local-release-candidate-15-v3-independent-verification.v1",
+  "status": "PASS",
+  "date": "2026-08-24",
+  "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v3",
+  "output_root": "generator/runtime/.runtime/local-release-candidate-15-v3/release_candidate_media_masters",
+  "verification": {
+    "artwork_directory_count": 15,
+    "receipt_record_count": 240,
+    "filesystem_png_count": 240,
+    "unique_artwork_output_identity_count": 240,
+    "png_1200x1600_rgb_pass_count": 240,
+    "sha256_and_byte_count_pass_count": 240,
+    "watermark_roundtrip_to_verified_stage_15_pass_count": 240,
+    "preview_watermark_present_count": 0,
+    "failed_check_count": 0,
+    "total_media_master_bytes": 450541996,
+    "output_manifest_digest": "ddeb1749827437f4a4bb4f386146b8f65df56643ad24ee8d55579edc0a6e8e24"
+  },
+  "point_of_use_execution": {
+    "approved_source_count_reverified_and_read": 15,
+    "source_pixels_decoded": true,
+    "sequential_execution": true,
+    "fast_workers_used": false,
+    "old_results_overwritten": false
+  },
+  "preserved_history": {
+    "v1": {
+      "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v1",
+      "candidate_png_count": 0,
+      "authorization_state_sha256": "c2c240e8d0a0edfbd872a91cb7f8ca4dc43fbb78ded97af5467125691a616b54",
+      "preserved": true
+    },
+    "v2": {
+      "runtime_root": "generator/runtime/.runtime/local-release-candidate-15-v2",
+      "candidate_png_count": 5,
+      "authorization_state_sha256": "1c30749d9b4c432cdce8837d513eca88145b88fd2e2dcc9dff493884adce4551",
+      "preserved": true
+    }
+  },
+  "evidence": {
+    "runtime_receipt": {
+      "path": "generator/runtime/.runtime/local-release-candidate-15-v3/LOCAL_RELEASE_CANDIDATE_15_V3_RECEIPT.json",
+      "sha256": "3a4fface24752f14698de1d287216f0fef6b69b630b299000cc4d567fedcc875"
+    },
+    "authorization_state": {
+      "path": "generator/runtime/.runtime/local-release-candidate-15-v3/authorization_state.json",
+      "sha256": "4ffcf1cb5069270ec98a6b3f20f5644df427013d2fc6a6d946568ab7dcf97913",
+      "status": "COMPLETED_LOCAL_RELEASE_CANDIDATE_15_V3_FRESH_COMPLETION"
+    },
+    "verified_stage_15_receipt": {
+      "path": "generator/runtime/.runtime/controlled-stage-15-all-v1/CONTROLLED_STAGE_15_RECEIPT.json",
+      "sha256": "65f7f63fb949a684206c8aaec2490660f019220ac7b0db0d2c2d2f36732e17fc"
+    },
+    "verified_stage_15_visual_qa": {
+      "path": "pipeline/matrix_prep_15_visual_qa_v1.json",
+      "sha256": "2f46c8683e448731e88eff3b5b50b040a0aaec43e0fb94adf2e722ae96c6af28"
+    }
+  },
+  "external_actions": {
+    "wb_actions": 0,
+    "product_release_actions": 0,
+    "publication_actions": 0,
+    "network_upload_actions": 0,
+    "push_actions": 0,
+    "registry_mutations": 0,
+    "product_data_mutations": 0,
+    "source_file_mutations": 0
+  },
+  "scope_note": "This verifies a local visual candidate only. Marketplace Release readiness remains BLOCKED and no publication authority is granted."
+}
