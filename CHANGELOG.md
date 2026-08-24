@@ -1,7 +1,436 @@
 # Project memory changelog
 
+## 2026-08-24
+
+- Completed the owner-authorized cleanup of Windows temp, Codex `.tmp`, and
+  Codex `.sandbox-bin` without deleting their roots. The initial execution
+  cleaned files but its size report failed on an empty collection; the corrected
+  continuation completed and left only `12` locked files / `18.68 MiB`.
+  Compared with the rounded pre-cleanup survey, approximately `0.83 GiB` was
+  removed. Project data and active/archived Codex sessions were untouched. The
+  separate rejected-raster purge remains unexecuted because its OneDrive-backed
+  files require explicit acknowledgement of synchronized cloud deletion.
+- Replaced the active photobank search order under the direct owner decision.
+  New lookups use only `РЕДАКТИРОВАННЫЕ` first and `НЕРЕДАКТИРОВАННЫЕ` second;
+  the former six-folder first tier is excluded from active search. Preserved the
+  old rule only for immutable historical-audit verification. Because the owner
+  reports updated artwork files, R2 source receipts and authority are now
+  historical for their old hashes pending a new source audit and binding. No
+  pixel decode, Preview, render, WB, Release, publication, network upload or
+  push ran.
+- Completed the owner-authorized exact-duplicate cleanup of the old photobank
+  copy in Downloads. Same relative path, byte length and SHA-256 were required,
+  with an immediate pre-delete hash recheck. Deleted `9,818` exact duplicates
+  (`58,048,115,098` bytes / `54.06 GiB`) with zero failures; all `9,974` files
+  in the active photobank remained. Preserved `115` non-duplicates
+  (`174.88 MiB`) for separate review and recorded the operation in
+  `pipeline/old_photobank_duplicate_cleanup_manifest_v1.json`.
+- Recorded the owner's later visual rejection of the completed local `v3`
+  candidate. The `240/240` PNG count, RGB/dimension/hash checks and clean-byte
+  proof remain valid, but the circle/oval/aperture-driven design is not an
+  acceptable presentation of a rectangular canvas product. The earlier visual
+  QA is now historical technical evidence, not owner approval. Preserved all
+  Stage-15 and `v1`/`v2`/`v3` results without modification and added a complete
+  new-task handoff. The next controlled step is a three-slide prototype for
+  `КИ1042(28х35)`, not another full-matrix render. WB, Release, publication,
+  network upload and push remain blocked.
+- Completed the owner-confirmed fresh local clean candidate in isolated root
+  `v3`. The executor reverified/read all `15` approved sources and sequentially
+  created exactly `240/240` RGB PNG Media Masters at `1200 x 1600` without
+  Preview watermarks. Independent verification reopened and hash-checked all
+  `240`; the aggregate manifest is
+  `ddeb1749827437f4a4bb4f386146b8f65df56643ad24ee8d55579edc0a6e8e24`.
+  The earlier internal visual QA found no clipping/overlap blocker, but a later
+  direct owner decision rejected the visual design and supersedes any
+  production-suitability interpretation of that QA. The preserved `v1` and
+  `v2` roots remain unchanged at `0/240` and `5/240`. Registry, Product Data and sources were not
+  changed; fast workers, WB, product Release, publication, network upload and
+  push remained unused. This is a local visual candidate, not publication
+  authority, and marketplace Release readiness remains `BLOCKED`.
+- Ran the owner-confirmed zero-output recovery in isolated root `v2`. The
+  pre-render local visual gate passed all `240/240` routes and the executor
+  reverified/read all `15` sources, but a stale per-slide output-ID variable
+  stopped the run after five clean common slides for Artwork `518`, before the
+  first size-specific output. Preserved the exact `5/240` partial root and
+  recorded it without claiming completion. Corrected the one-line routing bug
+  without another render and added a focused regression test; `31/31` focused
+  tests pass. The later owner-confirmed fresh `v3` attempt completed and now
+  supersedes this partial attempt as the current local-candidate result.
+  No old output, Registry, Product Data or source was changed; fast workers,
+  WB, product Release, publication, network upload and push remained unused.
+- Attempted the exact local clean Release Candidate for all `15` Artworks. The
+  one-time path reverified and read the approved sources, then stopped before
+  the first candidate save because marketplace Release readiness was not
+  complete. The failed root is preserved with `0/240` candidate PNG files and
+  no overwritten result. Recorded the exact failure and a separate inert
+  zero-output recovery request. The later owner-confirmed `v2` recovery and
+  fresh `v3` completion supersede this failed attempt as current state.
+  No Registry/Product Data/source mutation, fast worker, WB, product Release,
+  publication, network upload or push occurred.
+- Completed the exact user-authorized controlled `MATRIX_PREP_15` run. The
+  executor point-of-use reverified and decoded the `15` approved sources and
+  sequentially created exactly `240` new watermarked RGB PNG Media Masters at
+  `1200 x 1600` in an isolated root without overwriting old results.
+  Independent verification reopened and hash-checked `240/240`; complete visual
+  QA found no blocking defect. Artworks `518`, `525`, `396`, and `598` retain a
+  nonblocking warning because their `800 x 1000` sources are below the
+  recommended `900 px` minimum width. Current aggregate audit v13 closes the
+  controlled generator-preparation objective. All `732` generator tests pass
+  using their required ordinary/frozen runners. Fast workers, WB, Release,
+  publication, network upload and push did not run; Registry, Product Data and
+  source files were not changed.
+- Earlier that day, added a fail-closed Stage-15 execution-readiness audit and inert
+  one-shot authority request. The audit proves configuration/content readiness
+  for `15/15`, `90/90` exact seller-article bindings and `240` planned Media
+  Masters, while preserving the honest current output count `0/240`. Earlier
+  Stage-1/Stage-5 files are classified as historical because they predate later
+  content activation. The verifier passes `3/3`; a repeated exact no-write
+  validation passes, and metadata-only sizing estimates about `446 MB` for the
+  new 240-file set against about `150 GB` observed free. The new output root is
+  absent. No pixel read, decode, render, output, WB, Release, publication,
+  network upload or push ran. This is preserved as immutable pre-execution
+  history and is superseded as current state by the completed result above.
+- Activated the owner-confirmed working marketplace copy version `1` for the
+  remaining `14` Artworks through an exact official Approval and pure no-render
+  authority. Artworks `518` and `525` now use category `Животные`. Approved
+  titles, plots, categories, WB picture values, SEO phrases, descriptions and
+  `84` deterministic six-size marketplace names are connected; together with
+  the separate KИ1042 authority, individual copy is configured for `15/15`.
+  Authority tests pass `5/5`, matrix integration tests `4/4`, application tests
+  `3/3`, and standard validation passes at `15` Artworks / `240` planned routes
+  with real sources unused, outputs unwritten and execution locked. No WB
+  article, barcode or corporate identifier was invented. No pixel read,
+  Preview, render, fast worker, mobile output, WB, Release, publication,
+  network upload or push ran. A later working version requires new explicit
+  owner confirmation.
+
+## 2026-08-23
+
+- Applied the exact user-confirmed closed `MATRIX_PREP_15` no-render content
+  transaction. The remaining `60` exact seller-article/size lines are active
+  for the ten prepared Artworks and all prior `30` lines are preserved, giving
+  `90/90` exact lines across `15/15`. The already accepted common canvas,
+  gallery-wrap, digital-print, mounting and package facts are connected for the
+  other `14` Artworks without creating a new claim or Registry identity.
+  Individual title, subject, Hero and SEO copy remains authorized only for
+  Artwork `1042`; nothing was invented for the other `14`. Exact hashes fail
+  closed, focused current-contour tests pass `54/54`, and frozen no-write
+  validation passes at `15` Artworks / `240` planned routes with outputs
+  unwritten and execution locked. No pixels, Preview, render, fast worker,
+  mobile output, WB, Release, publication or push action ran.
+- Prepared, but did not activate, the two exact no-render transactions needed
+  before `MATRIX_PREP_15`: all `60` missing seller-article/size bindings for
+  the remaining ten Artworks and a fail-closed Registry claim bridge for the
+  `14` Artworks without visible common material claims. Every Product,
+  Passport and six-SKU chain revalidates against the exact current Product
+  Data and Approved Registry; focused hostile tests pass `8/8`. Both request
+  files explicitly await user confirmation, the active generator hash is
+  unchanged, and no individual title, subject, SEO or marketplace copy was
+  granted. No pixels, output, WB, Release, publication or push action ran.
+- Added a no-pixel, no-render `MATRIX_PREP_15` content-readiness audit after
+  completion of `PROFILE_PREP_5`. It records that sources, source-use
+  authority and Registry binding are complete for `15/15`, while only `30/90`
+  size-specific slide-`06` seller-article lines are active and owner-approved
+  individual marketplace copy exists only for Artwork `1042`. The exact
+  common material, print and package facts remain present in the Approved
+  Registry; a generic Registry-to-visible-slide claim bridge is missing for
+  the other `14` Artworks. Stage `15` remains locked pending exact content,
+  no-render correction and separate execution authority. No pixels, output,
+  WB, Release, publication or push action ran.
+- Completed the exact user-authorized controlled `PROFILE_PREP_5` run for
+  Artworks `1048`, `1042`, `1047`, `1050`, and `1043`. A prior no-render
+  transaction attached `24` exact seller-article/size lines for the four new
+  Artworks and retained all six КИ1042 lines. Five approved shared masters were
+  reverified and decoded at point of use; a new isolated output root contains
+  exactly `80` Media Master RGB PNGs (`16` per Artwork, `1200 x 1600`).
+  Independent hash/image verification passes `80/80`, and visual review passes
+  all `30/30` size-specific slide-`06` article/highlight combinations without
+  overlap or clipping. The four new Artworks keep honest placeholders where
+  owner-approved title, Hero characteristics and material copy are still
+  absent. No old result was overwritten; fast workers, mobile files, WB,
+  Release, publication and push did not run. Stage `15` remains separately
+  locked.
+- Completed the exact user-authorized source-independent visual check for all
+  six current Artwork `1042` slide-`06` variants. The successful `v2` attempt
+  created exactly six watermarked `1200 x 1600` RGB PNGs. Full-frame inspection
+  passes `6/6`: selected size, matching full seller article, six-size set,
+  badge, layout and watermark are readable with no overlap or clipping. The
+  initial `v1` attempt stopped before template decode/output and is retained as
+  audit evidence. Only the pinned slide-`06` template was decoded; Artwork and
+  photobank files were not accessed. Fast workers, WB, Release, publication
+  and push did not run. This is Preview-only evidence, not Release approval.
+- Applied the exact user-confirmed no-render configuration for the five
+  remaining Artwork `1042` seller articles on slide `06`. Each existing
+  Registry-backed article is now bound only to its matching `06-WxH` output;
+  together with the unchanged `06-28x35` line, the active map is `6/6`.
+  Added a pure fail-closed authority, byte-pinned approval, application receipt,
+  verifier and hostile mutation tests. The isolated all-15 validation passes at
+  `15` Artworks / `240` routes with `PASS_NO_DECODE_NO_RENDER`, outputs
+  unwritten and execution locked. No pixel read, Preview, render, fast worker,
+  WB action, Release, publication or push ran. The completed Stage-1 PNGs were
+  not changed; a later visual render remains separately approval-bound.
+- Completed the exact user-authorized controlled `SOURCE_PREP_1` run for
+  Artwork `1042` in the frozen isolated runtime. The source was reverified at
+  point of use and decoded; exactly `16` watermarked `1200 x 1600` RGB PNG
+  Media Masters were produced (`10` shared plus `6` exact-size slide-`06`
+  files). No desktop/mobile derivative, contact sheet, report or cache was
+  emitted; fast workers were false and WB, Release, publication and push were
+  zero. All `16` files passed hash/image checks and full-resolution inspection.
+  Ten shared outputs and all six selected-size states are visually intact, but
+  visual/content acceptance remains blocked: current copy authority shows the
+  seller article only on `06-28x35`, while the other five exact articles remain
+  safely present in Product Data and Approved Registry. Recorded the exact
+  execution, visual QA and rejected pre-render runtime-root attempt without
+  rewriting any consumed evidence. The exact executable bytes pass the full
+  generator suite `684/684`, and focused recovery checks pass `62/62`. No
+  commit or push was performed.
+- Replaced the stale no-effect controlled-readiness aggregation with the exact
+  current evidence: Registry/Registry-to-stage is now reported as `15/15` and
+  accepted pilot manual visual QA as `1/15`. Readiness receipt v13 and completion
+  audit v12 both verify fail-closed; stages remain `0/3`. Stage `1` is blocked
+  by point-of-use source revalidation and absent separate execution authority;
+  stages `5` and `15` additionally require batch visual QA. Standard and frozen
+  no-render validation pass with outputs unwritten, the generator suite passes
+  `675/675`, stabilization passes `19/19`, and continuity returns
+  `PASS_NO_WRITE`. Full pipeline discovery is `150/154`; the four failures are
+  immutable historical verifiers pinned to superseded hashes and were not
+  weakened. No pixels, Preview, render, fast worker, WB, Release, publication,
+  push, commit, or staging action ran.
+- Completed the user-authorized current configuration repin and historical
+  Preview repair without reading pixels or executing any output path. Added
+  immutable source/configuration receipt v3 and current no-render stage/
+  projection receipts v4. Standard and frozen validation now pass at `15`
+  Artworks / `240` routes with decode, render, Preview, WB, Release and push
+  false. The active generator is pinned to current Approved Registry hash
+  `bc398436...d816ba`. Because no retained original Preview-7 generator file
+  existed, created an explicitly classified after-event reconstruction; it was
+  accepted only after exact SHA-256 match to `36433c77...fd822a8` and is bound
+  to the retained historical Registry `5d10b6ef...f10d2`. Full generator tests
+  pass `674/674`; the current v11 audit and all `19/19` stabilization tests also
+  pass. Full pipeline discovery is `144/148`: four immutable historical
+  verifiers correctly reject superseded active hashes and were not weakened.
+  Readiness is v12 and completion audit v11; controlled stages
+  remain `0/3` because frozen readiness aggregation is stale and batch visual
+  QA/execution authority remain absent. No fast worker, publication or push ran.
+- Applied the separately authorized no-render Registry-to-stage configuration
+  binding for the remaining `14` Artworks. Both current Product Data copies now
+  carry exact `15/15` Product and Passport identities plus `90/90` exact SKU and
+  Product-local Variant Code links. The stage manifest changed only its
+  dependent `product_data_sha256`; all existing seller/WB/barcode/source facts
+  and execution locks are unchanged. Three exact before-byte backups were
+  retained. Independent exact verification and runtime Product Data schema
+  validation pass. Current Product Data SHA-256 is
+  `4058c3f4...bd2089`; current stage SHA-256 is `93db38b3...c4dd`.
+  The frozen standard stage entry correctly remains blocked on
+  `BSP004_STAGE_MANIFEST_INVALID` because its immutable v2 receipt pins the
+  previous hashes; this now requires a separate narrow code-and-receipt repin.
+  Full generator regression is `672/673`; the sole failure is the consumed
+  historical Preview test still pinning the pre-remaining-14 Registry hash.
+  That code/test binding was not changed under configuration-only authority.
+  Readiness is updated to v11 and the completion audit to v10. No source pixels,
+  Preview, render, fast worker, WB, Release, publication or push ran.
+- Completed the user-authorized official append-only Registry Create for the
+  remaining `14` Artworks in the exact confirmed order. Added `14` Products,
+  `14` verified Passports, `84` exact SKU rows, `84` Product-local Variant
+  Codes, `112` ledger entries and `126` change events. Current Registry totals
+  are `16/16/90` Product/Passport/SKU, `122` corporate objects and `138` change
+  events. All `84` seller articles are exact; `13` existing WB/barcode pairs
+  remain in the bound matrix, `71` absent pairs remain empty, and no WB identity,
+  barcode or `SIZE-ID` was invented. Artifact-tool workbook validation and
+  visual QA pass `14/14`, with zero formula errors. The current Registry SHA-256
+  is `bc398436...d816ba`; the previous bytes remain recoverable at the path in
+  `pipeline/remaining_14_registry_create_result_v1.json`. Registry readiness is
+  now `15/15`; Registry-to-stage binding and manual visual readiness remain
+  `1/15`, and controlled stages remain `0/3`. Historical prewrite verifiers now
+  read the retained before-copy; the full pipeline suite passes `141/141`. No
+  source pixels, Artwork Preview
+  or render, fast worker, WB, Release, publication or push ran.
+- Added a pure in-memory row planner for the locked remaining-14 Registry
+  transaction. It deterministically checks `14` Product, `14` Passport, `84`
+  SKU, `112` ledger and `126` history skeletons, including exact seller
+  articles, six-size Variant Codes, `13` preserved WB pairs and `71` empty WB
+  identities. All authority-dependent dates/references remain empty, no
+  workbook library or write surface is imported, and all identifiers stay
+  unreserved. Focused tests pass `4/4`; the full pipeline suite passes
+  `135/135`. The Approved Registry and all external/output gates are unchanged.
+- Added a locked no-write transaction projection for the exact remaining-14
+  Registry Create request. It fixes future append ranges and projects the
+  Approved Registry from `2/2/6` to `16/16/90` Product/Passport/SKU rows,
+  `122` ledger rows, `138` change-history rows and `90` assigned Variant Codes.
+  Seven prewrite gates, atomic replacement, rollback and no-partial-commit
+  rules are explicit. The verifier and `4/4` focused tests pass; the complete
+  pipeline suite passes `131/131`. No identifier was reserved, no Registry row
+  was changed, and no Preview, render, WB, Release, publication or push ran.
+- Inspected the Approved Product Master Registry and Registration Definition
+  read-only, then prepared the exact remaining-14 Registry Create request
+  without reserving or allocating anything. The request places the four
+  stage-5 Artworks first and calculates current candidates
+  `PROD-000003`–`PROD-000016`, `PASS-000003`–`PASS-000016`,
+  `SKU-000007`–`SKU-000090` and Product-local `VAR-0001`–`VAR-0006`.
+  It preserves `13` existing WB article/barcode pairs, leaves `71` absent
+  pairs unassigned, and confirms that optional Registry fields may remain
+  blank instead of being invented. The fail-closed verifier and `4/4` focused
+  tests pass. The Approved Registry, pixels, Preview outputs and all external
+  action gates are unchanged.
+- Applied the user-authorized mobile-only Hero correction for Artwork `1042`:
+  the four confirmed characteristics now use a two-by-two grid above the
+  Preview watermark at `320/375/430 px`. Consumed the exact seventh one-shot
+  local Preview at `28×35`; it produced `11` desktop, `11` master and `33`
+  mobile cards. Fast workers were false and WB, Release, publication and push
+  actions were zero. Visual inspection passes all three corrected Hero widths.
+  Byte comparison with attempt `6` found exactly three changed files—the three
+  mobile Hero exports—and `52` unchanged core files. Recorded the path-free QA,
+  readiness v9 and completion audit v8; pilot visual QA is complete, while the
+  larger goal remains blocked by Registry and batch work for the other `14`.
+- Consumed the exact user-authorized sixth local Preview for Artwork `1042` at
+  `28×35`. It produced `11` desktop JPGs, `11` master PNGs and `33` mobile
+  JPGs. Fast workers were false; WB, Release, publication and push actions were
+  zero. Manual review passed all desktop cards and mobile slides `02`–`11` at
+  `320 px`. Slide `01` is blocked because its four confirmed feature labels
+  overlap the Preview watermark at `320/375/430 px`. Recorded the exact receipt,
+  output tree and visual result, updated controlled readiness to v8 and the
+  completion audit to v7. No further Preview or external action was performed.
+
 ## 2026-08-22
 
+- Applied the exact owner-confirmed KИ1042/28×35 marketplace-copy package
+  without render. The active generator now supplies `Городская улица`, the
+  exact 51-character WB name, `города и страны`, four verified feature labels
+  and `Подарок`. Only `06-28x35` receives
+  `Артикул продавца: КИ1042(28х35)`; the other five sizes do not inherit it and
+  no WB article is invented. The exact frozen no-write validation passes at
+  `15` Artworks / `240` routes. Current readiness remains `0/3` because the new
+  configuration still needs a separately authorized Preview and manual visual
+  review. No Preview, render, fast worker, WB, Release, publication or push ran.
+- Prepared the exact no-write Registry scope for the `14` Artworks still
+  unregistered after `КИ1042`: `14` Products, `14` Passports, `84` SKU rows,
+  `84` Variant Codes and `112` corporate identifiers remain required. The
+  accepted matrix supplies `84/84` exact seller articles, including `13`
+  existing WB article/barcode pairs and `71` unassigned WB identities that
+  cannot be invented. For the five-Artwork stage, only `КИ1048`, `КИ1047`,
+  `КИ1050` and `КИ1043` remain to register. The verifier returns
+  `PASS_NO_REGISTRY_WRITE` and hostile tests pass `5/5`. The same preparation
+  separates common approved facts (gallery wrap, moisture resistance, exact
+  `1 cm` depth and rear construction) from `КИ1042`-only facts that still need
+  one direct batch decision (brand/category assignment, names, materials,
+  country, Package Contents and Collection). No identifier was allocated and
+  the Approved Registry, images and execution locks are unchanged.
+- Added one dormant, pure marketplace-copy authority contract and `5/5`
+  focused hostile tests. The module accepts only a future exact
+  `USER_CONFIRMED` record matched to verified Artwork/size/seller identity,
+  the pinned `40`-value WB picture dictionary and four verified feature facts.
+  It is imported nowhere, rejects the current proposal, changes no active
+  slide/config/Registry/output, and keeps Preview/render/WB/Release/
+  publication/push false.
+- Preserved `14` recovered SEO/analytics documents in a portable SHA-256 index
+  and recorded the user's direct correction that the newest available WB,
+  MPSTATS and MarketGuru set remains the current working baseline until a newer
+  export exists. Source dates remain visible and no source file was copied or
+  changed. Exact read-only search of `12` registered workbooks found no
+  individual SEO Passport or approved marketplace name for `КИ1042`.
+- Prepared and verified one no-active-change marketplace-copy correction
+  request for current-R2 `КИ1042`. Registry/rules already prove the selected
+  seller article and slide-`07` material statements. The request proposes
+  `Городская улица`, the selected-size WB name, WB value `города и страны`, the
+  exact seller article on slide `06`, and neutral `Подарок` content for direct
+  owner review. Four focused tests pass. Active configuration, Registry,
+  Preview outputs and all execution/Release/WB/push states are unchanged.
+- Consumed the exact fifth one-shot local Preview for current Tier-One R2
+  Artwork `1042` at `28 x 35 cm`. Point-of-use checks bound the current stage,
+  Product data and `900 x 1125` shared source before decode. The sequential run
+  produced `11` desktop JPGs, `11` master PNGs and `33` mobile JPGs, with fast
+  workers false and zero WB, Release and push actions. Manual inspection of all
+  desktop and all `320 px` cards passes the current-source composition and
+  six-size layout, but marketplace content remains blocked: slide `01` still
+  has name/characteristics placeholders, slide `06` has stale post-registration
+  copy, and slide `07` has unresolved material facts. Slide `08` matches the
+  confirmed package contents. Recorded the path-free result and readiness v6;
+  the completion audit is now v5 with `PILOT_MARKETPLACE_COPY` as the next
+  blocker. No second Preview, fast worker, WB, Release, publication or push ran.
+- Completed the user-confirmed exact Registry-to-stage binding for `КИ1042`:
+  `PROD-000002`, `PASS-000002`, six SKU IDs and `VAR-0001`–`VAR-0006` are now
+  present in the current ignored R2 product data. The verifier exact-matches
+  Product, Passport, SKU, Variant Code, full seller article and readable size.
+  The frozen no-render runtime passes at `15` Artworks / `240` routes and now
+  reports Registry readiness `READY`, registration `COMPLETED`, verified SKUs
+  `6/6`, Passport links `6/6`, and Registry-ready Artworks `1/15`. Recorded the
+  current path-free result as
+  `pipeline/artwork_1042_production_registry_readiness_v3.json`. The current
+  completion audit is now v4: `7` requirements complete, `2` blocked, with
+  current-source pilot visual QA as the next blocker. No Preview, render, fast
+  worker, WB, Release, publication or push ran.
+- Ran the user-authorized post-Registry no-render readiness recheck. The old
+  pre-R2 stage index correctly failed `BSP004_STAGE_MANIFEST_INVALID`; it was
+  left unchanged. The current R2 stage passed at `15` Artworks / `240` routes,
+  and the exact frozen runtime returned `PASS_NO_WRITE_CONFIG_VALIDATION` with
+  no decoded pixels or outputs. Generator Registry readiness remains blocked
+  because the ignored R2 stage product still has no bound `PROD-000002` or six
+  SKU IDs, although the Approved Registry itself is populated and verified.
+  Recorded the current path-free result as
+  `pipeline/artwork_1042_production_registry_readiness_v2.json`. No Preview,
+  render, fast worker, WB, Release, publication or push ran.
+- Completed the user-authorized official Registry Create for `КИ1042` in the
+  Approved Product Master Registry: `PROD-000002`, verified `PASS-000002`, six
+  `SKU-000001`–`SKU-000006` records and Product-local
+  `VAR-0001`–`VAR-0006`. Exact seller articles remain in SKU Engineering Alias,
+  sizes are exact readable text without invented `SIZE-ID`, and the confirmed
+  Package Contents is identical across Passport and all SKU rows. Added
+  `LED-000003`–`LED-000010` and `CHG-000004`–`CHG-000012`; all populated rows
+  pass and workbook validation is `14/14 PASS`, `0 FAIL`, overall `PASS`, with
+  no formula errors. Updated Registry SHA-256 is `5d10b6ef...adf10d2`. No
+  Preview, render, fast worker, WB, Release, publication or push ran.
+- Prepared one local, non-registering Registry Create application workbook for
+  `КИ1042`: one Product row, one Product Passport row, and six SKU rows. All six
+  seller articles were reverified as one exact match each at `Товары!B556` in
+  the six authoritative Upload Excel files. The confirmed Package Contents is
+  identical in the Passport and all six SKU rows. Corporate Product/Passport/
+  SKU IDs, Variant Codes, and other unapproved corporate fields remain blank;
+  the Approved Registry is unchanged. Post-export re-import reports 12/12
+  controls PASS and no formula errors. No Artwork/card Preview or render, fast
+  worker, WB action, Release, publication, or push ran.
+- Recorded the direct exact source-use authority rebind for the nine new
+  first-tier source hashes. The current combined v2 authority now covers
+  `15/15` exact R2 records while preserving technical signatures at `0/15`,
+  external license audit false, point-of-use revalidation required, and every
+  Preview/render/fast-worker/WB/Release/publication/push flag false. The frozen
+  no-write runtime validates `15` Artworks / `240` routes with source authority
+  `15/15`, outputs unwritten, and execution locked. The completion audit moves
+  from `5 complete / 4 blocked` to `6 complete / 3 blocked`; the next blocker
+  is the corporate Product/Passport/SKU Registry. Fresh safe verification
+  passes `664/664` generator tests, `100/100` pipeline tests, `19/19`
+  stabilization tests, and the official continuity validator returns
+  `PASS_NO_WRITE`.
+- Consumed the exact one-shot local decode/preparation authority for first-tier
+  Artworks `518`, `525`, `2008`, `396`, `598`, `1048`, `1042`, `1050`, and
+  `1043`. Created a new controlled R2 root with `9` clean shared masters and
+  `54` deterministic six-size PNGs; all originals and older controlled roots
+  remained unchanged. The current v2 receipt now proves `15/15` exact
+  first-tier source matches, `15` shared masters, `90` size variants, and
+  `45/45` no-render preflights. No card Preview/render, fast worker, WB,
+  Release, publication, or push ran. The old hash-bound source-use authority
+  covers only the six unchanged records, so the next gate is the exact
+  nine-hash authority rebind; the former Artwork `1042` Preview is historical
+  for the newly rebuilt source. Post-operation verification passes `664/664`
+  generator tests, `98/98` pipeline tests, `19/19` stabilization tests, and the
+  official continuity validator returns `PASS_NO_WRITE`.
+- Restored the user-confirmed full Artwork key (`seller type + shape family +
+  number`) and exact photobank search order in a pure runtime policy. A
+  path-free comparison against the unchanged full freeze workbook found all
+  `15` selected keys unfrozen with one first-tier candidate each, but only
+  `6/15` historical source hashes match; `9/15` require a controlled source
+  rebuild. The mass-generator completion audit now fails closed on this new
+  first blocker. No source pixels were decoded, no image was changed, and no
+  Preview, render, WB, Release, publication, or push ran. Fresh safe
+  verification passes `664/664` generator tests, `90/90` pipeline tests, and
+  `19/19` stabilization tests; continuity is `PASS_NO_WRITE`.
+- Recovered and durably indexed the local mass-upload and photobank documents
+  without copying private workbooks into Git. The path-portable register binds
+  the `16` upload workbooks / `26,055` seller-article rows, the full photobank
+  freeze audit (`4,651` Artwork keys; `393` frozen; `2,235` affected SKU), the
+  fourteen working upload copies, the main group-mapping report, three waiting
+  lists, and supporting Batch 29/30/normalization evidence by exact byte size
+  and SHA-256. The accepted record preserves the existing upload-Excel
+  authority and treats classification/freeze reports as review evidence only.
 - Consumed the exact fourth corrected Artwork `1042` / `28 x 35 cm` Preview
   capability once. It produced `11` desktop JPGs, `11` master PNGs, and `33`
   mobile JPGs; fast workers were false and WB/Release/push actions were zero.
@@ -776,3 +1205,11 @@
   `AGENTS.md` and `decisions/`, while retaining explicit stops for authority
   conflicts, secrets, destructive actions, external publication, push, WB, and
   Release.
+- Recovered the exact source chain for the remaining 14 individual marketplace
+  copy records: `84/84` seller articles exist, while no approved individual SEO
+  passport was present in the registered historical/current workbooks.
+- Added a fail-closed `DRAFT_OWNER_REVIEW_REQUIRED` JSON proposal and a
+  five-sheet owner-review workbook covering titles, plots, WB picture values,
+  SEO groups, descriptions and all 84 SKU title variants. The workbook passed
+  post-export verification with five sheets, 252 formula cells and zero formula
+  errors; no draft copy was activated in the generator.

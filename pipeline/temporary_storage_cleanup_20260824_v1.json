@@ -1,0 +1,61 @@
+{
+  "schema": "hmos.temporary-storage-cleanup.20260824.v1",
+  "completed_at_utc": "2026-08-24T16:40:46.3274412Z",
+  "status": "COMPLETED_WITH_LOCKED_OR_REPARSE_ITEMS_SKIPPED",
+  "authority": "DIRECT_USER_AUTHORIZATION_2026_08_24",
+  "continuation_after_interrupted_reporting_attempt": true,
+  "safety": {
+    "exact_roots_only": true,
+    "root_directories_preserved": true,
+    "reparse_points_skipped": true,
+    "failed_or_locked_files_preserved": true,
+    "project_files_untouched": true,
+    "codex_sessions_and_archived_sessions_untouched": true
+  },
+  "result": {
+    "deleted_files": 18,
+    "deleted_bytes": 321205682,
+    "failed_or_locked_files": 12,
+    "roots": [
+      {
+        "root": "<USERPROFILE>/AppData/Local/Temp",
+        "files_before": 15,
+        "bytes_before": 8758283,
+        "deleted_files": 4,
+        "deleted_bytes": 596242,
+        "failed_or_locked_files": 11,
+        "skipped_reparse_files": 0,
+        "removed_empty_directories": 2,
+        "skipped_reparse_directories": 0,
+        "files_after": 11,
+        "bytes_after": 11433318
+      },
+      {
+        "root": "<USERPROFILE>/.codex/.tmp",
+        "files_before": 0,
+        "bytes_before": 0,
+        "deleted_files": 0,
+        "deleted_bytes": 0,
+        "failed_or_locked_files": 0,
+        "skipped_reparse_files": 0,
+        "removed_empty_directories": 0,
+        "skipped_reparse_directories": 0,
+        "files_after": 0,
+        "bytes_after": 0
+      },
+      {
+        "root": "<USERPROFILE>/.codex/.sandbox-bin",
+        "files_before": 15,
+        "bytes_before": 328769488,
+        "deleted_files": 14,
+        "deleted_bytes": 320609440,
+        "failed_or_locked_files": 1,
+        "skipped_reparse_files": 0,
+        "removed_empty_directories": 0,
+        "skipped_reparse_directories": 0,
+        "files_after": 1,
+        "bytes_after": 8160048
+      }
+    ]
+  }
+}

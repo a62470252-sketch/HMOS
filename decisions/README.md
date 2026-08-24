@@ -1,5 +1,22 @@
 # Accepted decision index
 
+- `2026-08-24-photobank-edited-first-search-priority.md`
+- `2026-08-24-old-photobank-exact-duplicate-cleanup.md`
+- `2026-08-24-temporary-storage-cleanup.md`
+- `2026-08-24-local-release-candidate-v3-visual-design-rejected.md`
+- `2026-08-23-profile-prep-5-controlled-execution.md`
+- `2026-08-23-artwork-1042-six-size-slide-06-visual-check-result.md`
+- `2026-08-23-artwork-1042-six-size-slide-06-visual-check.md`
+- `2026-08-23-remaining-14-official-registry-create.md`
+- `2026-08-23-remaining-14-registry-to-stage-binding.md`
+- `2026-08-23-artwork-1042-mobile-hero-preview-result.md`
+- `2026-08-23-artwork-1042-mobile-hero-correction-and-local-preview.md`
+- `2026-08-23-stage-hash-repin-and-preview-registry-binding.md`
+- `2026-08-23-reconstructed-preview-generator-binding.md`
+- `2026-08-23-artwork-1042-controlled-stage-1.md`
+- `2026-08-23-artwork-1042-controlled-stage-1-result.md`
+- `2026-08-23-artwork-1042-five-size-slide-seller-articles.md`
+
 Read these records before changing the related area:
 
 - `2026-08-09-product-data-authority.md`
@@ -60,6 +77,23 @@ Read these records before changing the related area:
 - `2026-08-22-artwork-1042-slide-06-activation.md`
 - `2026-08-22-artwork-1042-corrected-slide-06-local-preview.md`
 - `2026-08-22-artwork-1042-corrected-preview-result-and-visual-qa.md`
+- `2026-08-22-recovered-upload-and-photobank-documents.md`
+- `2026-08-22-photobank-full-key-and-search-priority.md`
+- `2026-08-22-nine-tier-one-source-repreparation.md`
+- `2026-08-22-nine-source-use-authority-rebind.md`
+- `2026-08-22-artwork-1042-local-registry-create-package.md`
+- `2026-08-22-artwork-1042-official-registry-create.md`
+- `2026-08-22-artwork-1042-post-registry-no-render-readiness.md`
+- `2026-08-22-artwork-1042-stage-registry-binding.md`
+- `2026-08-22-artwork-1042-current-r2-source-local-preview.md`
+- `2026-08-22-artwork-1042-current-r2-preview-result.md`
+- `2026-08-22-seo-documents-and-current-analytics-baseline.md`
+- `2026-08-22-artwork-1042-marketplace-copy-correction-request.md`
+- `2026-08-22-marketplace-copy-authority-preparation.md`
+- `2026-08-22-artwork-1042-marketplace-copy-activation.md`
+- `2026-08-22-artwork-1042-marketplace-copy-local-preview.md`
+- `2026-08-22-unregistered-14-registry-preparation.md`
+- `2026-08-23-artwork-1042-marketplace-copy-preview-result.md`
 
 Accepted records may be superseded only by a later explicit user decision that identifies the old record and the replacement. Chat summaries, candidates, previews, backups, and old assistant recommendations do not supersede them.
 
@@ -141,6 +175,38 @@ seller/WB/SKU/Variant Code/barcode/lifecycle fallback copy is removed. The
 historical R3 Preview remains failed evidence, and a new corrected Preview,
 Registry Create result, controlled stages, WB, Release, publication, and push
 all remain separately blocked.
+
+The later direct local-package decision prepares, but does not register, one
+Product application row, one Product Passport application row, and six exact
+SKU application rows for `КИ1042`. It binds the user-confirmed Package Contents
+and the six exact Upload-Excel seller articles while leaving every corporate
+ID, Variant Code, and other unapproved corporate field blank. The Approved
+Registry remains unchanged; this package is an input to a future authorized
+Registry Create event, not its result.
+
+The later direct official Registry Create decision supersedes that package's
+not-yet-registered state for current `КИ1042`. The Approved Registry now holds
+`PROD-000002`, `PASS-000002`, six `SKU-000001`–`SKU-000006` rows and
+Product-local `VAR-0001`–`VAR-0006`, with exact seller articles, exact readable
+sizes, identical confirmed Package Contents, complete Ledger/Change History,
+and workbook validation `14/14 PASS`. It grants no Preview, render, fast-worker,
+WB, Release, publication or push authority.
+
+The post-Registry no-render recheck then passes the current R2 source stage at
+`15` Artworks / `240` routes and preserves the closed execution lock. Generator
+Registry readiness remains blocked only because the current ignored R2 stage
+product still carries no corporate Product ID or six SKU IDs; the Approved
+Registry itself is populated and verified. The old registration-request
+`WAITING` summary is stale preparation evidence. The exact current observation
+is `pipeline/artwork_1042_production_registry_readiness_v2.json`.
+
+The later direct stage-binding decision closes that exact blocker. The current
+R2 product now carries `PROD-000002`, `PASS-000002`, six exact SKU IDs and six
+exact Product-local Variant Codes. The frozen no-render check returns Registry
+readiness `READY`, registration `COMPLETED`, and Registry-ready count `1/15`.
+The v2 blocked observation remains historical; the current result is
+`pipeline/artwork_1042_production_registry_readiness_v3.json`. Execution,
+Preview, render, WB, Release, publication and push remain locked.
 
 The later direct 2026-08-22 corrected-slide-`06` Preview decision authorizes
 exactly one fourth local Preview for Artwork `1042` at `28 x 35 cm`. Its
@@ -356,3 +422,138 @@ geometry-neutral vertical shells and their byte-bound certificates. It removes
 the final shared-slide redesign requirement while preserving all historical
 negative pins, the accepted `10+1` architecture, and every source, content,
 visual-QA, render, WB, publication, push, and Release lock.
+
+The later direct nine-source rebind decision accepts source-use authority for
+the exact nine new first-tier source hashes in the v2 preparation receipt.
+Together with the six unchanged records still covered by the historical
+authority, current source-use authority is ready for `15/15`. Missing
+C2PA/JUMBF manifests are not an independent source-use blocker, but technical
+signature verification remains `0/15` and external license audit remains
+false. Preview, render, fast workers, WB, Release, publication, push, and
+execution remain blocked.
+### 2026-08-22 — Artwork 1042 marketplace copy activated without render
+
+The direct `USER_CONFIRMED` decision
+`2026-08-22-artwork-1042-marketplace-copy-activation.md` activates the exact
+KИ1042/28×35 copy package. It narrowly supersedes the slide-`06` seller-article
+display prohibition only for `06-28x35`; WB/SKU/Variant/barcode/lifecycle
+identity remains forbidden. The byte-pinned approval and application records
+are `pipeline/artwork_1042_marketplace_copy_approval_v1.json` and
+`pipeline/artwork_1042_marketplace_copy_application_v1.json`. No render or
+Preview ran; a new separately authorized Preview remains the next pilot gate.
+
+### 2026-08-23 — Artwork 1042 mobile Hero correction and Preview 7
+
+The direct `USER_CONFIRMED` decision
+`2026-08-23-artwork-1042-mobile-hero-correction-and-local-preview.md` permits
+only the mobile slide-`01` feature-label reflow above the Preview watermark at
+`320/375/430 px` and exactly one new local Preview for Artwork `1042`, size
+`28×35`. Desktop Hero, slides `02`–`11`, copy, Registry and source routing stay
+unchanged. Fast workers, WB, Release, publication and push remain prohibited.
+
+### 2026-08-23 — Remaining 14 Registry identities bound to configuration
+
+The direct `USER_CONFIRMED` decision
+`2026-08-23-remaining-14-registry-to-stage-binding.md` permits only the exact
+Product/Passport/SKU/Variant identities already allocated in Approved Registry
+to be copied into the existing local Product Data records for the remaining 14
+artworks. Only the dependent Product Data hash in the current local source-stage
+index may be refreshed. Approved Registry, source pixels, Preview, render, fast
+workers, WB, Release, publication and push remain outside authority.
+
+### 2026-08-23 — Current hashes re-pinned and historical Preview preserved
+
+The direct `USER_CONFIRMED` decision
+`2026-08-23-stage-hash-repin-and-preview-registry-binding.md` permits one new
+immutable configuration receipt for the current Product Data/stage hashes and
+the narrow no-render preflight code repin. It also requires the completed
+Preview to use the retained pre-remaining-14 Registry bytes instead of the
+later current workbook. Source authority remains attached to unchanged v2
+source facts; no execution permission is added.
+
+The follow-up direct `USER_CONFIRMED` decision
+`2026-08-23-reconstructed-preview-generator-binding.md` permits an explicitly
+marked after-event reconstruction of the Preview-7 generator only if its exact
+SHA-256 matches the previously recorded historical digest. The reconstruction
+is not a found original and is not active executable authority. The active
+generator remains bound to the current Approved Registry. Pixels, Preview,
+render, fast workers, WB, Release, publication and push remain prohibited.
+
+### 2026-08-23 — Controlled Stage 1 for Artwork 1042
+
+The direct `USER_CONFIRMED` decision
+`2026-08-23-artwork-1042-controlled-stage-1.md` permits one exact
+`SOURCE_PREP_1` run for Artwork `1042` across all six accepted sizes. It may
+reverify and decode the current approved source and create exactly `16` local
+watermarked Media Master PNGs: ten shared plus six size-specific slide-`06`
+files. It is a separate one-shot capability, not another SKU Preview. Fast
+workers, desktop/mobile derivatives, WB, Release, publication, Registry
+mutation and push remain prohibited, and the result still requires manual
+visual inspection.
+
+The exact technical run is complete and the capability is consumed. Result
+records are `2026-08-23-artwork-1042-controlled-stage-1-result.md`,
+`pipeline/artwork_1042_controlled_stage_1_execution_result_v1.json`, and
+`pipeline/artwork_1042_controlled_stage_1_visual_qa_v1.json`. All `16` files
+were inspected. Visual/content acceptance remains blocked because current copy
+authority activates the seller-article line only for `06-28x35`; the other five
+exact articles are present in Product Data and Approved Registry but need a
+separate no-render copy decision/configuration before any newly authorized
+visual render.
+
+### 2026-08-23 — Five remaining Artwork 1042 seller articles on slide 06
+
+The direct `USER_CONFIRMED` decision
+`2026-08-23-artwork-1042-five-size-slide-seller-articles.md` narrowly
+supersedes the prior five-size omission. It activates the exact Registry-backed
+seller-article lines for `06-35x44`, `06-44x55`, `06-55x70`, `06-80x100`, and
+`06-100x120`; the existing `06-28x35` line remains unchanged. Each line is
+valid only for its matching size. No WB article or other identifier is
+invented. The no-render application passes with all six bindings; pixels,
+Preview, render, fast workers, WB, Release, publication and push remain closed.
+
+The later exact source-independent visual-check decision is consumed. Its
+successful `v2` result produces and manually checks all six current `06-WxH`
+variants. Every selected size and matching seller article passes, with no
+overlap or clipping. The failed `v1` marker is retained and produced no PNG.
+Artwork pixels were never read; this is Preview-only evidence, not Release.
+
+### 2026-08-23 — MATRIX_PREP_15 no-render content activation
+
+The direct `USER_CONFIRMED` decision
+`2026-08-23-matrix-prep-15-no-render-content-activation.md` authorizes one
+closed configuration transaction for the two exact prepared packages. It
+activates the remaining `60` exact seller-article/size lines while preserving
+the existing `30`, and connects only the already accepted common material,
+gallery-wrap, print and mounting facts for the other `14` Artworks. It grants
+no individual title, subject, SEO or marketplace copy and no pixel read,
+Preview, render, fast worker, mobile output, WB, Release, publication or push.
+At this no-render activation checkpoint, `MATRIX_PREP_15` execution remained
+separately locked; the later 2026-08-24 controlled-execution decision and
+accepted result supersede that statement as current state.
+
+### 2026-08-24 — Remaining-14 marketplace copy working v1 activated
+
+The direct `USER_CONFIRMED` decision
+`2026-08-24-remaining-14-marketplace-copy-working-v1-activation.md` approves
+the exact pinned owner-review package as replaceable working version `1` for
+the remaining 14 Artworks. It resolves Artworks `518` and `525` to category
+`Животные` and activates only the approved titles, plots, categories, WB
+picture values, SEO phrases, descriptions and deterministic six-size names.
+The separate KИ1042 approval remains unchanged. The official Approval and
+application receipts fail closed on byte or identity drift. No pixel read,
+Preview, render, WB, Release, publication or push is granted or performed.
+
+### 2026-08-24 — MATRIX_PREP_15 controlled execution completed
+
+The direct `USER_CONFIRMED` decision
+`2026-08-24-matrix-prep-15-controlled-execution.md` was consumed exactly once.
+The accepted result
+`2026-08-24-matrix-prep-15-controlled-execution-result.md` records exactly
+`15` point-of-use-reverified approved sources and `240` new watermarked RGB PNG
+Media Masters at `1200 x 1600`. Independent technical verification and complete
+visual review pass with no blocking defect. Artworks `518`, `525`, `396`, and
+`598` retain a nonblocking warning for `800 x 1000` sources below the
+recommended `900 px` minimum width. No fast worker, WB, Release, publication,
+network upload, push, Registry mutation, Product Data mutation or source-file
+mutation occurred or was authorized.

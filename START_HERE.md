@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-22<br>
+Updated: 2026-08-24<br>
 Status: active project entry point
 
 ## Purpose
@@ -8,6 +8,30 @@ Status: active project entry point
 HMOS/HOLSTORY is a controlled production system for marketplace product cards. It connects approved product truth, visual rules, the HeroGenerator, QA, human approval, and per-SKU release packages for Wildberries.
 
 The current production objective is not merely to create attractive images. It is to reproducibly turn an artwork plus verified product data into a checked package that is bound to the exact seller article, physical size, WB article, and barcode.
+
+## Current handoff and visual status
+
+For the next task, first read
+`NEXT_CHAT_VISUAL_REDESIGN_HANDOFF_2026-08-24.md`. It explains the complete
+plain-language process, current data authorities, preserved outputs and the
+controlled redesign plan.
+
+The owner rejected the visual design of the completed local `v3` candidate:
+the artwork must be presented as a complete rectangular painting, not through
+circles, ovals or placeholder-like apertures. The `240/240` technical
+verification remains valid, but neither `v3` nor the equivalent Stage-15
+compositions are visually approved for marketplace use. The later authority is
+`decisions/2026-08-24-local-release-candidate-v3-visual-design-rejected.md`.
+Do not render the complete matrix again before an owner-approved three-slide
+prototype for `КИ1042(28х35)`.
+
+The owner has also replaced artwork files and superseded the old photobank
+search order. The active root is
+`C:\Users\anna-\Desktop\Все картины\фото банк`; search first in
+`РЕДАКТИРОВАННЫЕ`, then in `НЕРЕДАКТИРОВАННЫЕ` only when the first folder has
+no exact full-key match. The old six-folder first tier is inactive. Existing
+R2 source hashes are historical until the updated files receive a new audit and
+binding. See `decisions/2026-08-24-photobank-edited-first-search-priority.md`.
 
 ## Required reading order
 
@@ -241,6 +265,12 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   `VERSION.json` and version launch notes remain evidence only and are not an
   execution or release authority.
 - Raw/private inputs and WB exports: local sources governed by `DATA_SOURCES.md`; never publish or commit them automatically.
+- Recovered mass-upload and photobank evidence: use
+  `pipeline/recovered_upload_and_photobank_documents_v1.json` for portable
+  locations, exact file identities, roles, and control counts. The governing
+  boundary is
+  `decisions/2026-08-22-recovered-upload-and-photobank-documents.md`; source
+  Excel files remain local and must not be copied into Git automatically.
 
 ## Start-of-task rule
 
@@ -320,12 +350,42 @@ rights/provenance certificate and by itself does not revive the consumed
 Artwork `1042` Preview or authorize any new Preview, batch render, WB action,
 publication, Release, or push.
 
+The later user-confirmed
+`decisions/2026-08-22-photobank-full-key-and-search-priority.md` restores the
+full Artwork identity `seller type + shape family + number` and the exact
+photobank order: the six selected primary folders, then `РЕДАКТИРОВАННЫЕ`, then
+`НЕРЕДАКТИРОВАННЫЕ`. The comparison in
+`pipeline/selected_15_photobank_priority_audit_v1.json` proves that none of the
+15 selected `КИ|RECT|<number>` keys is frozen, but only `6/15` historical source
+hashes match their unique first-tier candidates. The other `9` must be prepared
+again before the old all-15 receipt can support execution. The comparison read
+metadata and hashes only; it did not decode, transform, render, Preview, write
+WB, publish, Release, or push.
+
+The follow-on direct
+`decisions/2026-08-22-nine-tier-one-source-repreparation.md` has now completed
+that exact technical rebuild. Artworks `518`, `525`, `2008`, `396`, `598`,
+`1048`, `1042`, `1050`, and `1043` were read from their exact first-priority
+files and written to a new controlled root as nine clean shared masters and
+`54` deterministic six-size PNGs. The originals and older controlled roots
+were not changed. The current receipt is
+`pipeline/all_15_local_source_preparation_receipt_v2.json`; current source
+preparation and routing pass for `15/15` Artworks. The earlier source-use
+authority remained bound to the old receipt at that checkpoint. The later
+direct nine-hash rebind decision now combines those six unchanged records with
+the nine exact new hashes, so current source-use authority is ready for
+`15/15`. The earlier Artwork `1042` Preview is still historical because its
+pixels came from the old source. No card Preview/render, fast worker, WB,
+Release, publication, or push is authorized by the rebind.
+
 The follow-on
 `decisions/2026-08-21-all-15-source-provenance-observation.md` records a
-path-redacted exact-hash/container observation for those same 15 sources. All
-15 exact hashes were found, but no embedded C2PA/JUMBF manifest was present, so
-no signature-backed provenance approval exists. This does not authorize
-decode, Preview, rendering, WB activity, publication, Release, or push.
+path-redacted exact-hash/container observation for the prior receipt's 15
+source bytes. All 15 exact hashes were found, but no embedded C2PA/JUMBF
+manifest was present. The observation is historical for the nine changed
+hashes and is not signature-backed provenance approval for the current set.
+This does not authorize decode, Preview, rendering, WB activity, publication,
+Release, or push.
 
 The later direct
 `decisions/2026-08-21-all-15-source-use-authority.md` accepts the user's
@@ -333,6 +393,76 @@ source-use authority for those exact 15 byte-pinned records. Missing
 C2PA/JUMBF manifests no longer block source use by themselves. This is not a
 digital-signature or external-license-audit claim; both remain explicitly
 unverified, and all execution/output permissions remain false.
+
+The current direct
+`decisions/2026-08-22-nine-source-use-authority-rebind.md` extends that exact
+authority to the nine new first-tier hashes in the v2 preparation receipt. The
+combined path-free record is `pipeline/all_15_source_use_authority_v2.json`;
+source-use authority is now current for `15/15`. Missing C2PA/JUMBF manifests
+are not an independent source-use blocker, while technical signatures remain
+`0/15` and external license audit remains false. The corporate Registry and
+exact Registry-to-stage identity binding are now complete for `15/15`;
+standard stage-hash repinning, point-of-use revalidation, batch visual QA, and
+execution authority remain required.
+
+The current direct
+`decisions/2026-08-22-artwork-1042-official-registry-create.md` records the
+completed official Registry Create for `КИ1042`. The Approved Registry now
+contains `PROD-000002`, verified `PASS-000002`, six exact SKU rows
+`SKU-000001`–`SKU-000006`, and Product-local `VAR-0001`–`VAR-0006`. Exact
+seller articles remain in the SKU Engineering Alias field, sizes are readable
+text without invented `SIZE-ID`, and confirmed Package Contents is identical
+across Passport and SKU rows. Validation is `14/14 PASS`. The earlier local
+application package remains source evidence; its blank-ID state is superseded.
+No Preview, render, fast-worker, WB, Release, publication or push permission is
+created by the registration.
+
+The follow-on direct
+`decisions/2026-08-22-artwork-1042-post-registry-no-render-readiness.md` records
+the completed safe recheck. The current R2 source stage passes at `15` Artworks
+and `240` routes with no decode/render, but generator Registry readiness remains
+blocked because the ignored R2 stage product still contains no bound
+`PROD-000002` or six SKU IDs. The Approved Registry itself is populated and
+verified; the remaining work is an exact Registry-to-stage identity binding,
+not another Registry Create. The path-free current result is
+`pipeline/artwork_1042_production_registry_readiness_v2.json`.
+
+The later direct
+`decisions/2026-08-22-artwork-1042-stage-registry-binding.md` closes that exact
+missing link. The current R2 stage product now carries `PROD-000002`,
+`PASS-000002`, six exact SKU IDs and six exact Variant Codes. The frozen
+no-render validation reports Registry readiness `READY`, registration
+`COMPLETED`, and Registry-ready Artworks `1/15`; the current result is
+`pipeline/artwork_1042_production_registry_readiness_v3.json`. Preview, render,
+WB, Release, publication, push and execution remain locked.
+
+The later direct
+`decisions/2026-08-23-remaining-14-official-registry-create.md` authorizes and
+the result `pipeline/remaining_14_registry_create_result_v1.json` proves the
+official Create for the other `14` Artworks. The Approved Registry now has
+`15/15` complete Product/Passport chains and `90` exact six-size SKU records.
+The transaction added `PROD-000003`–`PROD-000016`, `PASS-000003`–
+`PASS-000016`, `SKU-000007`–`SKU-000090` and Product-local
+`VAR-0001`–`VAR-0006`; all workbook checks pass `14/14`. All `13` existing
+WB/barcode pairs remain in the bound matrix and all `71` absent pairs remain
+empty. No WB identity, barcode or `SIZE-ID` was invented. The earlier
+preparation, request, projection and draft remain immutable prewrite evidence.
+This Create grants no execution, Preview, WB, Release, publication or push
+authority.
+
+The follow-on direct
+`decisions/2026-08-23-remaining-14-registry-to-stage-binding.md` authorizes the
+configuration-only link for those exact `14` chains. The result
+`pipeline/remaining_14_registry_to_stage_binding_result_v1.json` proves both
+current Product Data copies contain the exact `15` Product, `15` Passport and
+`90` SKU/Variant relationships and that non-Registry product facts stayed
+unchanged. Only `product_data_sha256` changed in the stage manifest; all
+execution locks remain false. The independent verifier and runtime Product
+Data schema pass. The standard frozen source-stage preflight is intentionally
+still blocked with `BSP004_STAGE_MANIFEST_INVALID` because its selected
+immutable v2 receipt pins the previous hashes. Updating that receipt selection
+or code requires a separate narrow authorization. No pixels, Preview, render,
+WB, Release, publication or push ran.
 
 The later
 `decisions/2026-08-21-generator-source-integration-preparation.md` accepts only
@@ -412,12 +542,63 @@ the exact `10+1` set, and manual inspection closes the slide-`06` layout
 failure. Any further/different Preview remains prohibited. Product readiness,
 batch visual QA, and Release/content approval remain blocked.
 
-The current full-objective audit is
-`pipeline/hmos_mass_generator_completion_audit_v1.json`. It proves six
-requirements complete and two still blocked. The exact corrected pilot Preview
-and its visual-layout QA are complete. Registry identity and controlled
-`1 -> 5 -> 15` execution remain later gates. The audit does not unlock
-rendering or any output action.
+The last pre-execution full-objective audit is
+`pipeline/hmos_mass_generator_completion_audit_v12.json`. It proves source
+preparation and authority `15/15`, corporate Registry readiness `15/15`, exact
+Registry-to-stage binding `15/15`, and current pilot visual QA `1/15`.
+The current standard and frozen no-render validations pass at `15` Artworks /
+`240` routes, and the generator suite passes `675/675`. The completed Preview
+is bound to an explicitly marked reconstructed generator whose SHA-256 exactly
+matches the recorded historical bytes and to the retained historical Registry;
+the active generator remains bound to the current Registry. At its capture,
+controlled `1 -> 5 -> 15` execution was `0/3`. That frozen traffic light
+correctly consumes Registry `15/15` and manual visual QA `1/15`; its stale-count
+blocker is closed. The later exact one-shot Stage-1 run for Artwork `1042`
+completed point-of-use source revalidation, decoded the current source and
+created exactly `16` local Media Master PNGs with no fast worker or external
+action. All files were inspected. Those immutable bytes show the article only
+on `06-28x35`. The later direct five-size decision and no-render application
+now connect the other five exact Registry-backed articles to their own
+`06-WxH` variants. The separately authorized source-independent visual check
+then created and inspected all six current variants: every selected size and
+matching seller article passes, with no clipping or overlap. It decoded only
+the slide-`06` template and did not access Artwork/photobank bytes. Exact
+current results are
+`pipeline/artwork_1042_controlled_stage_1_execution_result_v1.json` and
+`pipeline/artwork_1042_controlled_stage_1_visual_qa_v1.json`; the later
+configuration evidence is
+`pipeline/artwork_1042_five_size_slide_seller_articles_application_v1.json`,
+and the new visual result is
+`pipeline/artwork_1042_six_size_slide06_visual_qa_v1.json`.
+Stages `5` and
+`15` additionally require separately authorized batch visual QA for the other
+`14` Artworks. The exact executable bytes used for Stage 1 pass the generator
+suite `684/684`. The audit does not unlock any further rendering or output
+action.
+
+The later direct 2026-08-24 decision activates working marketplace copy v1 for
+the remaining 14 Artworks through the exact byte-pinned Approval and pure
+no-render authority. It includes the approved titles, plots, categories, WB
+picture values, SEO phrases, descriptions and `84` six-size marketplace names;
+Artworks `518` and `525` use category `Животные`. Together with the separate
+KИ1042 approval, individual marketplace copy is now configured for `15/15`.
+The current verifier passes with outputs unwritten and execution locked. A
+later text version needs new owner confirmation; no visual QA, Stage-15
+execution, WB, Release, publication or push is authorized by this activation.
+
+The exact one-shot Stage-15 request has now been user-authorized, consumed and
+completed. The executor reverified the `15` approved sources at the point of
+use and sequentially created exactly `240` new watermarked RGB PNG Media
+Masters at `1200 x 1600` without overwriting earlier results. Independent
+technical verification reopened all `240/240` files, and complete visual QA
+found no blocking defect. Four Artworks (`518`, `525`, `396`, `598`) retain a
+nonblocking source-resolution warning because their source width is `800 px`,
+below the recommended `900 px` minimum. Current truth is recorded in
+`pipeline/matrix_prep_15_execution_result_v1.json`,
+`pipeline/matrix_prep_15_visual_qa_v1.json` and
+`pipeline/hmos_mass_generator_completion_audit_v13.json`. The earlier
+readiness v2 and inert request remain immutable pre-execution history. WB,
+Release, publication, network upload and push remain separately prohibited.
 
 The later preparation-only boundary is recorded in
 `decisions/2026-08-11-single-sku-content-inspection-preparation-boundary.md`.
