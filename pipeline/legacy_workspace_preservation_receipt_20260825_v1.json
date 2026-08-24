@@ -4,7 +4,7 @@
   "recorded_on": "2026-08-25",
   "decision": {
     "path": "decisions/2026-08-25-legacy-workspace-preservation-without-deletion.md",
-    "sha256": "dfd7e65f7b37eb4be08e6ec67cb5053c24ee19203c2d23887aa0dcf2a3772f01"
+    "sha256": "ace8983c9bf953cb8cb0c342430658ae47dcb2cb45994a6014442f54a1683dae"
   },
   "inputs": {
     "audit": {

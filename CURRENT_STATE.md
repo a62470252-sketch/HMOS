@@ -63,6 +63,27 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   is `pipeline/legacy_workspace_preservation_receipt_20260825_v1.json`. Any
   actual OneDrive deletion remains a separate blocked action requiring direct
   owner approval.
+- The preservation control records were committed and pushed to the private
+  origin at commit `eeb5235`; the local source-stage configuration remained
+  untracked. A second complete package now exists outside OneDrive at
+  `<USERPROFILE>/HOLSTORY_OFFLINE_BACKUP/2026-08-25/legacy_workspace_retirement_preservation_v1`.
+  Its `4,217/4,217` unique files and five package control files passed SHA-256
+  verification, and its Git bundle is complete. The package is outside
+  OneDrive but on the same physical `C:` disk, so an external-disk copy is
+  still preferred before permanent deletion. The attempted reversible rename
+  of the old root was blocked because another process holds it open; Windows
+  made no partial change. The old path still contains all `33,919` files /
+  `6,947,515,583` bytes, the proposed retired target does not exist, and zero
+  files were deleted. Exact evidence is
+  `pipeline/legacy_workspace_offline_backup_receipt_20260825_v1.json`.
+- The decision index now includes seven pre-existing records that had been
+  omitted. The global continuity-memory validator still reports
+  `CM004_DECISION_INDEX_INVALID` because six older hash-bound records use
+  legacy heading/status forms. At least one of those decisions is pinned by
+  active generator code, so their bytes were deliberately preserved rather
+  than silently normalized. This pre-existing format blocker does not change
+  the successful per-file backup hashes, but it requires a separately reviewed
+  validator-compatibility migration.
 
 ## Confirmed scope
 

@@ -1,6 +1,13 @@
 # Accepted decision index
 
+- `2026-08-25-legacy-workspace-offline-backup-and-quarantine.md`
 - `2026-08-25-legacy-workspace-preservation-without-deletion.md`
+- `2026-08-24-local-release-candidate-15-v3-fresh-completion.md`
+- `2026-08-24-local-release-candidate-15-zero-output-recovery.md`
+- `2026-08-24-local-release-candidate-15.md`
+- `2026-08-24-matrix-prep-15-controlled-execution-result.md`
+- `2026-08-24-matrix-prep-15-controlled-execution.md`
+- `2026-08-24-remaining-14-marketplace-copy-working-v1-activation.md`
 - `2026-08-24-photobank-edited-first-search-priority.md`
 - `2026-08-24-old-photobank-exact-duplicate-cleanup.md`
 - `2026-08-24-temporary-storage-cleanup.md`
@@ -17,6 +24,7 @@
 - `2026-08-23-artwork-1042-controlled-stage-1.md`
 - `2026-08-23-artwork-1042-controlled-stage-1-result.md`
 - `2026-08-23-artwork-1042-five-size-slide-seller-articles.md`
+- `2026-08-23-matrix-prep-15-no-render-content-activation.md`
 
 Read these records before changing the related area:
 

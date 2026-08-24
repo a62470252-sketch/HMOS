@@ -1,0 +1,66 @@
+{
+  "schema": "hmos.legacy-workspace-offline-backup-receipt.v1",
+  "status": "OFFLINE_BACKUP_VERIFIED_QUARANTINE_RENAME_BLOCKED_NO_DELETION",
+  "recorded_on": "2026-08-25",
+  "decision": {
+    "path": "decisions/2026-08-25-legacy-workspace-offline-backup-and-quarantine.md",
+    "sha256": "ae46afcafe3a19e8a34d71b0d69fa54df217cb8fb14b05831446f1bfd7850b27"
+  },
+  "prior_preservation_receipt": {
+    "path": "pipeline/legacy_workspace_preservation_receipt_20260825_v1.json",
+    "sha256": "43abc6c8be829eb7b3bfedeea1e58620b694a9061826241d3fedcc25b5d2d734"
+  },
+  "private_git_control_record": {
+    "repository": "a62470252-sketch/HMOS",
+    "visibility_verified_before_push": "PRIVATE",
+    "branch": "codex/stabilization-20260809",
+    "commit": "eeb52350c164f95dde063472a6b18eaaf756da0f",
+    "push": "PASS",
+    "local_source_stage_config_committed": false
+  },
+  "offline_backup": {
+    "root_alias": "<USERPROFILE>/HOLSTORY_OFFLINE_BACKUP/2026-08-25/legacy_workspace_retirement_preservation_v1",
+    "outside_onedrive": true,
+    "same_physical_disk_as_workstation": true,
+    "external_drive_present": false,
+    "external_drive_backup_complete": false,
+    "files": 4222,
+    "bytes": 1104833052,
+    "unique_files_reopened_and_sha256_verified": 4217,
+    "unique_bytes_verified": 1019482117,
+    "verification_problems": 0,
+    "package_control_files_sha256_verified": 5,
+    "package_control_files_changed": 0,
+    "git_bundle_verify": "PASS_COMPLETE_HISTORY_THREE_HEADS"
+  },
+  "quarantine_rename": {
+    "source_alias": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED",
+    "proposed_target_alias": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED__OLD_RETIRED_2026-08-25_DO_NOT_USE",
+    "operation": "IN_PLACE_DIRECTORY_RENAME_ONLY",
+    "result": "BLOCKED_SOURCE_IN_USE",
+    "force_close_attempted": false,
+    "old_path_exists_after_attempt": true,
+    "old_files_after_attempt": 33919,
+    "old_bytes_after_attempt": 6947515583,
+    "target_exists_after_attempt": false,
+    "files_moved": 0,
+    "files_deleted": 0
+  },
+  "actions": {
+    "registry_modified": false,
+    "product_data_modified": false,
+    "artwork_source_modified": false,
+    "photobank_modified": false,
+    "preview_or_render": false,
+    "wb_release_or_publication": false,
+    "legacy_workspace_deleted": false
+  },
+  "project_validation": {
+    "decision_index_missing_records_after_update": 0,
+    "continuity_memory_validator": "BLOCKED_CM004_PREEXISTING_LEGACY_DECISION_FORMATS",
+    "legacy_records_with_noncanonical_heading_or_status": 6,
+    "hash_bound_legacy_decisions_modified": false,
+    "backup_hash_verification_affected": false
+  },
+  "next_gate": "Close every task, terminal and Explorer window using the old root, reopen work from HMOS_STABILIZATION, and retry only the same reversible rename. Permanent deletion remains separately blocked and should also wait for a verified external-disk copy."
+}

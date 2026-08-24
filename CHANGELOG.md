@@ -2,6 +2,24 @@
 
 ## 2026-08-25
 
+- Committed and pushed the tracked legacy-preservation evidence to the private
+  stabilization branch at `eeb5235`, excluding the untracked local
+  source-stage configuration. Created a second `4,222`-file /
+  `1,104,833,052`-byte package outside OneDrive under
+  `<USERPROFILE>/HOLSTORY_OFFLINE_BACKUP`; independently SHA-256 verified all
+  `4,217` unique files and all five package control files, and verified the Git
+  bundle as a complete three-head history. A prepared reversible rename of the
+  old root was refused by Windows because the directory is held open. The
+  attempt made no partial change: the old path still has `33,919` files /
+  `6,947,515,583` bytes, the proposed retired target is absent, and no file was
+  deleted. Recorded the result in
+  `pipeline/legacy_workspace_offline_backup_receipt_20260825_v1.json`.
+- Added seven pre-existing omitted decision records to the accepted decision
+  index. The global continuity validator still reports its pre-existing
+  `CM004_DECISION_INDEX_INVALID` for six legacy heading/status forms. Those
+  decision bytes were not rewritten because active runtime evidence pins at
+  least one of them by SHA-256; a validator-compatibility migration remains a
+  separate reviewed task.
 - Completed the owner-requested no-delete preservation stage for the old
   underscore workspace. Copied and immediately SHA-256 verified all `4,217`
   unique non-Git files (`1,019,482,117` bytes) into a new private package under

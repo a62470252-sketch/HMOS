@@ -2,7 +2,9 @@
 
 Date: 2026-08-25
 
-Status: `USER_CONFIRMED_COMPLETED`
+Status: `USER_CONFIRMED`
+
+Implementation state: `COMPLETED_VERIFIED_NO_DELETION`
 
 ## Owner instruction
 
