@@ -1,5 +1,6 @@
 # Accepted decision index
 
+- `2026-08-26-upload-catalog-desktop-relocation.md`
 - `2026-08-25-legacy-workspace-quarantine-rename-completed.md`
 - `2026-08-25-legacy-workspace-offline-backup-and-quarantine.md`
 - `2026-08-25-legacy-workspace-preservation-without-deletion.md`

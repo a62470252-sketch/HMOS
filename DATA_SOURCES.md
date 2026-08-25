@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-23<br>
+Updated: 2026-08-26<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -114,6 +114,21 @@ The preserved `planned_upload_catalogs` set contains `16` Excel files and
 `26,055` exact seller-article rows: `16,800` rectangular `КИ`, `8,805` square
 `КИ`, and `450` square `КИД` rows. These upload workbooks retain the product
 existence and exact-identity authority defined above.
+
+The owner-confirmed current Desktop re-find location for those same exact 16
+workbooks is
+`<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал`.
+Read-only verification on 2026-08-26 found all `16` files / `2,693,658` bytes,
+with every filename, byte count and SHA-256 matching the registered
+`planned_upload_catalogs.files` identity. The former direct-child locations
+under `<USERPROFILE>/Desktop/Все картины` are absent. Exact relocation evidence
+is `pipeline/upload_catalog_desktop_relocation_receipt_20260826_v1.json`.
+
+This current Desktop locator does not supersede or invalidate the preserved
+legacy-vault package recorded by the accepted v1 register. Do not rewrite old
+reports that recorded the path available at their creation time, and do not
+replace unrelated paths below `Все картины`, including the photobank, WB export
+or artwork subtrees.
 
 The Desktop workbook `заморозка карточек по несоответствию фотобанка.xlsx` is
 the full operational freeze audit for the same `26,055` SKU rows and `4,651`

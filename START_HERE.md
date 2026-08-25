@@ -270,7 +270,13 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   locations, exact file identities, roles, and control counts. The governing
   boundary is
   `decisions/2026-08-22-recovered-upload-and-photobank-documents.md`; source
-  Excel files remain local and must not be copied into Git automatically.
+  Excel files remain local and must not be copied into Git automatically. The
+  current owner-confirmed Desktop re-find location of the same exact 16
+  upload-catalog workbooks is
+  `<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал`;
+  verify it through
+  `pipeline/upload_catalog_desktop_relocation_receipt_20260826_v1.json` and
+  do not rewrite historical reports or unrelated `Все картины` subpaths.
 
 ## Start-of-task rule
 

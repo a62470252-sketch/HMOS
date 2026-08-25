@@ -15,6 +15,16 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
 
 ## Immediate owner-visible status
 
+- The current owner-confirmed Desktop location of the exact 16 upload-catalog
+  workbooks is
+  `<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал`.
+  Every filename, byte count and SHA-256 matches the accepted 16-file identity
+  set in `pipeline/recovered_upload_and_photobank_documents_v1.json`; the
+  former direct-child paths under `<USERPROFILE>/Desktop/Все картины` are
+  absent. The preserved legacy-vault package remains valid independent
+  preservation evidence. Historical output workbooks were not rewritten. See
+  `pipeline/upload_catalog_desktop_relocation_receipt_20260826_v1.json` and
+  `decisions/2026-08-26-upload-catalog-desktop-relocation.md`.
 - The `v3` local candidate is technically complete at `240/240`, but the owner
   rejected its visual design. It shows circles, ovals and aperture-driven
   compositions where complete rectangular paintings must be visible.

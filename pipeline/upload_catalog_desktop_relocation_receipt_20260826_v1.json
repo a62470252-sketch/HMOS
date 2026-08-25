@@ -1,0 +1,121 @@
+{
+  "schema": "hmos.upload-catalog-desktop-relocation-receipt.v1",
+  "status": "VERIFIED_CURRENT_LOCAL_PATH",
+  "recorded_on": "2026-08-26",
+  "identity_authority": "pipeline/recovered_upload_and_photobank_documents_v1.json#planned_upload_catalogs.files",
+  "paths": {
+    "previous_directory": "<USERPROFILE>/Desktop/Все картины",
+    "current_directory": "<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал",
+    "preserved_package_directory": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED/HOLSTORY_LOCAL_SOURCE_VAULT/2026-08-09/planned_upload_catalogs"
+  },
+  "verification": {
+    "expected_file_count": 16,
+    "current_file_count": 16,
+    "current_total_bytes": 2693658,
+    "previous_direct_file_count": 0,
+    "all_expected_files_present": true,
+    "all_individual_byte_counts_match": true,
+    "all_sha256_match": true,
+    "source_files_modified_by_verification": false
+  },
+  "files": [
+    {
+      "name": "100х120 обновлённый.xlsx",
+      "bytes": 272318,
+      "sha256": "0e84118d017a422fbe069ad0a2714c295e43fd1862a6e7b3457ecad8a8936edb"
+    },
+    {
+      "name": "28х35 обновлённый.xlsx",
+      "bytes": 271535,
+      "sha256": "0bf07869ba6ffb2f68fbe5d92f89108a34ced00e99f0213520339836459540d2"
+    },
+    {
+      "name": "35х44 обновлённый.xlsx",
+      "bytes": 271120,
+      "sha256": "4a26c8d8d38e3816fe4bbf5b9d0714b9e77747dab11f920fe03566f6c2115930"
+    },
+    {
+      "name": "40х40(1)обновлённый.xlsx",
+      "bytes": 179268,
+      "sha256": "ac0cdb98c1b6b2431cd396e172529a436f124f8194801c537247b39ce6717447"
+    },
+    {
+      "name": "44х55 обновлённый.xlsx",
+      "bytes": 271189,
+      "sha256": "76e2342f596627adfd90f5ffcec2196854866596eb8449024ad3f5270330e946"
+    },
+    {
+      "name": "50х50 обновлённый.xlsx",
+      "bytes": 181402,
+      "sha256": "76eca3e19c564a198c294753ff76160aca729c903ea519b39995a3475b776265"
+    },
+    {
+      "name": "55х70 обновлённый.xlsx",
+      "bytes": 271095,
+      "sha256": "53eb0fd23161c103ce34ce681f971cfe503c3414d87fd62697da74fdc40ac46b"
+    },
+    {
+      "name": "60х60 обновлённый.xlsx",
+      "bytes": 181370,
+      "sha256": "1fbd527286f6642de465a010511051b293d42492f20001220ccec647d1424394"
+    },
+    {
+      "name": "80х100 обновлённый.xlsx",
+      "bytes": 270840,
+      "sha256": "9e8cf44f9516527f0c45754bf7dee583b7c9bdf47c36f0d18c49b650ee95205e"
+    },
+    {
+      "name": "80х80 обновлённый.xlsx",
+      "bytes": 181383,
+      "sha256": "6d91c084290a3790b8cf94b8fd14b84efe2cd184eeb9ecfb718c47ca3bde4394"
+    },
+    {
+      "name": "95х95 обновлённый.xlsx",
+      "bytes": 182018,
+      "sha256": "ae7646ebf48df7aee971a2410f23e1c902860e1e2f440dfb1dfd388ef6e5cfc4"
+    },
+    {
+      "name": "КИД 40х40 обновлённый.xlsx",
+      "bytes": 32038,
+      "sha256": "ed3ddbf563952bffafd1b63f79b88cf04712a3db1d8f649bb3ffe16a955a6f93"
+    },
+    {
+      "name": "КИД 50х50 обновлённы.xlsx",
+      "bytes": 31949,
+      "sha256": "c3b464a8a3246634db8ec1414acfb3857c15c35b607aa1acd557a572775fbc32"
+    },
+    {
+      "name": "КИД 60х60 обновлённый.xlsx",
+      "bytes": 32042,
+      "sha256": "276d9e3aa4747e75e8064e8949e92247bf04269b6c2656f2282fb71964562812"
+    },
+    {
+      "name": "КИД 80х80 обновлённый.xlsx",
+      "bytes": 32042,
+      "sha256": "9456178bf49c27f5339b4cf3579c783f69a108f9077dacce719270936d24d53a"
+    },
+    {
+      "name": "КИД 95х95 обновлённый.xlsx",
+      "bytes": 32049,
+      "sha256": "410e18435cb4e7ee67afb821efe6e1df4009d515945bc5e8361436b40c383d85"
+    }
+  ],
+  "reference_reconciliation": {
+    "active_workspace": "HMOS_STABILIZATION",
+    "active_exact_previous_path_references_for_registered_files": 0,
+    "historical_evidence_rewritten": false,
+    "accepted_v1_register_rewritten": false,
+    "preserved_package_locator_rewritten": false,
+    "unrelated_desktop_paths_rewritten": false
+  },
+  "non_actions": {
+    "source_workbooks_modified": false,
+    "registry_modified": false,
+    "product_data_modified": false,
+    "photobank_or_artworks_modified": false,
+    "preview_or_render_run": false,
+    "workers_run": false,
+    "wb_or_release_or_publication_run": false,
+    "network_action_run": false
+  }
+}

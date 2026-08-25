@@ -1,5 +1,19 @@
 # Project memory changelog
 
+## 2026-08-26
+
+- Registered the owner-confirmed current Desktop location of the exact 16
+  upload-catalog workbooks as
+  `<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал`.
+  All 16 files / `2,693,658` bytes match the already accepted filenames,
+  byte counts and SHA-256 identities in
+  `pipeline/recovered_upload_and_photobank_documents_v1.json`; the former
+  direct-child paths under `<USERPROFILE>/Desktop/Все картины` are absent.
+  Active project references were reconciled without changing historical
+  reports, the preserved legacy-vault package, unrelated Desktop subtrees or
+  source workbooks. Exact evidence is
+  `pipeline/upload_catalog_desktop_relocation_receipt_20260826_v1.json`.
+
 ## 2026-08-25
 
 - Completed the owner-authorized atomic in-place quarantine rename of the
