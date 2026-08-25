@@ -2,6 +2,20 @@
 
 ## 2026-08-25
 
+- Completed the owner-authorized atomic in-place quarantine rename of the
+  former legacy HMOS root after the blocking Codex handles were released. The
+  old path is absent and the exact `OLD_RETIRED_2026-08-25_DO_NOT_USE` target
+  is present. Post-rename reconciliation found the complete receipt baseline
+  of `33,919` files / `6,947,515,583` bytes plus nine files /
+  `45,357,161` bytes created after the old receipt and before the rename, for a
+  current total of `33,928` files / `6,992,872,744` bytes. No baseline path is
+  missing or length-changed. Both `4,222`-file / `1,104,833,052`-byte
+  preservation packages remain present, and both active HMOS Git worktrees
+  remain functional. No force-close, per-file move or deletion occurred. The
+  same-`C:` copy is still not an external-disk backup, and permanent deletion
+  remains prohibited. Concurrent WB/source-set working changes were preserved
+  unstaged and excluded from this quarantine transaction. Exact evidence is
+  `pipeline/legacy_workspace_quarantine_rename_receipt_20260825_v1.json`.
 - Committed and pushed the tracked legacy-preservation evidence to the private
   stabilization branch at `eeb5235`, excluding the untracked local
   source-stage configuration. Created a second `4,222`-file /

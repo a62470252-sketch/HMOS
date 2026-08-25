@@ -47,9 +47,10 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   chats were untouched. The separately requested `1.6 GiB` rejected-raster
   purge is not executed because those files are OneDrive-backed and explicit
   acknowledgement of synchronized cloud deletion is still required.
-- The retirement audit and no-delete preservation run for the old
+- The retirement audit and no-delete preservation run for the former
   `<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED` workspace are
-  complete. The old root still holds `33,919` files / `6.47 GiB` logically.
+  complete. Its full receipt baseline of `33,919` files / `6,947,515,583`
+  bytes is preserved in the quarantine target described below.
   SHA-256 comparison of non-Git content found `3.05 GiB` of exact duplicates
   and `0.95 GiB` unique against the three retained HMOS roots; another
   `2.47 GiB` is root/nested Git metadata. The controlled run copied and then
@@ -70,12 +71,19 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   Its `4,217/4,217` unique files and five package control files passed SHA-256
   verification, and its Git bundle is complete. The package is outside
   OneDrive but on the same physical `C:` disk, so an external-disk copy is
-  still preferred before permanent deletion. The attempted reversible rename
-  of the old root was blocked because another process holds it open; Windows
-  made no partial change. The old path still contains all `33,919` files /
-  `6,947,515,583` bytes, the proposed retired target does not exist, and zero
-  files were deleted. Exact evidence is
+  still preferred before permanent deletion. The earlier blocked rename
+  attempt remains preserved unchanged in
   `pipeline/legacy_workspace_offline_backup_receipt_20260825_v1.json`.
+  After the Codex handles were released, Windows completed the exact atomic
+  sibling-directory rename without a force-close or per-file move. The former
+  path is absent; the quarantine target contains `33,928` files /
+  `6,992,872,744` bytes. A full reconciliation found every baseline file with
+  no missing path or length mismatch, plus nine later-created files /
+  `45,357,161` bytes whose timestamps fall after the old receipt and before
+  the completed rename. Both preservation packages remain present at `4,222`
+  files / `1,104,833,052` bytes each. No file was deleted. Exact current
+  evidence is
+  `pipeline/legacy_workspace_quarantine_rename_receipt_20260825_v1.json`.
 - The decision index now includes seven pre-existing records that had been
   omitted. The global continuity-memory validator still reports
   `CM004_DECISION_INDEX_INVALID` because six older hash-bound records use

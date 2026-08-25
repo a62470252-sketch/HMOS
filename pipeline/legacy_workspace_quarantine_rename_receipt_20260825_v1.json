@@ -1,0 +1,144 @@
+{
+  "schema": "hmos.legacy-workspace-quarantine-rename-receipt.v1",
+  "status": "QUARANTINE_RENAME_COMPLETED_VERIFIED_NO_DELETION",
+  "recorded_on": "2026-08-25",
+  "recorded_at_local": "2026-08-25T13:56:47.9279610+05:00",
+  "owner_authority": {
+    "type": "DIRECT_CURRENT_OWNER_INSTRUCTION",
+    "scope": "RETRY_EXACT_ATOMIC_IN_PLACE_RENAME_NO_DELETION"
+  },
+  "decision": {
+    "path": "decisions/2026-08-25-legacy-workspace-quarantine-rename-completed.md",
+    "sha256": "6be30fb443e1a9199725fb906d0a257a7116c536867bdff3afce18414a909684"
+  },
+  "prior_records": {
+    "offline_backup_receipt": {
+      "path": "pipeline/legacy_workspace_offline_backup_receipt_20260825_v1.json",
+      "sha256": "9a707b6ff393c14afb20bf8680d3577c99a8fa3553e3d0e8298863277c44c567",
+      "modified": false
+    },
+    "preservation_receipt": {
+      "path": "pipeline/legacy_workspace_preservation_receipt_20260825_v1.json",
+      "sha256": "43abc6c8be829eb7b3bfedeea1e58620b694a9061826241d3fedcc25b5d2d734",
+      "modified": false
+    }
+  },
+  "private_git_control_before_rename": {
+    "repository": "a62470252-sketch/HMOS",
+    "visibility": "PRIVATE",
+    "branch": "codex/stabilization-20260809",
+    "local_head": "e153017742f687e5fc09487e7ccad596cb76998a",
+    "origin_head_live_verified": "e153017742f687e5fc09487e7ccad596cb76998a",
+    "ahead": 0,
+    "behind": 0
+  },
+  "approved_preflight_snapshot": {
+    "source_alias": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED",
+    "source_exists": true,
+    "source_files": 33919,
+    "source_bytes": 6947515583,
+    "target_alias": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS_SORTED__OLD_RETIRED_2026-08-25_DO_NOT_USE",
+    "target_exists": false
+  },
+  "rename": {
+    "operation": "ATOMIC_IN_PLACE_SIBLING_DIRECTORY_RENAME_ONLY",
+    "result": "PASS",
+    "blocking_handles_released_normally_before_success": true,
+    "force_close_attempted": false,
+    "per_file_move_attempted": false,
+    "old_path_exists_after": false,
+    "target_exists_after": true,
+    "files_deleted": 0,
+    "directories_deleted": 0
+  },
+  "post_rename_inventory": {
+    "target_files": 33928,
+    "target_bytes": 6992872744,
+    "prior_receipt_baseline": {
+      "files": 33919,
+      "bytes": 6947515583,
+      "git_segment_files": 16687,
+      "git_segment_bytes": 2655825833,
+      "git_segment_count_and_bytes_unchanged": true,
+      "expected_non_git_paths": 17232,
+      "expected_non_git_bytes": 4291689750,
+      "expected_non_git_paths_present": 17232,
+      "missing_expected_paths": 0,
+      "expected_length_mismatches": 0
+    },
+    "later_additions": {
+      "files": 9,
+      "bytes": 45357161,
+      "timestamps_after_prior_receipt_and_before_completed_rename": true,
+      "fully_explains_target_delta": true
+    },
+    "baseline_preserved": true,
+    "exact_old_aggregate_remains_current": false
+  },
+  "preservation_packages": {
+    "onedrive_package": {
+      "root_alias": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED/HOLSTORY_LOCAL_SOURCE_VAULT/2026-08-25/legacy_workspace_retirement_preservation_v1",
+      "exists_after_rename": true,
+      "files": 4222,
+      "bytes": 1104833052
+    },
+    "offline_same_c_package": {
+      "root_alias": "<USERPROFILE>/HOLSTORY_OFFLINE_BACKUP/2026-08-25/legacy_workspace_retirement_preservation_v1",
+      "exists_after_rename": true,
+      "files": 4222,
+      "bytes": 1104833052,
+      "outside_onedrive": true,
+      "same_physical_disk_as_workstation": true,
+      "external_drive_backup_complete": false
+    },
+    "pre_rename_sha256_verification": {
+      "unique_files_verified_per_package": 4217,
+      "unique_bytes_verified_per_package": 1019482117,
+      "verification_problems": 0,
+      "control_files_verified_per_package": 5,
+      "control_file_mismatches": 0,
+      "git_bundle_verify": "PASS_COMPLETE_HISTORY_THREE_HEADS"
+    }
+  },
+  "project_validation": {
+    "hmos_stabilization": {
+      "git_access": "PASS",
+      "head_before_service_commit": "e153017742f687e5fc09487e7ccad596cb76998a",
+      "branch": "codex/stabilization-20260809"
+    },
+    "hmos_repository": {
+      "git_access": "PASS",
+      "head": "5aab0c9bb31e69c923cc2d108a53574d7f30abff",
+      "branch": "main"
+    },
+    "concurrent_wb_source_set_changes_preserved_unstaged": true,
+    "concurrent_wb_source_set_changes_committed_by_this_operation": false,
+    "local_source_stage_config_committed": false,
+    "continuity_validation": {
+      "result": "BLOCKED_CM004_DECISION_INDEX_INVALID",
+      "decision_index_missing_records": 0,
+      "decision_index_stale_records": 0,
+      "noncanonical_decision_records_observed": 8,
+      "new_quarantine_decision_valid": true,
+      "hash_bound_legacy_decisions_modified": false,
+      "concurrent_wb_source_set_decision_modified_by_this_operation": false
+    }
+  },
+  "actions": {
+    "registry_modified": false,
+    "product_data_modified": false,
+    "artwork_source_modified": false,
+    "photobank_modified": false,
+    "preview_or_render": false,
+    "fast_workers": false,
+    "wb_release_or_publication": false,
+    "legacy_workspace_deleted": false,
+    "preservation_package_deleted": false
+  },
+  "limitations": {
+    "external_drive_present": false,
+    "same_c_backup_is_external_backup": false,
+    "permanent_deletion_authorized": false
+  },
+  "next_gate": "Keep the renamed target quarantined and unused. Permanent deletion remains prohibited and requires a later direct owner decision plus a separately verified external-disk copy."
+}
