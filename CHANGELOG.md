@@ -2,6 +2,45 @@
 
 ## 2026-08-26
 
+- Refined the owner-confirmed main-task operating model: heavy research, mass
+  audits, development and rendering are delegated to separate worker tasks.
+  The main task collects and verifies their evidence, reconciles project truth,
+  updates the existing control files, and creates and pushes exact-scope
+  integration commits to the current private branch. This does not authorize
+  force-push, marketplace upload, publication or unrelated dirty changes.
+- Designated Codex thread `01a0338b-a48c-7de1-8fc4-4d84b2f46ac1` as the
+  owner-confirmed active main coordination task for HMOS / Holstory and set its
+  active goal. It consolidates and verifies results from other tasks, identifies
+  conflicts and risks, explains decisions, distributes owner-approved bounded
+  work and returns confirmed conclusions to the existing project-memory system.
+  It cannot be archived or replaced without a later direct owner instruction
+  naming the exact task. This role grants no new production or publication
+  authority.
+- Extracted the current chat's confirmed Holstory marketplace working
+  principles into the existing decision system: beauty and infographic remain
+  essential, while the complete rectangular painting, honest colour, clear
+  size, real variants, mounting and material answers preserve product trust.
+  Recorded the dated public-storefront and competitor customer-voice snapshot,
+  the Desktop-copy-first duplicate-cleanup rule, the current-photobank-first
+  classification sequence and the unchanged `КИ1042(28х35)` three-slide pilot
+  boundary. No pixel read, render, Registry/Product Data change or external
+  marketplace action occurred.
+- Corrected the archive handoff: the separate source task beginning `Заверши
+  контролируемое выведение старой папки HMOS из эксплуатации...` was archived
+  after extraction. The current task remains the active main
+  coordination task for collecting, analysing and delegating project work.
+- Extracted the owner-confirmed `Holstory` display spelling and the accepted
+  WB-template lesson from the source task. The eight-position workbook was
+  accepted only after the accepted WB template's internal service structure
+  was preserved; prior rejected workbooks must not be reused. Its reported
+  historical path is no longer present, so it is not registered as a current
+  input. No WB workbook was created or uploaded in this extraction.
+- Reverified the retired underscore-named legacy workspace in its exact
+  quarantine state at `33,928` files / `6,992,872,744` bytes and recorded the
+  owner's source-task archive handoff. The similarly named space-named retained
+  raw/source workspace is a distinct protected directory. No external physical
+  disk was present, so permanent deletion was not performed and remains behind
+  the prior external-copy and exact-owner-instruction gates.
 - Registered the owner-confirmed current Desktop location of the exact 16
   upload-catalog workbooks as
   `<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал`.

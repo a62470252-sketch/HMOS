@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-25<br>
+Updated: 2026-08-26<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -15,6 +15,42 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
 
 ## Immediate owner-visible status
 
+- Codex thread `01a0338b-a48c-7de1-8fc4-4d84b2f46ac1` is the owner-confirmed
+  main coordination task for HMOS / Holstory. Its active goal is to collect,
+  verify and reconcile results from other tasks, maintain one current project
+  truth, explain decisions, distribute owner-approved bounded work and return
+  confirmed results to the existing memory system. Heavy research, mass
+  audits, development and render work are delegated to separate worker tasks;
+  the main task performs integration, updates existing control files and makes
+  reviewed exact-scope commits and pushes to the current private branch. It
+  remains active and may
+  be archived or replaced only by a later direct owner instruction naming this
+  exact task. See
+  `decisions/2026-08-26-main-coordination-task-role-and-goal.md`.
+- The current chat's confirmed marketplace conclusions are now durable. Beauty
+  and infographic are co-equal with product truth: the card must attract,
+  explain and still show the complete believable rectangular painting. The
+  public snapshot found `117` Holstory positions (`67` КИ, `50` КТ) and the
+  competitor customer-voice sample found size, colour, mounting and material
+  as the dominant unanswered questions. The first controlled redesign remains
+  `КИ1042(28х35)` slides `01`, `02` and `06`; no render is authorized. See
+  `decisions/2026-08-26-marketplace-visual-customer-voice-working-principles.md`.
+- The underscore-named legacy workspace remains correctly quarantined and
+  unused at its exact `33,928`-file receipt state. The similarly named
+  space-named retained raw/source workspace is distinct and must not be
+  deleted. No external physical-disk copy was available, so permanent deletion
+  was not performed and remains prohibited. The owner requested the separate
+  source task about controlled legacy-workspace retirement be archived after
+  durable extraction. That source task is now archived. This main coordination
+  task remains active and must not be archived under that instruction. See
+  `decisions/2026-08-26-legacy-workspace-retirement-and-chat-archive.md`.
+- The owner-confirmed user-facing brand spelling is `Holstory`. The extracted
+  WB-template lesson is that a locally valid Excel-resaved workbook may still
+  be rejected when internal Wildberries template parts change. A later
+  eight-position workbook that preserved the accepted template structure was
+  confirmed accepted; its former task-output path is no longer present, so the
+  record is process evidence rather than an active source file. See
+  `decisions/2026-08-26-holstory-brand-and-wb-template-handling.md`.
 - The current owner-confirmed Desktop location of the exact 16 upload-catalog
   workbooks is
   `<USERPROFILE>/Desktop/Все картины/Шаблон товаров в магазине оригинал`.

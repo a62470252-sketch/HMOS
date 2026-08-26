@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-24<br>
+Updated: 2026-08-26<br>
 Status: active project entry point
 
 ## Purpose
@@ -8,6 +8,20 @@ Status: active project entry point
 HMOS/HOLSTORY is a controlled production system for marketplace product cards. It connects approved product truth, visual rules, the HeroGenerator, QA, human approval, and per-SKU release packages for Wildberries.
 
 The current production objective is not merely to create attractive images. It is to reproducibly turn an artwork plus verified product data into a checked package that is bound to the exact seller article, physical size, WB article, and barcode.
+
+## Main coordination task
+
+Codex thread `01a0338b-a48c-7de1-8fc4-4d84b2f46ac1` is the active main
+coordination task for HMOS / Holstory. It collects and verifies results from
+other tasks, maintains the consolidated current truth, explains decisions to
+the owner, assigns owner-approved bounded work and brings confirmed results
+back into this existing memory system. Heavy research, mass audits,
+development and render work belong in separate worker tasks; this main task
+integrates their evidence, updates the existing control files and makes
+reviewed exact-scope commits to the private stabilization branch. It must not
+be archived or replaced
+without a later direct owner instruction naming this exact task. See
+`decisions/2026-08-26-main-coordination-task-role-and-goal.md`.
 
 ## Current handoff and visual status
 
@@ -24,6 +38,14 @@ compositions are visually approved for marketplace use. The later authority is
 `decisions/2026-08-24-local-release-candidate-v3-visual-design-rejected.md`.
 Do not render the complete matrix again before an owner-approved three-slide
 prototype for `КИ1042(28х35)`.
+
+The later owner-confirmed working principle is that beauty and infographic are
+essential together with product truth: `beauty attracts -> infographic
+explains -> the real painting creates trust`. The read-only Holstory storefront
+and competitor customer-voice findings, first-prototype requirements and
+photobank/grouping sequence are recorded in
+`decisions/2026-08-26-marketplace-visual-customer-voice-working-principles.md`.
+This adds no render or publication authority.
 
 The owner has also replaced artwork files and superseded the old photobank
 search order. The active root is
