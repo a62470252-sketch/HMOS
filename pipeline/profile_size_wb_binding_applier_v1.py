@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import re
 from collections import defaultdict
+from io import BytesIO
 from pathlib import Path
+from typing import NamedTuple
 
 import binding_runtime
 
@@ -36,6 +39,72 @@ ACCEPTED_MATRIX_CONTRACT = {
     "status": "READ_ONLY_SOURCE_VERIFIED",
     "version": "1.0",
 }
+REGISTERED_SOURCE_INDEX_FILENAME = "recovered_upload_and_photobank_documents_v3.json"
+REGISTERED_SOURCE_INDEX_PATH = Path(__file__).with_name(REGISTERED_SOURCE_INDEX_FILENAME)
+REGISTERED_SOURCE_INDEX_SHA256 = "79cabf8a69e9784be2e1440e1dbbde8b6912a64837c09a68ccce423704e73275"
+REGISTERED_SOURCE_BASE_INDEX_FILENAME = "recovered_upload_and_photobank_documents_v2.json"
+REGISTERED_SOURCE_BASE_INDEX_PATH = Path(__file__).with_name(
+    REGISTERED_SOURCE_BASE_INDEX_FILENAME
+)
+REGISTERED_SOURCE_BASE_INDEX_SHA256 = "efc69b251baf7c04b8cab66b09573dac74dccd8437748cf96fd216d8aba0bea2"
+REGISTERED_SOURCE_ROOT_INDEX_FILENAME = "recovered_upload_and_photobank_documents_v1.json"
+REGISTERED_SOURCE_ROOT_INDEX_PATH = Path(__file__).with_name(
+    REGISTERED_SOURCE_ROOT_INDEX_FILENAME
+)
+REGISTERED_SOURCE_ROOT_INDEX_SHA256 = "00353e73792daaf9bff16f80221d1bdc24df330e74dbd1a872b56d31ff34f916"
+REGISTERED_SOURCE_INDEX_CONTRACT = {
+    "schema": "hmos.recovered-upload-photobank-documents.v3",
+    "status": "USER_CONFIRMED_REGISTERED_WB_SOURCE_SET",
+    "recorded_on": "2026-08-27",
+}
+REGISTERED_SOURCE_EXTENSION_CONTRACT = {
+    "extends_index": f"pipeline/{REGISTERED_SOURCE_BASE_INDEX_FILENAME}",
+    "extended_index_sha256": REGISTERED_SOURCE_BASE_INDEX_SHA256,
+    "base_index_preserved_unchanged": True,
+    "base_sections_remain_authoritative_in_v1": [
+        "planned_upload_catalogs",
+        "full_photobank_freeze_audit",
+        "working_group_documents",
+    ],
+}
+REGISTERED_SOURCE_BASE_INDEX_CONTRACT = {
+    "schema": "hmos.recovered-upload-photobank-documents.v2",
+    "status": "USER_CONFIRMED_REGISTERED_WB_SOURCE_SET",
+    "recorded_on": "2026-08-25",
+}
+REGISTERED_SOURCE_BASE_EXTENSION_CONTRACT = {
+    "extends_index": f"pipeline/{REGISTERED_SOURCE_ROOT_INDEX_FILENAME}",
+    "extended_index_sha256": REGISTERED_SOURCE_ROOT_INDEX_SHA256,
+    "base_index_preserved_unchanged": True,
+    "base_sections_remain_authoritative_in_v1": [
+        "planned_upload_catalogs",
+        "full_photobank_freeze_audit",
+        "working_group_documents",
+    ],
+}
+REGISTERED_SOURCE_ROOT_INDEX_CONTRACT = {
+    "schema": "hmos.recovered-upload-photobank-documents.v1",
+    "status": "RECOVERED_LOCAL_DOCUMENT_INDEX",
+    "recorded_on": "2026-08-22",
+}
+REGISTERED_WB_SOURCE_ROLE = "REGISTERED_WB_STORE_EXPORT_FACT"
+
+
+class ImmutableWorkbookSource(NamedTuple):
+    """One path-free immutable workbook payload captured before validation."""
+
+    name: str
+    content: bytes
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(name={self.name!r}, content=<redacted>)"
+
+
+class GlobalWBJoinPreflight(NamedTuple):
+    """Globally unique comparison indexes for one closed registered source set."""
+
+    source_by_equivalence: dict[str, tuple[dict, ...]]
+    target_by_equivalence: dict[str, tuple[str, ...]]
 
 
 def _enforce_apply_lock(*, validate_only: bool) -> None:
@@ -69,7 +138,27 @@ def _seller_article_identity(value: object) -> str | None:
     return str(value)
 
 
-def _parse_article(value: object, target_ids: set[int]) -> dict | None:
+def _seller_article_equivalence_key(value: object) -> str | None:
+    """Build a comparison-only key while preserving the exact source value."""
+
+    identity = _seller_article_identity(value)
+    if identity is None:
+        return None
+    normalized = identity.translate(
+        str.maketrans(
+            {
+                MULTIPLICATION_SIGN: CYRILLIC_X,
+                "x": CYRILLIC_X,
+                "X": CYRILLIC_X,
+                "Х": CYRILLIC_X,
+            }
+        )
+    )
+    key = "".join(character for character in normalized if character.isalnum())
+    return key or None
+
+
+def _parse_article(value: object, target_ids: set[int] | None) -> dict | None:
     article = _seller_article_identity(value)
     if not article:
         return None
@@ -78,7 +167,7 @@ def _parse_article(value: object, target_ids: set[int]) -> dict | None:
     if not id_match or not sizes:
         return None
     artwork_id = int(id_match.group(2))
-    if artwork_id not in target_ids:
+    if target_ids is not None and artwork_id not in target_ids:
         return None
     width_cm, height_cm = map(int, sizes[-1])
     if height_cm > width_cm:
@@ -103,10 +192,11 @@ def _header_map(row: tuple[object, ...]) -> dict[str, int]:
     return {text: index for index, value in enumerate(row) if (text := _scalar(value))}
 
 
-def _scan_workbook(
-    path: Path,
-    target_ids: set[int],
+def _scan_workbook_identity_records(
+    source: Path | ImmutableWorkbookSource,
     source_role: str,
+    *,
+    full_workbook_mode: bool = True,
 ) -> list[dict]:
     try:
         from openpyxl import load_workbook
@@ -115,9 +205,46 @@ def _scan_workbook(
             "WORKBOOK_READER_UNAVAILABLE",
             "XLSX validation requires the optional openpyxl dependency",
         ) from None
+    if isinstance(source, ImmutableWorkbookSource):
+        workbook_source = source
+    elif isinstance(source, Path):
+        try:
+            workbook_source = ImmutableWorkbookSource(
+                name=source.name,
+                content=source.read_bytes(),
+            )
+        except OSError:
+            raise binding_runtime.BindingSafetyError(
+                "WORKBOOK_UNREADABLE",
+                "one authoritative workbook cannot be read",
+            ) from None
+    else:
+        raise binding_runtime.BindingSafetyError(
+            "WORKBOOK_INPUT_INVALID",
+            "one authoritative workbook input is invalid",
+        )
+    if (
+        not isinstance(workbook_source.name, str)
+        or not workbook_source.name
+        or type(workbook_source.content) is not bytes
+    ):
+        raise binding_runtime.BindingSafetyError(
+            "WORKBOOK_INPUT_INVALID",
+            "one authoritative workbook input is invalid",
+        )
+    stream = BytesIO(workbook_source.content)
     try:
-        workbook = load_workbook(path, read_only=True, data_only=True)
+        # Late WB exports may contain a stale worksheet dimension that truncates
+        # read-only iteration at 1,000 rows. Callers keep full mode for those
+        # exports. Hash-pinned upload catalogs have separately verified row
+        # counts and may use streaming mode without mutating their bytes.
+        workbook = load_workbook(
+            stream,
+            read_only=not full_workbook_mode,
+            data_only=True,
+        )
     except Exception:
+        stream.close()
         raise binding_runtime.BindingSafetyError(
             "WORKBOOK_UNREADABLE",
             "one authoritative workbook cannot be read",
@@ -144,13 +271,14 @@ def _scan_workbook(
             for row_number, row in enumerate(rows, start=header_row + 1):
                 if seller_column >= len(row):
                     continue
-                parsed = _parse_article(row[seller_column], target_ids)
-                if not parsed:
+                seller_article = _seller_article_identity(row[seller_column])
+                if seller_article is None:
                     continue
-                parsed.update(
+                records.append(
                     {
+                        "seller_article": seller_article,
                         "source_role": source_role,
-                        "source_file": path.name,
+                        "source_file": workbook_source.name,
                         "source_sheet": worksheet.title,
                         "source_row": row_number,
                         "wb_article": _scalar(row[wb_column])
@@ -161,7 +289,6 @@ def _scan_workbook(
                         else None,
                     }
                 )
-                records.append(parsed)
     except binding_runtime.BindingSafetyError:
         raise
     except Exception:
@@ -171,6 +298,22 @@ def _scan_workbook(
         ) from None
     finally:
         workbook.close()
+        stream.close()
+    return records
+
+
+def _scan_workbook(
+    source: Path | ImmutableWorkbookSource,
+    target_ids: set[int] | None,
+    source_role: str,
+) -> list[dict]:
+    records: list[dict] = []
+    for identity_record in _scan_workbook_identity_records(source, source_role):
+        parsed = _parse_article(identity_record.get("seller_article"), target_ids)
+        if parsed is None:
+            continue
+        parsed.update(identity_record)
+        records.append(parsed)
     return records
 
 
@@ -178,10 +321,10 @@ def _matrix_error(code: str, message: str) -> binding_runtime.BindingSafetyError
     return binding_runtime.BindingSafetyError(code, message)
 
 
-def _load_matrix(matrix_path: Path) -> dict:
+def _parse_matrix_bytes(content: bytes) -> dict:
     try:
         matrix = binding_runtime.strict_json_loads(
-            matrix_path.read_text(encoding="utf-8-sig")
+            content.decode("utf-8-sig")
         )
     except binding_runtime.DuplicateJsonKeyError:
         raise _matrix_error(
@@ -193,10 +336,10 @@ def _load_matrix(matrix_path: Path) -> dict:
             "MATRIX_JSON_INVALID",
             f"accepted matrix contains invalid JSON at line {exc.lineno}, column {exc.colno}",
         ) from None
-    except OSError:
+    except UnicodeError:
         raise _matrix_error(
-            "MATRIX_UNAVAILABLE",
-            "accepted matrix cannot be read",
+            "MATRIX_ENCODING_INVALID",
+            "accepted matrix is not valid UTF-8 text",
         ) from None
     if not isinstance(matrix, dict) or not isinstance(matrix.get("artworks"), list):
         raise _matrix_error(
@@ -204,6 +347,17 @@ def _load_matrix(matrix_path: Path) -> dict:
             "accepted matrix does not contain the required artwork records",
         )
     return matrix
+
+
+def _load_matrix(matrix_path: Path) -> dict:
+    try:
+        content = matrix_path.read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "MATRIX_UNAVAILABLE",
+            "accepted matrix cannot be read",
+        ) from None
+    return _parse_matrix_bytes(content)
 
 
 def _load_accepted_matrix(matrix_path: Path) -> dict:
@@ -228,18 +382,19 @@ def _load_accepted_matrix(matrix_path: Path) -> dict:
             "reviewed accepted matrix is unavailable",
         )
     try:
-        actual_sha256 = binding_runtime.file_sha256(candidate)
+        content = candidate.read_bytes()
     except OSError:
         raise _matrix_error(
             "MATRIX_UNREADABLE",
             "reviewed accepted matrix cannot be verified",
         ) from None
+    actual_sha256 = hashlib.sha256(content).hexdigest()
     if actual_sha256 != ACCEPTED_MATRIX_SHA256:
         raise _matrix_error(
             "MATRIX_HASH_MISMATCH",
             "reviewed accepted matrix does not match its pinned SHA-256",
         )
-    matrix = _load_matrix(candidate)
+    matrix = _parse_matrix_bytes(content)
     if any(matrix.get(key) != value for key, value in ACCEPTED_MATRIX_CONTRACT.items()):
         raise _matrix_error(
             "MATRIX_CONTRACT_MISMATCH",
@@ -248,8 +403,485 @@ def _load_accepted_matrix(matrix_path: Path) -> dict:
     return matrix
 
 
+def _load_registered_source_chain(index_path: Path) -> tuple[dict, dict, dict]:
+    """Load and verify the complete reviewed v3 -> v2 -> v1 index chain."""
+
+    try:
+        candidate = index_path.resolve(strict=False)
+        expected = REGISTERED_SOURCE_INDEX_PATH.resolve(strict=False)
+    except OSError:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_PATH_UNRESOLVED",
+            "registered WB source index path cannot be resolved",
+        ) from None
+    if candidate != expected:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_PATH_NOT_CANONICAL",
+            "only the reviewed sibling WB source index is accepted",
+        )
+    if not candidate.is_file():
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_UNAVAILABLE",
+            "reviewed WB source index is unavailable",
+        )
+    try:
+        content = candidate.read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_UNREADABLE",
+            "reviewed WB source index cannot be verified",
+        ) from None
+    if hashlib.sha256(content).hexdigest() != REGISTERED_SOURCE_INDEX_SHA256:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_HASH_MISMATCH",
+            "reviewed WB source index does not match its pinned SHA-256",
+        )
+    try:
+        payload = binding_runtime.strict_json_loads(content.decode("utf-8-sig"))
+    except binding_runtime.DuplicateJsonKeyError:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_DUPLICATE_KEY",
+            "reviewed WB source index contains a duplicate JSON key",
+        ) from None
+    except json.JSONDecodeError:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_JSON_INVALID",
+            "reviewed WB source index contains invalid JSON",
+        ) from None
+    except UnicodeError:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_UNREADABLE",
+            "reviewed WB source index cannot be verified",
+        ) from None
+    if not isinstance(payload, dict) or any(
+        payload.get(key) != value
+        for key, value in REGISTERED_SOURCE_INDEX_CONTRACT.items()
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_CONTRACT_MISMATCH",
+            "reviewed WB source index metadata does not match its contract",
+        )
+    if payload.get("extension") != REGISTERED_SOURCE_EXTENSION_CONTRACT:
+        raise _matrix_error(
+            "WB_SOURCE_INDEX_EXTENSION_MISMATCH",
+            "reviewed WB source index does not preserve its pinned base-index contract",
+        )
+    try:
+        base_content = REGISTERED_SOURCE_BASE_INDEX_PATH.read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "WB_SOURCE_BASE_INDEX_UNAVAILABLE",
+            "reviewed WB base source index cannot be verified",
+        ) from None
+    if hashlib.sha256(base_content).hexdigest() != REGISTERED_SOURCE_BASE_INDEX_SHA256:
+        raise _matrix_error(
+            "WB_SOURCE_BASE_INDEX_HASH_MISMATCH",
+            "reviewed WB base source index differs from its pinned identity",
+        )
+    try:
+        base_payload = binding_runtime.strict_json_loads(
+            base_content.decode("utf-8-sig")
+        )
+    except (
+        binding_runtime.DuplicateJsonKeyError,
+        json.JSONDecodeError,
+        UnicodeError,
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_BASE_INDEX_INVALID",
+            "reviewed WB base source index cannot be validated",
+        ) from None
+    if not isinstance(base_payload, dict) or any(
+        base_payload.get(key) != value
+        for key, value in REGISTERED_SOURCE_BASE_INDEX_CONTRACT.items()
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_BASE_INDEX_CONTRACT_MISMATCH",
+            "reviewed WB base source index metadata does not match its contract",
+        )
+    if (
+        base_payload.get("extension")
+        != REGISTERED_SOURCE_BASE_EXTENSION_CONTRACT
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_BASE_EXTENSION_MISMATCH",
+            "reviewed WB base source index does not preserve its root-index contract",
+        )
+    try:
+        root_content = REGISTERED_SOURCE_ROOT_INDEX_PATH.read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "WB_SOURCE_ROOT_INDEX_UNAVAILABLE",
+            "reviewed WB root source index cannot be verified",
+        ) from None
+    if hashlib.sha256(root_content).hexdigest() != REGISTERED_SOURCE_ROOT_INDEX_SHA256:
+        raise _matrix_error(
+            "WB_SOURCE_ROOT_INDEX_HASH_MISMATCH",
+            "reviewed WB root source index differs from its pinned identity",
+        )
+    try:
+        root_payload = binding_runtime.strict_json_loads(
+            root_content.decode("utf-8-sig")
+        )
+    except (
+        binding_runtime.DuplicateJsonKeyError,
+        json.JSONDecodeError,
+        UnicodeError,
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_ROOT_INDEX_INVALID",
+            "reviewed WB root source index cannot be validated",
+        ) from None
+    if not isinstance(root_payload, dict) or any(
+        root_payload.get(key) != value
+        for key, value in REGISTERED_SOURCE_ROOT_INDEX_CONTRACT.items()
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_ROOT_INDEX_CONTRACT_MISMATCH",
+            "reviewed WB root source index metadata does not match its contract",
+        )
+    return payload, base_payload, root_payload
+
+
+def _load_registered_source_index(index_path: Path) -> dict:
+    """Load the current v3 index after verifying its complete ancestry."""
+
+    payload, _, _ = _load_registered_source_chain(index_path)
+    return payload
+
+
+def _registered_wb_export_inputs(
+    source_directory: Path,
+    *,
+    index_path: Path | None = None,
+) -> tuple[ImmutableWorkbookSource, ...]:
+    """Capture and verify the exact closed registered WB source set."""
+
+    index = _load_registered_source_index(index_path or REGISTERED_SOURCE_INDEX_PATH)
+    source_set = index.get("wb_store_exports")
+    if not isinstance(source_set, dict):
+        raise _matrix_error(
+            "WB_SOURCE_SET_SCHEMA_INVALID",
+            "reviewed WB source index has no valid WB source set",
+        )
+    files = source_set.get("files")
+    expected_count = source_set.get("file_count")
+    if (
+        not isinstance(files, list)
+        or type(expected_count) is not int
+        or expected_count <= 0
+        or len(files) != expected_count
+        or source_set.get("file_set_closed") is not True
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_SET_SCHEMA_INVALID",
+            "reviewed WB source set has an invalid closed file list",
+        )
+    expected_names: list[str] = []
+    expected_files: list[tuple[Path, str, int, str]] = []
+    for item in files:
+        if not isinstance(item, dict):
+            raise _matrix_error(
+                "WB_SOURCE_SET_SCHEMA_INVALID",
+                "reviewed WB source set contains an invalid file entry",
+            )
+        name = item.get("name")
+        byte_count = item.get("bytes")
+        expected_sha256 = item.get("sha256")
+        if (
+            not isinstance(name, str)
+            or not name
+            or Path(name).name != name
+            or Path(name).suffix.casefold() != ".xlsx"
+            or type(byte_count) is not int
+            or byte_count <= 0
+            or not isinstance(expected_sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is None
+        ):
+            raise _matrix_error(
+                "WB_SOURCE_SET_SCHEMA_INVALID",
+                "reviewed WB source set contains invalid file identity metadata",
+            )
+        if name in expected_names:
+            raise _matrix_error(
+                "WB_SOURCE_SET_DUPLICATE_FILE",
+                "reviewed WB source set repeats one workbook name",
+            )
+        expected_names.append(name)
+        expected_files.append(
+            (
+                binding_runtime.contained_target(source_directory, name),
+                name,
+                byte_count,
+                expected_sha256,
+            )
+        )
+    try:
+        observed_names = {
+            path.name
+            for path in source_directory.iterdir()
+            if path.is_file() and path.suffix.casefold() == ".xlsx"
+        }
+    except OSError:
+        raise _matrix_error(
+            "WB_SOURCE_DIRECTORY_UNREADABLE",
+            "registered WB source directory cannot be inspected",
+        ) from None
+    if observed_names != set(expected_names):
+        raise _matrix_error(
+            "WB_SOURCE_FILE_SET_MISMATCH",
+            "registered WB source directory differs from the reviewed closed file set",
+        )
+    verified_inputs: list[ImmutableWorkbookSource] = []
+    for path, name, byte_count, expected_sha256 in expected_files:
+        try:
+            content = path.read_bytes()
+        except OSError:
+            raise _matrix_error(
+                "WB_SOURCE_FILE_UNAVAILABLE",
+                "one registered WB source workbook cannot be verified",
+            ) from None
+        if len(content) != byte_count:
+            raise _matrix_error(
+                "WB_SOURCE_FILE_SIZE_MISMATCH",
+                "one registered WB source workbook differs from its reviewed size",
+            )
+        if hashlib.sha256(content).hexdigest() != expected_sha256:
+            raise _matrix_error(
+                "WB_SOURCE_FILE_HASH_MISMATCH",
+                "one registered WB source workbook differs from its reviewed identity",
+            )
+        verified_inputs.append(ImmutableWorkbookSource(name=name, content=content))
+    try:
+        final_names = {
+            path.name
+            for path in source_directory.iterdir()
+            if path.is_file() and path.suffix.casefold() == ".xlsx"
+        }
+    except OSError:
+        raise _matrix_error(
+            "WB_SOURCE_DIRECTORY_UNREADABLE",
+            "registered WB source directory cannot be inspected",
+        ) from None
+    if final_names != set(expected_names):
+        raise _matrix_error(
+            "WB_SOURCE_FILE_SET_MISMATCH",
+            "registered WB source directory differs from the reviewed closed file set",
+        )
+    return tuple(verified_inputs)
+
+
+def _registered_upload_catalog_inputs(
+    source_directory: Path,
+    root_index: dict,
+) -> tuple[ImmutableWorkbookSource, ...]:
+    """Capture the exact 16-workbook upload plan pinned by the v1 root index."""
+
+    source_set = root_index.get("planned_upload_catalogs")
+    if not isinstance(source_set, dict):
+        raise _matrix_error(
+            "UPLOAD_PLAN_SOURCE_SET_SCHEMA_INVALID",
+            "reviewed root source index has no valid upload-plan source set",
+        )
+    files = source_set.get("files")
+    expected_count = source_set.get("file_count")
+    if (
+        not isinstance(files, list)
+        or type(expected_count) is not int
+        or expected_count <= 0
+        or len(files) != expected_count
+    ):
+        raise _matrix_error(
+            "UPLOAD_PLAN_SOURCE_SET_SCHEMA_INVALID",
+            "reviewed upload-plan source set has an invalid closed file list",
+        )
+    expected_names: set[str] = set()
+    expected_files: list[tuple[Path, str, int, str]] = []
+    for item in files:
+        if not isinstance(item, dict):
+            raise _matrix_error(
+                "UPLOAD_PLAN_SOURCE_SET_SCHEMA_INVALID",
+                "reviewed upload-plan source set contains an invalid file entry",
+            )
+        name = item.get("name")
+        byte_count = item.get("bytes")
+        expected_sha256 = item.get("sha256")
+        if (
+            not isinstance(name, str)
+            or not name
+            or Path(name).name != name
+            or Path(name).suffix.casefold() != ".xlsx"
+            or type(byte_count) is not int
+            or byte_count <= 0
+            or not isinstance(expected_sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is None
+            or name in expected_names
+        ):
+            raise _matrix_error(
+                "UPLOAD_PLAN_SOURCE_SET_SCHEMA_INVALID",
+                "reviewed upload-plan source set contains invalid file identity metadata",
+            )
+        expected_names.add(name)
+        expected_files.append(
+            (
+                binding_runtime.contained_target(source_directory, name),
+                name,
+                byte_count,
+                expected_sha256,
+            )
+        )
+    try:
+        observed_names = {
+            path.name
+            for path in source_directory.iterdir()
+            if path.is_file() and path.suffix.casefold() == ".xlsx"
+        }
+    except OSError:
+        raise _matrix_error(
+            "UPLOAD_PLAN_SOURCE_DIRECTORY_UNREADABLE",
+            "registered upload-plan directory cannot be inspected",
+        ) from None
+    if observed_names != expected_names:
+        raise _matrix_error(
+            "UPLOAD_PLAN_SOURCE_FILE_SET_MISMATCH",
+            "registered upload-plan directory differs from the reviewed closed file set",
+        )
+    verified_inputs: list[ImmutableWorkbookSource] = []
+    for path, name, byte_count, expected_sha256 in expected_files:
+        try:
+            content = path.read_bytes()
+        except OSError:
+            raise _matrix_error(
+                "UPLOAD_PLAN_SOURCE_FILE_UNAVAILABLE",
+                "one registered upload-plan workbook cannot be verified",
+            ) from None
+        if len(content) != byte_count:
+            raise _matrix_error(
+                "UPLOAD_PLAN_SOURCE_FILE_SIZE_MISMATCH",
+                "one registered upload-plan workbook differs from its reviewed size",
+            )
+        if hashlib.sha256(content).hexdigest() != expected_sha256:
+            raise _matrix_error(
+                "UPLOAD_PLAN_SOURCE_FILE_HASH_MISMATCH",
+                "one registered upload-plan workbook differs from its reviewed identity",
+            )
+        verified_inputs.append(ImmutableWorkbookSource(name=name, content=content))
+    return tuple(verified_inputs)
+
+
+def _scan_registered_upload_catalogs(
+    source_directory: Path,
+    root_index: dict,
+    *,
+    scanner=None,
+) -> list[dict]:
+    source_set = root_index["planned_upload_catalogs"]
+    expected_by_file = {
+        item["name"]: item["seller_article_rows"]
+        for item in source_set["files"]
+    }
+    records: list[dict] = []
+    observed_by_file: dict[str, int] = {}
+    for workbook_input in _registered_upload_catalog_inputs(
+        source_directory,
+        root_index,
+    ):
+        if scanner is None:
+            workbook_records = []
+            for identity_record in _scan_workbook_identity_records(
+                workbook_input,
+                "PRODUCT_UPLOAD_EXCEL",
+                full_workbook_mode=False,
+            ):
+                parsed = _parse_article(
+                    identity_record.get("seller_article"),
+                    None,
+                )
+                if parsed is None:
+                    continue
+                parsed.update(identity_record)
+                workbook_records.append(parsed)
+        else:
+            workbook_records = scanner(
+                workbook_input,
+                None,
+                "PRODUCT_UPLOAD_EXCEL",
+            )
+        observed_by_file[workbook_input.name] = len(workbook_records)
+        records.extend(workbook_records)
+    if observed_by_file != expected_by_file or len(records) != source_set.get(
+        "seller_article_rows"
+    ):
+        raise _matrix_error(
+            "UPLOAD_PLAN_SOURCE_ROW_COUNT_MISMATCH",
+            "registered upload-plan rows differ from the reviewed source index",
+        )
+    return records
+
+
+def _scan_registered_wb_exports_with_global(
+    source_directory: Path,
+    target_ids: set[int],
+    *,
+    scanner=None,
+) -> tuple[list[dict], list[dict]]:
+    selected_records: list[dict] = []
+    global_records: list[dict] = []
+    for workbook_input in _registered_wb_export_inputs(source_directory):
+        if scanner is None:
+            identity_records = _scan_workbook_identity_records(
+                workbook_input,
+                "WB_CABINET_EXPORT",
+            )
+        else:
+            identity_records = scanner(
+                workbook_input,
+                None,
+                "WB_CABINET_EXPORT",
+            )
+        for identity_record in identity_records:
+            global_parsed = _parse_article(
+                identity_record.get("seller_article"),
+                None,
+            )
+            if global_parsed is None:
+                continue
+            if (
+                _scalar(identity_record.get("wb_article")) is None
+                and _scalar(identity_record.get("barcode")) is None
+            ):
+                continue
+            global_parsed.update(identity_record)
+            global_records.append(global_parsed)
+            parsed = _parse_article(
+                identity_record.get("seller_article"),
+                target_ids,
+            )
+            if parsed is None:
+                continue
+            parsed.update(identity_record)
+            selected_records.append(parsed)
+    return selected_records, global_records
+
+
+def _scan_registered_wb_exports(
+    source_directory: Path,
+    target_ids: set[int],
+    *,
+    scanner=None,
+) -> list[dict]:
+    selected_records, _ = _scan_registered_wb_exports_with_global(
+        source_directory,
+        target_ids,
+        scanner=scanner,
+    )
+    return selected_records
+
+
 def _matrix_authoritative_records(
     matrix: dict,
+    *,
+    accepted_matrix_provenance: bool = True,
 ) -> tuple[list[dict], dict[str, dict]]:
     """Materialize binding facts from the accepted matrix without mutating it."""
 
@@ -349,7 +981,7 @@ def _matrix_authoritative_records(
             wb_article = _scalar(record.get("wb_article"))
             barcode = _scalar(record.get("barcode"))
             if wb_status == "ASSIGNED_EXACT_MATCH":
-                if wb_article is None:
+                if wb_article is None or barcode is None:
                     raise _matrix_error(
                         "MATRIX_WB_ASSIGNMENT_INVALID",
                         "accepted matrix contains an incomplete assigned WB identity",
@@ -381,14 +1013,27 @@ def _matrix_authoritative_records(
             }
             upload_records.append(materialized)
             if wb_status == "ASSIGNED_EXACT_MATCH":
-                wb_by_article[article] = {
+                wb_fact = {
                     "seller_article": article,
                     "wb_article": wb_article,
                     "barcode": barcode,
-                    "source_role": "ACCEPTED_MATRIX_WB_FACT",
+                    "source_role": (
+                        "ACCEPTED_MATRIX_WB_FACT"
+                        if accepted_matrix_provenance
+                        else "UNVERIFIED_MATRIX_WB_FACT"
+                    ),
                     "matrix_artwork_index": artwork_index,
                     "matrix_record_index": record_index,
                 }
+                if accepted_matrix_provenance:
+                    wb_fact.update(
+                        {
+                            "source_locator": "accepted_matrix",
+                            "source_file": ACCEPTED_MATRIX_FILENAME,
+                            "source_sha256": ACCEPTED_MATRIX_SHA256,
+                        }
+                    )
+                wb_by_article[article] = wb_fact
     if not upload_records:
         raise _matrix_error(
             "MATRIX_EMPTY",
@@ -415,6 +1060,8 @@ def _index_scanned_upload_records(records: list[dict]) -> dict[str, dict]:
 def _index_scanned_wb_records(records: list[dict]) -> dict[str, dict]:
     indexed: dict[str, dict] = {}
     seen_articles: set[str] = set()
+    seen_wb_articles: set[str] = set()
+    seen_barcodes: set[str] = set()
     for record in records:
         article = _seller_article_identity(record.get("seller_article"))
         if article is None:
@@ -425,10 +1072,221 @@ def _index_scanned_wb_records(records: list[dict]) -> dict[str, dict]:
                 "WB source contains a duplicate exact seller article",
             )
         seen_articles.add(article)
-        if record.get("wb_article") is None and record.get("barcode") is None:
+        wb_article = _scalar(record.get("wb_article"))
+        barcode = _scalar(record.get("barcode"))
+        if (wb_article is None) != (barcode is None):
+            raise _matrix_error(
+                "WB_SOURCE_PARTIAL_IDENTITY",
+                "one registered WB source row contains an incomplete identity pair",
+            )
+        if wb_article is None:
             continue
+        if wb_article in seen_wb_articles:
+            raise _matrix_error(
+                "WB_SOURCE_WB_ARTICLE_DUPLICATE",
+                "registered WB source contains a duplicate WB article",
+            )
+        if barcode in seen_barcodes:
+            raise _matrix_error(
+                "WB_SOURCE_BARCODE_DUPLICATE",
+                "registered WB source contains a duplicate barcode",
+            )
+        seen_wb_articles.add(wb_article)
+        seen_barcodes.add(barcode)
         indexed[article] = record
     return indexed
+
+
+def _build_global_wb_join_preflight(
+    global_upload_records: list[dict],
+    global_wb_records: list[dict],
+) -> GlobalWBJoinPreflight:
+    """Validate global identities before any current-scope fallback is possible."""
+
+    upload_by_article = _index_scanned_upload_records(global_upload_records)
+    wb_by_article = _index_scanned_wb_records(global_wb_records)
+    source_by_equivalence: dict[str, list[dict]] = defaultdict(list)
+    for source_article, record in wb_by_article.items():
+        key = _seller_article_equivalence_key(source_article)
+        if key is not None:
+            source_by_equivalence[key].append(record)
+    target_by_equivalence: dict[str, list[str]] = defaultdict(list)
+    for target_article in upload_by_article:
+        key = _seller_article_equivalence_key(target_article)
+        if key is not None:
+            target_by_equivalence[key].append(target_article)
+    return GlobalWBJoinPreflight(
+        source_by_equivalence={
+            key: tuple(records)
+            for key, records in source_by_equivalence.items()
+        },
+        target_by_equivalence={
+            key: tuple(articles)
+            for key, articles in target_by_equivalence.items()
+        },
+    )
+
+
+def _validate_baseline_wb_provenance(article: str, record: object) -> None:
+    if not isinstance(record, dict):
+        raise _matrix_error(
+            "WB_BASELINE_PROVENANCE_INVALID",
+            "one accepted WB baseline fact has invalid provenance",
+        )
+    artwork_index = record.get("matrix_artwork_index")
+    record_index = record.get("matrix_record_index")
+    if (
+        _seller_article_identity(record.get("seller_article")) != article
+        or record.get("source_role") != "ACCEPTED_MATRIX_WB_FACT"
+        or record.get("source_locator") != "accepted_matrix"
+        or record.get("source_file") != ACCEPTED_MATRIX_FILENAME
+        or record.get("source_sha256") != ACCEPTED_MATRIX_SHA256
+        or _scalar(record.get("wb_article")) is None
+        or _scalar(record.get("barcode")) is None
+        or isinstance(artwork_index, bool)
+        or not isinstance(artwork_index, int)
+        or artwork_index < 0
+        or isinstance(record_index, bool)
+        or not isinstance(record_index, int)
+        or record_index < 0
+    ):
+        raise _matrix_error(
+            "WB_BASELINE_PROVENANCE_INVALID",
+            "one accepted WB baseline fact has invalid provenance",
+        )
+
+
+def _validate_registered_wb_provenance(record: object) -> None:
+    if not isinstance(record, dict):
+        raise _matrix_error(
+            "WB_REGISTERED_PROVENANCE_INVALID",
+            "one registered WB fact has invalid provenance",
+        )
+    source_file = record.get("source_file")
+    source_sheet = record.get("source_sheet")
+    source_row = record.get("source_row")
+    target_article = _seller_article_identity(record.get("seller_article"))
+    source_article = _seller_article_identity(record.get("source_seller_article"))
+    match_method = record.get("seller_article_match_method")
+    if (
+        target_article is None
+        or source_article is None
+        or match_method not in {"EXACT", "UNIQUE_SYMBOL_EQUIVALENT"}
+        or (
+            match_method == "EXACT"
+            and source_article != target_article
+        )
+        or (
+            match_method == "UNIQUE_SYMBOL_EQUIVALENT"
+            and (
+                source_article == target_article
+                or _seller_article_equivalence_key(source_article)
+                != _seller_article_equivalence_key(target_article)
+            )
+        )
+        or record.get("source_role") != REGISTERED_WB_SOURCE_ROLE
+        or record.get("source_locator") != "wb_export_directory"
+        or record.get("source_index_file") != REGISTERED_SOURCE_INDEX_FILENAME
+        or record.get("source_index_sha256") != REGISTERED_SOURCE_INDEX_SHA256
+        or not isinstance(source_file, str)
+        or not source_file
+        or Path(source_file).name != source_file
+        or Path(source_file).suffix.casefold() != ".xlsx"
+        or not isinstance(source_sheet, str)
+        or not source_sheet
+        or isinstance(source_row, bool)
+        or not isinstance(source_row, int)
+        or source_row <= 0
+    ):
+        raise _matrix_error(
+            "WB_REGISTERED_PROVENANCE_INVALID",
+            "one registered WB fact has invalid provenance",
+        )
+
+
+def _merge_registered_wb_records(
+    matrix_wb_by_article: dict[str, dict],
+    scanned_wb_records: list[dict],
+    expected_articles: set[str],
+    *,
+    global_preflight: GlobalWBJoinPreflight | None = None,
+) -> dict[str, dict]:
+    """Add later registered WB facts without replacing accepted baseline facts."""
+
+    combined = copy.deepcopy(matrix_wb_by_article)
+    for article, record in combined.items():
+        _validate_baseline_wb_provenance(article, record)
+    for record in scanned_wb_records:
+        wb_article = _scalar(record.get("wb_article"))
+        barcode = _scalar(record.get("barcode"))
+        if (wb_article is None) != (barcode is None):
+            raise _matrix_error(
+                "WB_SOURCE_PARTIAL_IDENTITY",
+                "one registered WB source row contains an incomplete identity pair",
+            )
+
+    scanned_by_article = _index_scanned_wb_records(scanned_wb_records)
+
+    for article in sorted(expected_articles):
+        record = scanned_by_article.get(article)
+        match_method = "EXACT"
+        if record is None:
+            if global_preflight is None:
+                raise _matrix_error(
+                    "WB_SOURCE_SYMBOL_EQUIVALENCE_PREFLIGHT_REQUIRED",
+                    "symbol-equivalent WB matching requires one verified global preflight",
+                )
+            key = _seller_article_equivalence_key(article)
+            candidates = global_preflight.source_by_equivalence.get(key or "", ())
+            expected_candidates = global_preflight.target_by_equivalence.get(
+                key or "",
+                (),
+            )
+            if len(candidates) > 1 or len(expected_candidates) > 1:
+                raise _matrix_error(
+                    "WB_SOURCE_SYMBOL_EQUIVALENCE_AMBIGUOUS",
+                    "one seller article symbol-equivalence key is ambiguous",
+                )
+            if not candidates:
+                continue
+            record = candidates[0]
+            match_method = "UNIQUE_SYMBOL_EQUIVALENT"
+        wb_article = _scalar(record.get("wb_article"))
+        barcode = _scalar(record.get("barcode"))
+        if wb_article is None:
+            continue
+        existing = combined.get(article)
+        if existing is not None:
+            if any(
+                _scalar(existing.get(field)) != value
+                for field, value in (
+                    ("wb_article", wb_article),
+                    ("barcode", barcode),
+                )
+            ):
+                raise _matrix_error(
+                    "WB_SOURCE_ACCEPTED_IDENTITY_CONFLICT",
+                    "one registered WB identity conflicts with the accepted baseline",
+                )
+            continue
+        combined[article] = {
+            "seller_article": article,
+            "source_seller_article": _seller_article_identity(
+                record.get("seller_article")
+            ),
+            "seller_article_match_method": match_method,
+            "wb_article": wb_article,
+            "barcode": barcode,
+            "source_role": REGISTERED_WB_SOURCE_ROLE,
+            "source_locator": "wb_export_directory",
+            "source_index_file": REGISTERED_SOURCE_INDEX_FILENAME,
+            "source_index_sha256": REGISTERED_SOURCE_INDEX_SHA256,
+            "source_file": record.get("source_file"),
+            "source_sheet": record.get("source_sheet"),
+            "source_row": record.get("source_row"),
+        }
+        _validate_registered_wb_provenance(combined[article])
+    return combined
 
 
 def _validate_scanned_sources_against_matrix(
@@ -436,6 +1294,8 @@ def _validate_scanned_sources_against_matrix(
     matrix_wb_by_article: dict[str, dict],
     scanned_upload_records: list[dict],
     scanned_wb_records: list[dict],
+    *,
+    allow_registered_wb_extensions: bool = False,
 ) -> None:
     upload_by_article = _index_scanned_upload_records(scanned_upload_records)
     wb_by_article = _index_scanned_wb_records(scanned_wb_records)
@@ -445,7 +1305,10 @@ def _validate_scanned_sources_against_matrix(
             "UPLOAD_SOURCE_MATRIX_SET_MISMATCH",
             "authoritative upload source identity set differs from the accepted matrix",
         )
-    if set(wb_by_article) != set(matrix_wb_by_article):
+    if (
+        not allow_registered_wb_extensions
+        and set(wb_by_article) != set(matrix_wb_by_article)
+    ):
         raise _matrix_error(
             "WB_SOURCE_MATRIX_SET_MISMATCH",
             "WB source identity set differs from the accepted matrix",
@@ -467,25 +1330,26 @@ def _validate_scanned_sources_against_matrix(
                 "UPLOAD_SOURCE_MATRIX_MISMATCH",
                 "authoritative upload sources do not match the accepted matrix",
             )
-        expected_wb = matrix_wb_by_article.get(article)
-        actual_wb = wb_by_article.get(article)
-        if expected_wb is None:
-            if actual_wb and (
-                actual_wb.get("wb_article") is not None
-                or actual_wb.get("barcode") is not None
+        if not allow_registered_wb_extensions:
+            expected_wb = matrix_wb_by_article.get(article)
+            actual_wb = wb_by_article.get(article)
+            if expected_wb is None:
+                if actual_wb and (
+                    actual_wb.get("wb_article") is not None
+                    or actual_wb.get("barcode") is not None
+                ):
+                    raise _matrix_error(
+                        "WB_SOURCE_MATRIX_MISMATCH",
+                        "WB source contains a value not accepted by the current matrix",
+                    )
+            elif actual_wb is None or any(
+                actual_wb.get(field) != expected_wb.get(field)
+                for field in ("wb_article", "barcode")
             ):
                 raise _matrix_error(
                     "WB_SOURCE_MATRIX_MISMATCH",
-                    "WB source contains a value not accepted by the current matrix",
+                    "WB source does not match the accepted matrix",
                 )
-        elif actual_wb is None or any(
-            actual_wb.get(field) != expected_wb.get(field)
-            for field in ("wb_article", "barcode")
-        ):
-            raise _matrix_error(
-                "WB_SOURCE_MATRIX_MISMATCH",
-                "WB source does not match the accepted matrix",
-            )
 
 
 def _read_authoritative_sources(
@@ -495,41 +1359,93 @@ def _read_authoritative_sources(
     scanner=None,
     enforce_accepted_matrix: bool = True,
 ) -> tuple[dict, list[dict], dict[str, dict]]:
+    registered_extension_mode = locators.wb_export_directory is not None
+    if registered_extension_mode and not enforce_accepted_matrix:
+        raise _matrix_error(
+            "WB_EXTENSION_REQUIRES_ACCEPTED_MATRIX",
+            "registered WB extensions require the pinned accepted matrix",
+        )
     matrix = (
         _load_accepted_matrix(matrix_path)
         if enforce_accepted_matrix
         else _load_matrix(matrix_path)
     )
     matrix_before = json.dumps(matrix, ensure_ascii=False, sort_keys=True)
-    matrix_upload_records, matrix_wb_by_article = _matrix_authoritative_records(matrix)
+    matrix_upload_records, matrix_wb_by_article = _matrix_authoritative_records(
+        matrix,
+        accepted_matrix_provenance=enforce_accepted_matrix,
+    )
     target_ids = {int(item["artwork_id"]) for item in matrix["artworks"]}
     scan = scanner or _scan_workbook
-    scanned_upload_records: list[dict] = []
-    source_files = sorted({item["source_file"] for item in matrix_upload_records})
-    for source_file in source_files:
-        workbook_path = binding_runtime.contained_target(
+    if registered_extension_mode:
+        _, _, root_index = _load_registered_source_chain(
+            REGISTERED_SOURCE_INDEX_PATH
+        )
+        global_upload_records = _scan_registered_upload_catalogs(
             locators.upload_catalog_directory,
-            source_file,
+            root_index,
+            scanner=scanner,
         )
-        if not workbook_path.is_file():
-            raise _matrix_error(
-                "UPLOAD_SOURCE_UNAVAILABLE",
-                "one matrix-declared upload workbook is unavailable",
+        scanned_upload_records = [
+            record
+            for record in global_upload_records
+            if record.get("artwork_id") in target_ids
+        ]
+        scanned_wb_records, global_wb_records = (
+            _scan_registered_wb_exports_with_global(
+                locators.wb_export_directory,
+                target_ids,
+                scanner=scanner,
             )
-        scanned_upload_records.extend(
-            scan(workbook_path, target_ids, "PRODUCT_UPLOAD_EXCEL")
         )
-    scanned_wb_records = scan(
-        locators.wb_export_file,
-        target_ids,
-        "WB_CABINET_EXPORT",
-    )
+        global_preflight = _build_global_wb_join_preflight(
+            global_upload_records,
+            global_wb_records,
+        )
+    else:
+        scanned_upload_records = []
+        source_files = sorted(
+            {item["source_file"] for item in matrix_upload_records}
+        )
+        for source_file in source_files:
+            workbook_path = binding_runtime.contained_target(
+                locators.upload_catalog_directory,
+                source_file,
+            )
+            if not workbook_path.is_file():
+                raise _matrix_error(
+                    "UPLOAD_SOURCE_UNAVAILABLE",
+                    "one matrix-declared upload workbook is unavailable",
+                )
+            scanned_upload_records.extend(
+                scan(workbook_path, target_ids, "PRODUCT_UPLOAD_EXCEL")
+            )
+        global_preflight = None
+    if not registered_extension_mode and locators.wb_export_file is not None:
+        scanned_wb_records = scan(
+            locators.wb_export_file,
+            target_ids,
+            "WB_CABINET_EXPORT",
+        )
+    elif not registered_extension_mode:
+        raise _matrix_error(
+            "WB_SOURCE_LOCATOR_INVALID",
+            "binding locator does not select one supported WB source mode",
+        )
     _validate_scanned_sources_against_matrix(
         matrix_upload_records,
         matrix_wb_by_article,
         scanned_upload_records,
         scanned_wb_records,
+        allow_registered_wb_extensions=registered_extension_mode,
     )
+    if registered_extension_mode:
+        matrix_wb_by_article = _merge_registered_wb_records(
+            matrix_wb_by_article,
+            scanned_wb_records,
+            {item["seller_article"] for item in matrix_upload_records},
+            global_preflight=global_preflight,
+        )
     if json.dumps(matrix, ensure_ascii=False, sort_keys=True) != matrix_before:
         raise _matrix_error(
             "MATRIX_MUTATION_DETECTED",
@@ -612,6 +1528,12 @@ def _build_bindings(matrix: dict, upload_records: list[dict], wb_by_article: dic
             wb_record = wb_by_article.get(row["seller_article"])
             wb_article = wb_record.get("wb_article") if wb_record else None
             barcode = wb_record.get("barcode") if wb_record else None
+            wb_match_method = (
+                wb_record.get("seller_article_match_method")
+                if wb_record
+                and wb_record.get("source_role") == REGISTERED_WB_SOURCE_ROLE
+                else "EXACT"
+            )
             source_records = [
                 {
                     "source_role": "ACCEPTED_MATRIX_UPLOAD_FACT",
@@ -622,14 +1544,46 @@ def _build_bindings(matrix: dict, upload_records: list[dict], wb_by_article: dic
                 }
             ]
             if wb_record:
-                source_records.append(
-                    {
-                        "source_role": "ACCEPTED_MATRIX_WB_FACT",
-                        "source_locator": "wb_export_file",
-                        "matrix_artwork_index": wb_record["matrix_artwork_index"],
-                        "matrix_record_index": wb_record["matrix_record_index"],
-                    }
-                )
+                wb_source_role = wb_record.get("source_role")
+                if wb_source_role == REGISTERED_WB_SOURCE_ROLE:
+                    _validate_registered_wb_provenance(wb_record)
+                    source_records.append(
+                        {
+                            "source_role": REGISTERED_WB_SOURCE_ROLE,
+                            "source_locator": "wb_export_directory",
+                            "source_index_file": wb_record["source_index_file"],
+                            "source_index_sha256": wb_record["source_index_sha256"],
+                            "source_file": wb_record.get("source_file"),
+                            "source_sheet": wb_record.get("source_sheet"),
+                            "source_row": wb_record.get("source_row"),
+                            "source_seller_article": wb_record.get(
+                                "source_seller_article"
+                            ),
+                            "seller_article_match_method": wb_record.get(
+                                "seller_article_match_method"
+                            ),
+                        }
+                    )
+                elif wb_source_role == "ACCEPTED_MATRIX_WB_FACT":
+                    _validate_baseline_wb_provenance(
+                        row["seller_article"],
+                        wb_record,
+                    )
+                    source_records.append(
+                        {
+                            "source_role": "ACCEPTED_MATRIX_WB_FACT",
+                            "source_locator": "accepted_matrix",
+                            "source_file": wb_record["source_file"],
+                            "source_sha256": wb_record["source_sha256"],
+                            "matrix_artwork_index": wb_record["matrix_artwork_index"],
+                            "matrix_record_index": wb_record["matrix_record_index"],
+                        }
+                    )
+                else:
+                    raise _matrix_error(
+                        "WB_SOURCE_PROVENANCE_INVALID",
+                        "one WB identity has unsupported provenance",
+                    )
             variants.append(
                 {
                     "size": row["display_size"],
@@ -642,7 +1596,11 @@ def _build_bindings(matrix: dict, upload_records: list[dict], wb_by_article: dic
                     "barcode": barcode,
                     "verified": True,
                     "wb_verified": bool(wb_article),
-                    "source": "AUTHORITATIVE_UPLOAD_EXCEL_AND_EXACT_WB_JOIN",
+                    "source": (
+                        "AUTHORITATIVE_UPLOAD_EXCEL_AND_UNIQUE_SYMBOL_EQUIVALENT_WB_JOIN"
+                        if wb_match_method == "UNIQUE_SYMBOL_EQUIVALENT"
+                        else "AUTHORITATIVE_UPLOAD_EXCEL_AND_EXACT_WB_JOIN"
+                    ),
                     "lifecycle": "published" if wb_article else "future",
                     "release_allowed": False,
                     "release_blocker": "PENDING_PRODUCT_SKU_AND_RELEASE_GATES"
@@ -885,13 +1843,28 @@ def _build_bound_product_record(
                 "one size variant lacks its current exact WB fields",
             )
         previous = existing_variants.get(identity, {})
-        if (
-            previous.get("sku_id")
-            and registry_sync.get("sku_verified")
-            and variant.get("wb_article")
-        ):
-            variant["sku_id"] = previous.get("sku_id")
-            variant["variant_code"] = previous.get("variant_code")
+        previous_sku = previous.get("sku_id")
+        previous_variant_code = previous.get("variant_code")
+        if (previous_sku is None) != (previous_variant_code is None):
+            raise binding_runtime.BindingSafetyError(
+                "BOUND_PRODUCT_REGISTRY_IDENTITY_INCOMPLETE",
+                "one existing size variant contains an incomplete Registry identity pair",
+            )
+        if previous_sku is not None:
+            if (
+                not isinstance(previous_sku, str)
+                or not previous_sku
+                or previous_sku.isspace()
+                or not isinstance(previous_variant_code, str)
+                or not previous_variant_code
+                or previous_variant_code.isspace()
+            ):
+                raise binding_runtime.BindingSafetyError(
+                    "BOUND_PRODUCT_REGISTRY_IDENTITY_INVALID",
+                    "one existing size variant contains an invalid Registry identity pair",
+                )
+            variant["sku_id"] = previous_sku
+            variant["variant_code"] = previous_variant_code
 
     selected_variant = _select_existing_variant(product, variants)
     product["artwork_id"] = canonical_artwork_id
@@ -961,6 +1934,7 @@ def _plan_all_profile_changes(
 
     planned_writes: list[binding_runtime.PlannedWrite] = []
     profile_results = []
+    planned_registry_skus: dict[str, tuple[str, str]] = {}
     for profile_id, profile_bindings, workspace in profile_workspaces:
         binding_runtime.require_unaliased_directory(workspace)
         project_path = binding_runtime.contained_target(workspace, "project.json")
@@ -993,11 +1967,26 @@ def _plan_all_profile_changes(
                     "PROFILE_PRODUCT_INVALID",
                     "one target profile contains an invalid artwork product",
                 )
-            artworks[artwork_key] = _build_bound_product_record(
+            bound_product = _build_bound_product_record(
                 existing_product,
                 binding,
                 catalog_key=artwork_key,
             )
+            for variant in bound_product["size_variants"]:
+                sku_id = variant.get("sku_id")
+                if sku_id is None:
+                    continue
+                registry_identity = (
+                    variant["seller_article"],
+                    variant["variant_code"],
+                )
+                if sku_id in planned_registry_skus:
+                    raise binding_runtime.BindingSafetyError(
+                        "PROFILE_REGISTRY_SKU_DUPLICATE",
+                        "one Registry SKU identity is reused by multiple planned variants",
+                    )
+                planned_registry_skus[sku_id] = registry_identity
+            artworks[artwork_key] = bound_product
 
         project["size_variant_sources"] = []
         project["artwork_format_overrides"] = {}

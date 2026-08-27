@@ -1,0 +1,319 @@
+{
+  "schema": "hmos.recovered-upload-photobank-documents.v3",
+  "status": "USER_CONFIRMED_REGISTERED_WB_SOURCE_SET",
+  "recorded_on": "2026-08-27",
+  "extension": {
+    "extends_index": "pipeline/recovered_upload_and_photobank_documents_v2.json",
+    "extended_index_sha256": "efc69b251baf7c04b8cab66b09573dac74dccd8437748cf96fd216d8aba0bea2",
+    "base_index_preserved_unchanged": true,
+    "base_sections_remain_authoritative_in_v1": [
+      "planned_upload_catalogs",
+      "full_photobank_freeze_audit",
+      "working_group_documents"
+    ]
+  },
+  "supersession": {
+    "current_wb_source_set": "WB_STORE_EXPORT_2026-08-26_07-50",
+    "historical_wb_source_set": "WB_STORE_EXPORT_2026-08-25_05-24",
+    "historical_source_set_preserved_unchanged": true,
+    "historical_source_set_not_current_for_coverage": true
+  },
+  "path_aliases": {
+    "USER_DESKTOP": "<USERPROFILE>/Desktop",
+    "LEGACY_RAW_WORKSPACE": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED"
+  },
+  "authority_boundary": {
+    "planned_upload_catalogs": "PRODUCT_EXISTENCE_EXACT_SELLER_ARTICLE_KIZ_PRICE_AND_APPROVED_PRODUCT_FACT_AUTHORITY",
+    "wb_store_exports": "ASSIGNED_WB_ARTICLE_BARCODE_AND_OWNER_APPROVED_SOURCE_FIELDS_AFTER_SAFE_SELLER_ARTICLE_MATCH",
+    "photobank_reports": "OPERATIONAL_AUDIT_EVIDENCE_ONLY",
+    "absence_from_wb_export_removes_product": false,
+    "may_redefine_upload_plan": false,
+    "may_invent_identifiers_or_characteristics": false,
+    "may_modify_source_files": false,
+    "may_write_approved_registry_or_product_data": false
+  },
+  "wb_store_exports": {
+    "source_set_id": "WB_STORE_EXPORT_2026-08-26_07-50",
+    "source_label_timestamp": "26.08.2026_07.50",
+    "root_alias": "USER_DESKTOP",
+    "relative_path": "Все картины/Есть в магазине",
+    "file_count": 10,
+    "file_set_closed": true,
+    "sheet": "Товары",
+    "header_row": 3,
+    "instruction_row": 4,
+    "first_data_row": 5,
+    "openpyxl_read_contract": "FULL_WORKBOOK_MODE_REQUIRED_STALE_DIMENSIONS_MUST_NOT_TRUNCATE_ROWS",
+    "record_count": 27388,
+    "unique_seller_articles": 27388,
+    "unique_wb_articles": 27388,
+    "unique_barcodes": 27388,
+    "complete_wb_article_barcode_pairs": 27388,
+    "partial_wb_article_barcode_pairs": 0,
+    "duplicate_seller_articles": 0,
+    "duplicate_wb_articles": 0,
+    "duplicate_barcodes": 0,
+    "identity_conflicts": 0,
+    "category_breakdown": {
+      "paintings_general": 26588,
+      "paintings_framed": 5,
+      "diamond_mosaic": 222,
+      "embroidery_kits": 558,
+      "craft_cords": 15
+    },
+    "files": [
+      {
+        "name": "26.08.2026_07.50_Алмазная мозаика.xlsx",
+        "bytes": 61009,
+        "sha256": "8f028207f392ff58ebf7de13bd5832c614fd55c0e6c0702f0ef729b50ad670d8",
+        "record_count": 222,
+        "source_role": "OUTSIDE_CURRENT_PAINTING_UPLOAD_PLAN"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины в рамах.xlsx",
+        "bytes": 33157,
+        "sha256": "d69e5ccc166941833ceb715f903664b3971ce59ac1ec3ece422b4d2e7404a88b",
+        "record_count": 5,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины_2.xlsx",
+        "bytes": 573623,
+        "sha256": "d3cfa7c1f7a73c125e08a100e310ff62a3432202ab9cca1dceaa3f96ca4e4944",
+        "record_count": 5000,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины_3.xlsx",
+        "bytes": 579929,
+        "sha256": "459de455070ee66f1baa9ad59345d94c3319a6bd4b613c0cb0a3e98075e2e481",
+        "record_count": 5000,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины_4.xlsx",
+        "bytes": 582392,
+        "sha256": "a4c9725df67435d0996bf57219608fb96cc67047da8369b125d1dd2b50392acf",
+        "record_count": 5000,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины_5.xlsx",
+        "bytes": 580740,
+        "sha256": "d64c780625ed44172ed9e5eb968abc603eb81810b24974f9cb81d739fc9035e9",
+        "record_count": 5000,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины_6.xlsx",
+        "bytes": 204410,
+        "sha256": "b269dba86c9bb700a6aa378ef3371886dc4ba7540ef596f6add66bab35d0bcba",
+        "record_count": 1588,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Картины.xlsx",
+        "bytes": 747787,
+        "sha256": "98bc80ab0ae38438e73cb7683c3977272a0afb718d265eac52bd8704a00afca9",
+        "record_count": 5000,
+        "source_role": "CURRENT_PAINTING_STORE_EXPORT"
+      },
+      {
+        "name": "26.08.2026_07.50_Наборы для вышивания.xlsx",
+        "bytes": 114766,
+        "sha256": "0fbec138295f70381fdcc12429b22a447ec77f030ac954958da3d95e8e11ace0",
+        "record_count": 558,
+        "source_role": "OUTSIDE_CURRENT_PAINTING_UPLOAD_PLAN"
+      },
+      {
+        "name": "26.08.2026_07.50_Шнуры для рукоделия.xlsx",
+        "bytes": 37353,
+        "sha256": "d5b757533029be179f91edd42ce6d770ba5c2fcebbcd9cb364f1d529404b348a",
+        "record_count": 15,
+        "source_role": "OUTSIDE_CURRENT_PAINTING_UPLOAD_PLAN"
+      }
+    ],
+    "active_identity_fields": {
+      "join_key": "Артикул продавца",
+      "wb_article": "Артикул WB",
+      "barcode": "Баркод",
+      "join_rule": "EXACT_FIRST_THEN_UNIQUE_SYMBOL_EQUIVALENT_MATCH",
+      "exact_identity_is_preserved_in_outputs": true,
+      "equivalent_symbols_without_qualifier": [
+        "whitespace",
+        "slash",
+        "backslash",
+        "dash",
+        "underscore",
+        "asterisk",
+        "Cyrillic х",
+        "Latin x",
+        "multiplication sign ×",
+        "other non-alphanumeric separators"
+      ],
+      "normalized_match_requires_unique_plan_and_source_key": true,
+      "other_letter_case_is_preserved": true,
+      "unicode_compatibility_normalization": false,
+      "ambiguity_or_collision_fails_closed": true
+    },
+    "active_identity_fields_bound_by_current_aggregator": [
+      "Артикул продавца",
+      "Артикул WB",
+      "Баркод"
+    ],
+    "owner_authoritative_nonidentity_fields_registered_not_bound": [
+      "Категория продавца",
+      "Вес с упаковкой (кг)",
+      "Высота предмета",
+      "Высота упаковки",
+      "Длина упаковки",
+      "Ширина упаковки",
+      "Количество картин",
+      "Комплектация",
+      "Размер картины",
+      "Страна производства",
+      "Хрупкость"
+    ],
+    "approved_fields_supplied_by_upload_catalogs_when_absent_here": [
+      "КИЗ",
+      "Цена"
+    ],
+    "price_semantics": "APPROVED_AS_OF_THE_DATE_OF_ITS_SOURCE_WORKBOOK",
+    "hmos_owned_fields_not_imported_from_store_export": [
+      "Группа",
+      "Наименование",
+      "Бренд",
+      "Описание",
+      "Фото",
+      "Видео",
+      "Цвет",
+      "Материал основы картины",
+      "Назначение подарка",
+      "Наименование картины",
+      "Особенности картины",
+      "Повод",
+      "Рисунок картины",
+      "Тип картины",
+      "Материал холста",
+      "Техника исполнения картины"
+    ],
+    "field_binding_boundary": {
+      "identity_fields_enabled_for_current_aggregator": true,
+      "owner_authoritative_nonidentity_values_registered": true,
+      "owner_authoritative_nonidentity_values_written_to_product_data": false,
+      "owner_authoritative_nonidentity_values_written_to_approved_registry": false,
+      "hmos_owned_fields_imported": false,
+      "requires_separate_exact_field_mapping_before_write": true
+    }
+  },
+  "upload_plan_comparison": {
+    "planned_upload_rows": 26055,
+    "planned_unique_seller_articles": 26055,
+    "store_rows_in_painting_files": 26593,
+    "exact_matches": 25081,
+    "unique_symbol_equivalent_matches": 974,
+    "total_matched": 26055,
+    "missing": 0,
+    "ambiguous": 0,
+    "normalized_collisions": 0,
+    "coverage_percent": 100.0,
+    "store_rows_outside_planned_upload_catalogs": 538,
+    "outside_plan_breakdown": {
+      "КТ": 538
+    }
+  },
+  "selected_15_observation": {
+    "variant_count": 90,
+    "exact_matches": 90,
+    "unique_symbol_equivalent_matches": 0,
+    "complete_wb_article_barcode_pairs": 90,
+    "missing": 0,
+    "ambiguous": 0,
+    "accepted_matrix_preserved_unchanged": true
+  },
+  "new_field_and_quality_warnings": {
+    "fields_newly_available_vs_earlier_registered_wb_source": [
+      "Высота предмета",
+      "Количество картин",
+      "Комплектация",
+      "Размер картины",
+      "Страна производства",
+      "Хрупкость"
+    ],
+    "late_export_missing_headers": [
+      "КИЗ",
+      "Цена"
+    ],
+    "owner_confirmed_values": [
+      {
+        "field": "Высота предмета",
+        "value": "1",
+        "unit": "см",
+        "authority": "DIRECT_OWNER_CONFIRMATION_AND_ORIGINAL_UPLOAD_CATALOGS",
+        "upload_catalog_rows_with_value": 26055,
+        "upload_catalog_rows_checked": 26055,
+        "late_export_planned_rows_with_value": 25074,
+        "status": "CONFIRMED_NOT_SUSPICIOUS"
+      },
+      {
+        "field": "Высота упаковки",
+        "value": "2",
+        "unit": "см",
+        "authority": "DIRECT_OWNER_CONFIRMATION_AND_ORIGINAL_UPLOAD_CATALOGS",
+        "upload_catalog_rows_with_value": 26055,
+        "upload_catalog_rows_checked": 26055,
+        "late_export_planned_rows_with_value": 26055,
+        "status": "CONFIRMED_NOT_SUSPICIOUS"
+      }
+    ],
+    "source_conflicts_requiring_warning": [
+      {
+        "field": "Высота предмета",
+        "authoritative_value": "1",
+        "unit": "см",
+        "late_export_conflicting_values": {
+          "40": 5,
+          "44": 976
+        },
+        "affected_planned_rows": 981,
+        "matching_rule_used": "EXACT_FIRST_THEN_UNIQUE_SYMBOL_EQUIVALENT_MATCH",
+        "status": "WARN_AND_DO_NOT_BIND_CONFLICTING_LATE_EXPORT_VALUE"
+      }
+    ],
+    "suspicious_values": [
+    ]
+  },
+  "consumer_contract": {
+    "existing_adapter": "pipeline/profile_size_wb_binding_applier_v1.py",
+    "locator_contract_version": "2.0",
+    "source_set_mode": "REGISTERED_CLOSED_MULTI_FILE_SET",
+    "accepted_matrix_role": "PRESERVED_BASELINE_PLUS_CURRENT_REGISTERED_EXTENSIONS",
+    "cross_file_duplicates_fail_closed": true,
+    "global_duplicate_fields": [
+      "Артикул продавца",
+      "Артикул WB",
+      "Баркод"
+    ],
+    "symbol_equivalent_fallback_requires_full_upload_plan_and_source_set_preflight": true,
+    "conflicting_existing_identity_fails_closed": true,
+    "unmatched_store_rows_do_not_create_products": true,
+    "full_workbook_read_required": true
+  },
+  "preservation": {
+    "source_files_modified": false,
+    "source_files_moved": false,
+    "source_files_copied_into_git": false,
+    "v1_index_modified": false,
+    "v2_index_modified": false,
+    "approved_registry_modified": false,
+    "product_data_modified": false,
+    "nonidentity_fields_imported": false,
+    "preview_action": false,
+    "render_action": false,
+    "wb_action": false,
+    "release_action": false,
+    "publication_action": false,
+    "network_upload_action": false,
+    "push_action": false
+  }
+}

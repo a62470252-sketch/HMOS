@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-26<br>
+Updated: 2026-08-27<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -12,6 +12,9 @@ Status: accepted for the current card-generator scope
 | Format and physical size | Upload Excel |
 | Seller article | Upload Excel, preserved exactly |
 | WB article and barcode | WB cabinet export, after exact full seller-article match |
+| Seller category, packed weight, item height, package height/length/width, picture count, package contents, picture size, country and fragility | Owner-approved management source: current registered WB export when the exact header is present; preserve raw values and warnings |
+| KIZ and price | Exact registered upload catalogs; price is approved as of its source-workbook date |
+| Group, name, brand, description, photo/video, color, base material, gift target, artwork name, features, occasion, picture subject, type, canvas material and execution technique | HMOS-owned fields; never imported as authority from a WB cabinet export |
 | Product/Passport/SKU internal chain | Approved corporate registry or a separately approved mapping artifact |
 | Full physical width and height | Upload Excel through the pinned Phase 4 binding |
 | Continuous source band | Accepted product-geometry decision: exactly 1 cm from each side |
@@ -27,9 +30,16 @@ Its `9,818` exact same-path/length/SHA-256 duplicates were removed on
 
 ## Mandatory join rule
 
-Join only by the full, exact seller article. Do not trim, normalize, fuzzy-match, reconstruct, or replace characters.
+Preserve the complete seller article exactly. Match that exact value first.
+Only when there is no exact match may the aggregator compare a
+symbol-equivalence key in which whitespace, slashes, backslashes, dashes,
+underscores, asterisks, brackets, other non-alphanumeric separators and the
+`х` / `x` / `×` size signs do not distinguish a row.
 
-In particular, the Cyrillic `х` (`U+0445`) inside an article such as `35х44` must remain unchanged. Latin `x`, Cyrillic `х`, and the multiplication sign `×` are different identifiers for matching purposes. Changing the article can create a duplicate product in the marketplace cabinet.
+The fallback is valid only when both the source and plan key are unique. Any
+collision or ambiguity blocks the link and requires an owner warning. The
+original source spelling and the exact plan spelling must both remain
+traceable; no stored seller article is silently rewritten.
 
 Seller article and WB article are different identifiers. Neither may substitute for the other.
 
@@ -39,14 +49,53 @@ The WB export is a subset of prepared products. If an upload-Excel product is ab
 
 Never use the WB export to create, remove, or redefine product formats or sizes. Never invent a missing WB article or barcode.
 
-## Current verified snapshot
+## Current registered WB source set
 
-The current operational evidence is `pipeline/selected_15_format_size_wb_matrix_v1.0.json`:
+The later owner-supplied ten-file export under
+`<USERPROFILE>/Desktop/Все картины/Есть в магазине` is registered as current
+closed source set `WB_STORE_EXPORT_2026-08-26_07-50` in
+`pipeline/recovered_upload_and_photobank_documents_v3.json`. v3 extends and
+preserves the exact v2/v1 chain. The former
+`WB_STORE_EXPORT_2026-08-25_05-24` remains historical and is no longer the
+current coverage source. Operational use selects the exact directory through
+locator contract `2.0`; an extra, missing or changed XLSX blocks the set.
+
+The set contains `27,388` unique complete seller/WB/barcode identities with
+zero duplicate or conflict. The seven painting files contain `26,593` rows.
+Comparison with the `26,055`-position upload plan finds `25,081` exact and
+`974` unique symbol-equivalent matches: `26,055/26,055`, zero missing and
+zero ambiguous. The remaining `538` painting rows are `КТ` and stay outside
+the current plan. The diamond-mosaic, embroidery and cord files are preserved
+inside the closed source set but do not create painting-plan products.
+
+The binding adapter currently consumes only seller article, WB article and
+barcode. The owner-approved management fields are registered but not yet
+written to Product Data or Approved Registry. `КИЗ` and `Цена` are absent
+from the late export and remain sourced from the exact upload catalogs; price
+is valid as of its source-file date. The owner-confirmed
+`Высота предмета = 1 см` and `Высота упаковки = 2 см` occur in all
+`26,055/26,055` original upload-catalog rows. The late export agrees on package
+height for every planned row but conflicts on item height in `981` planned
+rows (`44` in `976`, `40` in `5`); those conflicting late values are the
+mandatory warning and must not be mapped.
+The HMOS-owned content, SEO, brand, color, group and classification fields are
+not imported from this export.
+
+## Accepted matrix baseline and current extension
+
+The byte-exact accepted matrix baseline remains historical evidence in
+`pipeline/selected_15_format_size_wb_matrix_v1.0.json`:
 
 - 15 artworks;
 - 90 vertical artwork-size records;
 - 14 exact WB matches;
 - 76 WB articles not yet assigned.
+
+That matrix stays byte-exact and is not rewritten. The current registered late
+source set supplies exact complete WB/barcode pairs for all `90/90` selected
+variants. The adapter can therefore build a current in-memory `90/90` view
+while retaining the old `14/90` matrix as immutable historical evidence.
+Absence from any later export still never erases an accepted historical pair.
 
 The unexecuted Source Vault builder exists only in the external mixed evidence
 workspace, outside the canonical worktree. Its presence is non-authoritative and

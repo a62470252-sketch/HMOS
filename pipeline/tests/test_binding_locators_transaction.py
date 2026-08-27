@@ -73,6 +73,19 @@ def make_locator_tree(root: Path, name: str = "local"):
     return payload, locator_path, binding_runtime.load_locators(selection)
 
 
+def make_locator_tree_v2(root: Path, name: str = "local-v2"):
+    payload, locator_path, _ = make_locator_tree(root, name)
+    source_root = Path(payload["paths"]["authoritative_source_root"])
+    wb_directory = source_root / "registered-wb-exports"
+    wb_directory.mkdir()
+    payload["version"] = "2.0"
+    payload["paths"].pop("wb_export_file")
+    payload["paths"]["wb_export_directory"] = str(wb_directory.resolve())
+    write_json(locator_path, payload)
+    selection = binding_runtime.LocatorSelection(locator_path.resolve(), "cli")
+    return payload, locator_path, binding_runtime.load_locators(selection)
+
+
 def synthetic_matrix(profile_ids=("SYNTH-PROFILE-A",), artwork_ids=(900001,)) -> dict:
     artworks = []
     sizes = ((10, 20), (20, 30), (30, 40), (40, 50), (50, 60), (60, 70))
@@ -152,7 +165,13 @@ def create_profile_workspaces(locators, matrix: dict) -> None:
             "artworks": {
                 str(artwork["artwork_id"]): {
                     "seller_article": article,
-                    "size_variants": [{"seller_article": article, "sku_id": "SYNTH-SKU"}],
+                    "size_variants": [
+                        {
+                            "seller_article": article,
+                            "sku_id": f"SYNTH-SKU-{artwork['artwork_id']}",
+                            "variant_code": f"SYNTH-VARIANT-{artwork['artwork_id']}",
+                        }
+                    ],
                     "registry_sync": {"sku_verified": True},
                 }
             }
@@ -173,6 +192,16 @@ def tree_snapshot(root: Path):
 
 
 class LocatorContractTests(unittest.TestCase):
+    def test_v2_locator_selects_one_registered_wb_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            payload, _, locators = make_locator_tree_v2(Path(raw))
+        self.assertEqual(locators.locator_version, "2.0")
+        self.assertIsNone(locators.wb_export_file)
+        self.assertEqual(
+            locators.wb_export_directory,
+            Path(payload["paths"]["wb_export_directory"]),
+        )
+
     def test_cli_precedes_named_environment_and_environment_is_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -434,6 +463,57 @@ class MatrixAuthorityTests(unittest.TestCase):
         expected = matrix["artworks"][0]["size_records"][0]["seller_article"]
         self.assertEqual(upload_records[0]["seller_article"], expected)
 
+    def test_unverified_matrix_cannot_claim_or_merge_accepted_wb_provenance(
+        self,
+    ) -> None:
+        matrix = synthetic_matrix()
+        _, unverified_wb = applier._matrix_authoritative_records(
+            matrix,
+            accepted_matrix_provenance=False,
+        )
+        self.assertEqual(
+            next(iter(unverified_wb.values()))["source_role"],
+            "UNVERIFIED_MATRIX_WB_FACT",
+        )
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._merge_registered_wb_records(
+                unverified_wb,
+                [],
+                set(unverified_wb),
+            )
+        self.assertEqual(caught.exception.code, "WB_BASELINE_PROVENANCE_INVALID")
+
+    def test_v2_extension_rejects_unverified_matrix_before_workbook_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            _, _, locators = make_locator_tree_v2(root)
+            matrix = synthetic_matrix()
+            for record in matrix["artworks"][0]["size_records"]:
+                record["wb_article"] = None
+                record["barcode"] = None
+                record["wb_status"] = "WB_NOT_ASSIGNED_YET"
+            matrix_path = write_json(root / "unverified-matrix.json", matrix)
+            scanner = Mock(side_effect=AssertionError("scanner must not run"))
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                applier._read_authoritative_sources(
+                    matrix_path,
+                    locators,
+                    scanner=scanner,
+                    enforce_accepted_matrix=False,
+                )
+            self.assertEqual(
+                caught.exception.code,
+                "WB_EXTENSION_REQUIRES_ACCEPTED_MATRIX",
+            )
+            scanner.assert_not_called()
+
+    def test_assigned_matrix_wb_identity_requires_barcode(self) -> None:
+        matrix = synthetic_matrix()
+        matrix["artworks"][0]["size_records"][0]["barcode"] = None
+        with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+            applier._matrix_authoritative_records(matrix)
+        self.assertEqual(caught.exception.code, "MATRIX_WB_ASSIGNMENT_INVALID")
+
     def test_filesystem_sources_validate_matrix_but_cannot_rewrite_it(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -565,6 +645,448 @@ class AllProfilePlannerTests(unittest.TestCase):
         bindings = applier._build_bindings(matrix, upload_records, wb_by_article)
         create_profile_workspaces(locators, matrix)
         return locators, matrix, bindings
+
+    def test_plan_rejects_registry_sku_reuse_across_artworks(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            locators, matrix, bindings = self.build_fixture(Path(raw))
+            first, second = matrix["artworks"]
+            first_path = (
+                locators.profiles_root
+                / first["group_profile_id"]
+                / "product_data.json"
+            )
+            second_path = (
+                locators.profiles_root
+                / second["group_profile_id"]
+                / "product_data.json"
+            )
+            first_payload = json.loads(first_path.read_text(encoding="utf-8"))
+            second_payload = json.loads(second_path.read_text(encoding="utf-8"))
+            reused_sku = first_payload["artworks"][str(first["artwork_id"])][
+                "size_variants"
+            ][0]["sku_id"]
+            second_payload["artworks"][str(second["artwork_id"])][
+                "size_variants"
+            ][0]["sku_id"] = reused_sku
+            write_json(second_path, second_payload)
+            before = tree_snapshot(locators.profiles_root)
+            with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                applier._plan_all_profile_changes(
+                    locators,
+                    bindings,
+                    validate_only=True,
+                )
+            self.assertEqual(caught.exception.code, "PROFILE_REGISTRY_SKU_DUPLICATE")
+            self.assertEqual(tree_snapshot(locators.profiles_root), before)
+
+    def test_v2_six_workbook_end_to_end_preserves_union_registry_and_provenance(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            locator_payload, _, locators = make_locator_tree_v2(root)
+            self.assertEqual(locator_payload["version"], "2.0")
+            self.assertIsNotNone(locators.wb_export_directory)
+
+            profile_ids = tuple(
+                f"SYNTH-PROFILE-{artwork_index // 5 + 1}"
+                for artwork_index in range(15)
+            )
+            artwork_ids = tuple(range(900001, 900016))
+            matrix = synthetic_matrix(profile_ids=profile_ids, artwork_ids=artwork_ids)
+            matrix.update(applier.ACCEPTED_MATRIX_CONTRACT)
+            matrix_records = [
+                record
+                for artwork in matrix["artworks"]
+                for record in artwork["size_records"]
+            ]
+            for record in matrix_records:
+                record["wb_article"] = None
+                record["barcode"] = None
+                record["wb_status"] = "WB_NOT_ASSIGNED_YET"
+            for index, record in enumerate(matrix_records[:14], start=1):
+                record["wb_article"] = f"BASE-WB-{index:03d}"
+                record["barcode"] = f"BASE-BARCODE-{index:03d}"
+                record["wb_status"] = "ASSIGNED_EXACT_MATCH"
+
+            matrix_path = write_json(root / applier.ACCEPTED_MATRIX_FILENAME, matrix)
+            matrix_bytes = matrix_path.read_bytes()
+            matrix_sha256 = hashlib.sha256(matrix_bytes).hexdigest()
+
+            repeated_baseline = matrix_records[:5]
+            new_registered = matrix_records[14:31]
+            registered_rows = []
+            for record in repeated_baseline:
+                registered_rows.append(
+                    {
+                        "seller_article": record["seller_article"],
+                        "wb_article": record["wb_article"],
+                        "barcode": record["barcode"],
+                    }
+                )
+            for index, record in enumerate(new_registered, start=15):
+                registered_rows.append(
+                    {
+                        "seller_article": record["seller_article"],
+                        "wb_article": f"REGISTERED-WB-{index:03d}",
+                        "barcode": f"REGISTERED-BARCODE-{index:03d}",
+                    }
+                )
+
+            wb_directory = locators.wb_export_directory
+            self.assertIsNotNone(wb_directory)
+            records_by_file: dict[str, list[dict]] = {}
+            source_files = []
+            original_workbook_bytes: dict[str, bytes] = {}
+            for part in range(1, 7):
+                workbook = wb_directory / f"synthetic-part-{part}.xlsx"
+                content = f"SYNTHETIC-XLSX-PART-{part}".encode("ascii")
+                workbook.write_bytes(content)
+                original_workbook_bytes[workbook.name] = content
+                records_by_file[workbook.name] = []
+                source_files.append(
+                    {
+                        "name": workbook.name,
+                        "bytes": len(content),
+                        "sha256": hashlib.sha256(content).hexdigest(),
+                    }
+                )
+            for index, row in enumerate(registered_rows):
+                filename = source_files[index % 6]["name"]
+                records_by_file[filename].append(
+                    {
+                        **row,
+                        "source_role": "WB_CABINET_EXPORT",
+                        "source_file": filename,
+                        "source_sheet": "synthetic",
+                        "source_row": index + 5,
+                    }
+                )
+
+            base_index_path = root / applier.REGISTERED_SOURCE_BASE_INDEX_FILENAME
+            base_index_path.write_bytes(b'{"schema":"synthetic-v1"}')
+            base_index_sha256 = hashlib.sha256(base_index_path.read_bytes()).hexdigest()
+            extension_contract = {
+                "extends_index": (
+                    f"pipeline/{applier.REGISTERED_SOURCE_BASE_INDEX_FILENAME}"
+                ),
+                "extended_index_sha256": base_index_sha256,
+                "base_index_preserved_unchanged": True,
+                "base_sections_remain_authoritative_in_v1": [
+                    "planned_upload_catalogs",
+                    "full_photobank_freeze_audit",
+                    "working_group_documents",
+                ],
+            }
+            source_index_payload = {
+                **applier.REGISTERED_SOURCE_INDEX_CONTRACT,
+                "extension": extension_contract,
+                "wb_store_exports": {
+                    "file_count": 6,
+                    "file_set_closed": True,
+                    "files": source_files,
+                },
+            }
+            source_index_path = write_json(
+                root / applier.REGISTERED_SOURCE_INDEX_FILENAME,
+                source_index_payload,
+            )
+            source_index_sha256 = hashlib.sha256(
+                source_index_path.read_bytes()
+            ).hexdigest()
+
+            upload_rows = scanned_records_from_matrix(
+                matrix,
+                "PRODUCT_UPLOAD_EXCEL",
+                "upload.xlsx",
+            )
+            upload_file = locators.upload_catalog_directory / "upload.xlsx"
+            root_index_payload = {
+                "planned_upload_catalogs": {
+                    "file_count": 1,
+                    "seller_article_rows": len(upload_rows),
+                    "files": [
+                        {
+                            "name": upload_file.name,
+                            "bytes": upload_file.stat().st_size,
+                            "sha256": hashlib.sha256(
+                                upload_file.read_bytes()
+                            ).hexdigest(),
+                            "seller_article_rows": len(upload_rows),
+                        }
+                    ],
+                }
+            }
+            scanned_wb_names = []
+
+            def scanner(source, target_ids, source_role):
+                self.assertIsNone(target_ids)
+                self.assertIsInstance(source, applier.ImmutableWorkbookSource)
+                if source_role == "PRODUCT_UPLOAD_EXCEL":
+                    self.assertEqual(source.name, upload_file.name)
+                    self.assertEqual(source.content, upload_file.read_bytes())
+                    return copy.deepcopy(upload_rows)
+                scanned_wb_names.append(source.name)
+                self.assertEqual(source.content, original_workbook_bytes[source.name])
+                return copy.deepcopy(records_by_file[source.name])
+
+            with patch.multiple(
+                applier,
+                ACCEPTED_MATRIX_PATH=matrix_path.resolve(),
+                ACCEPTED_MATRIX_SHA256=matrix_sha256,
+                REGISTERED_SOURCE_INDEX_PATH=source_index_path.resolve(),
+                REGISTERED_SOURCE_INDEX_SHA256=source_index_sha256,
+                REGISTERED_SOURCE_BASE_INDEX_PATH=base_index_path.resolve(),
+                REGISTERED_SOURCE_BASE_INDEX_SHA256=base_index_sha256,
+                REGISTERED_SOURCE_EXTENSION_CONTRACT=extension_contract,
+                _load_registered_source_chain=Mock(
+                    return_value=(
+                        source_index_payload,
+                        {},
+                        root_index_payload,
+                    )
+                ),
+                _load_registered_source_index=Mock(
+                    return_value=source_index_payload
+                ),
+            ):
+                loaded, upload_records, wb_by_article = (
+                    applier._read_authoritative_sources(
+                        matrix_path,
+                        locators,
+                        scanner=scanner,
+                    )
+                )
+                self.assertEqual(matrix_path.read_bytes(), matrix_bytes)
+                self.assertEqual(loaded, matrix)
+                self.assertEqual(len(upload_records), 90)
+                self.assertEqual(len(wb_by_article), 31)
+                self.assertEqual(
+                    sorted(scanned_wb_names),
+                    sorted(item["name"] for item in source_files),
+                )
+
+                baseline_records = [
+                    item
+                    for item in wb_by_article.values()
+                    if item["source_role"] == "ACCEPTED_MATRIX_WB_FACT"
+                ]
+                registered_records = [
+                    item
+                    for item in wb_by_article.values()
+                    if item["source_role"] == applier.REGISTERED_WB_SOURCE_ROLE
+                ]
+                self.assertEqual(len(baseline_records), 14)
+                self.assertEqual(len(registered_records), 17)
+                for flat_index, record in enumerate(matrix_records[:14]):
+                    preserved = wb_by_article[record["seller_article"]]
+                    self.assertEqual(
+                        {
+                            "wb_article": preserved["wb_article"],
+                            "barcode": preserved["barcode"],
+                            "source_role": preserved["source_role"],
+                            "source_locator": preserved["source_locator"],
+                            "source_file": preserved["source_file"],
+                            "source_sha256": preserved["source_sha256"],
+                            "matrix_artwork_index": preserved[
+                                "matrix_artwork_index"
+                            ],
+                            "matrix_record_index": preserved["matrix_record_index"],
+                        },
+                        {
+                            "wb_article": record["wb_article"],
+                            "barcode": record["barcode"],
+                            "source_role": "ACCEPTED_MATRIX_WB_FACT",
+                            "source_locator": "accepted_matrix",
+                            "source_file": matrix_path.name,
+                            "source_sha256": matrix_sha256,
+                            "matrix_artwork_index": flat_index // 6,
+                            "matrix_record_index": flat_index % 6,
+                        },
+                    )
+
+                bindings = applier._build_bindings(
+                    loaded,
+                    upload_records,
+                    wb_by_article,
+                )
+                variants = [
+                    variant
+                    for binding in bindings.values()
+                    for variant in binding["variants"]
+                ]
+                self.assertEqual(len(bindings), 15)
+                self.assertEqual(len(variants), 90)
+                self.assertEqual(sum(bool(item["wb_article"]) for item in variants), 31)
+                self.assertEqual(sum(not item["wb_article"] for item in variants), 59)
+
+                for variant in variants:
+                    wb_sources = [
+                        item
+                        for item in variant["source_records"]
+                        if item["source_role"]
+                        in {"ACCEPTED_MATRIX_WB_FACT", applier.REGISTERED_WB_SOURCE_ROLE}
+                    ]
+                    if not variant["wb_article"]:
+                        self.assertEqual(wb_sources, [])
+                        continue
+                    self.assertEqual(len(wb_sources), 1)
+                    provenance = wb_sources[0]
+                    self.assertNotEqual(
+                        provenance.get("source_locator"),
+                        "wb_export_file",
+                    )
+                    if provenance["source_role"] == "ACCEPTED_MATRIX_WB_FACT":
+                        self.assertEqual(provenance["source_locator"], "accepted_matrix")
+                        self.assertEqual(provenance["source_file"], matrix_path.name)
+                        self.assertEqual(provenance["source_sha256"], matrix_sha256)
+                        source_record = loaded["artworks"][
+                            provenance["matrix_artwork_index"]
+                        ]["size_records"][provenance["matrix_record_index"]]
+                        self.assertEqual(
+                            source_record["seller_article"],
+                            variant["seller_article"],
+                        )
+                    else:
+                        self.assertEqual(
+                            provenance["source_locator"],
+                            "wb_export_directory",
+                        )
+                        self.assertEqual(
+                            provenance["source_index_sha256"],
+                            source_index_sha256,
+                        )
+                        self.assertTrue(
+                            (wb_directory / provenance["source_file"]).is_file()
+                        )
+                        source_row = next(
+                            row
+                            for row in records_by_file[provenance["source_file"]]
+                            if row["source_sheet"] == provenance["source_sheet"]
+                            and row["source_row"] == provenance["source_row"]
+                        )
+                        self.assertEqual(
+                            (
+                                source_row["seller_article"],
+                                source_row["wb_article"],
+                                source_row["barcode"],
+                            ),
+                            (
+                                variant["seller_article"],
+                                variant["wb_article"],
+                                variant["barcode"],
+                            ),
+                        )
+
+                products_by_profile: dict[str, dict[str, dict]] = {}
+                registry_pairs: dict[str, tuple[str, str]] = {}
+                product_registry_pairs: dict[str, tuple[str, str]] = {}
+                for artwork in matrix["artworks"]:
+                    profile_id = artwork["group_profile_id"]
+                    product_variants = []
+                    for record in artwork["size_records"]:
+                        article = record["seller_article"]
+                        sku_id = f"SKU-{len(registry_pairs) + 1:06d}"
+                        variant_code = f"VAR-{len(registry_pairs) + 1:06d}"
+                        registry_pairs[article] = (sku_id, variant_code)
+                        product_variants.append(
+                            {
+                                "seller_article": article,
+                                "sku_id": sku_id,
+                                "variant_code": variant_code,
+                            }
+                        )
+                    artwork_key = str(artwork["artwork_id"])
+                    product_id = f"PROD-{artwork['artwork_id']}"
+                    passport_id = f"PASS-{artwork['artwork_id']}"
+                    product_registry_pairs[artwork_key] = (product_id, passport_id)
+                    products_by_profile.setdefault(profile_id, {})[artwork_key] = {
+                        "product_id": product_id,
+                        "passport_id": passport_id,
+                        "seller_article": artwork["size_records"][0]["seller_article"],
+                        "size_variants": product_variants,
+                        "registry_sync": {"sku_verified": True},
+                    }
+                for profile_id, products in products_by_profile.items():
+                    workspace = locators.profiles_root / profile_id
+                    workspace.mkdir(parents=True, exist_ok=True)
+                    write_json(
+                        workspace / "project.json",
+                        {
+                            "repository_root": "legacy-local-value",
+                            "product_registry": "legacy-local-value",
+                            "size_variant_sources": [],
+                        },
+                    )
+                    write_json(workspace / "product_data.json", {"artworks": products})
+                    (workspace / "run_profile_preview.py").write_text(
+                        "# synthetic old runner\n",
+                        encoding="utf-8",
+                    )
+
+                before = tree_snapshot(locators.profiles_root)
+                plan = applier._plan_all_profile_changes(
+                    locators,
+                    bindings,
+                    validate_only=True,
+                )
+                self.assertEqual(tree_snapshot(locators.profiles_root), before)
+                self.assertEqual(
+                    plan.summary,
+                    {
+                        **plan.summary,
+                        "profile_count": 3,
+                        "artwork_count": 15,
+                        "size_variant_count": 90,
+                        "wb_assigned_count": 31,
+                        "wb_not_assigned_count": 59,
+                        "planned_write_count": 12,
+                        "writes_performed": False,
+                    },
+                )
+                planned_variants = []
+                for planned in plan.writes:
+                    if planned.target.name != "product_data.json":
+                        continue
+                    payload = json.loads(planned.content.decode("utf-8"))
+                    for artwork_key, product in payload["artworks"].items():
+                        self.assertEqual(
+                            (product["product_id"], product["passport_id"]),
+                            product_registry_pairs[artwork_key],
+                        )
+                        planned_variants.extend(product["size_variants"])
+                self.assertEqual(len(planned_variants), 90)
+                for variant in planned_variants:
+                    expected_sku, expected_variant = registry_pairs[
+                        variant["seller_article"]
+                    ]
+                    self.assertEqual(variant["sku_id"], expected_sku)
+                    self.assertEqual(variant["variant_code"], expected_variant)
+                no_wb_variants = [
+                    item for item in planned_variants if item["wb_article"] is None
+                ]
+                self.assertEqual(len(no_wb_variants), 59)
+                for no_wb_variant in no_wb_variants:
+                    self.assertIsNone(no_wb_variant["barcode"])
+                    expected_sku, expected_variant = registry_pairs[
+                        no_wb_variant["seller_article"]
+                    ]
+                    self.assertEqual(no_wb_variant["sku_id"], expected_sku)
+                    self.assertEqual(
+                        no_wb_variant["variant_code"],
+                        expected_variant,
+                    )
+
+                first_workbook = wb_directory / source_files[0]["name"]
+                first_content = original_workbook_bytes[first_workbook.name]
+                first_workbook.write_bytes(b"X" * len(first_content))
+                with self.assertRaises(binding_runtime.BindingSafetyError) as caught:
+                    applier._read_authoritative_sources(
+                        matrix_path,
+                        locators,
+                        scanner=scanner,
+                    )
+                self.assertEqual(caught.exception.code, "WB_SOURCE_FILE_HASH_MISMATCH")
 
     def test_all_profiles_are_planned_in_memory_without_writes(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

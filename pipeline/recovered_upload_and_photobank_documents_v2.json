@@ -1,0 +1,192 @@
+{
+  "schema": "hmos.recovered-upload-photobank-documents.v2",
+  "status": "USER_CONFIRMED_REGISTERED_WB_SOURCE_SET",
+  "recorded_on": "2026-08-25",
+  "extension": {
+    "extends_index": "pipeline/recovered_upload_and_photobank_documents_v1.json",
+    "extended_index_sha256": "00353e73792daaf9bff16f80221d1bdc24df330e74dbd1a872b56d31ff34f916",
+    "base_index_preserved_unchanged": true,
+    "base_sections_remain_authoritative_in_v1": [
+      "planned_upload_catalogs",
+      "full_photobank_freeze_audit",
+      "working_group_documents"
+    ]
+  },
+  "path_aliases": {
+    "USER_DESKTOP": "<USERPROFILE>/Desktop",
+    "LEGACY_RAW_WORKSPACE": "<USERPROFILE>/OneDrive/Документы/HMOS_RAW HMOS SORTED"
+  },
+  "authority_boundary": {
+    "planned_upload_catalogs": "PRODUCT_EXISTENCE_AND_EXACT_SELLER_ARTICLE_AUTHORITY",
+    "wb_store_exports": "ASSIGNED_WB_ARTICLE_AND_BARCODE_ONLY_AFTER_EXACT_FULL_SELLER_ARTICLE_MATCH",
+    "photobank_reports": "OPERATIONAL_AUDIT_EVIDENCE_ONLY",
+    "absence_from_wb_export_removes_product": false,
+    "may_redefine_format_or_physical_size": false,
+    "may_invent_wb_identifiers": false,
+    "may_modify_source_files": false
+  },
+  "wb_store_exports": {
+    "source_set_id": "WB_STORE_EXPORT_2026-08-25_05-24",
+    "source_label_timestamp": "25.08.2026_05.24",
+    "root_alias": "USER_DESKTOP",
+    "relative_path": "Все картины/есть в магазине",
+    "file_count": 6,
+    "file_set_closed": true,
+    "sheet": "Товары",
+    "header_row": 3,
+    "instruction_row": 4,
+    "first_data_row": 5,
+    "last_data_row": 1000,
+    "record_count": 5976,
+    "unique_seller_articles": 5976,
+    "unique_wb_articles": 5976,
+    "unique_barcodes": 5976,
+    "complete_wb_article_barcode_pairs": 5976,
+    "partial_wb_article_barcode_pairs": 0,
+    "duplicate_seller_articles": 0,
+    "duplicate_wb_articles": 0,
+    "duplicate_barcodes": 0,
+    "identity_conflicts": 0,
+    "files": [
+      {
+        "name": "25.08.2026_05.24_Общие характеристики одним файлом.xlsx",
+        "bytes": 598880,
+        "sha256": "2d6f955101e0a806a76e308405370fa0b1a23d84b718c4472beb46d965e84923",
+        "record_count": 996
+      },
+      {
+        "name": "25.08.2026_05.24_Общие характеристики одним файлом_1.xlsx",
+        "bytes": 411493,
+        "sha256": "d93229a1ee0b92937451202d1e1b7164fcd26ba748aa07534481482a614bfdcf",
+        "record_count": 996
+      },
+      {
+        "name": "25.08.2026_05.24_Общие характеристики одним файлом_2.xlsx",
+        "bytes": 413008,
+        "sha256": "99f36dc56473ca0ab0056d6c6dc7230a5028dcf45778af6813087c0ca494535a",
+        "record_count": 996
+      },
+      {
+        "name": "25.08.2026_05.24_Общие характеристики одним файлом_3.xlsx",
+        "bytes": 413287,
+        "sha256": "3f8d8cc0c099293a64edc4e8aaf09a149cef0fc7fcc15a281787e6382f8e82d9",
+        "record_count": 996
+      },
+      {
+        "name": "25.08.2026_05.24_Общие характеристики одним файлом_4.xlsx",
+        "bytes": 407334,
+        "sha256": "d18bfd7e2847041972191480a0e2c698203767632bf7cc69c8716a92e13990c5",
+        "record_count": 996
+      },
+      {
+        "name": "25.08.2026_05.24_Общие характеристики одним файлом_5.xlsx",
+        "bytes": 207468,
+        "sha256": "787ccb3bdc1ff9ada0849ce12fd5121f8e4e556c837dee79872f3d07fee61e5d",
+        "record_count": 996
+      }
+    ],
+    "active_identity_fields": {
+      "join_key": "Артикул продавца",
+      "wb_article": "Артикул WB",
+      "barcode": "Баркод",
+      "join_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY_NO_TRIM_NO_NORMALIZATION",
+      "cyrillic_x_must_remain_distinct": true
+    },
+    "future_candidate_fields_not_activated": [
+      "Группа",
+      "Наименование",
+      "Категория продавца",
+      "Бренд",
+      "Описание",
+      "Цвет",
+      "Размер",
+      "Рос. размер",
+      "Вес с упаковкой (кг)",
+      "Высота упаковки",
+      "Длина упаковки",
+      "Ширина упаковки",
+      "ТНВЭД",
+      "Ярлыки"
+    ],
+    "future_field_boundary": {
+      "dedicated_seo_column_identified": false,
+      "description_seo_characteristics_brand_color_group_mapping_activated": false,
+      "weight_and_dimension_mapping_activated": false,
+      "requires_separate_owner_field_mapping": true
+    }
+  },
+  "exact_plan_comparison": {
+    "comparison_rule": "EXACT_FULL_SELLER_ARTICLE_ONLY_NO_TRIM_NO_NORMALIZATION",
+    "planned_upload_rows": 26055,
+    "planned_unique_seller_articles": 26055,
+    "planned_present_in_new_store_exports": 5181,
+    "planned_missing_from_new_store_exports": 20874,
+    "planned_coverage_percent": 19.88,
+    "store_rows_outside_planned_upload_catalogs": 795,
+    "outside_plan_breakdown": {
+      "ВЛ-": 558,
+      "ДМ": 222,
+      "Шнур отделочный": 15
+    },
+    "by_upload_catalog": [
+      {"name":"100х120 обновлённый.xlsx","planned":2800,"present":0,"missing":2800},
+      {"name":"28х35 обновлённый.xlsx","planned":2800,"present":0,"missing":2800},
+      {"name":"35х44 обновлённый.xlsx","planned":2800,"present":196,"missing":2604},
+      {"name":"40х40(1)обновлённый.xlsx","planned":1761,"present":5,"missing":1756},
+      {"name":"44х55 обновлённый.xlsx","planned":2800,"present":1766,"missing":1034},
+      {"name":"50х50 обновлённый.xlsx","planned":1761,"present":640,"missing":1121},
+      {"name":"55х70 обновлённый.xlsx","planned":2800,"present":226,"missing":2574},
+      {"name":"60х60 обновлённый.xlsx","planned":1761,"present":1194,"missing":567},
+      {"name":"80х100 обновлённый.xlsx","planned":2800,"present":904,"missing":1896},
+      {"name":"80х80 обновлённый.xlsx","planned":1761,"present":158,"missing":1603},
+      {"name":"95х95 обновлённый.xlsx","planned":1761,"present":0,"missing":1761},
+      {"name":"КИД 40х40 обновлённый.xlsx","planned":90,"present":0,"missing":90},
+      {"name":"КИД 50х50 обновлённы.xlsx","planned":90,"present":83,"missing":7},
+      {"name":"КИД 60х60 обновлённый.xlsx","planned":90,"present":9,"missing":81},
+      {"name":"КИД 80х80 обновлённый.xlsx","planned":90,"present":0,"missing":90},
+      {"name":"КИД 95х95 обновлённый.xlsx","planned":90,"present":0,"missing":90}
+    ]
+  },
+  "selected_15_observation": {
+    "variant_count": 90,
+    "accepted_baseline_wb_barcode_pairs": 14,
+    "new_export_exact_matches": 22,
+    "new_export_repeats_accepted_baseline": 5,
+    "newly_observed_pairs": 17,
+    "combined_distinct_pairs_without_conflict": 31,
+    "remaining_without_wb_identity": 59,
+    "conflicts_with_accepted_baseline": 0,
+    "artwork_1042": {
+      "variant_count": 6,
+      "accepted_baseline_pair_count": 1,
+      "newly_observed_pair_count": 1,
+      "combined_pair_count": 2,
+      "newly_observed_size": "80х100"
+    }
+  },
+  "consumer_contract": {
+    "existing_adapter": "pipeline/profile_size_wb_binding_applier_v1.py",
+    "locator_contract_version": "2.0",
+    "source_set_mode": "REGISTERED_CLOSED_MULTI_FILE_SET",
+    "accepted_matrix_role": "PRESERVED_BASELINE_PLUS_REGISTERED_EXACT_EXTENSIONS",
+    "cross_file_duplicates_fail_closed": true,
+    "conflicting_existing_identity_fails_closed": true,
+    "unmatched_store_rows_do_not_create_products": true
+  },
+  "preservation": {
+    "source_files_modified": false,
+    "source_files_moved": false,
+    "source_files_copied_into_git": false,
+    "old_index_modified": false,
+    "approved_registry_modified": false,
+    "product_data_modified": false,
+    "future_candidate_fields_imported": false,
+    "preview_action": false,
+    "render_action": false,
+    "wb_action": false,
+    "release_action": false,
+    "publication_action": false,
+    "network_upload_action": false,
+    "push_action": false
+  }
+}

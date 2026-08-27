@@ -13,9 +13,10 @@ from typing import Mapping
 
 
 LOCATOR_ENV = "HMOS_BINDING_LOCATOR"
-LOCATOR_VERSION = "1.0"
+LOCATOR_VERSION = "2.0"
+LEGACY_LOCATOR_VERSION = "1.0"
 LOCAL_LOCATOR_FILENAME = "source_locator.local.json"
-LOCATOR_PATH_KEYS = frozenset(
+COMMON_LOCATOR_PATH_KEYS = frozenset(
     {
         "authoritative_source_root",
         "generator_runtime_root",
@@ -24,9 +25,12 @@ LOCATOR_PATH_KEYS = frozenset(
         "profiles_root",
         "repository_root",
         "upload_catalog_directory",
-        "wb_export_file",
     }
 )
+LOCATOR_PATH_KEYS_BY_VERSION = {
+    LEGACY_LOCATOR_VERSION: COMMON_LOCATOR_PATH_KEYS | {"wb_export_file"},
+    LOCATOR_VERSION: COMMON_LOCATOR_PATH_KEYS | {"wb_export_directory"},
+}
 LOCATOR_HASH_KEYS = frozenset({"product_registry_file"})
 APPLY_LIFECYCLE = "BLOCKED_PENDING_ACCEPTED_TRANSACTIONAL_APPLIER"
 PROFILE_STAGING_MARKER = ".hmos-local-profile-staging-root"
@@ -61,6 +65,7 @@ class LocatorSelection:
 
 @dataclass(frozen=True)
 class LocalLocators:
+    locator_version: str
     authoritative_source_root: Path
     generator_runtime_root: Path
     product_registry_file: Path
@@ -69,7 +74,8 @@ class LocalLocators:
     profiles_root: Path
     repository_root: Path
     upload_catalog_directory: Path
-    wb_export_file: Path
+    wb_export_file: Path | None
+    wb_export_directory: Path | None
 
 
 @dataclass(frozen=True)
@@ -278,15 +284,17 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
             "LOCATOR_SCHEMA_INVALID",
             "binding locator must contain only version, paths, and expected_sha256",
         )
-    if payload.get("version") != LOCATOR_VERSION:
+    locator_version = payload.get("version")
+    if locator_version not in LOCATOR_PATH_KEYS_BY_VERSION:
         raise _redacted_error(
             LocatorError,
             "LOCATOR_VERSION_UNSUPPORTED",
             "binding locator version is unsupported",
         )
+    required_path_keys = LOCATOR_PATH_KEYS_BY_VERSION[locator_version]
     raw_paths = payload.get("paths")
     raw_hashes = payload.get("expected_sha256")
-    if not isinstance(raw_paths, dict) or set(raw_paths) != LOCATOR_PATH_KEYS:
+    if not isinstance(raw_paths, dict) or set(raw_paths) != required_path_keys:
         raise _redacted_error(
             LocatorError,
             "LOCATOR_PATH_SCHEMA_INVALID",
@@ -299,7 +307,10 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
             "binding locator hashes do not match the required artifact contract",
         )
 
-    paths = {key: _resolve_named_path(raw_paths[key], key) for key in LOCATOR_PATH_KEYS}
+    paths = {
+        key: _resolve_named_path(raw_paths[key], key)
+        for key in required_path_keys
+    }
     expected_registry_sha256 = raw_hashes["product_registry_file"]
     if not isinstance(expected_registry_sha256, str) or not re.fullmatch(
         r"[0-9A-Fa-f]{64}", expected_registry_sha256
@@ -320,8 +331,12 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
         "upload_catalog_directory",
     ):
         _require_directory(paths[field], field)
-    for field in ("product_registry_file", "wb_export_file"):
+    if locator_version == LOCATOR_VERSION:
+        _require_directory(paths["wb_export_directory"], "wb_export_directory")
+    for field in ("product_registry_file",):
         _require_file(paths[field], field)
+    if locator_version == LEGACY_LOCATOR_VERSION:
+        _require_file(paths["wb_export_file"], "wb_export_file")
 
     profile_staging_root = paths["profile_staging_root"]
     filesystem_root = Path(profile_staging_root.anchor).resolve(strict=False)
@@ -364,11 +379,21 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
         "upload_catalog_directory",
         allow_equal=True,
     )
-    _require_contained(
-        paths["wb_export_file"],
-        paths["authoritative_source_root"],
-        "wb_export_file",
-    )
+    wb_export_file = paths.get("wb_export_file")
+    wb_export_directory = paths.get("wb_export_directory")
+    if wb_export_file is not None:
+        _require_contained(
+            wb_export_file,
+            paths["authoritative_source_root"],
+            "wb_export_file",
+        )
+    if wb_export_directory is not None:
+        _require_contained(
+            wb_export_directory,
+            paths["authoritative_source_root"],
+            "wb_export_directory",
+            allow_equal=True,
+        )
     _require_contained(
         paths["profiles_root"],
         paths["profile_staging_root"],
@@ -394,7 +419,7 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
     )
     for required_name in ("hero.py", "project_generator.py"):
         _require_file(paths["generator_runtime_root"] / required_name, "generator_runtime_root")
-    if paths["wb_export_file"].suffix.casefold() != ".xlsx":
+    if wb_export_file is not None and wb_export_file.suffix.casefold() != ".xlsx":
         raise _redacted_error(
             LocatorError,
             "LOCATOR_WORKBOOK_TYPE_INVALID",
@@ -422,6 +447,7 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
         )
 
     return LocalLocators(
+        locator_version=locator_version,
         authoritative_source_root=paths["authoritative_source_root"],
         generator_runtime_root=paths["generator_runtime_root"],
         product_registry_file=paths["product_registry_file"],
@@ -430,7 +456,8 @@ def load_locators(selection: LocatorSelection) -> LocalLocators:
         profiles_root=paths["profiles_root"],
         repository_root=paths["repository_root"],
         upload_catalog_directory=paths["upload_catalog_directory"],
-        wb_export_file=paths["wb_export_file"],
+        wb_export_file=wb_export_file,
+        wb_export_directory=wb_export_directory,
     )
 
 

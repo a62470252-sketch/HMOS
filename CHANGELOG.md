@@ -1,5 +1,31 @@
 # Project memory changelog
 
+## 2026-08-27
+
+- Registered the later ten-workbook WB cabinet export as current source set
+  `WB_STORE_EXPORT_2026-08-26_07-50` in the next version of the existing
+  recovered-source chain. All `27,388` seller/WB/barcode identities are
+  complete and unique. The seven painting files contain `26,593` rows and
+  cover the complete `26,055`-position upload plan: `25,081` exact matches
+  plus `974` unique symbol-equivalent matches, with zero missing or ambiguous
+  positions; `538` additional `КТ` rows remain outside the plan. The current
+  selected matrix has `90/90` exact WB/barcode pairs.
+- Repointed the existing closed-directory binding adapter to the hash-pinned v3
+  source index, retained v1/v2 as unchanged history, and changed XLSX parsing
+  to openpyxl full-workbook mode because stale worksheet dimensions can
+  truncate streaming reads at 1,000 rows. Added exact-first, unique
+  symbol-equivalent fallback with fail-closed ambiguity handling and explicit
+  provenance. Source XLSX, Approved Registry and Product Data were unchanged.
+- Registered the owner-approved management-source field boundary. `КИЗ` and
+  `Цена` remain sourced from the exact upload catalogs because the late export
+  has no such columns; price is approved as of its source-file date. New
+  fields are recorded but not bound. The owner confirmed
+  `Высота предмета = 1 см` and `Высота упаковки = 2 см`; both values occur in
+  all `26,055/26,055` original upload-catalog rows. The late export agrees on
+  package height but conflicts on item height for `981` planned rows (`976`
+  contain `44`, `5` contain `40`), so those conflicting late values are
+  registered as a warning and cannot be bound.
+
 ## 2026-08-26
 
 - Refined the owner-confirmed main-task operating model: heavy research, mass
@@ -69,6 +95,25 @@
   remains prohibited. Concurrent WB/source-set working changes were preserved
   unstaged and excluded from this quarantine transaction. Exact evidence is
   `pipeline/legacy_workspace_quarantine_rename_receipt_20260825_v1.json`.
+- Registered the six owner-supplied WB card-export workbooks as the closed,
+  hash-pinned source set `WB_STORE_EXPORT_2026-08-25_05-24` in a WB-only
+  extension index that references but does not supersede or copy the unchanged
+  v1 register. Exact read-only comparison found `5,976` unique
+  complete identities, zero duplicate/conflict, `5,181/26,055` planned upload
+  positions, `20,874` planned positions absent from the export and `795`
+  rows outside that plan (`558` `ВЛ-`, `222` `ДМ`, `15` finishing
+  cords). Extended the existing binding locator/adapter with a
+  backward-compatible `2.0` closed-directory mode: later exact WB/barcode
+  pairs may extend but never erase or conflict with the accepted matrix
+  baseline. Registered XLSX identity checks and parsing use the same immutable
+  bytes, baseline provenance resolves to the accepted matrix and its SHA-256,
+  and existing Registry SKU/Variant identities remain attached even without a
+  WB pair. The byte-exact selected-15 baseline remains `14/90`; the adapter's
+  non-mutating current in-memory union is `31/90`, leaving `59/90` unassigned.
+  Future content, SEO, characteristic, brand, color, group,
+  weight and dimension fields remain inactive. Approved Registry, Product Data
+  and all source XLSX files were unchanged; no render, WB action, publication,
+  network upload or push ran.
 - Committed and pushed the tracked legacy-preservation evidence to the private
   stabilization branch at `eeb5235`, excluding the untracked local
   source-stage configuration. Created a second `4,222`-file /

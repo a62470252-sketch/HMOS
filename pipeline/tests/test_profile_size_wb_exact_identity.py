@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import copy
+import hashlib
 import importlib.util
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -22,6 +25,13 @@ def load_applier():
     with patch.dict(sys.modules, {"openpyxl": fake_openpyxl}):
         spec.loader.exec_module(module)
     return module
+
+
+def global_preflight(applier, targets: set[str], sources: list[dict]):
+    return applier._build_global_wb_join_preflight(
+        [{"seller_article": article} for article in targets],
+        sources,
+    )
 
 
 class ExactSellerArticleIdentityTests(unittest.TestCase):
@@ -59,6 +69,27 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         identities = {self.applier._seller_article_identity(value) for value in values}
         self.assertEqual(identities, values)
         self.assertEqual(len(identities), 3)
+
+    def test_equivalence_changes_only_separators_and_x_variants(self) -> None:
+        expected = "КИ1042(28х35)"
+        for candidate in (
+            "КИ1042 28x35",
+            "КИ1042/28X35",
+            "КИ1042-28×35",
+            "КИ1042*28Х35",
+        ):
+            self.assertEqual(
+                self.applier._seller_article_equivalence_key(candidate),
+                self.applier._seller_article_equivalence_key(expected),
+            )
+        self.assertNotEqual(
+            self.applier._seller_article_equivalence_key("ки1042(28х35)"),
+            self.applier._seller_article_equivalence_key(expected),
+        )
+        self.assertNotEqual(
+            self.applier._seller_article_equivalence_key("ＫИ1042(28х35)"),
+            self.applier._seller_article_equivalence_key(expected),
+        )
 
     def test_wb_near_match_does_not_join(self) -> None:
         sizes = [(10, 20), (20, 30), (30, 40), (40, 50), (50, 60), (60, 70)]
@@ -144,6 +175,546 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
                 }
             )
         self.assertEqual(caught.exception.code, "PROFILE_SELLER_ARTICLE_DUPLICATE")
+
+    def test_registered_wb_source_extends_but_never_replaces_baseline(self) -> None:
+        baseline_article = "SYNTH 900001 10х20"
+        new_article = "SYNTH 900001 20х30"
+        baseline = {
+            baseline_article: {
+                "seller_article": baseline_article,
+                "wb_article": "BASELINE-WB",
+                "barcode": "BASELINE-BARCODE",
+                "source_role": "ACCEPTED_MATRIX_WB_FACT",
+                "source_locator": "accepted_matrix",
+                "source_file": self.applier.ACCEPTED_MATRIX_FILENAME,
+                "source_sha256": self.applier.ACCEPTED_MATRIX_SHA256,
+                "matrix_artwork_index": 0,
+                "matrix_record_index": 0,
+            }
+        }
+        scanned = [
+            {
+                "seller_article": baseline_article,
+                "wb_article": "BASELINE-WB",
+                "barcode": "BASELINE-BARCODE",
+                "source_file": "part-1.xlsx",
+                "source_sheet": "Товары",
+                "source_row": 5,
+            },
+            {
+                "seller_article": new_article,
+                "wb_article": "NEW-WB",
+                "barcode": "NEW-BARCODE",
+                "source_file": "part-2.xlsx",
+                "source_sheet": "Товары",
+                "source_row": 6,
+            },
+            {
+                "seller_article": new_article.replace("х", "x"),
+                "wb_article": "NEAR-WB",
+                "barcode": "NEAR-BARCODE",
+                "source_file": "part-3.xlsx",
+                "source_sheet": "Товары",
+                "source_row": 7,
+            },
+        ]
+        merged = self.applier._merge_registered_wb_records(
+            baseline,
+            scanned,
+            {baseline_article, new_article},
+        )
+        self.assertEqual(set(merged), {baseline_article, new_article})
+        self.assertEqual(merged[baseline_article]["wb_article"], "BASELINE-WB")
+        self.assertEqual(merged[new_article]["wb_article"], "NEW-WB")
+        self.assertEqual(
+            merged[new_article]["source_role"],
+            self.applier.REGISTERED_WB_SOURCE_ROLE,
+        )
+
+    def test_registered_wb_unique_symbol_equivalent_fallback_is_explicit(self) -> None:
+        target = "SYNTH 900001(20х30)"
+        source = "SYNTH-900001 20×30"
+        sources = [
+            {
+                "seller_article": source,
+                "wb_article": "NEW-WB",
+                "barcode": "NEW-BARCODE",
+                "source_file": "part-1.xlsx",
+                "source_sheet": "Товары",
+                "source_row": 5,
+            }
+        ]
+        merged = self.applier._merge_registered_wb_records(
+            {},
+            sources,
+            {target},
+            global_preflight=global_preflight(
+                self.applier,
+                {target},
+                sources,
+            ),
+        )
+        self.assertEqual(set(merged), {target})
+        self.assertEqual(merged[target]["source_seller_article"], source)
+        self.assertEqual(
+            merged[target]["seller_article_match_method"],
+            "UNIQUE_SYMBOL_EQUIVALENT",
+        )
+
+    def test_registered_wb_symbol_equivalence_ambiguity_fails_closed(self) -> None:
+        target = "SYNTH 900001(20х30)"
+        sources = [
+            {
+                "seller_article": "SYNTH-900001 20×30",
+                "wb_article": "WB-1",
+                "barcode": "BARCODE-1",
+            },
+            {
+                "seller_article": "SYNTH/900001*20x30",
+                "wb_article": "WB-2",
+                "barcode": "BARCODE-2",
+            },
+        ]
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._merge_registered_wb_records(
+                {},
+                sources,
+                {target},
+                global_preflight=global_preflight(
+                    self.applier,
+                    {target},
+                    sources,
+                ),
+            )
+        self.assertEqual(
+            caught.exception.code,
+            "WB_SOURCE_SYMBOL_EQUIVALENCE_AMBIGUOUS",
+        )
+
+    def test_symbol_equivalence_requires_global_preflight(self) -> None:
+        target = "SYNTH 900001(20х30)"
+        source = {
+            "seller_article": "SYNTH-900001 20×30",
+            "wb_article": "WB-1",
+            "barcode": "BARCODE-1",
+        }
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._merge_registered_wb_records(
+                {},
+                [source],
+                {target},
+            )
+        self.assertEqual(
+            caught.exception.code,
+            "WB_SOURCE_SYMBOL_EQUIVALENCE_PREFLIGHT_REQUIRED",
+        )
+
+    def test_fallback_binding_uses_non_exact_top_level_source_label(self) -> None:
+        target = "SYNTH 900001(20х30)"
+        source = {
+            "seller_article": "SYNTH-900001 20×30",
+            "wb_article": "WB-1",
+            "barcode": "BARCODE-1",
+            "source_file": "part-1.xlsx",
+            "source_sheet": "Товары",
+            "source_row": 5,
+        }
+        merged = self.applier._merge_registered_wb_records(
+            {},
+            [source],
+            {target},
+            global_preflight=global_preflight(
+                self.applier,
+                {target},
+                [source],
+            ),
+        )
+        rows = []
+        for index, (width, height) in enumerate(
+            ((10, 20), (20, 30), (30, 40), (40, 50), (50, 60), (60, 70))
+        ):
+            article = f"SYNTH 900001({width}х{height})"
+            rows.append(
+                {
+                    "artwork_id": 900001,
+                    "format": "VERTICAL",
+                    "width_cm": width,
+                    "height_cm": height,
+                    "display_size": f"{width}×{height}",
+                    "source_size": f"{width}х{height}",
+                    "seller_article": article,
+                    "source_file": "upload.xlsx",
+                    "matrix_artwork_index": 0,
+                    "matrix_record_index": index,
+                }
+            )
+        variants = self.applier._build_bindings(
+            {
+                "artworks": [
+                    {
+                        "artwork_id": 900001,
+                        "group_profile_id": "SYNTH",
+                    }
+                ]
+            },
+            rows,
+            merged,
+        )[900001]["variants"]
+        selected = next(item for item in variants if item["seller_article"] == target)
+        self.assertEqual(
+            selected["source"],
+            "AUTHORITATIVE_UPLOAD_EXCEL_AND_UNIQUE_SYMBOL_EQUIVALENT_WB_JOIN",
+        )
+
+    def test_global_target_ambiguity_fails_closed(self) -> None:
+        first = "SYNTH 900001(20х30)"
+        second = "SYNTH-900001 20×30"
+        source = {
+            "seller_article": "SYNTH/900001*20x30",
+            "wb_article": "WB-1",
+            "barcode": "BARCODE-1",
+        }
+        preflight = global_preflight(
+            self.applier,
+            {first, second},
+            [source],
+        )
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._merge_registered_wb_records(
+                {},
+                [source],
+                {first},
+                global_preflight=preflight,
+            )
+        self.assertEqual(
+            caught.exception.code,
+            "WB_SOURCE_SYMBOL_EQUIVALENCE_AMBIGUOUS",
+        )
+
+    def test_global_wb_article_and_barcode_duplicates_fail_closed(self) -> None:
+        base = [
+            {
+                "seller_article": "SYNTH 900001(20х30)",
+                "wb_article": "WB-1",
+                "barcode": "BARCODE-1",
+            },
+            {
+                "seller_article": "SYNTH 900002(20х30)",
+                "wb_article": "WB-2",
+                "barcode": "BARCODE-2",
+            },
+        ]
+        for field, code in (
+            ("wb_article", "WB_SOURCE_WB_ARTICLE_DUPLICATE"),
+            ("barcode", "WB_SOURCE_BARCODE_DUPLICATE"),
+        ):
+            with self.subTest(field=field):
+                records = copy.deepcopy(base)
+                records[1][field] = records[0][field]
+                with self.assertRaises(
+                    self.applier.binding_runtime.BindingSafetyError
+                ) as caught:
+                    global_preflight(
+                        self.applier,
+                        {item["seller_article"] for item in records},
+                        records,
+                    )
+                self.assertEqual(caught.exception.code, code)
+
+    def test_registered_wb_source_conflict_and_partial_pair_fail_closed(self) -> None:
+        article = "SYNTH 900001 10х20"
+        baseline = {
+            article: {
+                "seller_article": article,
+                "wb_article": "BASELINE-WB",
+                "barcode": "BASELINE-BARCODE",
+                "source_role": "ACCEPTED_MATRIX_WB_FACT",
+                "source_locator": "accepted_matrix",
+                "source_file": self.applier.ACCEPTED_MATRIX_FILENAME,
+                "source_sha256": self.applier.ACCEPTED_MATRIX_SHA256,
+                "matrix_artwork_index": 0,
+                "matrix_record_index": 0,
+            }
+        }
+        with self.assertRaises(self.applier.binding_runtime.BindingSafetyError) as caught:
+            self.applier._merge_registered_wb_records(
+                baseline,
+                [
+                    {
+                        "seller_article": article,
+                        "wb_article": "DIFFERENT-WB",
+                        "barcode": "BASELINE-BARCODE",
+                    }
+                ],
+                {article},
+            )
+        self.assertEqual(caught.exception.code, "WB_SOURCE_ACCEPTED_IDENTITY_CONFLICT")
+
+        with self.assertRaises(self.applier.binding_runtime.BindingSafetyError) as caught:
+            self.applier._merge_registered_wb_records(
+                {},
+                [{"seller_article": article, "wb_article": "NEW-WB", "barcode": None}],
+                {article},
+            )
+        self.assertEqual(caught.exception.code, "WB_SOURCE_PARTIAL_IDENTITY")
+
+    def test_registered_wb_source_set_is_closed_and_hash_verified(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            first = root / "part-1.xlsx"
+            second = root / "part-2.xlsx"
+            first.write_bytes(b"FIRST")
+            second.write_bytes(b"SECOND")
+            manifest = {
+                "wb_store_exports": {
+                    "file_count": 2,
+                    "file_set_closed": True,
+                    "files": [
+                        {
+                            "name": first.name,
+                            "bytes": first.stat().st_size,
+                            "sha256": hashlib.sha256(first.read_bytes()).hexdigest(),
+                        },
+                        {
+                            "name": second.name,
+                            "bytes": second.stat().st_size,
+                            "sha256": hashlib.sha256(second.read_bytes()).hexdigest(),
+                        },
+                    ],
+                }
+            }
+            with patch.object(
+                self.applier,
+                "_load_registered_source_index",
+                return_value=manifest,
+            ):
+                inputs = self.applier._registered_wb_export_inputs(root)
+                self.assertEqual([item.name for item in inputs], [first.name, second.name])
+                self.assertEqual([item.content for item in inputs], [b"FIRST", b"SECOND"])
+                (root / "unexpected.xlsx").write_bytes(b"EXTRA")
+                with self.assertRaises(
+                    self.applier.binding_runtime.BindingSafetyError
+                ) as caught:
+                    self.applier._registered_wb_export_inputs(root)
+            self.assertEqual(caught.exception.code, "WB_SOURCE_FILE_SET_MISMATCH")
+
+    def test_registered_source_chain_v3_to_v2_to_v1_is_verified(self) -> None:
+        current, base, root = self.applier._load_registered_source_chain(
+            self.applier.REGISTERED_SOURCE_INDEX_PATH
+        )
+        self.assertEqual(
+            {
+                key: current[key]
+                for key in self.applier.REGISTERED_SOURCE_INDEX_CONTRACT
+            },
+            self.applier.REGISTERED_SOURCE_INDEX_CONTRACT,
+        )
+        self.assertEqual(
+            {
+                key: base[key]
+                for key in self.applier.REGISTERED_SOURCE_BASE_INDEX_CONTRACT
+            },
+            self.applier.REGISTERED_SOURCE_BASE_INDEX_CONTRACT,
+        )
+        self.assertEqual(
+            {
+                key: root[key]
+                for key in self.applier.REGISTERED_SOURCE_ROOT_INDEX_CONTRACT
+            },
+            self.applier.REGISTERED_SOURCE_ROOT_INDEX_CONTRACT,
+        )
+
+    def test_registered_wb_scan_uses_verified_bytes_after_path_swap(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            workbook = root / "part-1.xlsx"
+            original = b"ORIGINAL"
+            replacement = b"MUTATED!"
+            self.assertEqual(len(original), len(replacement))
+            workbook.write_bytes(original)
+            manifest = {
+                "wb_store_exports": {
+                    "file_count": 1,
+                    "file_set_closed": True,
+                    "files": [
+                        {
+                            "name": workbook.name,
+                            "bytes": len(original),
+                            "sha256": hashlib.sha256(original).hexdigest(),
+                        }
+                    ],
+                }
+            }
+            observed_workbook_bytes = []
+
+            class SyntheticWorkbook:
+                worksheets = []
+
+                @staticmethod
+                def close():
+                    return None
+
+            def load_workbook(stream, *, read_only, data_only):
+                workbook.write_bytes(replacement)
+                observed_workbook_bytes.append(stream.getvalue())
+                self.assertFalse(read_only)
+                self.assertTrue(data_only)
+                return SyntheticWorkbook()
+
+            fake_openpyxl = types.ModuleType("openpyxl")
+            fake_openpyxl.load_workbook = load_workbook
+
+            with patch.object(
+                self.applier,
+                "_load_registered_source_index",
+                return_value=manifest,
+            ), patch.dict(sys.modules, {"openpyxl": fake_openpyxl}):
+                records = self.applier._scan_registered_wb_exports(
+                    root,
+                    {900001},
+                )
+            self.assertEqual(records, [])
+            self.assertEqual(observed_workbook_bytes, [original])
+            self.assertEqual(workbook.read_bytes(), replacement)
+
+    def test_full_workbook_scan_is_not_truncated_by_stale_dimension(self) -> None:
+        from io import BytesIO
+        from zipfile import ZIP_DEFLATED, ZipFile
+
+        from openpyxl import Workbook
+
+        stream = BytesIO()
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = "Товары"
+        worksheet.cell(3, 1, self.applier.SELLER_HEADER)
+        worksheet.cell(3, 2, self.applier.WB_HEADER)
+        worksheet.cell(3, 3, self.applier.BARCODE_HEADER)
+        worksheet.cell(1505, 1, "SYNTH 900001(20х30)")
+        worksheet.cell(1505, 2, "SYNTHETIC-WB")
+        worksheet.cell(1505, 3, "SYNTHETIC-BARCODE")
+        workbook.save(stream)
+        workbook.close()
+
+        stale = BytesIO()
+        with ZipFile(BytesIO(stream.getvalue()), "r") as source_zip, ZipFile(
+            stale,
+            "w",
+            compression=ZIP_DEFLATED,
+        ) as target_zip:
+            for info in source_zip.infolist():
+                content = source_zip.read(info.filename)
+                if info.filename == "xl/worksheets/sheet1.xml":
+                    content = content.replace(
+                        b'<dimension ref="A1:C1505"/>',
+                        b'<dimension ref="A1:C1000"/>',
+                    )
+                target_zip.writestr(info, content)
+
+        records = self.applier._scan_workbook(
+            self.applier.ImmutableWorkbookSource(
+                name="stale-dimension.xlsx",
+                content=stale.getvalue(),
+            ),
+            {900001},
+            "WB_CABINET_EXPORT",
+        )
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["source_row"], 1505)
+        self.assertEqual(records[0]["wb_article"], "SYNTHETIC-WB")
+
+    def test_registered_upload_catalog_scan_uses_streaming_mode(self) -> None:
+        workbook_input = self.applier.ImmutableWorkbookSource(
+            name="upload.xlsx",
+            content=b"SYNTHETIC",
+        )
+        root_index = {
+            "planned_upload_catalogs": {
+                "files": [
+                    {
+                        "name": workbook_input.name,
+                        "seller_article_rows": 1,
+                    }
+                ],
+                "seller_article_rows": 1,
+            }
+        }
+        observed_modes = []
+
+        def scan_identity(source, source_role, *, full_workbook_mode=True):
+            self.assertIs(source, workbook_input)
+            self.assertEqual(source_role, "PRODUCT_UPLOAD_EXCEL")
+            observed_modes.append(full_workbook_mode)
+            return [
+                {
+                    "seller_article": "КИ1042(28х35)",
+                    "source_role": source_role,
+                    "source_file": workbook_input.name,
+                    "source_sheet": "Товары",
+                    "source_row": 5,
+                    "wb_article": None,
+                    "barcode": None,
+                }
+            ]
+
+        with patch.object(
+            self.applier,
+            "_registered_upload_catalog_inputs",
+            return_value=(workbook_input,),
+        ), patch.object(
+            self.applier,
+            "_scan_workbook_identity_records",
+            side_effect=scan_identity,
+        ):
+            records = self.applier._scan_registered_upload_catalogs(
+                Path("unused"),
+                root_index,
+            )
+
+        self.assertEqual(observed_modes, [False])
+        self.assertEqual([record["seller_article"] for record in records], ["КИ1042(28х35)"])
+
+    def test_baseline_provenance_is_pinned_and_fail_closed(self) -> None:
+        article = "SYNTH 900001 10х20"
+        baseline = {
+            article: {
+                "seller_article": article,
+                "wb_article": "BASELINE-WB",
+                "barcode": "BASELINE-BARCODE",
+                "source_role": "ACCEPTED_MATRIX_WB_FACT",
+                "source_locator": "accepted_matrix",
+                "source_file": self.applier.ACCEPTED_MATRIX_FILENAME,
+                "source_sha256": self.applier.ACCEPTED_MATRIX_SHA256,
+                "matrix_artwork_index": 0,
+                "matrix_record_index": 0,
+            }
+        }
+        for field, invalid_value in (
+            ("source_locator", "wb_export_file"),
+            ("source_sha256", "0" * 64),
+            ("barcode", None),
+        ):
+            with self.subTest(field=field):
+                invalid = copy.deepcopy(baseline)
+                invalid[article][field] = invalid_value
+                with self.assertRaises(
+                    self.applier.binding_runtime.BindingSafetyError
+                ) as caught:
+                    self.applier._merge_registered_wb_records(
+                        invalid,
+                        [],
+                        {article},
+                    )
+                self.assertEqual(
+                    caught.exception.code,
+                    "WB_BASELINE_PROVENANCE_INVALID",
+                )
 
 
 if __name__ == "__main__":

@@ -1,11 +1,13 @@
 # Accepted decision index
 
+- `2026-08-27-late-wb-store-export-source-set.md`
 - `2026-08-26-main-coordination-task-role-and-goal.md`
 - `2026-08-26-legacy-workspace-retirement-and-chat-archive.md`
 - `2026-08-26-holstory-brand-and-wb-template-handling.md`
 - `2026-08-26-marketplace-visual-customer-voice-working-principles.md`
 - `2026-08-26-upload-catalog-desktop-relocation.md`
 - `2026-08-25-legacy-workspace-quarantine-rename-completed.md`
+- `2026-08-25-wb-store-export-source-set.md`
 - `2026-08-25-legacy-workspace-offline-backup-and-quarantine.md`
 - `2026-08-25-legacy-workspace-preservation-without-deletion.md`
 - `2026-08-24-local-release-candidate-15-v3-fresh-completion.md`

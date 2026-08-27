@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-26<br>
+Updated: 2026-08-27<br>
 Status: active project entry point
 
 ## Purpose
@@ -22,6 +22,44 @@ reviewed exact-scope commits to the private stabilization branch. It must not
 be archived or replaced
 without a later direct owner instruction naming this exact task. See
 `decisions/2026-08-26-main-coordination-task-role-and-goal.md`.
+
+## Current WB source-set status
+
+The later ten-workbook export under
+`<USERPROFILE>/Desktop/Все картины/Есть в магазине` is the current closed,
+hash-pinned WB source set `WB_STORE_EXPORT_2026-08-26_07-50`. It is registered
+in `pipeline/recovered_upload_and_photobank_documents_v3.json`, which extends
+the unchanged v2/v1 chain rather than creating a parallel registry. No private
+XLSX is copied into Git.
+
+Matching is exact first. Only when no exact article exists may the aggregator
+use one unique symbol-equivalent match; every ambiguity fails closed and both
+exact source spelling and match method remain traceable. The current selected
+matrix matches exactly at `90/90`.
+
+The owner-confirmed user-facing brand spelling for future files is `Holstory`,
+with only the first letter uppercase. This spelling does not by itself approve
+any WB field mapping. The accepted template-handling lesson and the historical
+eight-position WB acceptance are recorded in
+`decisions/2026-08-26-holstory-brand-and-wb-template-handling.md`.
+
+The complete export contains `27,388` unique seller/WB/barcode identities.
+Its seven painting files contain `26,593` rows and cover all
+`26,055/26,055` planned upload positions: `25,081` exact plus `974`
+unique symbol-equivalent matches, with zero missing or ambiguous positions.
+The other `538` painting rows are `КТ` and remain outside this upload plan.
+
+Management-source fields are registered under the owner's approved boundary,
+but only seller article, WB article and barcode are currently consumed by the
+binding adapter. `КИЗ` and `Цена` remain in the exact upload catalogs;
+price is dated to its source workbook. New nonidentity fields are not yet
+written to Product Data or Approved Registry. The owner confirmed
+`Высота предмета = 1 см` and `Высота упаковки = 2 см`; both values occur in
+all `26,055/26,055` original upload-catalog rows. The late export agrees on
+package height for all planned rows but conflicts on item height in `981`
+planned rows (`976` contain `44`, `5` contain `40`), so those conflicting late
+values must not be bound.
+See `decisions/2026-08-27-late-wb-store-export-source-set.md`.
 
 ## Current handoff and visual status
 

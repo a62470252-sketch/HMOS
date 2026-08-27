@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-26<br>
+Updated: 2026-08-27<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -61,6 +61,29 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   preservation evidence. Historical output workbooks were not rewritten. See
   `pipeline/upload_catalog_desktop_relocation_receipt_20260826_v1.json` and
   `decisions/2026-08-26-upload-catalog-desktop-relocation.md`.
+- The owner replaced the earlier partial WB export with the later exact
+  ten-workbook set `WB_STORE_EXPORT_2026-08-26_07-50`. It is registered as v3
+  of the same recovered-source chain; v1/v2 remain unchanged history. The set
+  contains `27,388` unique complete seller/WB/barcode identities with zero
+  duplicates or conflicts. Its seven painting files contain `26,593` rows
+  and cover all `26,055/26,055` planned upload positions: `25,081` exact
+  plus `974` unique symbol-equivalent matches, zero missing and zero
+  ambiguous. The `538` additional painting rows are all `КТ` and do not
+  create products in the current plan. The selected 15-artwork matrix now has
+  `90/90` exact complete pairs without rewriting its historical `14/90`
+  baseline. The adapter reads full openpyxl workbook contents so stale internal
+  dimensions cannot truncate a 5,000-row file at 1,000.
+  Management-source fields are registered under the owner's approved boundary;
+  only seller article, WB article and barcode are currently consumed. `КИЗ`
+  and `Цена` remain supplied by the exact upload catalogs, and price is dated
+  to its workbook. New nonidentity values are not written to Product Data or
+  Approved Registry. The owner confirmed `Высота предмета = 1 см` and
+  `Высота упаковки = 2 см`; the original upload catalogs contain both values
+  in all `26,055/26,055` planned rows. The late export agrees on package height
+  but conflicts on item height in `981` planned rows (`976` contain `44`, `5`
+  contain `40`), and those conflicting late values must not be bound. See
+  `pipeline/recovered_upload_and_photobank_documents_v3.json` and
+  `decisions/2026-08-27-late-wb-store-export-source-set.md`.
 - The `v3` local candidate is technically complete at `240/240`, but the owner
   rejected its visual design. It shows circles, ovals and aperture-driven
   compositions where complete rectangular paintings must be visible.
@@ -147,7 +170,10 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
 - Each artwork-format has 16 Media Master assets: 10 shared cards plus six size-specific versions of slide 06.
 - Each SKU release package must contain exactly 11 cards: the 10 shared cards for the same artwork and format plus the one slide 06 for its exact size.
 - Current matrix scope: 240 Media Master assets.
-- Current verified binding result: 14 exact WB matches and 76 records with WB article not yet assigned.
+- The byte-exact accepted matrix baseline remains historical evidence at
+  `14/90` exact WB matches and `76/90` unassigned. The current registered
+  late WB source supplies exact complete identities for `90/90` selected
+  variants without rewriting that accepted matrix.
 - The recovered mass-upload and photobank documents are now durably indexed in
   `pipeline/recovered_upload_and_photobank_documents_v1.json` and governed by
   `decisions/2026-08-22-recovered-upload-and-photobank-documents.md`. The
@@ -835,7 +861,8 @@ Machine-readable authorities:
   mode.
 - The integrated Phase 18 read-only continuity validator checks the existing memory chain:
   mandatory documents and reading order, exact decision/report index coverage,
-  accepted status vocabulary, current `15 / 90 / 240 / 14 / 76 / 10+1` facts,
+  accepted status vocabulary, accepted-matrix baseline
+  `15 / 90 / 240 / 14 / 76 / 10+1` facts,
   lifecycle/Release blocks, and active-document secret/path hygiene. It creates
   no replacement manifest and has no repair or mutation mode. Independent
   review passed before canonical integration.
