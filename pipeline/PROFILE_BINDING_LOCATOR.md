@@ -31,6 +31,18 @@ the workbook contains 5,000 product rows. The separately hash-pinned upload
 catalogs use streaming mode; their per-file and global row counts are still
 checked against the registered source index. No workbook is saved.
 
+Both source roles use the exact `Товары` layout: header row `3`, validated
+instruction row `4`, and first product row `5`. Upload catalogs must expose
+`Артикул продавца`, `Артикул WB`, and `Баркоды`; WB exports must expose
+`Артикул продавца`, `Артикул WB`, and `Баркод`. The instruction row is never a
+product, and a missing/duplicate/changed header, instruction, first-data row,
+or registered row count blocks the workbook. Identity cells are read with
+their cell types: seller article and barcode must remain text, while only a
+non-negative, safe-range integer WB article in Excel `General` format may be
+converted to its decimal string. Floats, scientific/unsafe numbers and
+format-driven identifiers fail closed instead of losing precision or leading
+zeros.
+
 Legacy version `1.0`, which selects one `wb_export_file`, remains readable
 only for reproducing the accepted baseline. It does not gain multi-file behavior
 silently.

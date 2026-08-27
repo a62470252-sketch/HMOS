@@ -54,6 +54,61 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.applier = load_applier()
 
+    def _synthetic_workbook_source(
+        self,
+        *,
+        source_role="WB_CABINET_EXPORT",
+        seller_header=None,
+        seller_instruction=None,
+        data_row=5,
+        wb_article=123456,
+        barcode="0001234567890",
+    ):
+        from io import BytesIO
+
+        from openpyxl import Workbook
+
+        stream = BytesIO()
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = self.applier.PRODUCT_SHEET_NAME
+        worksheet.cell(
+            self.applier.WORKBOOK_HEADER_ROW,
+            1,
+            seller_header or self.applier.SELLER_HEADER,
+        )
+        worksheet.cell(
+            self.applier.WORKBOOK_HEADER_ROW,
+            2,
+            self.applier.WB_HEADER,
+        )
+        worksheet.cell(
+            self.applier.WORKBOOK_HEADER_ROW,
+            3,
+            self.applier.BARCODE_HEADER
+            if source_role == "WB_CABINET_EXPORT"
+            else self.applier.BARCODES_HEADER,
+        )
+        worksheet.cell(
+            self.applier.WORKBOOK_INSTRUCTION_ROW,
+            1,
+            seller_instruction or self.applier.SELLER_INSTRUCTION,
+        )
+        worksheet.cell(
+            self.applier.WORKBOOK_INSTRUCTION_ROW,
+            2,
+            self.applier.WB_INSTRUCTION,
+        )
+        worksheet.cell(data_row, 1, "SYNTH 900001(20х30)")
+        worksheet.cell(data_row, 2, wb_article)
+        worksheet.cell(data_row, 3, barcode)
+        workbook.save(stream)
+        workbook.close()
+        return self.applier.ImmutableWorkbookSource(
+            name="synthetic.xlsx",
+            content=stream.getvalue(),
+        )
+
     def test_parse_preserves_leading_and_trailing_spaces(self) -> None:
         article = "  SYNTH 900001 30х40  "
         parsed = self.applier._parse_article(article, {900001})
@@ -475,16 +530,26 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
                 "wb_store_exports": {
                     "file_count": 2,
                     "file_set_closed": True,
+                    "record_count": 2,
+                    "sheet": self.applier.PRODUCT_SHEET_NAME,
+                    "header_row": self.applier.WORKBOOK_HEADER_ROW,
+                    "instruction_row": self.applier.WORKBOOK_INSTRUCTION_ROW,
+                    "first_data_row": self.applier.WORKBOOK_FIRST_DATA_ROW,
+                    "openpyxl_read_contract": (
+                        "FULL_WORKBOOK_MODE_REQUIRED_STALE_DIMENSIONS_MUST_NOT_TRUNCATE_ROWS"
+                    ),
                     "files": [
                         {
                             "name": first.name,
                             "bytes": first.stat().st_size,
                             "sha256": hashlib.sha256(first.read_bytes()).hexdigest(),
+                            "record_count": 1,
                         },
                         {
                             "name": second.name,
                             "bytes": second.stat().st_size,
                             "sha256": hashlib.sha256(second.read_bytes()).hexdigest(),
+                            "record_count": 1,
                         },
                     ],
                 }
@@ -542,19 +607,65 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
                 "wb_store_exports": {
                     "file_count": 1,
                     "file_set_closed": True,
+                    "record_count": 1,
+                    "sheet": self.applier.PRODUCT_SHEET_NAME,
+                    "header_row": self.applier.WORKBOOK_HEADER_ROW,
+                    "instruction_row": self.applier.WORKBOOK_INSTRUCTION_ROW,
+                    "first_data_row": self.applier.WORKBOOK_FIRST_DATA_ROW,
+                    "openpyxl_read_contract": (
+                        "FULL_WORKBOOK_MODE_REQUIRED_STALE_DIMENSIONS_MUST_NOT_TRUNCATE_ROWS"
+                    ),
                     "files": [
                         {
                             "name": workbook.name,
                             "bytes": len(original),
                             "sha256": hashlib.sha256(original).hexdigest(),
+                            "record_count": 1,
                         }
                     ],
                 }
             }
             observed_workbook_bytes = []
 
+            class SyntheticCell:
+                def __init__(self, value, number_format="General"):
+                    self.value = value
+                    self.number_format = number_format
+
+            class SyntheticWorksheet:
+                title = self.applier.PRODUCT_SHEET_NAME
+                rows = {
+                    3: (
+                        SyntheticCell(self.applier.SELLER_HEADER),
+                        SyntheticCell(self.applier.WB_HEADER),
+                        SyntheticCell(self.applier.BARCODE_HEADER),
+                    ),
+                    4: (
+                        SyntheticCell(self.applier.SELLER_INSTRUCTION),
+                        SyntheticCell(self.applier.WB_INSTRUCTION),
+                        SyntheticCell(""),
+                    ),
+                    5: (
+                        SyntheticCell("SYNTH 900002(20х30)"),
+                        SyntheticCell(123456),
+                        SyntheticCell("0001234567890"),
+                    ),
+                }
+
+                def iter_rows(self, *, min_row=1, max_row=None, values_only=False):
+                    final_row = max_row if max_row is not None else max(self.rows)
+                    for row_number in range(min_row, final_row + 1):
+                        yield self.rows.get(row_number, ())
+
             class SyntheticWorkbook:
-                worksheets = []
+                sheetnames = [self.applier.PRODUCT_SHEET_NAME]
+
+                def __init__(self):
+                    self.sheet = SyntheticWorksheet()
+
+                def __getitem__(self, name):
+                    self.assert_name = name
+                    return self.sheet
 
                 @staticmethod
                 def close():
@@ -596,6 +707,11 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         worksheet.cell(3, 1, self.applier.SELLER_HEADER)
         worksheet.cell(3, 2, self.applier.WB_HEADER)
         worksheet.cell(3, 3, self.applier.BARCODE_HEADER)
+        worksheet.cell(4, 1, self.applier.SELLER_INSTRUCTION)
+        worksheet.cell(4, 2, self.applier.WB_INSTRUCTION)
+        worksheet.cell(5, 1, "SYNTH 900002(20х30)")
+        worksheet.cell(5, 2, 900002)
+        worksheet.cell(5, 3, "0000000000002")
         worksheet.cell(1505, 1, "SYNTH 900001(20х30)")
         worksheet.cell(1505, 2, "SYNTHETIC-WB")
         worksheet.cell(1505, 3, "SYNTHETIC-BARCODE")
@@ -629,6 +745,125 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         self.assertEqual(records[0]["source_row"], 1505)
         self.assertEqual(records[0]["wb_article"], "SYNTHETIC-WB")
 
+    def test_instruction_row_is_validated_and_never_returned_as_product(self) -> None:
+        records = self.applier._scan_workbook_identity_records(
+            self._synthetic_workbook_source(),
+            "WB_CABINET_EXPORT",
+        )
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["source_row"], self.applier.WORKBOOK_FIRST_DATA_ROW)
+        self.assertNotEqual(records[0]["seller_article"], self.applier.SELLER_INSTRUCTION)
+
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._scan_workbook_identity_records(
+                self._synthetic_workbook_source(
+                    seller_instruction="SYNTHETIC WRONG INSTRUCTION"
+                ),
+                "WB_CABINET_EXPORT",
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_INSTRUCTION_ROW_INVALID")
+
+    def test_exact_header_and_first_data_row_fail_closed(self) -> None:
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._scan_workbook_identity_records(
+                self._synthetic_workbook_source(
+                    seller_header="Артикул продавца изменён"
+                ),
+                "WB_CABINET_EXPORT",
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_HEADER_INVALID")
+
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._scan_workbook_identity_records(
+                self._synthetic_workbook_source(data_row=6),
+                "WB_CABINET_EXPORT",
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_FIRST_DATA_ROW_INVALID")
+
+    def test_workbook_identifiers_preserve_text_and_reject_lossy_numeric_cells(self) -> None:
+        records = self.applier._scan_workbook_identity_records(
+            self._synthetic_workbook_source(
+                wb_article=123456,
+                barcode="0001234567890",
+            ),
+            "WB_CABINET_EXPORT",
+        )
+        self.assertEqual(records[0]["wb_article"], "123456")
+        self.assertEqual(records[0]["barcode"], "0001234567890")
+
+        for field_values in (
+            {"wb_article": 123456.5},
+            {"barcode": 1234567890},
+        ):
+            with self.subTest(field_values=field_values), self.assertRaises(
+                self.applier.binding_runtime.BindingSafetyError
+            ) as caught:
+                self.applier._scan_workbook_identity_records(
+                    self._synthetic_workbook_source(**field_values),
+                    "WB_CABINET_EXPORT",
+                )
+            self.assertEqual(caught.exception.code, "WORKBOOK_IDENTIFIER_TYPE_UNSAFE")
+
+        class FormattedNumericCell:
+            value = 123
+            number_format = "000000"
+
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._workbook_identifier_text(
+                FormattedNumericCell(),
+                "wb_article",
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_IDENTIFIER_TYPE_UNSAFE")
+
+    def test_sixteen_digit_numeric_wb_article_fails_closed(self) -> None:
+        class SixteenDigitCell:
+            value = 1_234_567_890_123_456
+            number_format = "General"
+
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._workbook_identifier_text(
+                SixteenDigitCell(),
+                "wb_article",
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_IDENTIFIER_TYPE_UNSAFE")
+
+    def test_streaming_upload_scan_requires_and_checks_registered_row_count(self) -> None:
+        source = self._synthetic_workbook_source(
+            source_role="PRODUCT_UPLOAD_EXCEL",
+            wb_article=None,
+            barcode=None,
+        )
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._scan_workbook_identity_records(
+                source,
+                "PRODUCT_UPLOAD_EXCEL",
+                full_workbook_mode=False,
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_STREAMING_ROW_COUNT_REQUIRED")
+
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._scan_workbook_identity_records(
+                source,
+                "PRODUCT_UPLOAD_EXCEL",
+                full_workbook_mode=False,
+                expected_data_rows=2,
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_SOURCE_ROW_COUNT_MISMATCH")
+
     def test_registered_upload_catalog_scan_uses_streaming_mode(self) -> None:
         workbook_input = self.applier.ImmutableWorkbookSource(
             name="upload.xlsx",
@@ -647,10 +882,17 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         }
         observed_modes = []
 
-        def scan_identity(source, source_role, *, full_workbook_mode=True):
+        def scan_identity(
+            source,
+            source_role,
+            *,
+            full_workbook_mode=True,
+            expected_data_rows=None,
+        ):
             self.assertIs(source, workbook_input)
             self.assertEqual(source_role, "PRODUCT_UPLOAD_EXCEL")
             observed_modes.append(full_workbook_mode)
+            self.assertEqual(expected_data_rows, 1)
             return [
                 {
                     "seller_article": "КИ1042(28х35)",

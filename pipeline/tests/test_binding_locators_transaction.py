@@ -749,6 +749,7 @@ class AllProfilePlannerTests(unittest.TestCase):
                         "name": workbook.name,
                         "bytes": len(content),
                         "sha256": hashlib.sha256(content).hexdigest(),
+                        "record_count": 0,
                     }
                 )
             for index, row in enumerate(registered_rows):
@@ -762,6 +763,8 @@ class AllProfilePlannerTests(unittest.TestCase):
                         "source_row": index + 5,
                     }
                 )
+            for item in source_files:
+                item["record_count"] = len(records_by_file[item["name"]])
 
             base_index_path = root / applier.REGISTERED_SOURCE_BASE_INDEX_FILENAME
             base_index_path.write_bytes(b'{"schema":"synthetic-v1"}')
@@ -784,6 +787,14 @@ class AllProfilePlannerTests(unittest.TestCase):
                 "wb_store_exports": {
                     "file_count": 6,
                     "file_set_closed": True,
+                    "record_count": len(registered_rows),
+                    "sheet": applier.PRODUCT_SHEET_NAME,
+                    "header_row": applier.WORKBOOK_HEADER_ROW,
+                    "instruction_row": applier.WORKBOOK_INSTRUCTION_ROW,
+                    "first_data_row": applier.WORKBOOK_FIRST_DATA_ROW,
+                    "openpyxl_read_contract": (
+                        "FULL_WORKBOOK_MODE_REQUIRED_STALE_DIMENSIONS_MUST_NOT_TRUNCATE_ROWS"
+                    ),
                     "files": source_files,
                 },
             }

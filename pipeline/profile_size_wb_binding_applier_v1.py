@@ -20,6 +20,19 @@ BARCODES_HEADER = "\u0411\u0430\u0440\u043a\u043e\u0434\u044b"
 CYRILLIC_X = "\u0445"
 MULTIPLICATION_SIGN = "\u00d7"
 WB_NOT_ASSIGNED_RU = "\u043d\u0435 \u043f\u0440\u0438\u0441\u0432\u043e\u0435\u043d"
+PRODUCT_SHEET_NAME = "\u0422\u043e\u0432\u0430\u0440\u044b"
+WORKBOOK_HEADER_ROW = 3
+WORKBOOK_INSTRUCTION_ROW = 4
+WORKBOOK_FIRST_DATA_ROW = 5
+SELLER_INSTRUCTION = (
+    "\u042d\u0442\u043e \u043d\u043e\u043c\u0435\u0440 \u0438\u043b\u0438 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435, \u043f\u043e \u043a\u043e\u0442\u043e\u0440\u043e\u043c\u0443 \u0432\u044b \u0441\u043c\u043e\u0436\u0435\u0442\u0435 "
+    "\u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u0446\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0441\u0432\u043e\u0439 \u0442\u043e\u0432\u0430\u0440."
+)
+WB_INSTRUCTION = (
+    "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u043f\u0440\u0438\u0441\u0432\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044f "
+    "\u043f\u043e\u0441\u043b\u0435 \u0443\u0441\u043f\u0435\u0448\u043d\u043e\u0433\u043e \u0441\u043e\u0437\u0434\u0430\u043d\u0438\u044f \u0442\u043e\u0432\u0430\u0440\u0430."
+)
+EXCEL_MAX_EXACT_DECIMAL_INTEGER = 999_999_999_999_999
 
 ARTICLE_RE = re.compile(r"^\s*([^\d(]+?)\s*\(?(\d+)\)?")
 SIZE_RE = re.compile(r"(\d+)\s*[\u0445x\u00d7]\s*(\d+)", re.IGNORECASE)
@@ -189,7 +202,132 @@ def _parse_article(value: object, target_ids: set[int] | None) -> dict | None:
 
 
 def _header_map(row: tuple[object, ...]) -> dict[str, int]:
-    return {text: index for index, value in enumerate(row) if (text := _scalar(value))}
+    header: dict[str, int] = {}
+    identity_headers = {SELLER_HEADER, WB_HEADER, BARCODE_HEADER, BARCODES_HEADER}
+    for index, value in enumerate(row):
+        text = _scalar(value)
+        if text is None:
+            continue
+        if text in header and text in identity_headers:
+            raise _matrix_error(
+                "WORKBOOK_HEADER_DUPLICATE",
+                "one authoritative workbook contains a duplicate identity header",
+            )
+        header.setdefault(text, index)
+    return header
+
+
+def _required_barcode_header(source_role: str) -> str:
+    if source_role == "PRODUCT_UPLOAD_EXCEL":
+        return BARCODES_HEADER
+    if source_role == "WB_CABINET_EXPORT":
+        return BARCODE_HEADER
+    raise _matrix_error(
+        "WORKBOOK_SOURCE_ROLE_INVALID",
+        "one authoritative workbook has an unsupported source role",
+    )
+
+
+def _workbook_identifier_text(cell: object, field: str) -> str | None:
+    """Return an exact textual identifier or fail before lossy coercion."""
+
+    value = getattr(cell, "value", None) if cell is not None else None
+    if value in (None, ""):
+        return None
+    if isinstance(value, str):
+        return value
+    if (
+        field == "wb_article"
+        and type(value) is int
+        and 0 <= value <= EXCEL_MAX_EXACT_DECIMAL_INTEGER
+        and getattr(cell, "number_format", "General") == "General"
+    ):
+        return str(value)
+    raise _matrix_error(
+        "WORKBOOK_IDENTIFIER_TYPE_UNSAFE",
+        "one authoritative workbook identifier cannot be preserved exactly as text",
+    )
+
+
+def _cell_at(row: tuple[object, ...], index: int) -> object | None:
+    return row[index] if index < len(row) else None
+
+
+def _one_row(worksheet: object, row_number: int) -> tuple[object, ...] | None:
+    return next(
+        worksheet.iter_rows(
+            min_row=row_number,
+            max_row=row_number,
+            values_only=False,
+        ),
+        None,
+    )
+
+
+def _validated_product_sheet(workbook: object, source_role: str):
+    barcode_header = _required_barcode_header(source_role)
+    if PRODUCT_SHEET_NAME not in workbook.sheetnames:
+        raise _matrix_error(
+            "WORKBOOK_PRODUCT_SHEET_MISSING",
+            "one authoritative workbook has no exact product sheet",
+        )
+    worksheet = workbook[PRODUCT_SHEET_NAME]
+    header_row = _one_row(worksheet, WORKBOOK_HEADER_ROW)
+    if header_row is None:
+        raise _matrix_error(
+            "WORKBOOK_HEADER_INVALID",
+            "one authoritative workbook has no exact header row",
+        )
+    header = _header_map(tuple(getattr(cell, "value", None) for cell in header_row))
+    required = {SELLER_HEADER, WB_HEADER, barcode_header}
+    alternate_barcode_header = (
+        BARCODE_HEADER if barcode_header == BARCODES_HEADER else BARCODES_HEADER
+    )
+    if not required.issubset(header) or alternate_barcode_header in header:
+        raise _matrix_error(
+            "WORKBOOK_HEADER_INVALID",
+            "one authoritative workbook does not match the exact header contract",
+        )
+    instruction_row = _one_row(worksheet, WORKBOOK_INSTRUCTION_ROW)
+    if instruction_row is None:
+        raise _matrix_error(
+            "WORKBOOK_INSTRUCTION_ROW_INVALID",
+            "one authoritative workbook has no exact instruction row",
+        )
+    seller_instruction = getattr(
+        _cell_at(instruction_row, header[SELLER_HEADER]),
+        "value",
+        None,
+    )
+    wb_instruction = getattr(
+        _cell_at(instruction_row, header[WB_HEADER]),
+        "value",
+        None,
+    )
+    barcode_instruction = getattr(
+        _cell_at(instruction_row, header[barcode_header]),
+        "value",
+        None,
+    )
+    if (
+        seller_instruction != SELLER_INSTRUCTION
+        or wb_instruction != WB_INSTRUCTION
+        or barcode_instruction not in (None, "")
+    ):
+        raise _matrix_error(
+            "WORKBOOK_INSTRUCTION_ROW_INVALID",
+            "one authoritative workbook instruction row differs from its contract",
+        )
+    first_data_row = _one_row(worksheet, WORKBOOK_FIRST_DATA_ROW)
+    if first_data_row is None or _workbook_identifier_text(
+        _cell_at(first_data_row, header[SELLER_HEADER]),
+        "seller_article",
+    ) is None:
+        raise _matrix_error(
+            "WORKBOOK_FIRST_DATA_ROW_INVALID",
+            "one authoritative workbook does not begin product data at the exact row",
+        )
+    return worksheet, header, barcode_header
 
 
 def _scan_workbook_identity_records(
@@ -197,6 +335,7 @@ def _scan_workbook_identity_records(
     source_role: str,
     *,
     full_workbook_mode: bool = True,
+    expected_data_rows: int | None = None,
 ) -> list[dict]:
     try:
         from openpyxl import load_workbook
@@ -232,6 +371,13 @@ def _scan_workbook_identity_records(
             "WORKBOOK_INPUT_INVALID",
             "one authoritative workbook input is invalid",
         )
+    if not full_workbook_mode and (
+        type(expected_data_rows) is not int or expected_data_rows <= 0
+    ):
+        raise _matrix_error(
+            "WORKBOOK_STREAMING_ROW_COUNT_REQUIRED",
+            "streaming workbook validation requires a positive registered row count",
+        )
     stream = BytesIO(workbook_source.content)
     try:
         # Late WB exports may contain a stale worksheet dimension that truncates
@@ -251,44 +397,55 @@ def _scan_workbook_identity_records(
         ) from None
     records: list[dict] = []
     try:
-        for worksheet in workbook.worksheets:
-            rows = worksheet.iter_rows(values_only=True)
-            header: dict[str, int] | None = None
-            header_row = 0
-            for row_number, row in enumerate(rows, start=1):
-                candidate = _header_map(row)
-                if SELLER_HEADER in candidate:
-                    header = candidate
-                    header_row = row_number
-                    break
-                if row_number >= 40:
-                    break
-            if header is None:
+        worksheet, header, barcode_header = _validated_product_sheet(
+            workbook,
+            source_role,
+        )
+        seller_column = header[SELLER_HEADER]
+        wb_column = header[WB_HEADER]
+        barcode_column = header[barcode_header]
+        for row_number, row in enumerate(
+            worksheet.iter_rows(
+                min_row=WORKBOOK_FIRST_DATA_ROW,
+                values_only=False,
+            ),
+            start=WORKBOOK_FIRST_DATA_ROW,
+        ):
+            seller_article = _workbook_identifier_text(
+                _cell_at(row, seller_column),
+                "seller_article",
+            )
+            wb_article = _workbook_identifier_text(
+                _cell_at(row, wb_column),
+                "wb_article",
+            )
+            barcode = _workbook_identifier_text(
+                _cell_at(row, barcode_column),
+                "barcode",
+            )
+            if seller_article is None:
+                if wb_article is not None or barcode is not None:
+                    raise _matrix_error(
+                        "WORKBOOK_IDENTITY_ROW_INVALID",
+                        "one authoritative workbook row has identities without a seller article",
+                    )
                 continue
-            seller_column = header[SELLER_HEADER]
-            wb_column = header.get(WB_HEADER)
-            barcode_column = header.get(BARCODE_HEADER, header.get(BARCODES_HEADER))
-            for row_number, row in enumerate(rows, start=header_row + 1):
-                if seller_column >= len(row):
-                    continue
-                seller_article = _seller_article_identity(row[seller_column])
-                if seller_article is None:
-                    continue
-                records.append(
-                    {
-                        "seller_article": seller_article,
-                        "source_role": source_role,
-                        "source_file": workbook_source.name,
-                        "source_sheet": worksheet.title,
-                        "source_row": row_number,
-                        "wb_article": _scalar(row[wb_column])
-                        if wb_column is not None and wb_column < len(row)
-                        else None,
-                        "barcode": _scalar(row[barcode_column])
-                        if barcode_column is not None and barcode_column < len(row)
-                        else None,
-                    }
-                )
+            records.append(
+                {
+                    "seller_article": seller_article,
+                    "source_role": source_role,
+                    "source_file": workbook_source.name,
+                    "source_sheet": worksheet.title,
+                    "source_row": row_number,
+                    "wb_article": wb_article,
+                    "barcode": barcode,
+                }
+            )
+        if expected_data_rows is not None and len(records) != expected_data_rows:
+            raise _matrix_error(
+                "WORKBOOK_SOURCE_ROW_COUNT_MISMATCH",
+                "one authoritative workbook row count differs from its registered contract",
+            )
     except binding_runtime.BindingSafetyError:
         raise
     except Exception:
@@ -566,12 +723,21 @@ def _registered_wb_export_inputs(
         )
     files = source_set.get("files")
     expected_count = source_set.get("file_count")
+    expected_record_count = source_set.get("record_count")
     if (
         not isinstance(files, list)
         or type(expected_count) is not int
         or expected_count <= 0
         or len(files) != expected_count
+        or type(expected_record_count) is not int
+        or expected_record_count <= 0
         or source_set.get("file_set_closed") is not True
+        or source_set.get("sheet") != PRODUCT_SHEET_NAME
+        or source_set.get("header_row") != WORKBOOK_HEADER_ROW
+        or source_set.get("instruction_row") != WORKBOOK_INSTRUCTION_ROW
+        or source_set.get("first_data_row") != WORKBOOK_FIRST_DATA_ROW
+        or source_set.get("openpyxl_read_contract")
+        != "FULL_WORKBOOK_MODE_REQUIRED_STALE_DIMENSIONS_MUST_NOT_TRUNCATE_ROWS"
     ):
         raise _matrix_error(
             "WB_SOURCE_SET_SCHEMA_INVALID",
@@ -588,6 +754,7 @@ def _registered_wb_export_inputs(
         name = item.get("name")
         byte_count = item.get("bytes")
         expected_sha256 = item.get("sha256")
+        record_count = item.get("record_count")
         if (
             not isinstance(name, str)
             or not name
@@ -595,6 +762,8 @@ def _registered_wb_export_inputs(
             or Path(name).suffix.casefold() != ".xlsx"
             or type(byte_count) is not int
             or byte_count <= 0
+            or type(record_count) is not int
+            or record_count <= 0
             or not isinstance(expected_sha256, str)
             or re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is None
         ):
@@ -787,27 +956,32 @@ def _scan_registered_upload_catalogs(
         root_index,
     ):
         if scanner is None:
-            workbook_records = []
-            for identity_record in _scan_workbook_identity_records(
+            identity_records = _scan_workbook_identity_records(
                 workbook_input,
                 "PRODUCT_UPLOAD_EXCEL",
                 full_workbook_mode=False,
-            ):
-                parsed = _parse_article(
-                    identity_record.get("seller_article"),
-                    None,
-                )
-                if parsed is None:
-                    continue
-                parsed.update(identity_record)
-                workbook_records.append(parsed)
+                expected_data_rows=expected_by_file[workbook_input.name],
+            )
         else:
-            workbook_records = scanner(
+            identity_records = scanner(
                 workbook_input,
                 None,
                 "PRODUCT_UPLOAD_EXCEL",
             )
-        observed_by_file[workbook_input.name] = len(workbook_records)
+        observed_by_file[workbook_input.name] = len(identity_records)
+        workbook_records = []
+        for identity_record in identity_records:
+            parsed = _parse_article(
+                identity_record.get("seller_article"),
+                None,
+            )
+            if parsed is None:
+                raise _matrix_error(
+                    "UPLOAD_PLAN_SOURCE_ARTICLE_INVALID",
+                    "one registered upload-plan row has an invalid seller article",
+                )
+            parsed.update(identity_record)
+            workbook_records.append(parsed)
         records.extend(workbook_records)
     if observed_by_file != expected_by_file or len(records) != source_set.get(
         "seller_article_rows"
@@ -825,9 +999,18 @@ def _scan_registered_wb_exports_with_global(
     *,
     scanner=None,
 ) -> tuple[list[dict], list[dict]]:
+    workbook_inputs = _registered_wb_export_inputs(source_directory)
+    index = _load_registered_source_index(REGISTERED_SOURCE_INDEX_PATH)
+    source_set = index["wb_store_exports"]
+    expected_by_file = {
+        item["name"]: item["record_count"]
+        for item in source_set["files"]
+    }
     selected_records: list[dict] = []
     global_records: list[dict] = []
-    for workbook_input in _registered_wb_export_inputs(source_directory):
+    all_identity_records: list[dict] = []
+    observed_by_file: dict[str, int] = {}
+    for workbook_input in workbook_inputs:
         if scanner is None:
             identity_records = _scan_workbook_identity_records(
                 workbook_input,
@@ -839,28 +1022,38 @@ def _scan_registered_wb_exports_with_global(
                 None,
                 "WB_CABINET_EXPORT",
             )
-        for identity_record in identity_records:
-            global_parsed = _parse_article(
-                identity_record.get("seller_article"),
-                None,
-            )
-            if global_parsed is None:
-                continue
-            if (
-                _scalar(identity_record.get("wb_article")) is None
-                and _scalar(identity_record.get("barcode")) is None
-            ):
-                continue
-            global_parsed.update(identity_record)
-            global_records.append(global_parsed)
-            parsed = _parse_article(
-                identity_record.get("seller_article"),
-                target_ids,
-            )
-            if parsed is None:
-                continue
-            parsed.update(identity_record)
-            selected_records.append(parsed)
+        observed_by_file[workbook_input.name] = len(identity_records)
+        all_identity_records.extend(identity_records)
+    if observed_by_file != expected_by_file or len(all_identity_records) != source_set.get(
+        "record_count"
+    ):
+        raise _matrix_error(
+            "WB_SOURCE_ROW_COUNT_MISMATCH",
+            "registered WB source rows differ from the reviewed source index",
+        )
+    _index_scanned_wb_records(all_identity_records)
+    for identity_record in all_identity_records:
+        global_parsed = _parse_article(
+            identity_record.get("seller_article"),
+            None,
+        )
+        if global_parsed is None:
+            continue
+        if (
+            _scalar(identity_record.get("wb_article")) is None
+            and _scalar(identity_record.get("barcode")) is None
+        ):
+            continue
+        global_parsed.update(identity_record)
+        global_records.append(global_parsed)
+        parsed = _parse_article(
+            identity_record.get("seller_article"),
+            target_ids,
+        )
+        if parsed is None:
+            continue
+        parsed.update(identity_record)
+        selected_records.append(parsed)
     return selected_records, global_records
 
 

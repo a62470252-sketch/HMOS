@@ -16,6 +16,23 @@ These rules apply to every task, script, tool, subagent, and generated artifact 
 
 When a task conflicts with this policy, security takes priority: pause the unsafe step, explain the risk without exposing the secret, and request a safe alternative or explicit direction.
 
+## Mandatory Excel-read safety
+
+- Reuse the active fail-closed workbook scanner for WB/upload product tables;
+  do not add an ad-hoc `openpyxl` reader that guesses headers or data rows.
+- Capture each workbook as immutable bytes before validation. Registered late
+  WB exports must use full-workbook mode because stale dimensions may truncate
+  streaming reads. Streaming is allowed only for a hash-pinned source with an
+  expected per-file row count that is checked after reading.
+- Declare and verify the exact product sheet, header row, instruction row,
+  first data row and required headers. The instruction row must be validated
+  and excluded; layout or row-count drift fails closed.
+- Preserve seller article, WB article and barcode as textual identities. Never
+  coerce floats, scientific notation or numeric formatting into identifiers;
+  reject any cell whose exact textual identity cannot be preserved. A closed
+  source set must also verify file count, filename, byte size, SHA-256 and
+  global duplicate seller/WB/barcode identities before filtering product scope.
+
 ## Delegated stabilization autonomy
 
 The user has authorized continuous stabilization without confirmation pauses
