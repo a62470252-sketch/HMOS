@@ -1,5 +1,32 @@
 # Project memory changelog
 
+## 2026-08-28
+
+- Completed the owner-authorized repair of the active Desktop photobank with
+  exactly `31` copies and two in-place renames. Added `18` rectangular КИ
+  (`603`, `838`, `839`, `840`, `842`, `843`, `844`, `845`, `1141`, `1420`,
+  `1459`, `1799`, `1862`, `1987`, `4206`, `4208`, `4272`, `4273`) and `13`
+  square КИ (`016`, `123`, `132`, `212`, `213`, `214`, `646`, `699`, `770`,
+  `771`, `785`, `810`, `2725`). Renamed `4594 (1)_aidetail.png` to `4594.png`
+  and `4605 (2).png` to `4605.png`. All final SHA-256 values matched the
+  approved plan, the obsolete names are absent and unrelated pre-existing
+  files retained path, size and mtime. The active bank now has `7,517` files /
+  `7,485` images / `36,116,126,470` bytes; the read-only backup remains
+  unchanged at `9,974` / `9,942` / `58,454,514,892`.
+- Corrected the coverage calculation to start from the post-deletion baseline
+  where the six lower-quality JPEG conflicts had already been resolved.
+  Mechanical coverage is `4,382 FOUND / 0 CONFLICT / 269 MISSING` keys and
+  `24,464 / 0 / 1,591` SKU. Recognizing structurally intact `КИ2164` produces
+  `4,383 / 0 / 268` and `24,469 / 0 / 1,586`. The conservative owner-facing
+  view holds `КИ2457` and `КИ2459` as one unresolved ownership pair: `4,382`
+  reliable / `2` owner-pending / `267` missing keys and `24,464` reliable /
+  `10` owner-pending / `1,581` missing SKU. No pixels were read and no source
+  workbook, Approved Registry or Product Data file changed.
+- Removed the untracked wrong-root intermediate duplicate-cleanup draft and
+  added the exact local-only rule
+  `**/controlled_stage_1_source_stage.local.json` to `.gitignore`. The actual
+  local runtime configuration remains present and is excluded from commits.
+
 ## 2026-08-27
 
 - Registered the later ten-workbook WB cabinet export as current source set

@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-27<br>
+Updated: 2026-08-28<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -104,6 +104,23 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   `НЕРЕДАКТИРОВАННЫЕ`. The former six-folder first tier is inactive. Existing
   R2 source receipts and authority remain historical for their old exact
   hashes; current files require a new audit and hash binding before pixel use.
+- The owner-authorized Desktop photobank repair is complete. The active bank
+  now contains `7,517` files / `7,485` images / `36,116,126,470` bytes; the
+  read-only backup at `<USERPROFILE>/Desktop/Картины интерьерные` remains
+  unchanged at `9,974` files / `9,942` images / `58,454,514,892` bytes. The
+  controlled history is `7,318` files after the over-broad cleanup, `7,492`
+  after `174` approved restorations, `7,486` after retaining PNG and removing
+  the six lower-quality JPEG conflicts, and `7,517` after `31` approved copies
+  plus two in-place renames. All `33` final paths passed SHA-256 verification;
+  all unrelated pre-existing active-bank files retained path, size and mtime.
+  Current mechanical coverage is `4,382 FOUND / 0 CONFLICT / 269 MISSING`
+  artwork keys and `24,464 / 0 / 1,591` SKU. The structurally intact `КИ2164`
+  adds one key / five SKU without any file move, yielding `4,383 / 0 / 268`
+  and `24,469 / 0 / 1,586`. Conservatively, unresolved file ownership for
+  `КИ2457` and `КИ2459` is held as a two-key / ten-SKU owner-pending conflict:
+  `4,382` reliable, `2` owner-pending and `267` missing keys; `24,464`
+  reliable, `10` owner-pending and `1,581` missing SKU. No pixels were read,
+  and no upload catalog, Approved Registry or Product Data file was changed.
 - The owner-authorized old-photobank duplicate cleanup is complete. SHA-256
   verification removed `9,818` byte-identical files (`54.06 GiB`) only from
   `<USERPROFILE>/Downloads/Картины интерьерные (2)` while preserving all
