@@ -104,23 +104,26 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   `НЕРЕДАКТИРОВАННЫЕ`. The former six-folder first tier is inactive. Existing
   R2 source receipts and authority remain historical for their old exact
   hashes; current files require a new audit and hash binding before pixel use.
-- The owner-authorized Desktop photobank repair is complete. The active bank
-  now contains `7,517` files / `7,485` images / `36,116,126,470` bytes; the
-  read-only backup at `<USERPROFILE>/Desktop/Картины интерьерные` remains
-  unchanged at `9,974` files / `9,942` images / `58,454,514,892` bytes. The
-  controlled history is `7,318` files after the over-broad cleanup, `7,492`
-  after `174` approved restorations, `7,486` after retaining PNG and removing
-  the six lower-quality JPEG conflicts, and `7,517` after `31` approved copies
-  plus two in-place renames. All `33` final paths passed SHA-256 verification;
-  all unrelated pre-existing active-bank files retained path, size and mtime.
-  Current mechanical coverage is `4,382 FOUND / 0 CONFLICT / 269 MISSING`
-  artwork keys and `24,464 / 0 / 1,591` SKU. The structurally intact `КИ2164`
-  adds one key / five SKU without any file move, yielding `4,383 / 0 / 268`
-  and `24,469 / 0 / 1,586`. Conservatively, unresolved file ownership for
-  `КИ2457` and `КИ2459` is held as a two-key / ten-SKU owner-pending conflict:
-  `4,382` reliable, `2` owner-pending and `267` missing keys; `24,464`
-  reliable, `10` owner-pending and `1,581` missing SKU. No pixels were read,
-  and no upload catalog, Approved Registry or Product Data file was changed.
+- The owner-authorized Desktop photobank repair and the later `КИ2457` /
+  `КИ2459` ownership resolution are complete. The active bank now contains
+  `7,516` files / `7,484` images / `36,113,210,254` bytes; the read-only backup
+  at `<USERPROFILE>/Desktop/Картины интерьерные` remains unchanged at `9,974`
+  files / `9,942` images / `58,454,514,892` bytes. The controlled history is
+  `7,318` files after the over-broad cleanup, `7,492` after `174` approved
+  restorations, `7,486` after retaining PNG and removing six lower-quality
+  JPEG conflicts, `7,517` after `31` approved copies plus two renames, and
+  `7,516` after resolving the last duplicated identity. The backup's original
+  `2457.jpg` and `2459.jpg` are byte-identical, while the independently named
+  enhanced `2457` is the same artwork at `5000x5000`; all ten WB size cards for
+  the pair have no published image. The owner therefore assigned this artwork
+  to `КИ2457` and left `КИ2459` missing. The enhanced file now occupies the
+  typed square path as `2457.png` with its true PNG extension and SHA-256
+  `631409ae300a8637d6240352355ef344c55ddbaa2ea00921d52f3b6dd83ba75b`;
+  the misassigned active `2459.jpg` is removed. All other `7,515` active-bank
+  files retained path, size and mtime. Final reconciled coverage is `4,383`
+  found, `0` conflict and `268` missing artwork keys; SKU coverage is `24,469`
+  found, `0` conflict and `1,586` missing. No render, preview, source-workbook,
+  Approved Registry or Product Data change occurred.
 - The owner-authorized old-photobank duplicate cleanup is complete. SHA-256
   verification removed `9,818` byte-identical files (`54.06 GiB`) only from
   `<USERPROFILE>/Downloads/Картины интерьерные (2)` while preserving all

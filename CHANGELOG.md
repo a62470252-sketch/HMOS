@@ -2,6 +2,18 @@
 
 ## 2026-08-28
 
+- Resolved the owner-confirmed `КИ2457` / `КИ2459` artwork-ownership conflict.
+  The backup's `2457.jpg` and `2459.jpg` are byte-identical, the separately
+  named enhanced `2457` is the same artwork at `5000x5000`, and none of the ten
+  WB size cards currently has a published image. The owner assigned the
+  artwork to `КИ2457`; the enhanced file was moved to the typed square path as
+  `2457.png` with its true PNG extension, and the misassigned active
+  `2459.jpg` was removed. The active bank now has `7,516` files / `7,484`
+  images / `36,113,210,254` bytes. All other `7,515` files retained path, size
+  and mtime, and the read-only backup remains unchanged at `9,974` / `9,942` /
+  `58,454,514,892`. Final reconciled coverage is `4,383` found, `0` conflict
+  and `268` missing keys; SKU coverage is `24,469` found, `0` conflict and
+  `1,586` missing.
 - Completed the owner-authorized repair of the active Desktop photobank with
   exactly `31` copies and two in-place renames. Added `18` rectangular КИ
   (`603`, `838`, `839`, `840`, `842`, `843`, `844`, `845`, `1141`, `1420`,
@@ -17,8 +29,9 @@
   where the six lower-quality JPEG conflicts had already been resolved.
   Mechanical coverage is `4,382 FOUND / 0 CONFLICT / 269 MISSING` keys and
   `24,464 / 0 / 1,591` SKU. Recognizing structurally intact `КИ2164` produces
-  `4,383 / 0 / 268` and `24,469 / 0 / 1,586`. The conservative owner-facing
-  view holds `КИ2457` and `КИ2459` as one unresolved ownership pair: `4,382`
+  `4,383 / 0 / 268` and `24,469 / 0 / 1,586`. Before the later owner
+  resolution, the conservative view held `КИ2457` and `КИ2459` as one
+  unresolved ownership pair: `4,382`
   reliable / `2` owner-pending / `267` missing keys and `24,464` reliable /
   `10` owner-pending / `1,581` missing SKU. No pixels were read and no source
   workbook, Approved Registry or Product Data file changed.
