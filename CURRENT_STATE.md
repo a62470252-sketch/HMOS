@@ -104,15 +104,17 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   `НЕРЕДАКТИРОВАННЫЕ`. The former six-folder first tier is inactive. Existing
   R2 source receipts and authority remain historical for their old exact
   hashes; current files require a new audit and hash binding before pixel use.
-- The owner-authorized Desktop photobank repair and the later `КИ2457` /
-  `КИ2459` ownership resolution are complete. The active bank now contains
-  `7,516` files / `7,484` images / `36,113,210,254` bytes; the read-only backup
+- The owner-authorized Desktop photobank repair, the later `КИ2457` /
+  `КИ2459` ownership resolution and the 13-artwork recovery are complete. The
+  active bank now contains `7,529` files / `7,497` images /
+  `36,859,731,426` bytes; the read-only backup
   at `<USERPROFILE>/Desktop/Картины интерьерные` remains unchanged at `9,974`
   files / `9,942` images / `58,454,514,892` bytes. The controlled history is
   `7,318` files after the over-broad cleanup, `7,492` after `174` approved
   restorations, `7,486` after retaining PNG and removing six lower-quality
   JPEG conflicts, `7,517` after `31` approved copies plus two renames, and
-  `7,516` after resolving the last duplicated identity. The backup's original
+  `7,516` after resolving the last duplicated identity, followed by `7,529`
+  after the 13 owner-approved copies. The backup's original
   `2457.jpg` and `2459.jpg` are byte-identical, while the independently named
   enhanced `2457` is the same artwork at `5000x5000`; all ten WB size cards for
   the pair have no published image. The owner therefore assigned this artwork
@@ -120,10 +122,19 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   typed square path as `2457.png` with its true PNG extension and SHA-256
   `631409ae300a8637d6240352355ef344c55ddbaa2ea00921d52f3b6dd83ba75b`;
   the misassigned active `2459.jpg` is removed. All other `7,515` active-bank
-  files retained path, size and mtime. Final reconciled coverage is `4,383`
-  found, `0` conflict and `268` missing artwork keys; SKU coverage is `24,469`
-  found, `0` conflict and `1,586` missing. No render, preview, source-workbook,
-  Approved Registry or Product Data change occurred.
+  files retained path, size and mtime during that ownership correction. The
+  later recovery copied four rectangular КИ (`405`, `426`, `1881`, `1959`)
+  and nine square КИ (`185`, `257`, `274`, `289`, `674`, `1326`, `2103`,
+  `2115`, `2616`) into their typed folders without overwriting any existing
+  file. All 13 destination hashes match their owner-approved sources. Final
+  reconciled coverage is `4,396` found, `0` conflict and `255` missing artwork
+  keys; SKU coverage is `24,538` found, `0` conflict and `1,517` missing. The
+  one residual mechanical `AMBIGUOUS` label is rectangular `КИ1717`: its
+  untyped candidate is byte-identical to the already-present square `КИ1717`,
+  so it does not establish the missing rectangular artwork. The existing
+  audit workbook remains historical pre-copy evidence and was not overwritten;
+  its auditor was rerun in read-only `analyze-only` mode. No render, preview,
+  source-workbook, Approved Registry or Product Data change occurred.
 - The owner-authorized old-photobank duplicate cleanup is complete. SHA-256
   verification removed `9,818` byte-identical files (`54.06 GiB`) only from
   `<USERPROFILE>/Downloads/Картины интерьерные (2)` while preserving all

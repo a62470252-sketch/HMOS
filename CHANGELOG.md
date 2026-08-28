@@ -1,5 +1,26 @@
 # Project memory changelog
 
+## 2026-08-29
+
+- Completed the owner-authorized recovery of 13 previously missing artwork
+  keys in the active Desktop photobank. Copied four rectangular КИ (`405`,
+  `426`, `1881`, `1959`) and nine square КИ (`185`, `257`, `274`, `289`,
+  `674`, `1326`, `2103`, `2115`, `2616`) into their typed folders without
+  overwriting any existing file. КИ274 and КИ1326 use the owner-confirmed later
+  versions from the corrected-base folders; КИ2103 uses the ready JPEG. All 13
+  destination SHA-256 values match their sources. The active bank now has
+  `7,529` files / `7,497` images / `36,859,731,426` bytes, while the read-only
+  backup remains unchanged at `9,974` / `9,942` / `58,454,514,892`.
+- Reran the existing missing-artwork auditor in read-only `analyze-only` mode
+  against all `26,055` planned SKU rows / `4,651` full artwork keys. Reconciled
+  coverage is now `4,396` found, `0` conflict and `255` missing keys, or
+  `24,538` found, `0` conflict and `1,517` missing SKU. The sole residual
+  mechanical `AMBIGUOUS` label is rectangular КИ1717: the untyped candidate
+  is byte-identical to the already-present square КИ1717 and therefore does not
+  prove the missing rectangular artwork. The historical XLSX audit was not
+  overwritten. No pixel decode, render, Preview, source-workbook, Approved
+  Registry or Product Data change occurred.
+
 ## 2026-08-28
 
 - Resolved the owner-confirmed `КИ2457` / `КИ2459` artwork-ownership conflict.
