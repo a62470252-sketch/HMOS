@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-28<br>
+Updated: 2026-08-29<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -379,11 +379,25 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   files and `52` unchanged core files. Pilot current-source visual QA is now
   complete; exact evidence is
   `pipeline/artwork_1042_mobile_hero_corrected_preview_visual_qa_v1.json`.
-- The recovered SEO documents are durably indexed in
-  `pipeline/recovered_seo_documents_v1.json`. The newest available WB,
-  MPSTATS and MarketGuru set is treated as the current working analytics
-  baseline until a newer export exists, while every original date and period
-  remains factual. No source workbook was modified or copied into Git.
+- The recovered SEO documents remain durably indexed in unchanged
+  `pipeline/recovered_seo_documents_v1.json`. The exact 2026-08-29 fifteen-card
+  search-query pilot extends that same chain in
+  `pipeline/recovered_seo_documents_v2.json`. Under the owner's direct rule,
+  the recovered WB/MPSTATS/MarketGuru package and the new pilot are both active
+  working analytics sources and must be used on an equal footing. Neither
+  silently supersedes the other; original dates, periods, method, region and
+  exact scope remain visible, and conflicts require explicit reconciliation.
+  The pilot contains `15` owner cards, `45` direct-competitor rows and `25`
+  query-gap rows. `10/15` selected cards were not found in the first `40`
+  results for one exact query in Moscow on 2026-08-29; this is not evidence of
+  global search absence. Internal WB impressions, CTR and conversion were not
+  obtained, so all passport/SEO recommendations remain hypotheses. No source
+  workbook was modified or copied into Git.
+- The owner directly confirms the aggregate storefront context of
+  approximately `500` ready cards with photographs; most created cards are
+  still without photographs, and Wildberries marks most of the ready photo
+  cards as illiquid. No exact per-WB-article illiquid export is registered, so
+  this statement cannot be projected onto an individual card.
 - The last pre-execution readiness record combines the source, Registry, approved copy
   configuration and corrected Preview evidence into one controlled
   `1 -> 5 -> 15` view. Source preparation and hash-bound source-use authority are

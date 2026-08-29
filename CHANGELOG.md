@@ -2,6 +2,18 @@
 
 ## 2026-08-29
 
+- Registered the exact 2026-08-29 fifteen-card HOLSTORY search-query pilot as
+  v2 of the existing recovered SEO-document chain without modifying v1 or
+  copying private source files into Git. The owner directly requires the
+  recovered WB/MPSTATS/MarketGuru package and the new pilot to be used on an
+  equal footing: neither silently supersedes the other, and date, method,
+  region and scope remain visible. The pilot contains `15` owner cards, `45`
+  direct-competitor rows and `25` query-gap rows; `10/15` were outside the
+  first `40` results for one exact Moscow query on that date, which is not a
+  global-absence claim. Also recorded the aggregate owner-confirmed context of
+  approximately `500` ready photo cards and that WB marks most of those ready
+  cards as illiquid; no per-article illiquid status was inferred. No SEO,
+  Registry, Product Data, source workbook, photobank or WB mutation occurred.
 - Completed the owner-authorized recovery of 13 previously missing artwork
   keys in the active Desktop photobank. Copied four rectangular КИ (`405`,
   `426`, `1881`, `1959`) and nine square КИ (`185`, `257`, `274`, `289`,

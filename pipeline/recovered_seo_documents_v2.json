@@ -1,0 +1,121 @@
+{
+  "schema": "hmos.recovered-seo-documents.v2",
+  "status": "USER_CONFIRMED_EQUAL_WORKING_ANALYTICS_SOURCES",
+  "recorded_on": "2026-08-29",
+  "extension": {
+    "extends_index": "pipeline/recovered_seo_documents_v1.json",
+    "extended_index_sha256": "1422334f693f4c4f20336e6a2dadc90792afd71cf24fcb5ddca25d3b9930f3ef",
+    "base_index_preserved_unchanged": true,
+    "parallel_registry_created": false
+  },
+  "path_aliases": {
+    "CODEX_DOCUMENTS": "<USERPROFILE>/Documents/Codex"
+  },
+  "authority_boundary": {
+    "recovered_wb_mpstats_marketguru_package": "ACTIVE_WORKING_ANALYTICS_SOURCE",
+    "search_query_map_pilot_15": "ACTIVE_WORKING_ANALYTICS_SOURCE_FOR_EXACT_15_CARD_SCOPE",
+    "use_sources_on_equal_footing": true,
+    "silent_recency_precedence": false,
+    "preserve_source_date_method_region_and_scope": true,
+    "conflicts_require_explicit_reconciliation": true,
+    "may_create_or_approve_individual_passports": false,
+    "may_approve_or_modify_marketplace_copy": false,
+    "may_modify_source_files": false
+  },
+  "documents": [
+    {
+      "root_alias": "CODEX_DOCUMENTS",
+      "relative_path": "2026-08-29/hmos-search-query-map-pilot-15/outputs/HOLSTORY_SEARCH_QUERY_MAP_PILOT15_2026-08-29.xlsx",
+      "bytes": 63116,
+      "sha256": "4e1c818e5ad2078045f2adb3a7983a349e4df45d3f1baf245bfe8bef069cfc6a",
+      "role": "CURRENT_WORKING_SEARCH_QUERY_PILOT_EXACT_15_SCOPE"
+    },
+    {
+      "root_alias": "CODEX_DOCUMENTS",
+      "relative_path": "2026-08-29/hmos-search-query-map-pilot-15/outputs/HOLSTORY_SEARCH_QUERY_MAP_PILOT15_REPORT_2026-08-29.md",
+      "bytes": 24092,
+      "sha256": "b7b195b42dc96a7a173bf1d1fa2512e71c81b7e0c807d5338d7559c37f545a29",
+      "role": "CURRENT_WORKING_SEARCH_QUERY_PILOT_REPORT_EXACT_15_SCOPE"
+    }
+  ],
+  "pilot_scope": {
+    "observation_date": "2026-08-29",
+    "public_result_region": "Moscow",
+    "owner_card_count": 15,
+    "unique_owner_wb_articles": 15,
+    "direct_competitor_rows": 45,
+    "direct_competitors_per_owner_card": 3,
+    "query_gap_rows": 25,
+    "passport_recommendation_rows": 15,
+    "not_found_in_first_40_for_selected_exact_query": 10,
+    "found_in_first_40_for_selected_exact_query": 5,
+    "workbook_formula_count": 7,
+    "detected_formula_error_count": 0,
+    "owner_cards": [
+      {"wb_article": "1181193862", "seller_article": "КИ815(40х40)"},
+      {"wb_article": "1181193863", "seller_article": "КИ136(40х40)"},
+      {"wb_article": "1181193864", "seller_article": "КИ802(40х40)"},
+      {"wb_article": "1181193865", "seller_article": "КИ827(40х40)"},
+      {"wb_article": "1181193866", "seller_article": "КИ106(40х40)"},
+      {"wb_article": "1183606141", "seller_article": "КИ1489(35х44)"},
+      {"wb_article": "1183606193", "seller_article": "КИ333(35х44)"},
+      {"wb_article": "1183606207", "seller_article": "КИ347(35х44)"},
+      {"wb_article": "1183606283", "seller_article": "КИ367(35х44)"},
+      {"wb_article": "1183606299", "seller_article": "КИ383(35х44)"},
+      {"wb_article": "1183607159", "seller_article": "КИ392(35х44)"},
+      {"wb_article": "1183607392", "seller_article": "КИ946(35х44)"},
+      {"wb_article": "1183607399", "seller_article": "КИ953(35х44)"},
+      {"wb_article": "1258937250", "seller_article": "КТ005(60х100)"},
+      {"wb_article": "1258937266", "seller_article": "КТ001(60х100)"}
+    ],
+    "observed_first_40_positions": {
+      "1181193863": 12,
+      "1181193864": 20,
+      "1183607159": 5,
+      "1258937250": 2,
+      "1258937266": 2
+    },
+    "first_review_hypotheses": [
+      "КИ383(35х44)",
+      "КИ1489(35х44)",
+      "КИ827(40х40)",
+      "КИ953(35х44)",
+      "КИ946(35х44)"
+    ],
+    "exact_wrong_intent_evidence": {
+      "wb_article": "1183606299",
+      "seller_article": "КИ383(35х44)",
+      "observed_clothing_queries": ["индийское сари", "сари индийское"],
+      "observed_position": 253
+    },
+    "limitations": {
+      "top_40_not_global_absence": true,
+      "single_observation_date": true,
+      "single_public_result_region": true,
+      "internal_wb_impressions_available": false,
+      "internal_wb_ctr_available": false,
+      "internal_wb_conversion_available": false,
+      "bulk_seo_change_authorized": false
+    }
+  },
+  "owner_confirmed_storefront_scope": {
+    "ready_cards_with_photos_approximate": 500,
+    "most_created_cards_lack_photos": true,
+    "most_ready_cards_with_photos_marked_illiquid_by_wb": true,
+    "authority_level": "OWNER_CONFIRMED_AGGREGATE_ONLY",
+    "exact_per_wb_article_illiquid_list_available": false,
+    "may_infer_per_wb_article_status": false
+  },
+  "preservation": {
+    "source_files_modified": false,
+    "source_files_copied_into_git": false,
+    "base_v1_modified": false,
+    "approved_registry_modified": false,
+    "product_data_modified": false,
+    "wb_action": false,
+    "preview_action": false,
+    "render_action": false,
+    "release_action": false,
+    "publication_action": false
+  }
+}

@@ -1,6 +1,6 @@
 # DATA SOURCES — authority and identity rules
 
-Updated: 2026-08-27<br>
+Updated: 2026-08-29<br>
 Status: accepted for the current card-generator scope
 
 ## Authority by field
@@ -104,21 +104,32 @@ vault is actually built and verified, the later matrix above governs this batch.
 
 Legacy Batch 58/60 workbooks are historical evidence. They must not automatically overwrite current upload Excel or WB-export data. Conflicts require explicit reconciliation.
 
-## SEO and analytics baseline
+## SEO and analytics sources
 
-The recovered SEO source register is
+The recovered SEO source register begins at unchanged
 `pipeline/recovered_seo_documents_v1.json`. It preserves `14` exact local
 documents by portable location, byte size and SHA-256 without copying private
 sources into Git. The source set includes the Working Package `v0.1`–`v0.4`,
 the later Master Batch `v1.13`, SEO reviews/correction records, the recovered
 Wildberries field dictionary, research and audit roadmap.
 
-Under the direct 2026-08-22 user decision, the latest available Wildberries,
-MPSTATS and MarketGuru export set is the current working analytics baseline
-until a newer export is supplied. Its recorded dates and periods remain
-binding; “current working baseline” does not claim that the metrics were
-re-measured today. Working Package `v0.4` is the latest registered package;
-`v0.1`–`v0.3` remain predecessor evidence.
+The exact 2026-08-29 fifteen-card search-query pilot is registered by
+`pipeline/recovered_seo_documents_v2.json`, which extends the v1 index and
+preserves it unchanged. Under the direct 2026-08-29 owner rule, the recovered
+Wildberries/MPSTATS/MarketGuru package and the new pilot are active working
+analytics sources on an equal footing. Neither silently supersedes the other.
+When both apply, retain and compare both results with their dates, periods,
+methods, regions and scopes; any disagreement requires explicit
+reconciliation. Working Package `v0.4` remains the latest registered package
+inside the recovered set; `v0.1`–`v0.3` remain predecessor evidence. The new
+pilot is current only for its exact fifteen-card public-search scope and does
+not claim that the recovered metrics were re-measured.
+
+The owner-confirmed estimate of approximately `500` ready cards with
+photographs, and the statement that Wildberries marks most of those ready
+photo cards as illiquid, may be used for aggregate planning only. It is not a
+per-article status source. Exact illiquid status for an individual WB article
+requires a registered cabinet export or direct card-level evidence.
 
 The original recovered register retains the legacy raw-workspace spelling with
 a space between `HMOS` and `SORTED`. Its first relocation overlay re-found the

@@ -1,5 +1,6 @@
 # Accepted decision index
 
+- `2026-08-29-search-query-pilot-and-analytics-parity.md`
 - `2026-08-27-late-wb-store-export-source-set.md`
 - `2026-08-26-main-coordination-task-role-and-goal.md`
 - `2026-08-26-legacy-workspace-retirement-and-chat-archive.md`

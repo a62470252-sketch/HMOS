@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-27<br>
+Updated: 2026-08-29<br>
 Status: active project entry point
 
 ## Purpose
@@ -60,6 +60,24 @@ package height for all planned rows but conflicts on item height in `981`
 planned rows (`976` contain `44`, `5` contain `40`), so those conflicting late
 values must not be bound.
 See `decisions/2026-08-27-late-wb-store-export-source-set.md`.
+
+## Current analytics source parity
+
+The recovered Wildberries/MPSTATS/MarketGuru package and the dated 2026-08-29
+search-query pilot for fifteen photo-confirmed cards are both active working
+analytics sources. The owner directly requires them to be used on an equal
+footing. Neither source silently replaces the other; date, method, region and
+scope remain visible, and conflicts require explicit reconciliation.
+
+The pilot is registered as an extension of the existing SEO-document chain in
+`pipeline/recovered_seo_documents_v2.json`; the v1 index and its exact source
+files remain unchanged. The pilot found ten of fifteen selected cards outside
+the first forty results for one exact query in the Moscow result set on
+2026-08-29. This is not a claim of global search absence and does not approve
+SEO changes. The owner also confirms approximately 500 ready cards with
+photographs and that Wildberries marks most of those ready photo cards as
+illiquid; without a per-article export this remains aggregate truth only.
+See `decisions/2026-08-29-search-query-pilot-and-analytics-parity.md`.
 
 ## Current handoff and visual status
 
