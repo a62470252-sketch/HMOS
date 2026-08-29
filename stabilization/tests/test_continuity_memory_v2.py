@@ -1,0 +1,440 @@
+from __future__ import annotations
+
+import ast
+from contextlib import redirect_stderr
+import hashlib
+import io
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+STABILIZATION_ROOT = PROJECT_ROOT / "stabilization"
+sys.path.insert(0, str(STABILIZATION_ROOT))
+
+import verify_continuity_memory_v2 as memory  # noqa: E402
+
+
+class ContinuityMemoryV2Tests(unittest.TestCase):
+    def _fixture(self, parent: Path) -> Path:
+        target = parent / "view"
+        target.mkdir()
+        for name in (
+            "AGENTS.md",
+            "START_HERE.md",
+            "CURRENT_STATE.md",
+            "DATA_SOURCES.md",
+            "CHANGELOG.md",
+        ):
+            shutil.copy2(PROJECT_ROOT / name, target / name)
+        shutil.copytree(PROJECT_ROOT / "decisions", target / "decisions")
+        stabilization = target / "stabilization"
+        stabilization.mkdir()
+        for source in (PROJECT_ROOT / "stabilization").glob("*.md"):
+            shutil.copy2(source, stabilization / source.name)
+        return target
+
+    @staticmethod
+    def _snapshot(root: Path) -> dict[str, str]:
+        selected = [root / relative for relative in memory.ROOT_DOCUMENTS]
+        selected.extend(sorted((root / "decisions").glob("*.md")))
+        selected.extend(sorted((root / "stabilization").glob("*.md")))
+        selected.append(root / "stabilization" / "verify_continuity_memory_v2.py")
+        return {
+            path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in selected
+        }
+
+    @staticmethod
+    def _decision(root: Path, name: str) -> Path:
+        return root / "decisions" / name
+
+    @staticmethod
+    def _write_text(path: Path, text: str) -> None:
+        path.write_bytes(text.encode("utf-8"))
+
+    def test_current_memory_passes_without_writing(self) -> None:
+        before = self._snapshot(PROJECT_ROOT)
+        result = memory.validate_continuity_memory(PROJECT_ROOT)
+        after = self._snapshot(PROJECT_ROOT)
+        expected_decisions = len(
+            [
+                path
+                for path in (PROJECT_ROOT / "decisions").glob("*.md")
+                if path.name != "README.md"
+            ]
+        )
+        report_names = [
+            path.name
+            for path in (PROJECT_ROOT / "stabilization").glob("PHASE_*.md")
+        ]
+        self.assertEqual(before, after)
+        self.assertGreaterEqual(expected_decisions, 109)
+        self.assertEqual(result["version"], "2.0")
+        self.assertEqual(result["status"], "PASS_NO_WRITE")
+        self.assertEqual(result["decision_count"], expected_decisions)
+        self.assertEqual(result["stabilization_report_count"], len(report_names))
+        self.assertEqual(
+            result["latest_phase"],
+            max(memory._report_endpoint(name) for name in report_names),
+        )
+        self.assertFalse(result["mutation_allowed"])
+        self.assertFalse(result["release_allowed"])
+
+    def test_status_vocabulary_is_exact_and_all_six_are_present(self) -> None:
+        self.assertEqual(
+            memory.ALLOWED_DECISION_STATUSES,
+            {
+                "ACCEPTED",
+                "ACCEPTED_CONTRACT",
+                "USER_CONFIRMED",
+                "USER_CONFIRMED_ACTIVE",
+                "USER_CONFIRMED_COMPLETED",
+                "ACCEPTED_EXECUTION_RESULT",
+            },
+        )
+        statuses = {
+            memory._decision_status(path.read_text(encoding="utf-8"))
+            for path in (PROJECT_ROOT / "decisions").glob("*.md")
+            if path.name != "README.md"
+        }
+        self.assertEqual(statuses, memory.ALLOWED_DECISION_STATUSES)
+
+    def test_english_russian_quoted_plain_and_allowed_suffixes_pass(self) -> None:
+        variants = (
+            "Status: ACCEPTED",
+            "Статус: ACCEPTED",
+            "Status: `ACCEPTED` under delegated stabilization autonomy",
+            "Статус: `ACCEPTED`<br>",
+            "Status: `ACCEPTED` under\n"
+            "`2026-08-09-delegated-stabilization-autonomy.md`<br>",
+        )
+        for variant in variants:
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                decision = self._decision(root, "2026-08-09-product-data-authority.md")
+                self._write_text(
+                    decision,
+                    decision.read_text(encoding="utf-8").replace(
+                        "Status: `ACCEPTED`<br>", variant, 1
+                    ),
+                )
+                self.assertEqual(
+                    memory.validate_continuity_memory(root)["status"], "PASS_NO_WRITE"
+                )
+
+    def test_dangling_or_altered_multiline_status_suffix_fails_closed(self) -> None:
+        variants = (
+            "Status: `ACCEPTED` under",
+            "Status: `ACCEPTED` under\nARBITRARY_CONTINUATION",
+            "Status: `ACCEPTED` under\n"
+            "`2026-08-09-other-authority.md`<br>",
+            "Status: `ACCEPTED` under\n"
+            "`2026-08-09-delegated-stabilization-autonomy.md`<br>ALTERED",
+        )
+        for variant in variants:
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                decision = self._decision(root, "2026-08-09-product-data-authority.md")
+                self._write_text(
+                    decision,
+                    decision.read_text(encoding="utf-8").replace(
+                        "Status: `ACCEPTED`<br>", variant, 1
+                    ),
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.DECISION_INDEX_INVALID)
+
+    def test_draft_and_unknown_statuses_fail_closed(self) -> None:
+        for status in ("DRAFT", "SOMETHING_UNKNOWN"):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                decision = self._decision(root, "2026-08-09-product-data-authority.md")
+                self._write_text(
+                    decision,
+                    decision.read_text(encoding="utf-8").replace(
+                        "Status: `ACCEPTED`<br>", f"Status: `{status}`<br>", 1
+                    ),
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.DECISION_INDEX_INVALID)
+
+    def test_missing_duplicate_and_unindexed_decisions_fail_closed(self) -> None:
+        mutations = ("missing", "duplicate", "unindexed")
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                index = root / "decisions" / "README.md"
+                entry = "- `2026-08-09-product-data-authority.md`\n"
+                if mutation == "missing":
+                    self._write_text(
+                        index,
+                        index.read_text(encoding="utf-8").replace(entry, "", 1),
+                    )
+                elif mutation == "duplicate":
+                    self._write_text(
+                        index,
+                        index.read_text(encoding="utf-8") + entry,
+                    )
+                else:
+                    self._write_text(
+                        self._decision(root, "2026-08-29-synthetic-unindexed.md"),
+                        "# Synthetic\n\nDate: 2026-08-29\nStatus: ACCEPTED\n",
+                    )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.DECISION_INDEX_INVALID)
+
+    def test_h1_date_and_status_are_required_but_h2_is_not(self) -> None:
+        source_name = "2026-08-09-product-data-authority.md"
+        mutations = ("h1", "date", "status")
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                decision = self._decision(root, source_name)
+                text = decision.read_text(encoding="utf-8")
+                if mutation == "h1":
+                    text = text.replace("# Decision: product-data authority and exact identity\n", "", 1)
+                elif mutation == "date":
+                    text = text.replace("Decision date: 2026-08-09\n", "", 1)
+                else:
+                    text = text.replace("Status: `ACCEPTED`<br>\n", "", 1)
+                self._write_text(decision, text)
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.DECISION_INDEX_INVALID)
+
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            decision = self._decision(root, source_name)
+            text = decision.read_text(encoding="utf-8")
+            self._write_text(
+                decision,
+                "\n".join(line for line in text.splitlines() if not line.startswith("## ")) + "\n",
+            )
+            self.assertEqual(
+                memory.validate_continuity_memory(root)["status"], "PASS_NO_WRITE"
+            )
+
+    def test_missing_required_document_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            (root / "START_HERE.md").unlink()
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+        self.assertEqual(caught.exception.code, memory.DOCUMENT_INVALID)
+
+    def test_invalid_utf8_nul_trailing_space_and_missing_newline_fail(self) -> None:
+        mutations = (b"\xff\xfe", b"# safe\x00value\n", b"# safe  \n", b"# safe")
+        for content in mutations:
+            with self.subTest(length=len(content)), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                (root / "CURRENT_STATE.md").write_bytes(content)
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.DOCUMENT_INVALID)
+
+    def test_report_index_and_latest_phase_fail_closed(self) -> None:
+        for mutation in ("unindexed", "missing_reference", "stale_status"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                readme = root / "stabilization" / "README.md"
+                if mutation == "unindexed":
+                    (root / "stabilization" / "PHASE_99_SYNTHETIC_2026-08-29.md").write_text(
+                        "# Phase 99 — synthetic\n", encoding="utf-8"
+                    )
+                    expected = memory.REPORT_INDEX_INVALID
+                elif mutation == "missing_reference":
+                    self._write_text(
+                        readme,
+                        readme.read_text(encoding="utf-8").replace(
+                            "- `PHASE_1_BASELINE_2026-08-09.md` —", "- omitted —", 1
+                        ),
+                    )
+                    expected = memory.REPORT_INDEX_INVALID
+                else:
+                    text = readme.read_text(encoding="utf-8")
+                    status = re.search(
+                        r"PHASE_(\d+)_[A-Z0-9_]+\s*/\s*RELEASE_BLOCKED", text
+                    )
+                    self.assertIsNotNone(status)
+                    assert status is not None
+                    stale = str(int(status.group(1)) - 1)
+                    self._write_text(
+                        readme,
+                        text[: status.start(1)] + stale + text[status.end(1) :],
+                    )
+                    expected = memory.STATE_CONSISTENCY_INVALID
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, expected)
+
+    def test_reading_order_and_authority_facts_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            start = root / "START_HERE.md"
+            text = start.read_text(encoding="utf-8")
+            self._write_text(
+                start,
+                text.replace("`AGENTS.md`", "`TEMP.md`", 1)
+                .replace("`DATA_SOURCES.md`", "`AGENTS.md`", 1)
+                .replace("`TEMP.md`", "`DATA_SOURCES.md`", 1),
+            )
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+            self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            decision = self._decision(root, "2026-08-09-media-master-and-sku-package.md")
+            self._write_text(
+                decision,
+                decision.read_text(encoding="utf-8").replace(
+                    "15 × 16 = 240 Media Master assets",
+                    "15 × 16 = 241 Media Master assets",
+                    1,
+                ),
+            )
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+            self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            current = root / "CURRENT_STATE.md"
+            self._write_text(
+                current,
+                current.read_text(encoding="utf-8").replace(
+                    "`14/90` exact WB matches", "`15/90` exact WB matches", 1
+                ),
+            )
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+            self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_machine_path_and_secret_are_blocked_without_echo(self) -> None:
+        markers = (
+            "Z:" + "\\" + "Users" + "\\" + "SYNTHETIC" + "\\" + "private\n",
+            "AK" + "IA" + "A" * 16 + "\n",
+        )
+        for marker in markers:
+            with self.subTest(kind=len(marker)), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                path = root / "CHANGELOG.md"
+                self._write_text(
+                    path,
+                    path.read_text(encoding="utf-8") + marker,
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.SECURITY_POLICY_INVALID)
+                self.assertNotIn(marker.strip(), str(caught.exception))
+
+    def test_cli_errors_are_value_free_and_traceback_free(self) -> None:
+        sentinel = "DO_NOT_ECHO_CONTINUITY_SENTINEL"
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            code = memory.main(["--unknown", sentinel])
+        output = stderr.getvalue()
+        self.assertEqual(code, 2)
+        self.assertIn(memory.ARGUMENTS_INVALID, output)
+        self.assertNotIn(sentinel, output)
+        self.assertNotIn("Traceback", output)
+
+        stderr = io.StringIO()
+        with mock.patch.object(memory, "_main", side_effect=RuntimeError(sentinel)):
+            with redirect_stderr(stderr):
+                code = memory.main([])
+        output = stderr.getvalue()
+        self.assertEqual(code, 3)
+        self.assertIn(memory.UNEXPECTED_FAILURE, output)
+        self.assertNotIn(sentinel, output)
+        self.assertNotIn("RuntimeError", output)
+        self.assertNotIn("Traceback", output)
+
+    def test_phase_range_endpoint_uses_end_of_range(self) -> None:
+        self.assertEqual(
+            memory._report_endpoint("PHASE_6_8_NO_RENDER_PREFLIGHT_2026-08-10.md"),
+            8,
+        )
+
+    def test_module_ast_has_no_write_network_git_renderer_or_release_surface(self) -> None:
+        source_path = STABILIZATION_ROOT / "verify_continuity_memory_v2.py"
+        tree = ast.parse(
+            source_path.read_text(encoding="utf-8"), filename=source_path.as_posix()
+        )
+        forbidden_imports = {
+            "cv2",
+            "numpy",
+            "PIL",
+            "requests",
+            "urllib",
+            "http",
+            "socket",
+            "subprocess",
+            "shutil",
+            "git",
+            "selenium",
+            "playwright",
+            "hero",
+            "project_generator",
+        }
+        imported: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module.split(".", 1)[0])
+        self.assertFalse(imported & forbidden_imports)
+        forbidden_calls = {
+            "write_text",
+            "write_bytes",
+            "mkdir",
+            "unlink",
+            "rmdir",
+            "rename",
+            "replace",
+            "remove",
+            "rmtree",
+            "copy",
+            "copy2",
+            "move",
+            "run",
+            "Popen",
+            "system",
+        }
+        called = {
+            node.func.attr
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+        }
+        self.assertFalse(called & forbidden_calls)
+        function_names = {
+            node.name
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        self.assertFalse(
+            function_names
+            & {"write", "repair", "copy", "commit", "push", "render", "release", "upload"}
+        )
+
+    def test_v1_implementation_remains_byte_exact(self) -> None:
+        digest = hashlib.sha256(
+            (STABILIZATION_ROOT / "verify_continuity_memory_v1.py").read_bytes()
+        ).hexdigest()
+        self.assertEqual(
+            digest,
+            "8f36eb6059fc68464bf8d23e74a91ad62f1892e5a5be0518d80bb9ec5e7c6830",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

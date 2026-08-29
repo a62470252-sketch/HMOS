@@ -105,7 +105,7 @@ This adds no render or publication authority.
 
 The owner has also replaced artwork files and superseded the old photobank
 search order. The active root is
-`C:\Users\anna-\Desktop\Все картины\фото банк`; search first in
+`<USERPROFILE>/Desktop/Все картины/фото банк`; search first in
 `РЕДАКТИРОВАННЫЕ`, then in `НЕРЕДАКТИРОВАННЫЕ` only when the first folder has
 no exact full-key match. The old six-folder first tier is inactive. Existing
 R2 source hashes are historical until the updated files receive a new audit and
@@ -325,12 +325,14 @@ The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for
   local canonical commit recorded above. The package remains no-write evidence,
   not a continuity manifest, registry, authority, mutation tool, or Release
   package. The Phase 17 package is historical handoff evidence only.
-- Read-only memory consistency check:
-  `stabilization/verify_continuity_memory_v1.py`. It validates this existing
-  reading chain, the decision/report indexes, current scope facts and safety
-  markers without repairing files or becoming another authority. Its Phase 18
-  implementation passed independent review and is integrated; this does not
-  make the validator a source of business truth or a Release gate bypass.
+- Current read-only memory consistency check:
+  `stabilization/verify_continuity_memory_v2.py`. It validates this existing
+  reading chain, all current decisions, the report index, current scope facts
+  and safety markers without repairing files or becoming another authority.
+  Historical v1 remains byte-exact and intentionally returns `CM004` on the
+  later decision formats. Neither validator is a source of business truth or a
+  Release gate bypass. See
+  `decisions/2026-08-29-continuity-memory-validator-v2.md`.
 - Exact per-SKU composition planner:
   `pipeline/exact_sku_10_plus_1_planner_v1.py`. It proves an in-memory plan only;
   package copying and manifest emission remain locked.

@@ -2,6 +2,20 @@
 
 ## 2026-08-29
 
+- Added the read-only continuity-memory validator v2 under the owner's exact
+  authorization while preserving v1 byte-for-byte as historical evidence. V1
+  reproducibly returns `CM004_DECISION_INDEX_INVALID` on the later accepted
+  decision formats; v2 passed all `109` pre-existing decisions and the final
+  indexed set of `110` after this change was durably recorded. V2 accepts only
+  the six approved exact statuses, supports the current English/Russian and
+  quoted/unquoted forms, requires H1/date/status without requiring a literal
+  `# Decision:` or H2, and retains all prior fail-closed document, security,
+  report, reading-order and authority-fact checks. Exactly six authorized
+  personal absolute-path occurrences in four active documents were converted
+  to `<USERPROFILE>` form. No historical-decision H1, status, or business fact
+  was normalized; the only edits to old decisions were four of those authorized
+  path-token replacements. No business data, generator, render, WB, Release,
+  publication, or network action occurred; Release remains blocked.
 - Registered the exact 2026-08-29 fifteen-card HOLSTORY search-query pilot as
   v2 of the existing recovered SEO-document chain without modifying v1 or
   copying private source files into Git. The owner directly requires the

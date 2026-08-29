@@ -8,7 +8,7 @@ Status: `USER_CONFIRMED`
 
 The active artwork source root is:
 
-`C:\Users\anna-\Desktop\Все картины\фото банк`
+`<USERPROFILE>/Desktop/Все картины/фото банк`
 
 For every new source lookup, search only in this exact order:
 

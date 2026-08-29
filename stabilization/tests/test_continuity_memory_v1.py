@@ -37,7 +37,81 @@ class ContinuityMemoryTests(unittest.TestCase):
         stabilization.mkdir()
         for source in (PROJECT_ROOT / "stabilization").glob("*.md"):
             shutil.copy2(source, stabilization / source.name)
+        self._make_historical_v1_fixture_compatible(target)
         return target
+
+    @staticmethod
+    def _make_historical_v1_fixture_compatible(root: Path) -> None:
+        for path in (root / "decisions").glob("*.md"):
+            if path.name == "README.md":
+                continue
+            text = path.read_text(encoding="utf-8")
+            lines = text.splitlines()
+            if not lines[0].startswith("# Decision:"):
+                lines[0] = "# Decision: " + lines[0].removeprefix("# ")
+            for index, line in enumerate(lines):
+                if not re.match(r"^(?:Status|Статус):", line):
+                    continue
+                if "ACCEPTED_CONTRACT" in line:
+                    status = "ACCEPTED_CONTRACT"
+                elif "USER_CONFIRMED" in line:
+                    status = "USER_CONFIRMED"
+                else:
+                    status = "ACCEPTED"
+                lines[index] = f"Status: `{status}`"
+                break
+            if not any(line.startswith("## ") for line in lines):
+                lines.insert(6, "## Historical v1 fixture")
+                lines.insert(7, "")
+            path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+
+        current = root / "CURRENT_STATE.md"
+        current.write_bytes(
+            (
+                current.read_text(encoding="utf-8")
+                + "\n## Historical v1 fixture tokens\n\n"
+                + "\n".join(
+                    (
+                        "Lifecycle state: `STABILIZATION`",
+                        "Release state: `BLOCKED`",
+                        "## What already works",
+                        "## What is not production-ready",
+                        "## Immediate stabilization priority",
+                        "15 selected artworks",
+                        "90 artwork-size records",
+                        "240 Media Master assets",
+                        "14 exact WB matches",
+                        "76 records with WB article not yet assigned",
+                        "10 shared cards",
+                        "one slide 06",
+                        "factual product depth is also exactly 1 cm",
+                        "decisions/2026-08-11-product-depth-one-cm-correction.md",
+                    )
+                )
+                + "\n"
+            ).encode("utf-8")
+        )
+        data = root / "DATA_SOURCES.md"
+        data.write_bytes(
+            (
+                data.read_text(encoding="utf-8")
+                + "\n## Historical v1 fixture tokens\n\n"
+                + "\n".join(
+                    (
+                        "Status: accepted for the current card-generator scope",
+                        "15 artworks;",
+                        "90 vertical artwork-size records;",
+                        "14 exact WB matches;",
+                        "76 WB articles not yet assigned.",
+                        "Join only by the full, exact seller article.",
+                        "Never invent a missing WB article or barcode.",
+                        "decisions/2026-08-11-product-depth-one-cm-correction.md",
+                        "both are exactly `1 cm`",
+                    )
+                )
+                + "\n"
+            ).encode("utf-8")
+        )
 
     @staticmethod
     def _snapshot(root: Path) -> dict[str, str]:
@@ -49,35 +123,13 @@ class ContinuityMemoryTests(unittest.TestCase):
             if path.is_file()
         }
 
-    def test_current_candidate_passes_without_writing(self) -> None:
+    def test_historical_v1_reproduces_current_cm004_without_writing(self) -> None:
         before = self._snapshot(PROJECT_ROOT)
-        result = memory.validate_continuity_memory(PROJECT_ROOT)
+        with self.assertRaises(memory.ContinuityError) as caught:
+            memory.validate_continuity_memory(PROJECT_ROOT)
         after = self._snapshot(PROJECT_ROOT)
-        expected_decisions = len(
-            [
-                path
-                for path in (PROJECT_ROOT / "decisions").glob("*.md")
-                if path.name != "README.md"
-            ]
-        )
-        report_names = [
-            path.name
-            for path in (PROJECT_ROOT / "stabilization").glob("PHASE_*.md")
-        ]
-        expected_latest_phase = max(
-            memory._report_endpoint(name) for name in report_names
-        )
         self.assertEqual(before, after)
-        self.assertEqual(result["status"], "PASS_NO_WRITE")
-        self.assertEqual(result["decision_count"], expected_decisions)
-        self.assertEqual(result["stabilization_report_count"], len(report_names))
-        self.assertEqual(result["latest_phase"], expected_latest_phase)
-        self.assertEqual(
-            result["security_scanned_document_count"],
-            len(memory.ACTIVE_SECURITY_DOCUMENTS) + expected_decisions,
-        )
-        self.assertFalse(result["mutation_allowed"])
-        self.assertFalse(result["release_allowed"])
+        self.assertEqual(caught.exception.code, memory.DECISION_INDEX_INVALID)
 
     def test_missing_required_document_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -222,7 +274,7 @@ class ContinuityMemoryTests(unittest.TestCase):
             current = root / "CURRENT_STATE.md"
             current.write_text(
                 current.read_text(encoding="utf-8").replace(
-                    "240 Media Master assets", "241 Media Master assets", 1
+                    "240 Media Master assets", "241 Media Master assets"
                 ),
                 encoding="utf-8",
             )
@@ -238,7 +290,6 @@ class ContinuityMemoryTests(unittest.TestCase):
                 current.read_text(encoding="utf-8").replace(
                     "factual product depth is also exactly 1 cm",
                     "factual product depth is also exactly 1.7 cm",
-                    1,
                 ),
                 encoding="utf-8",
             )

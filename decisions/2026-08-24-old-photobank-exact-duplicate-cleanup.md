@@ -9,14 +9,14 @@ Status: `USER_CONFIRMED_COMPLETED`
 The owner authorized deletion of duplicates belonging to the old photobank.
 The active photobank was fixed as:
 
-`C:\Users\anna-\Desktop\Все картины\фото банк`
+`<USERPROFILE>/Desktop/Все картины/фото банк`
 
 The old copy found for cleanup was:
 
-`C:\Users\anna-\Downloads\Картины интерьерные (2)`
+`<USERPROFILE>/Downloads/Картины интерьерные (2)`
 
 The previously observed desktop path
-`C:\Users\anna-\Desktop\Картины интерьерные` did not exist at execution time
+`<USERPROFILE>/Desktop/Картины интерьерные` did not exist at execution time
 and was not modified.
 
 ## Safety rule

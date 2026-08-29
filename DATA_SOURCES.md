@@ -646,10 +646,10 @@ was performed. The package and commit cannot create, validate, reinterpret, or
 supersede any product, seller/WB, artwork-source, content, provenance, visual-QA,
 profile-apply, or Release fact described in this document.
 
-The integrated Phase 18 continuity validator checks that the accepted current-scope facts
-remain consistently stated across active memory. It is not a data source and
-cannot establish, change, normalize, or supersede any field authority in this
-document.
+The integrated Phase 18 v1 validator and the current compatibility-corrected v2
+validator check that accepted current-scope facts remain consistently stated
+across active memory. Neither is a data source, and neither can establish,
+change, normalize, or supersede any field authority in this document.
 
 For exact Artwork `1042`, selected size `28×35`, the later direct
 `USER_CONFIRMED` decision is the authority for the individual marketplace copy:

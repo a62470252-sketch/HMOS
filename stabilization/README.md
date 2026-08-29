@@ -52,10 +52,13 @@
 14. The one-time local Phase 17 package is retained as historical evidence of
     the earlier 62-file Phase 5–16 handoff. It is not the current payload and
     grants no mutation or Release authority.
-15. The integrated read-only Phase 18 validator checks the existing memory chain,
-    decision/report indexes, accepted current-scope facts, lifecycle/Release
-    markers and active-document secret/path hygiene. It does not repair or
-    replace project memory; independent review and the post-payload run passed.
+15. The integrated read-only Phase 18 v1 validator remains byte-exact historical
+    evidence. The current compatibility-corrected v2 validator checks the same
+    existing memory chain, all current decisions, the report index, accepted
+    current-scope facts, lifecycle/Release markers and active-document
+    secret/path hygiene. It does not repair or replace project memory. V1
+    intentionally retains its current `CM004` result; v2 passes without
+    rewriting historical decisions.
 16. The corrected Phase 19 v2r1 package preserved the exact 68-file Phase 5–18
     canonical delta: 47 additions, 21 modifications, and 1,192,580 bytes.
     Independent review, explicit staged safety checks, and all `331/331`
@@ -185,6 +188,9 @@
   62-file handoff and no-write gate architecture without mutation authority.
 - `PHASE_18_CONTINUITY_MEMORY_2026-08-10.md` — integrated no-write validation of
   the existing durable memory chain, indexes, state markers and safety rules.
+- `CONTINUITY_MEMORY_VALIDATOR_V2_2026-08-29.md` — owner-authorized v2
+  compatibility correction, historical-v1 preservation, exact status grammar,
+  path portability cleanup, and no-write verification record.
 - `PHASE_19_CUMULATIVE_INTEGRATION_GATE_2026-08-10.md` — corrected v2r1
   68-file Phase 5–18 handoff, completed local canonical integration, and its
   aggregate verification record.

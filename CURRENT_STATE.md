@@ -99,7 +99,7 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   `decisions/2026-08-24-local-release-candidate-v3-visual-design-rejected.md`.
 - The owner has since replaced artwork files and confirmed a new active
   photobank lookup order. Search under
-  `C:\Users\anna-\Desktop\Все картины\фото банк` first in
+  `<USERPROFILE>/Desktop/Все картины/фото банк` first in
   `РЕДАКТИРОВАННЫЕ`, then only if no exact full-key match exists in
   `НЕРЕДАКТИРОВАННЫЕ`. The former six-folder first tier is inactive. Existing
   R2 source receipts and authority remain historical for their old exact
@@ -184,14 +184,22 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   files / `1,104,833,052` bytes each. No file was deleted. Exact current
   evidence is
   `pipeline/legacy_workspace_quarantine_rename_receipt_20260825_v1.json`.
-- The decision index now includes seven pre-existing records that had been
-  omitted. The global continuity-memory validator still reports
-  `CM004_DECISION_INDEX_INVALID` because six older hash-bound records use
-  legacy heading/status forms. At least one of those decisions is pinned by
-  active generator code, so their bytes were deliberately preserved rather
-  than silently normalized. This pre-existing format blocker does not change
-  the successful per-file backup hashes, but it requires a separately reviewed
-  validator-compatibility migration.
+- The continuity-memory compatibility correction is complete without
+  normalizing historical decision formats or business facts. Historical v1
+  remains byte-exact and still reports
+  `CM004_DECISION_INDEX_INVALID` on the current memory. Current v2 first passed
+  all `109` pre-existing decisions and now passes the complete indexed set of
+  `110` after the correction decision itself was recorded. It accepts exactly
+  the six approved statuses, keeps all prior fail-closed safety and authority
+  checks, and has no write/repair/Git/renderer/network/browser/OCR/WB/Release
+  surface. Exactly six personal absolute-path occurrences in the four approved
+  active documents were replaced with `<USERPROFILE>` equivalents. No H1,
+  status, or business fact in a historical decision was normalized; the only
+  old-decision edits were four of those authorized path-token replacements.
+  The combined v1/v2 suite passes `28/28`, AST parsing passes `4/4`, and final
+  changed-file/diff hygiene is clean. See
+  `decisions/2026-08-29-continuity-memory-validator-v2.md` and
+  `stabilization/CONTINUITY_MEMORY_VALIDATOR_V2_2026-08-29.md`.
 
 ## Confirmed scope
 
