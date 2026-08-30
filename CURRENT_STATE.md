@@ -60,7 +60,10 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   Для каждой размерной группы установлен целевой размер `28` позиций и
   жёсткий максимум `30`, включая сам проверяемый артикул; меньшая группа
   допустима, если релевантных соседей недостаточно, а превышение `30`
-  блокирует приёмку. См.
+  блокирует приёмку. Для описаний подтверждено общее пояснение: при галерейной
+  натяжке изображение продолжается на боковых сторонах картины, а холст
+  закрепляется с обратной стороны подрамника; этот объективный факт может
+  повторяться между размерами. См.
   `decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md` и
   `pipeline/validate_size_specific_commercial_passports_v1.py`.
 - The current chat's confirmed marketplace conclusions are now durable. Beauty
