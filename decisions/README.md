@@ -1,5 +1,6 @@
 # Accepted decision index
 
+- `2026-08-30-size-specific-passports-seo-groups-neighbors.md`
 - `2026-08-30-russian-documents-ki827-category-and-existing-passports-recheck.md`
 - `2026-08-29-continuity-memory-validator-v2.md`
 - `2026-08-29-search-query-pilot-and-analytics-parity.md`

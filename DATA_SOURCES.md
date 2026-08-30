@@ -22,6 +22,26 @@ Status: accepted for the current card-generator scope
 | Factual product depth | Direct user-confirmed correction `decisions/2026-08-11-product-depth-one-cm-correction.md`: exactly 1 cm |
 | Marketplace card canvas | Accepted product-geometry decision: 1200×1600 px |
 
+## Правило размерных коммерческих паспортов
+
+Подтверждённые внешние и производственные факты для каждого артикула продавца
+по-прежнему берутся только из источников, перечисленных выше. Одинаковый факт
+может повторяться между размерами одной картины, если товар действительно
+имеет одинаковые бренд, материал, страну, технику, конструкцию, комплектацию
+или другое свойство. Создавать ложное отличие запрещено.
+
+HMOS-поля коммерческого слоя формируются отдельно для каждого точного артикула
+продавца. Наименование, описание, SEO-набор, сочетание допустимых адаптивных
+характеристик, внутренняя группа и набор соседних картин нельзя механически
+копировать из другого размера. Соседи подбираются среди артикулов того же
+размера; одинаковый состав соседних картин для размеров одного изображения не
+принимается.
+
+Marketplace-copy `v1` пятнадцати картин остаётся разрешённым рабочим и
+историческим источником своих точных значений, но не доказывает готовность
+отдельных коммерческих паспортов всех `90` размерных SKU. См.
+`decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md`.
+
 The cleaned old copy at
 `<USERPROFILE>/Downloads/Картины интерьерные (2)` is not an active source root.
 Its `9,818` exact same-path/length/SHA-256 duplicates were removed on
@@ -673,6 +693,13 @@ grouping. The application is recorded in
 may replace working v1 only after a new explicit owner confirmation. None of
 these records grants pixel read, render, WB action, publication or identifier
 creation authority.
+
+Более позднее прямое решение владельца от 2026-08-30 сохраняет все эти точные
+значения как рабочий базис, но отменяет трактовку `v1` как готовых паспортов
+всех размеров. Для каждого Seller SKU требуется отдельный коммерческий
+профиль с независимо выбранными SEO, адаптивными характеристиками, группой и
+соседями. До такого заполнения текущий счётчик завершённых размерных
+коммерческих паспортов для генераторной матрицы равен `0/90`.
 
 The later direct `USER_CONFIRMED` five-size decision is the authority only for
 the remaining slide-`06` seller-article lines. It binds `35×44`, `44×55`,

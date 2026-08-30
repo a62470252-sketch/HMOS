@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-29<br>
+Updated: 2026-08-30<br>
 Status: active project entry point
 
 ## Purpose
@@ -22,6 +22,27 @@ reviewed exact-scope commits to the private stabilization branch. It must not
 be archived or replaced
 without a later direct owner instruction naming this exact task. See
 `decisions/2026-08-26-main-coordination-task-role-and-goal.md`.
+
+## Текущая архитектура паспортов по размерам
+
+Одна картина хранит общую корпоративную идентичность, но каждый её точный
+размерный артикул продавца получает отдельный коммерческий паспорт. Для
+каждого размера самостоятельно подбираются наименование, описание, SEO,
+правдивое сочетание адаптивных характеристик, группа и состав соседних картин
+того же размера. Механическое копирование этих блоков между размерами
+запрещено.
+
+Одинаковые подтверждённые факты не искажаются ради искусственного различия:
+бренд, материал, страна, техника, конструкция и другие действительно общие
+значения могут повторяться. Исторические `15` Product, `15` Passport, `90` SKU
+и marketplace-copy `v1` сохраняются, но `v1` является базисом на уровне
+картины, а не готовым комплектом размерных коммерческих паспортов. Сейчас
+полностью приняты `0/90` таких размерных профилей.
+
+До передачи нового размерного пакета в агрегатор, генератор или загрузку он
+должен пройти read-only проверку
+`pipeline/validate_size_specific_commercial_passports_v1.py`. См.
+`decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md`.
 
 ## Current WB source-set status
 
