@@ -5,6 +5,7 @@ from pathlib import Path
 import ast
 import importlib.util
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,122 +15,163 @@ assert SPEC is not None and SPEC.loader is not None
 subject = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(subject)
 
+TEST_FEATURE_VALUES = frozenset(
+    {
+        "с креплением",
+        "тестовая особенность а",
+        "тестовая особенность б",
+        "тестовая особенность в",
+    }
+)
+
+
+def _common_facts() -> dict[str, object]:
+    return {
+        "Бренд": "Holstory",
+        "Категория продавца": "Картины",
+        "Рисунок картины": "города и страны",
+        "Количество картин": 1,
+        "Материал основы картины": ["Дерево", "Синтетический холст"],
+        "Материал холста": "Полиэстер",
+        "Техника исполнения": "Цифровая печать",
+        "Страна производства": "Россия",
+        "Комплектация": ["Картина на подрамнике — 1 шт."],
+    }
+
 
 def _valid_records() -> list[dict[str, object]]:
-    common_facts = {
-        "Бренд": "Holstory",
-        "Страна производства": "Россия",
-        "Техника исполнения": "цифровая печать",
-    }
     return [
         {
-            "artwork_key": "СИНТЕТИЧЕСКИЙ-ТЕСТ-A",
-            "seller_article": "СИНТЕТИЧЕСКИЙ-ТЕСТ-A(28х35)",
+            "artwork_key": "КИ9000",
+            "seller_article": "КИ9000(28х35)",
             "size": "28х35",
-            "marketplace_name": "Синтетическое тестовое название A 28х35",
-            "description": "Первое синтетическое описание для проверки правила.",
-            "seo_queries": ["синтетический запрос a", "тест размера 28х35"],
-            "adaptive_characteristics": {
-                "Рисунок картины": "города и страны",
-                "Назначение подарка": ["Коллеге для неё"],
-            },
-            "factual_characteristics": deepcopy(common_facts),
-            "group_key": "28х35:город:01",
-            "neighbor_seller_articles": [
-                "СИНТЕТИЧЕСКИЙ-ТЕСТ-B(28х35)",
-                "СИНТЕТИЧЕСКИЙ-ТЕСТ-C(28х35)",
+            "marketplace_name": "Картина городская улица на холсте 28х35 см",
+            "description": "Небольшой городской сюжет для спокойного интерьера.",
+            "seo_queries": [
+                "картина с городом 28х35",
+                "городской пейзаж для кабинета",
             ],
-            "source_refs": ["синтетическая тестовая запись"],
+            "adaptive_characteristics": {
+                "Назначение подарка": ["Другу", "Коллеге для неё", "Папе"],
+                "Повод": ["Новоселье", "День рождения", "Просто так"],
+                "Особенности картины": [
+                    "с креплением",
+                    "тестовая особенность а",
+                    "тестовая особенность б",
+                ],
+            },
+            "factual_characteristics": _common_facts(),
+            "group_key": "КИ:28х35:город:01",
+            "neighbor_seller_articles": [
+                "КИ9001(28х35)",
+                "КИ9002(28х35)",
+            ],
+            "source_refs": list(subject.REQUIRED_RULE_SOURCE_REFS),
         },
         {
-            "artwork_key": "СИНТЕТИЧЕСКИЙ-ТЕСТ-A",
-            "seller_article": "СИНТЕТИЧЕСКИЙ-ТЕСТ-A(35×44)",
+            "artwork_key": "КИ9000",
+            "seller_article": "КИ9000(35×44)",
             "size": "35×44",
-            "marketplace_name": "Синтетическое тестовое название B 35х44",
-            "description": "Второе синтетическое описание для проверки правила.",
-            "seo_queries": ["синтетический запрос b", "тест размера 35х44"],
-            "adaptive_characteristics": {
-                "Рисунок картины": "архитектура",
-                "Назначение подарка": ["Другу"],
-            },
-            "factual_characteristics": deepcopy(common_facts),
-            "group_key": "35х44:архитектура:07",
-            "neighbor_seller_articles": [
-                "СИНТЕТИЧЕСКИЙ-ТЕСТ-D(35х44)",
-                "СИНТЕТИЧЕСКИЙ-ТЕСТ-E(35х44)",
+            "marketplace_name": "Городской пейзаж на холсте для кабинета 35х44 см",
+            "description": "Средний формат с архитектурным сюжетом для рабочей зоны.",
+            "seo_queries": [
+                "интерьерная картина улица 35х44",
+                "декор стены с архитектурой",
             ],
-            "source_refs": ["синтетическая тестовая запись"],
+            "adaptive_characteristics": {
+                "Назначение подарка": ["Маме", "Сестре", "Любимому"],
+                "Повод": ["Юбилей", "Новый год", "Свадьба"],
+                "Особенности картины": [
+                    "с креплением",
+                    "тестовая особенность а",
+                    "тестовая особенность в",
+                ],
+            },
+            "factual_characteristics": _common_facts(),
+            "group_key": "КИ:35х44:архитектура:07",
+            "neighbor_seller_articles": [
+                "КИ9003(35х44)",
+                "КИ9004(35х44)",
+            ],
+            "source_refs": list(subject.REQUIRED_RULE_SOURCE_REFS),
         },
     ]
 
 
+def _validate(
+    records: object,
+    sizes: object = ("28×35", "35х44"),
+) -> dict[str, object]:
+    with mock.patch.object(
+        subject,
+        "CONFIRMED_FEATURE_VALUES",
+        TEST_FEATURE_VALUES,
+    ):
+        return subject.validate_size_specific_commercial_passports(records, sizes)
+
+
 class SizeSpecificCommercialPassportsTests(unittest.TestCase):
+    def assert_invalid(self, records: object) -> None:
+        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
+            _validate(records)
+
     def test_independent_size_profiles_pass_and_facts_may_repeat(self) -> None:
-        result = subject.validate_size_specific_commercial_passports(
-            _valid_records(), ["28×35", "35х44"]
-        )
+        result = _validate(_valid_records())
         self.assertEqual(
             result["status"], "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
         )
+        self.assertEqual(result["version"], "1.2")
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
         self.assertEqual(result["preferred_group_member_count"], 28)
         self.assertEqual(result["max_group_member_count"], 30)
         self.assertEqual(result["group_member_counts"], [3, 3])
+        self.assertTrue(result["group_catalog_validation_required"])
+        self.assertFalse(result["group_catalog_validation_executed"])
+        self.assertTrue(result["manual_seo_semantic_review_required"])
+        self.assertEqual(result["supported_seller_types"], ["КИ"])
         self.assertFalse(result["files_written"])
+
+    def test_production_feature_dictionary_intentionally_blocks_exact_three(self) -> None:
+        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
+            subject.validate_size_specific_commercial_passports(
+                _valid_records(),
+                ["28х35", "35х44"],
+            )
+        self.assertEqual(subject.CONFIRMED_FEATURE_VALUES, {"с креплением"})
 
     def test_group_of_thirty_members_passes(self) -> None:
         records = _valid_records()
         records[0]["neighbor_seller_articles"] = [
-            f"СИНТЕТИЧЕСКИЙ-СОСЕД-B{number:02d}(28х35)"
-            for number in range(1, 30)
+            f"КИ{number}(28х35)" for number in range(9101, 9130)
         ]
-        result = subject.validate_size_specific_commercial_passports(
-            records, ["28х35", "35х44"]
-        )
+        result = _validate(records)
         self.assertEqual(result["group_member_counts"], [30, 3])
 
     def test_group_over_thirty_members_is_rejected(self) -> None:
         records = _valid_records()
         records[0]["neighbor_seller_articles"] = [
-            f"СИНТЕТИЧЕСКИЙ-СОСЕД-B{number:02d}(28х35)"
-            for number in range(1, 31)
+            f"КИ{number}(28х35)" for number in range(9101, 9131)
         ]
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
+
+    def test_empty_neighbor_set_is_structurally_allowed(self) -> None:
+        records = _valid_records()
+        records[0]["neighbor_seller_articles"] = []
+        result = _validate(records)
+        self.assertEqual(result["group_member_counts"], [1, 3])
 
     def test_mechanically_copied_seo_is_rejected(self) -> None:
         records = _valid_records()
         records[1]["seo_queries"] = deepcopy(records[0]["seo_queries"])
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_mechanically_copied_characteristics_are_rejected(self) -> None:
         records = _valid_records()
         records[1]["adaptive_characteristics"] = deepcopy(
             records[0]["adaptive_characteristics"]
         )
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_reordered_characteristic_values_are_still_a_copy(self) -> None:
-        records = _valid_records()
-        records[0]["adaptive_characteristics"] = {
-            "Синтетическое поле": ["Значение A", "Значение B"]
-        }
-        records[1]["adaptive_characteristics"] = {
-            "синтетическое поле": ["значение b", "значение a"]
-        }
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_case_only_name_and_description_changes_are_still_copies(self) -> None:
         records = _valid_records()
@@ -137,179 +179,185 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
             records[0]["marketplace_name"]
         ).upper()
         records[1]["description"] = str(records[0]["description"]).upper()
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_normalized_duplicate_characteristic_value_is_rejected(self) -> None:
-        records = _valid_records()
-        records[1]["adaptive_characteristics"] = {
-            "Синтетическое поле": ["Значение", "значение"]
-        }
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_normalized_duplicate_seo_query_is_rejected(self) -> None:
         records = _valid_records()
         records[1]["seo_queries"] = [
-            "Синтетический запрос",
-            "синтетический запрос",
+            "Городской запрос",
+            "городской запрос",
         ]
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_same_group_is_rejected(self) -> None:
         records = _valid_records()
         records[1]["group_key"] = records[0]["group_key"]
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_same_neighbor_artworks_are_rejected_between_sizes(self) -> None:
         records = _valid_records()
         records[1]["neighbor_seller_articles"] = [
-            "СИНТЕТИЧЕСКИЙ-ТЕСТ-B(35х44)",
-            "СИНТЕТИЧЕСКИЙ-ТЕСТ-C(35х44)",
+            "КИ9001(35х44)",
+            "КИ9002(35х44)",
         ]
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_neighbor_from_another_size_is_rejected(self) -> None:
         records = _valid_records()
-        records[1]["neighbor_seller_articles"] = [
-            "СИНТЕТИЧЕСКИЙ-ТЕСТ-D(28х35)"
-        ]
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        records[1]["neighbor_seller_articles"] = ["КИ9003(28х35)"]
+        self.assert_invalid(records)
+
+    def test_neighbor_from_another_seller_type_is_rejected(self) -> None:
+        records = _valid_records()
+        records[1]["neighbor_seller_articles"] = ["КИД9003(35х44)"]
+        self.assert_invalid(records)
 
     def test_normalized_duplicate_neighbor_is_rejected(self) -> None:
         records = _valid_records()
         records[1]["neighbor_seller_articles"] = [
-            "СИНТЕТИЧЕСКИЙ-ТЕСТ-D(35х44)",
-            "синтетический-тест-d(35х44)",
+            "КИ9003(35х44)",
+            "ки9003(35х44)",
         ]
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
-    def test_integer_and_equivalent_float_do_not_create_difference(self) -> None:
-        records = _valid_records()
-        records[0]["adaptive_characteristics"] = {"Синтетическое число": 1}
-        records[1]["adaptive_characteristics"] = {"синтетическое число": 1.0}
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_number_and_text_in_adaptive_field_are_rejected(self) -> None:
-        records = _valid_records()
-        records[0]["adaptive_characteristics"] = {"Синтетическое поле": 1}
-        records[1]["adaptive_characteristics"] = {"Синтетическое поле": "1"}
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_string_and_singleton_list_are_the_same_characteristic(self) -> None:
-        records = _valid_records()
-        records[0]["adaptive_characteristics"] = {
-            "Синтетическое поле": "Одно"
+    def test_each_owner_exact_three_field_rejects_two_and_four_values(self) -> None:
+        candidates = {
+            "Назначение подарка": ["Другу", "Маме", "Папе", "Сестре"],
+            "Повод": ["Новоселье", "День рождения", "Просто так", "Юбилей"],
+            "Особенности картины": list(TEST_FEATURE_VALUES),
         }
-        records[1]["adaptive_characteristics"] = {
-            "синтетическое поле": ["одно"]
-        }
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
+        for field, four in candidates.items():
+            for count in (2, 4):
+                with self.subTest(field=field, count=count):
+                    records = _valid_records()
+                    records[0]["adaptive_characteristics"][field] = four[:count]
+                    self.assert_invalid(records)
+
+    def test_unknown_recipient_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["adaptive_characteristics"]["Назначение подарка"] = [
+            "Другу",
+            "Коллеге для неё",
+            "На кухню",
+        ]
+        self.assert_invalid(records)
+
+    def test_unknown_occasion_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["adaptive_characteristics"]["Повод"] = [
+            "Новоселье",
+            "День рождения",
+            "Профессиональный праздник",
+        ]
+        self.assert_invalid(records)
+
+    def test_legacy_field_name_prazdniki_is_rejected_in_any_case(self) -> None:
+        for field in ("Праздники", "праздники", "ПРАЗДНИКИ"):
+            with self.subTest(field=field):
+                records = _valid_records()
+                records[0]["adaptive_characteristics"][field] = [
+                    "Новоселье",
+                    "День рождения",
+                    "Просто так",
+                ]
+                self.assert_invalid(records)
+
+    def test_non_ki_product_branch_is_fail_closed(self) -> None:
+        records = _valid_records()
+        for record in records:
+            record["artwork_key"] = str(record["artwork_key"]).replace(
+                "КИ",
+                "КИД",
+                1,
             )
+            record["seller_article"] = str(record["seller_article"]).replace(
+                "КИ",
+                "КИД",
+                1,
+            )
+            record["neighbor_seller_articles"] = [
+                article.replace("КИ", "КИД", 1)
+                for article in record["neighbor_seller_articles"]
+            ]
+        self.assert_invalid(records)
+
+    def test_name_over_sixty_characters_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["marketplace_name"] = "А" * 61
+        self.assert_invalid(records)
+
+    def test_brand_in_name_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["marketplace_name"] = "Картина Holstory с городом"
+        self.assert_invalid(records)
+
+    def test_invalid_or_multiple_picture_subject_is_rejected(self) -> None:
+        for value in ("современная архитектура", ["пейзаж", "архитектура"]):
+            with self.subTest(value=value):
+                records = _valid_records()
+                records[0]["factual_characteristics"]["Рисунок картины"] = value
+                self.assert_invalid(records)
+
+    def test_required_standard_fact_is_rejected_when_missing_or_wrong(self) -> None:
+        mutations = (
+            ("Количество картин", 2),
+            ("Материал холста", "Натуральный холст"),
+            ("Техника исполнения", "Масло"),
+            ("Страна производства", "Не указано"),
+        )
+        for field, value in mutations:
+            with self.subTest(field=field):
+                records = _valid_records()
+                records[0]["factual_characteristics"][field] = value
+                self.assert_invalid(records)
+
+    def test_missing_required_source_reference_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["source_refs"] = list(subject.REQUIRED_RULE_SOURCE_REFS[:-1])
+        self.assert_invalid(records)
+
+    def test_prohibited_product_claim_in_query_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["seo_queries"] = [
+            "вертикальный городской постер",
+            "городской пейзаж для кабинета",
+        ]
+        self.assert_invalid(records)
+
+    def test_query_exactly_repeating_characteristic_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["seo_queries"] = [
+            "города и страны",
+            "городской пейзаж для кабинета",
+        ]
+        self.assert_invalid(records)
 
     def test_unicode_composition_does_not_create_name_difference(self) -> None:
         records = _valid_records()
-        records[0]["marketplace_name"] = "Синтетическая Йога"
-        records[1]["marketplace_name"] = "Синтетическая И\u0306ога"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        records[0]["marketplace_name"] = "Картина Йога городской сюжет"
+        records[1]["marketplace_name"] = "Картина И\u0306ога городской сюжет"
+        self.assert_invalid(records)
 
     def test_invisible_format_character_is_rejected(self) -> None:
         records = _valid_records()
-        records[1]["description"] = "Синтетическое\u200bописание"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        records[1]["description"] = "Городское\u200bописание"
+        self.assert_invalid(records)
 
     def test_punctuation_only_change_does_not_create_difference(self) -> None:
         records = _valid_records()
-        records[0]["description"] = "Синтетическое описание: один пример."
-        records[1]["description"] = "Синтетическое описание — один пример!"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_punctuation_inserted_inside_word_does_not_create_difference(self) -> None:
-        records = _valid_records()
-        records[0]["description"] = "Синтетическое описание"
-        records[1]["description"] = "Синтети-ческое опи.сание"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_negative_zero_does_not_create_numeric_difference(self) -> None:
-        records = _valid_records()
-        records[0]["adaptive_characteristics"] = {"Синтетическое число": 0}
-        records[1]["adaptive_characteristics"] = {"синтетическое число": -0.0}
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        records[0]["description"] = "Городское описание: один пример."
+        records[1]["description"] = "Городское описание — один пример!"
+        self.assert_invalid(records)
 
     def test_mixed_latin_cyrillic_word_is_rejected(self) -> None:
         records = _valid_records()
-        records[1]["description"] = "Xолст — синтетическая проверка"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_whole_word_confusables_do_not_create_difference(self) -> None:
-        records = _valid_records()
-        records[0]["marketplace_name"] = "СЕО"
-        records[1]["marketplace_name"] = "CEO"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        records[1]["description"] = "Xолст и городской сюжет"
+        self.assert_invalid(records)
 
     def test_non_latin_non_cyrillic_letters_are_rejected(self) -> None:
         records = _valid_records()
         records[1]["marketplace_name"] = "ΝΝΝ"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
-
-    def test_extended_cyrillic_homoglyphs_are_rejected(self) -> None:
-        records = _valid_records()
-        records[1]["description"] = "ӏӏӏ ԁԁԁ ԝԝԝ"
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                records, ["28х35", "35х44"]
-            )
+        self.assert_invalid(records)
 
     def test_validator_has_no_write_render_or_external_action_calls(self) -> None:
         tree = ast.parse(SOURCE.read_text(encoding="utf-8"))

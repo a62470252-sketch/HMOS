@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.0"
+VERSION = "2.1"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -46,6 +46,7 @@ ROOT_DOCUMENTS = (
     "DATA_SOURCES.md",
     "CHANGELOG.md",
     "decisions/README.md",
+    "HOLSTORY_AI_KNOWLEDGE/README_HOLSTORY_PROJECT_KNOWLEDGE.md",
 )
 ACTIVE_SECURITY_DOCUMENTS = (
     "AGENTS.md",
@@ -54,6 +55,7 @@ ACTIVE_SECURITY_DOCUMENTS = (
     "DATA_SOURCES.md",
     "CHANGELOG.md",
     "decisions/README.md",
+    "HOLSTORY_AI_KNOWLEDGE/README_HOLSTORY_PROJECT_KNOWLEDGE.md",
     "stabilization/README.md",
     "stabilization/KNOWN_GAPS.md",
 )
@@ -284,6 +286,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
     start = documents["START_HERE.md"]
     current = documents["CURRENT_STATE.md"]
     data = documents["DATA_SOURCES.md"]
+    knowledge = documents[
+        "HOLSTORY_AI_KNOWLEDGE/README_HOLSTORY_PROJECT_KNOWLEDGE.md"
+    ]
     stabilization = documents["stabilization/README.md"]
 
     if (
@@ -297,6 +302,22 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
     )
     if "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md" not in start:
         raise _error(STATE_CONSISTENCY_INVALID)
+    _require_order(
+        knowledge,
+        (
+            "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md",
+            "HOLSTORY_KNOWLEDGE_INDEX_v1.10.md",
+            "HOLSTORY_Production_Rules_v1.8.md",
+            "HOLSTORY_Production_Rules_v1.9.md",
+            "HOLSTORY_Production_Rules_v1.10.md",
+            "HOLSTORY_SEO_Standard_v1.3.md",
+            "HOLSTORY_SEO_Standard_v1.4.md",
+            "HOLSTORY_SEO_Standard_v1.5.md",
+            "HOLSTORY_Card_QA_Checklist_v1.4.md",
+            "HOLSTORY_Card_QA_Checklist_v1.5.md",
+            "HOLSTORY_Card_QA_Checklist_v1.6.md",
+        ),
+    )
     required_current = (
         "Lifecycle state: `STABILIZATION`",
         "Release state: `BLOCKED`",
@@ -312,6 +333,11 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "one slide 06",
         "factual product depth is also exactly 1 cm",
         "decisions/2026-08-11-product-depth-one-cm-correction.md",
+        "Назначение подарка",
+        "Особенности картины",
+        "ровно по `3`",
+        "с креплением",
+        "подтверждения WB ещё двух точных значений",
     )
     if any(token not in current for token in required_current):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -325,6 +351,12 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "Never invent a missing WB article or barcode.",
         "decisions/2026-08-11-product-depth-one-cm-correction.md",
         "both are exactly `1 cm`",
+        "Назначение подарка",
+        "Особенности картины",
+        "ровно тремя",
+        "с креплением",
+        "recovered_seo_documents_v1.json",
+        "recovered_seo_documents_v2.json",
     )
     if any(token not in data for token in required_data):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -345,6 +377,10 @@ def _validate_authority_records(root: Path) -> None:
     depth, _ = _read_document(
         root, "decisions/2026-08-11-product-depth-one-cm-correction.md"
     )
+    commercial, _ = _read_document(
+        root,
+        "decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md",
+    )
     required_media = (
         "10 shared visual cards",
         "six size-specific versions of logical slide `06`",
@@ -364,10 +400,31 @@ def _validate_authority_records(root: Path) -> None:
         "supersedes only the `1.7 cm` thickness/depth assertion",
         "Release remains `BLOCKED`",
     )
+    required_commercial = (
+        "Manifest `v1.16` и Knowledge Index `v1.10`",
+        "Production Rules `v1.8` → `v1.9` → `v1.10`",
+        "SEO Standard `v1.3` → `v1.4` → `v1.5`",
+        "Card QA Checklist `v1.4` → `v1.5` → `v1.6`",
+        "`pipeline/recovered_seo_documents_v1.json`",
+        "`pipeline/recovered_seo_documents_v2.json`",
+        "`Назначение подарка`",
+        "`Повод`",
+        "`Особенности картины`",
+        "ровно по `3`",
+        "`с креплением`",
+        "пока не подтверждены как точные принимаемые значения поля",
+        "предпочтительно `28` картин",
+        "допустимый максимум — `30` картин",
+        "покрытие уровней `A–D`",
+        "Текущая версия `1.2`",
+        "типа `КИ`",
+        "эти ветки остаются fail-closed",
+    )
     if (
         any(token not in media for token in required_media)
         or any(token not in product for token in required_product)
         or any(token not in depth for token in required_depth)
+        or any(token not in commercial for token in required_commercial)
     ):
         raise _error(STATE_CONSISTENCY_INVALID)
     assignments = re.findall(
@@ -431,6 +488,8 @@ def validate_continuity_memory(root: Path) -> dict[str, object]:
         "report_index_complete": True,
         "release_block_consistent": True,
         "authority_fact_consistent": True,
+        "knowledge_entrypoint_current": True,
+        "commercial_passport_rule_chain_consistent": True,
         "mutation_allowed": False,
         "release_allowed": False,
     }

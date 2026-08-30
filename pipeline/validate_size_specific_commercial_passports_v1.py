@@ -1,9 +1,9 @@
-"""Read-only проверка отдельных коммерческих паспортов для размеров картины.
+"""Read-only проверка коммерческих паспортов размеров одной картины.
 
-Проверка не создаёт паспорта и не назначает значения. Она только отклоняет
-пакет, если размерные артикулы были получены механическим копированием одного
-SEO, одного набора адаптивных характеристик, одной группы или одного состава
-соседей.
+Проверка ничего не создаёт и не назначает. Она отклоняет механически
+скопированные профили, несвязанные источники, недопустимые значения
+структурированных полей и группы, нарушающие формальные ограничения.
+Смысловая релевантность SEO и баланс полного каталога проверяются отдельно.
 """
 
 from __future__ import annotations
@@ -13,11 +13,178 @@ import re
 import unicodedata
 
 
-VERSION = "1.1"
+VERSION = "1.2"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
+MAX_MARKETPLACE_NAME_LENGTH = 60
 PREFERRED_GROUP_MEMBER_COUNT = 28
 MAX_GROUP_MEMBER_COUNT = 30
+SUPPORTED_SELLER_TYPES = frozenset({"КИ"})
+
+REQUIRED_EXACT_THREE_ADAPTIVE_FIELDS = (
+    "Назначение подарка",
+    "Повод",
+    "Особенности картины",
+)
+GIFT_RECIPIENT_VALUES = frozenset(
+    {
+        "Бабушке",
+        "Брату",
+        "Дедушке",
+        "Для ребёнка",
+        "Другу",
+        "Коллеге для него",
+        "Коллеге для неё",
+        "Любимой",
+        "Любимому",
+        "Маме",
+        "Папе",
+        "Подруге",
+        "Преподавателю",
+        "Сестре",
+    }
+)
+OCCASION_VALUES = frozenset(
+    {
+        "1 апреля",
+        "1 сентября",
+        "23 февраля",
+        "8 марта",
+        "9 мая",
+        "Ураза-байрам",
+        "Выпускной",
+        "Киндер пати",
+        "День святого Валентина",
+        "День матери",
+        "День рождения",
+        "День учителя",
+        "Именины",
+        "Крещение",
+        "Масленица",
+        "Новоселье",
+        "Новый год",
+        "Пасха",
+        "Просто так",
+        "Рождение ребёнка",
+        "Свадьба",
+        "Юбилей",
+    }
+)
+PICTURE_SUBJECT_VALUES = frozenset(
+    {
+        "абстракция",
+        "аниме",
+        "арт",
+        "архитектура",
+        "города и страны",
+        "графика",
+        "детский",
+        "динозавры",
+        "еда и напитки",
+        "животные",
+        "интерьеры",
+        "карты",
+        "карты игральные",
+        "кино",
+        "коллаж",
+        "комиксы",
+        "компьютерные игры",
+        "космос",
+        "люди",
+        "морская тематика",
+        "музыка",
+        "мультфильмы и сказки",
+        "надпись",
+        "насекомые",
+        "натюрморт",
+        "пейзаж",
+        "подводный мир",
+        "портрет",
+        "праздники",
+        "птицы",
+        "путешествия",
+        "религия",
+        "рептилии",
+        "ретро",
+        "спорт",
+        "транспорт",
+        "фотография",
+        "фэнтези",
+        "цветы и растения",
+        "юмор",
+    }
+)
+
+# До подтверждения WB это намеренно неполный список. Требование владельца
+# «ровно три» поэтому блокирует производственный паспорт, а не создаёт повод
+# подставить два похожих значения.
+CONFIRMED_FEATURE_VALUES = frozenset({"с креплением"})
+
+REQUIRED_RULE_SOURCE_REFS = (
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_KNOWLEDGE_INDEX_v1.10.md",
+    "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+    "HOLSTORY_Production_Rules_v1.8.md",
+    "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+    "HOLSTORY_Production_Rules_v1.9.md",
+    "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+    "HOLSTORY_Production_Rules_v1.10.md",
+    "HOLSTORY_AI_KNOWLEDGE/05_HOLSTORY_SEO/Approved/"
+    "HOLSTORY_SEO_Standard_v1.3.md",
+    "HOLSTORY_AI_KNOWLEDGE/05_HOLSTORY_SEO/Approved/"
+    "HOLSTORY_SEO_Standard_v1.4.md",
+    "HOLSTORY_AI_KNOWLEDGE/05_HOLSTORY_SEO/Approved/"
+    "HOLSTORY_SEO_Standard_v1.5.md",
+    "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+    "HOLSTORY_Card_QA_Checklist_v1.4.md",
+    "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+    "HOLSTORY_Card_QA_Checklist_v1.5.md",
+    "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+    "HOLSTORY_Card_QA_Checklist_v1.6.md",
+    "decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md",
+    "pipeline/recovered_seo_documents_v1.json",
+    "pipeline/recovered_seo_documents_v2.json",
+)
+
+REQUIRED_FACTUAL_FIELDS = frozenset(
+    {
+        "Бренд",
+        "Категория продавца",
+        "Рисунок картины",
+        "Количество картин",
+        "Материал основы картины",
+        "Материал холста",
+        "Техника исполнения",
+        "Страна производства",
+        "Комплектация",
+    }
+)
+MAXIMUM_FACTUAL_VALUE_COUNTS = {
+    "Рисунок картины": 1,
+    "Количество картин": 3,
+    "Материал основы картины": 3,
+    "Материал холста": 3,
+    "Тип картины": 3,
+    "Комплектация": 12,
+    "Цвет": 5,
+}
+PROHIBITED_SEO_CLAIMS = (
+    "постер",
+    "ручная работа",
+    "картина маслом",
+    "масляная живопись",
+    "акриловая живопись",
+    "натуральный холст",
+    "хлопковый холст",
+    "льняной холст",
+    "3d",
+    "5d",
+    "кристаллы",
+    "стразы",
+    "паспарту",
+)
 
 REQUIRED_FIELDS = frozenset(
     {
@@ -42,6 +209,7 @@ _ARTICLE = re.compile(
 _SIZE = re.compile(
     r"^(?P<width>[1-9][0-9]*)\s*[хx×]\s*(?P<height>[1-9][0-9]*)$"
 )
+_SELLER_TYPE = re.compile(r"^(КИД|КИП|КТ|КИ)", re.IGNORECASE)
 _CONFUSABLE_TRANSLATION = str.maketrans(
     {
         "а": "a",
@@ -101,8 +269,21 @@ def _article_parts(value: object) -> tuple[str, str]:
     )
 
 
-def _text_sequence(value: object, *, maximum: int = 300) -> tuple[str, ...]:
-    if type(value) not in (list, tuple) or not value:
+def _seller_type(artwork_key: object) -> str:
+    text = _text(artwork_key, 120)
+    match = _SELLER_TYPE.match(text)
+    if match is None:
+        raise _error()
+    return match.group(1).upper()
+
+
+def _text_sequence(
+    value: object,
+    *,
+    maximum: int = 300,
+    allow_empty: bool = False,
+) -> tuple[str, ...]:
+    if type(value) not in (list, tuple) or (not value and not allow_empty):
         raise _error()
     result = tuple(_text(item, maximum) for item in value)
     if len(result) != len(set(result)):
@@ -173,19 +354,18 @@ def _canonical_text(value: object, maximum: int = 4000) -> str:
     return result
 
 
-def _canonical_adaptive_characteristics(value: object) -> dict[str, list[str]]:
-    """Привести адаптивные характеристики к единой текстовой схеме.
-
-    Каждое поле содержит одно текстовое значение или список текстовых значений.
-    Одиночная строка и список из одной такой строки считаются одинаковыми.
-    Числовые и вложенные структуры относятся к фактическому блоку и здесь
-    отклоняются.
-    """
-
-    if type(value) is not dict or not value:
+def _canonical_allowed(values: object) -> frozenset[str]:
+    if type(values) not in (set, frozenset, list, tuple):
         raise _error()
+    return frozenset(_canonical_text(value, 500) for value in values)
+
+
+def _canonical_adaptive_characteristics(value: object) -> dict[str, list[str]]:
+    """Привести адаптивные характеристики к единой текстовой схеме."""
+
+    mapping = _checked_mapping(value)
     result: dict[str, list[str]] = {}
-    for key, raw_values in value.items():
+    for key, raw_values in mapping.items():
         canonical_key = _canonical_text(key, 160)
         if canonical_key in result:
             raise _error()
@@ -206,16 +386,123 @@ def _canonical_adaptive_characteristics(value: object) -> dict[str, list[str]]:
     return result
 
 
+def _require_exact_three(
+    mapping: dict[str, object],
+    field: str,
+    allowed_values: object,
+) -> tuple[str, ...]:
+    if field not in mapping or type(mapping[field]) not in (list, tuple):
+        raise _error()
+    values = _text_sequence(mapping[field], maximum=500)
+    if len(values) != 3:
+        raise _error()
+    canonical = tuple(_canonical_text(value, 500) for value in values)
+    if len(canonical) != len(set(canonical)):
+        raise _error()
+    if not set(canonical).issubset(_canonical_allowed(allowed_values)):
+        raise _error()
+    return canonical
+
+
+def _factual_text_values(value: object, maximum: int) -> tuple[str, ...]:
+    if type(value) is str:
+        values = (_text(value, 500),)
+    elif type(value) in (list, tuple) and value:
+        if any(type(item) is not str for item in value):
+            raise _error()
+        values = tuple(_text(item, 500) for item in value)
+    else:
+        raise _error()
+    if len(values) > maximum:
+        raise _error()
+    canonical = tuple(_canonical_text(item, 500) for item in values)
+    if len(canonical) != len(set(canonical)):
+        raise _error()
+    return canonical
+
+
+def _single_factual_value(mapping: dict[str, object], field: str) -> str:
+    values = _factual_text_values(mapping[field], 1)
+    return values[0]
+
+
+def _validate_factual_characteristics(
+    value: object,
+) -> tuple[dict[str, object], frozenset[str]]:
+    mapping = _checked_mapping(value)
+    if not REQUIRED_FACTUAL_FIELDS.issubset(mapping):
+        raise _error()
+
+    if _single_factual_value(mapping, "Бренд") != _canonical_text("Holstory"):
+        raise _error()
+    if _single_factual_value(mapping, "Категория продавца") != _canonical_text(
+        "Картины"
+    ):
+        raise _error()
+
+    if type(mapping["Рисунок картины"]) is not str:
+        raise _error()
+    picture = _single_factual_value(mapping, "Рисунок картины")
+    if picture not in _canonical_allowed(PICTURE_SUBJECT_VALUES):
+        raise _error()
+
+    quantity = mapping["Количество картин"]
+    if type(quantity) is int:
+        if quantity != 1:
+            raise _error()
+    elif type(quantity) is str:
+        if _canonical_text(quantity, 40) not in {"1", _canonical_text("1 шт.")}:
+            raise _error()
+    else:
+        raise _error()
+
+    base = set(_factual_text_values(mapping["Материал основы картины"], 3))
+    if not {
+        _canonical_text("дерево"),
+        _canonical_text("синтетический холст"),
+    }.issubset(base):
+        raise _error()
+    if _canonical_text("полиэстер") not in set(
+        _factual_text_values(mapping["Материал холста"], 3)
+    ):
+        raise _error()
+    if _canonical_text("цифровая печать") not in set(
+        _factual_text_values(mapping["Техника исполнения"], 3)
+    ):
+        raise _error()
+    if _canonical_text("Россия") not in set(
+        _factual_text_values(mapping["Страна производства"], 3)
+    ):
+        raise _error()
+
+    flattened: set[str] = set()
+    for field, maximum in MAXIMUM_FACTUAL_VALUE_COUNTS.items():
+        if field not in mapping or field == "Количество картин":
+            continue
+        flattened.update(_factual_text_values(mapping[field], maximum))
+    for field in (
+        "Бренд",
+        "Категория продавца",
+        "Техника исполнения",
+        "Страна производства",
+    ):
+        flattened.update(_factual_text_values(mapping[field], 3))
+    return mapping, frozenset(flattened)
+
+
+def _has_prohibited_seo_claim(value: str) -> bool:
+    canonical = _canonical_text(value)
+    return any(
+        _canonical_text(claim, 120) in canonical
+        for claim in PROHIBITED_SEO_CLAIMS
+    )
+
+
 def validate_size_specific_commercial_passports(
     records: object,
     expected_sizes: object,
 ) -> dict[str, object]:
-    """Проверить полный размерный пакет одной картины без записи на диск.
-
-    Повтор отдельных правдивых фактов разрешён. Запрещено точное повторение
-    коммерческого имени, описания, всего SEO-набора, всего набора адаптивных
-    характеристик, внутренней группы или состава соседних картин.
-    """
+    """Проверить полный размерный пакет одной картины без записи на диск."""
 
     try:
         if type(records) not in (list, tuple) or type(expected_sizes) not in (
@@ -254,8 +541,18 @@ def validate_size_specific_commercial_passports(
             size = _normalized_size(record["size"])
             if artwork_key != article_artwork or size != article_size:
                 raise _error()
+            seller_type = _seller_type(artwork_key)
+            if seller_type not in SUPPORTED_SELLER_TYPES:
+                raise _error()
 
-            marketplace_name = _text(record["marketplace_name"], 500)
+            marketplace_name = _text(
+                record["marketplace_name"], MAX_MARKETPLACE_NAME_LENGTH
+            )
+            if re.search(r"(?iu)(?<![\w])holstory(?![\w])", marketplace_name):
+                raise _error()
+            if _has_prohibited_seo_claim(marketplace_name):
+                raise _error()
+
             description = _text(record["description"], 4000)
             seo_queries = _text_sequence(record["seo_queries"], maximum=300)
             canonical_queries = tuple(
@@ -263,20 +560,68 @@ def validate_size_specific_commercial_passports(
             )
             if len(canonical_queries) != len(set(canonical_queries)):
                 raise _error()
+            if any(_has_prohibited_seo_claim(value) for value in seo_queries):
+                raise _error()
+            if _canonical_text(marketplace_name, MAX_MARKETPLACE_NAME_LENGTH) in set(
+                canonical_queries
+            ):
+                raise _error()
+
             adaptive_characteristics = _checked_mapping(
                 record["adaptive_characteristics"]
             )
-            _checked_mapping(record["factual_characteristics"])
+            if _canonical_text("Праздники") in {
+                _canonical_text(key, 160) for key in adaptive_characteristics
+            }:
+                raise _error()
+            _require_exact_three(
+                adaptive_characteristics,
+                "Назначение подарка",
+                GIFT_RECIPIENT_VALUES,
+            )
+            _require_exact_three(
+                adaptive_characteristics,
+                "Повод",
+                OCCASION_VALUES,
+            )
+            _require_exact_three(
+                adaptive_characteristics,
+                "Особенности картины",
+                CONFIRMED_FEATURE_VALUES,
+            )
+            canonical_adaptive = _canonical_adaptive_characteristics(
+                adaptive_characteristics
+            )
+            adaptive_values = frozenset(
+                item
+                for values in canonical_adaptive.values()
+                for item in values
+            )
+
+            _facts, factual_values = _validate_factual_characteristics(
+                record["factual_characteristics"]
+            )
+            if set(canonical_queries) & (set(adaptive_values) | set(factual_values)):
+                raise _error()
+
             group_key = _text(record["group_key"], 200)
-            _text_sequence(record["source_refs"], maximum=500)
+            source_refs = _text_sequence(record["source_refs"], maximum=500)
+            if not set(REQUIRED_RULE_SOURCE_REFS).issubset(source_refs):
+                raise _error()
 
             neighbor_articles = _text_sequence(
-                record["neighbor_seller_articles"], maximum=160
+                record["neighbor_seller_articles"],
+                maximum=160,
+                allow_empty=True,
             )
             neighbor_artworks: list[str] = []
             for neighbor_article in neighbor_articles:
                 neighbor_artwork, neighbor_size = _article_parts(neighbor_article)
-                if neighbor_size != size or neighbor_artwork == artwork_key:
+                if (
+                    neighbor_size != size
+                    or neighbor_artwork == artwork_key
+                    or _seller_type(neighbor_artwork) != seller_type
+                ):
                     raise _error()
                 neighbor_artworks.append(neighbor_artwork)
             if len(neighbor_artworks) != len(set(neighbor_artworks)):
@@ -295,17 +640,16 @@ def validate_size_specific_commercial_passports(
             artwork_keys.append(artwork_key)
             seller_articles.append(seller_article)
             sizes.append(size)
-            names.append(_canonical_text(marketplace_name, 500))
-            descriptions.append(_canonical_text(description, 4000))
-            seo_fingerprints.append(
-                _fingerprint(sorted(canonical_queries))
-            )
-            characteristic_fingerprints.append(
-                _fingerprint(
-                    _canonical_adaptive_characteristics(
-                        adaptive_characteristics
-                    )
+            names.append(
+                _canonical_text(
+                    marketplace_name,
+                    MAX_MARKETPLACE_NAME_LENGTH,
                 )
+            )
+            descriptions.append(_canonical_text(description, 4000))
+            seo_fingerprints.append(_fingerprint(sorted(canonical_queries)))
+            characteristic_fingerprints.append(
+                _fingerprint(canonical_adaptive)
             )
             group_keys.append(_canonical_text(group_key, 200))
             neighbor_artwork_fingerprints.append(
@@ -343,6 +687,10 @@ def validate_size_specific_commercial_passports(
             "adaptive_characteristic_profile_count": len(
                 set(characteristic_fingerprints)
             ),
+            "required_exact_three_fields": list(
+                REQUIRED_EXACT_THREE_ADAPTIVE_FIELDS
+            ),
+            "supported_seller_types": sorted(SUPPORTED_SELLER_TYPES),
             "preferred_group_member_count": PREFERRED_GROUP_MEMBER_COUNT,
             "max_group_member_count": MAX_GROUP_MEMBER_COUNT,
             "group_member_counts": group_member_counts,
@@ -350,6 +698,9 @@ def validate_size_specific_commercial_passports(
                 count == PREFERRED_GROUP_MEMBER_COUNT
                 for count in group_member_counts
             ),
+            "group_catalog_validation_required": True,
+            "group_catalog_validation_executed": False,
+            "manual_seo_semantic_review_required": True,
             "files_written": False,
             "render_executed": False,
             "wb_action_executed": False,

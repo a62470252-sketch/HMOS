@@ -32,6 +32,14 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
             "CHANGELOG.md",
         ):
             shutil.copy2(PROJECT_ROOT / name, target / name)
+        knowledge = target / "HOLSTORY_AI_KNOWLEDGE"
+        knowledge.mkdir()
+        shutil.copy2(
+            PROJECT_ROOT
+            / "HOLSTORY_AI_KNOWLEDGE"
+            / "README_HOLSTORY_PROJECT_KNOWLEDGE.md",
+            knowledge / "README_HOLSTORY_PROJECT_KNOWLEDGE.md",
+        )
         shutil.copytree(PROJECT_ROOT / "decisions", target / "decisions")
         stabilization = target / "stabilization"
         stabilization.mkdir()
@@ -75,7 +83,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.0")
+        self.assertEqual(result["version"], "2.1")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -85,6 +93,76 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         )
         self.assertFalse(result["mutation_allowed"])
         self.assertFalse(result["release_allowed"])
+        self.assertTrue(result["knowledge_entrypoint_current"])
+        self.assertTrue(result["commercial_passport_rule_chain_consistent"])
+
+    def test_stale_knowledge_entrypoint_fails_closed(self) -> None:
+        mutations = (
+            (
+                "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md",
+                "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.14.md",
+            ),
+            (
+                "HOLSTORY_KNOWLEDGE_INDEX_v1.10.md",
+                "HOLSTORY_KNOWLEDGE_INDEX_v1.9.md",
+            ),
+            (
+                "HOLSTORY_SEO_Standard_v1.5.md",
+                "HOLSTORY_SEO_Standard_v1.4.md",
+            ),
+        )
+        for current, stale in mutations:
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                readme = (
+                    root
+                    / "HOLSTORY_AI_KNOWLEDGE"
+                    / "README_HOLSTORY_PROJECT_KNOWLEDGE.md"
+                )
+                self._write_text(
+                    readme,
+                    readme.read_text(encoding="utf-8").replace(current, stale, 1),
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(
+                    caught.exception.code,
+                    memory.STATE_CONSISTENCY_INVALID,
+                )
+
+    def test_commercial_exact_three_and_feature_block_are_required(self) -> None:
+        mutations = (
+            ("ровно по `3`", "не более `3`"),
+            ("`с креплением`", "`неподтверждённое значение`"),
+            (
+                "пока не подтверждены как точные принимаемые значения поля",
+                "считаются подтверждёнными значениями поля",
+            ),
+            (
+                "эти ветки остаются fail-closed",
+                "эти ветки считаются поддержанными",
+            ),
+        )
+        for current, altered in mutations:
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                decision = self._decision(
+                    root,
+                    "2026-08-30-size-specific-passports-seo-groups-neighbors.md",
+                )
+                self._write_text(
+                    decision,
+                    decision.read_text(encoding="utf-8").replace(
+                        current,
+                        altered,
+                    ),
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(
+                    caught.exception.code,
+                    memory.STATE_CONSISTENCY_INVALID,
+                )
 
     def test_status_vocabulary_is_exact_and_all_six_are_present(self) -> None:
         self.assertEqual(
