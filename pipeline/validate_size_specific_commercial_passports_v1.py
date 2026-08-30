@@ -13,9 +13,11 @@ import re
 import unicodedata
 
 
-VERSION = "1.0"
+VERSION = "1.1"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
+PREFERRED_GROUP_MEMBER_COUNT = 28
+MAX_GROUP_MEMBER_COUNT = 30
 
 REQUIRED_FIELDS = frozenset(
     {
@@ -240,6 +242,7 @@ def validate_size_specific_commercial_passports(
         characteristic_fingerprints: list[str] = []
         group_keys: list[str] = []
         neighbor_artwork_fingerprints: list[str] = []
+        group_member_counts: list[int] = []
 
         for record in records:
             if type(record) is not dict or set(record) != REQUIRED_FIELDS:
@@ -285,6 +288,9 @@ def validate_size_specific_commercial_passports(
                 set(canonical_neighbor_artworks)
             ):
                 raise _error()
+            group_member_count = 1 + len(canonical_neighbor_artworks)
+            if group_member_count > MAX_GROUP_MEMBER_COUNT:
+                raise _error()
 
             artwork_keys.append(artwork_key)
             seller_articles.append(seller_article)
@@ -305,6 +311,7 @@ def validate_size_specific_commercial_passports(
             neighbor_artwork_fingerprints.append(
                 _fingerprint(sorted(canonical_neighbor_artworks))
             )
+            group_member_counts.append(group_member_count)
 
         unique_fields = (
             artwork_keys,
@@ -335,6 +342,13 @@ def validate_size_specific_commercial_passports(
             "seo_profile_count": len(set(seo_fingerprints)),
             "adaptive_characteristic_profile_count": len(
                 set(characteristic_fingerprints)
+            ),
+            "preferred_group_member_count": PREFERRED_GROUP_MEMBER_COUNT,
+            "max_group_member_count": MAX_GROUP_MEMBER_COUNT,
+            "group_member_counts": group_member_counts,
+            "groups_at_preferred_count": sum(
+                count == PREFERRED_GROUP_MEMBER_COUNT
+                for count in group_member_counts
             ),
             "files_written": False,
             "render_executed": False,

@@ -73,7 +73,32 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         )
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
+        self.assertEqual(result["preferred_group_member_count"], 28)
+        self.assertEqual(result["max_group_member_count"], 30)
+        self.assertEqual(result["group_member_counts"], [3, 3])
         self.assertFalse(result["files_written"])
+
+    def test_group_of_thirty_members_passes(self) -> None:
+        records = _valid_records()
+        records[0]["neighbor_seller_articles"] = [
+            f"СИНТЕТИЧЕСКИЙ-СОСЕД-B{number:02d}(28х35)"
+            for number in range(1, 30)
+        ]
+        result = subject.validate_size_specific_commercial_passports(
+            records, ["28х35", "35х44"]
+        )
+        self.assertEqual(result["group_member_counts"], [30, 3])
+
+    def test_group_over_thirty_members_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["neighbor_seller_articles"] = [
+            f"СИНТЕТИЧЕСКИЙ-СОСЕД-B{number:02d}(28х35)"
+            for number in range(1, 31)
+        ]
+        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
+            subject.validate_size_specific_commercial_passports(
+                records, ["28х35", "35х44"]
+            )
 
     def test_mechanically_copied_seo_is_rejected(self) -> None:
         records = _valid_records()

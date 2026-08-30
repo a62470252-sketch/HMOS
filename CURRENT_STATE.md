@@ -56,7 +56,11 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   размерных коммерческих паспортов сейчас `0/90`. Рабочая copy-версия `v1`
   сохранена как базис и историческое основание, а не как завершённый
   размерный слой. Новый read-only валидатор отклоняет одинаковые SEO,
-  адаптивные характеристики, группы и наборы соседей между размерами. См.
+  адаптивные характеристики, группы и наборы соседей между размерами.
+  Для каждой размерной группы установлен целевой размер `28` позиций и
+  жёсткий максимум `30`, включая сам проверяемый артикул; меньшая группа
+  допустима, если релевантных соседей недостаточно, а превышение `30`
+  блокирует приёмку. См.
   `decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md` и
   `pipeline/validate_size_specific_commercial_passports_v1.py`.
 - The current chat's confirmed marketplace conclusions are now durable. Beauty
