@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-29<br>
+Updated: 2026-08-30<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -27,6 +27,23 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   be archived or replaced only by a later direct owner instruction naming this
   exact task. See
   `decisions/2026-08-26-main-coordination-task-role-and-goal.md`.
+- Владелец подтвердил, что все новые документы и новые записи проекта должны
+  быть на русском языке. Для КИ827 категория продавца разрешена как `Картины`;
+  это отдельное решение и не означает выполненное изменение карточки WB.
+  Существующие паспорта пятнадцати картин генератора и их корпоративные связи
+  нельзя создавать заново: требуется только точная перепроверка действующих
+  записей и хешей. Перепроверка подтвердила `15` Product / `15` Passport / `90`
+  SKU и полный рабочий пакет названий, сюжетов и SEO `v1` для остальных
+  четырнадцати картин. По КИ1042 подтверждён более узкий copy-пакет, но
+  отдельные точные сюжет, SEO-фразы и SEO-описание не найдены. Некоторые старые
+  Application/Registry Create валидаторы ссылаются на прежние хеши кода или
+  решения; сами Registry, Product Data, Approval-пакеты и бизнес-копия не
+  потеряны. Любое подтверждение полного SEO КИ1042 и обновление квитанций
+  требуют отдельного решения владельца.
+  КИ827 не входит в эту пятнадцатикартинную матрицу. Временные формулировки
+  КИ347 для ответа покупателю не являются проектным паспортом, а группа КИ347
+  не назначена. См.
+  `decisions/2026-08-30-russian-documents-ki827-category-and-existing-passports-recheck.md`.
 - The current chat's confirmed marketplace conclusions are now durable. Beauty
   and infographic are co-equal with product truth: the card must attract,
   explain and still show the complete believable rectangular painting. The
