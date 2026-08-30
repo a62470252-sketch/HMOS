@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 
-VERSION = "1.2"
+VERSION = "1.3"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
 MAX_MARKETPLACE_NAME_LENGTH = 60
@@ -115,10 +115,34 @@ PICTURE_SUBJECT_VALUES = frozenset(
     }
 )
 
-# До подтверждения WB это намеренно неполный список. Требование владельца
-# «ровно три» поэтому блокирует производственный паспорт, а не создаёт повод
-# подставить два похожих значения.
-CONFIRMED_FEATURE_VALUES = frozenset({"с креплением"})
+# Подтверждённый владельцем внутренний словарь HOLSTORY. Поле содержит ровно
+# три значения; «с креплением» обязательно для каждой позиции и служит
+# внутренним фильтром. Остальные два значения выбираются по факту товара.
+MANDATORY_FEATURE_VALUE = "с креплением"
+CONFIRMED_FEATURE_VALUES = frozenset(
+    {
+        MANDATORY_FEATURE_VALUE,
+        "Галерейная натяжка",
+        "Готова к размещению на стене",
+        "Влагостойкая поверхность",
+        "Вертикальный формат",
+        "Горизонтальный формат",
+        "Квадратный формат",
+        "Изображение продолжается по бокам",
+        "Высокая детализация изображения",
+        "на подрамнике",
+        "на деревянном подрамнике",
+    }
+)
+MUTUALLY_EXCLUSIVE_FEATURE_GROUPS = (
+    frozenset(
+        {
+            "Галерейная натяжка",
+            "Изображение продолжается по бокам",
+        }
+    ),
+    frozenset({"на подрамнике", "на деревянном подрамнике"}),
+)
 
 REQUIRED_RULE_SOURCE_REFS = (
     "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
@@ -584,11 +608,19 @@ def validate_size_specific_commercial_passports(
                 "Повод",
                 OCCASION_VALUES,
             )
-            _require_exact_three(
+            feature_values = _require_exact_three(
                 adaptive_characteristics,
                 "Особенности картины",
                 CONFIRMED_FEATURE_VALUES,
             )
+            if _canonical_text(MANDATORY_FEATURE_VALUE) not in feature_values:
+                raise _error()
+            feature_value_set = set(feature_values)
+            if any(
+                len(feature_value_set & _canonical_allowed(group)) > 1
+                for group in MUTUALLY_EXCLUSIVE_FEATURE_GROUPS
+            ):
+                raise _error()
             canonical_adaptive = _canonical_adaptive_characteristics(
                 adaptive_characteristics
             )
@@ -690,6 +722,8 @@ def validate_size_specific_commercial_passports(
             "required_exact_three_fields": list(
                 REQUIRED_EXACT_THREE_ADAPTIVE_FIELDS
             ),
+            "mandatory_feature_value": MANDATORY_FEATURE_VALUE,
+            "confirmed_feature_values": sorted(CONFIRMED_FEATURE_VALUES),
             "supported_seller_types": sorted(SUPPORTED_SELLER_TYPES),
             "preferred_group_member_count": PREFERRED_GROUP_MEMBER_COUNT,
             "max_group_member_count": MAX_GROUP_MEMBER_COUNT,

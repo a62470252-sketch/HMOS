@@ -83,7 +83,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.1")
+        self.assertEqual(result["version"], "2.2")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -130,13 +130,20 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
                     memory.STATE_CONSISTENCY_INVALID,
                 )
 
-    def test_commercial_exact_three_and_feature_block_are_required(self) -> None:
+    def test_commercial_exact_three_dictionary_and_filter_are_required(self) -> None:
         mutations = (
             ("ровно по `3`", "не более `3`"),
-            ("`с креплением`", "`неподтверждённое значение`"),
             (
-                "пока не подтверждены как точные принимаемые значения поля",
-                "считаются подтверждёнными значениями поля",
+                "`с креплением`",
+                "`неподтверждённое обязательное значение`",
+            ),
+            (
+                "`Высокая детализация изображения`",
+                "`неподтверждённая детализация`",
+            ),
+            (
+                "Смысловые дубли нельзя ставить вместе",
+                "Смысловые дубли разрешено ставить вместе",
             ),
             (
                 "эти ветки остаются fail-closed",

@@ -5,7 +5,6 @@ from pathlib import Path
 import ast
 import importlib.util
 import unittest
-from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,13 +14,11 @@ assert SPEC is not None and SPEC.loader is not None
 subject = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(subject)
 
-TEST_FEATURE_VALUES = frozenset(
-    {
-        "с креплением",
-        "тестовая особенность а",
-        "тестовая особенность б",
-        "тестовая особенность в",
-    }
+TEST_FEATURE_VALUES = (
+    "с креплением",
+    "Галерейная натяжка",
+    "Готова к размещению на стене",
+    "Влагостойкая поверхность",
 )
 
 
@@ -56,8 +53,8 @@ def _valid_records() -> list[dict[str, object]]:
                 "Повод": ["Новоселье", "День рождения", "Просто так"],
                 "Особенности картины": [
                     "с креплением",
-                    "тестовая особенность а",
-                    "тестовая особенность б",
+                    "Галерейная натяжка",
+                    "Высокая детализация изображения",
                 ],
             },
             "factual_characteristics": _common_facts(),
@@ -83,8 +80,8 @@ def _valid_records() -> list[dict[str, object]]:
                 "Повод": ["Юбилей", "Новый год", "Свадьба"],
                 "Особенности картины": [
                     "с креплением",
-                    "тестовая особенность а",
-                    "тестовая особенность в",
+                    "Готова к размещению на стене",
+                    "Влагостойкая поверхность",
                 ],
             },
             "factual_characteristics": _common_facts(),
@@ -102,12 +99,7 @@ def _validate(
     records: object,
     sizes: object = ("28×35", "35х44"),
 ) -> dict[str, object]:
-    with mock.patch.object(
-        subject,
-        "CONFIRMED_FEATURE_VALUES",
-        TEST_FEATURE_VALUES,
-    ):
-        return subject.validate_size_specific_commercial_passports(records, sizes)
+    return subject.validate_size_specific_commercial_passports(records, sizes)
 
 
 class SizeSpecificCommercialPassportsTests(unittest.TestCase):
@@ -120,7 +112,7 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertEqual(
             result["status"], "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
         )
-        self.assertEqual(result["version"], "1.2")
+        self.assertEqual(result["version"], "1.3")
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
         self.assertEqual(result["preferred_group_member_count"], 28)
@@ -130,15 +122,58 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertFalse(result["group_catalog_validation_executed"])
         self.assertTrue(result["manual_seo_semantic_review_required"])
         self.assertEqual(result["supported_seller_types"], ["КИ"])
+        self.assertEqual(result["mandatory_feature_value"], "с креплением")
+        self.assertIn(
+            "Высокая детализация изображения",
+            result["confirmed_feature_values"],
+        )
         self.assertFalse(result["files_written"])
 
-    def test_production_feature_dictionary_intentionally_blocks_exact_three(self) -> None:
-        with self.assertRaises(subject.SizeSpecificCommercialPassportError):
-            subject.validate_size_specific_commercial_passports(
-                _valid_records(),
-                ["28х35", "35х44"],
-            )
-        self.assertEqual(subject.CONFIRMED_FEATURE_VALUES, {"с креплением"})
+    def test_feature_dictionary_contains_owner_approved_values(self) -> None:
+        self.assertEqual(
+            subject.MANDATORY_FEATURE_VALUE,
+            "с креплением",
+        )
+        self.assertTrue(
+            {
+                "Высокая детализация изображения",
+                "на подрамнике",
+                "на деревянном подрамнике",
+            }.issubset(subject.CONFIRMED_FEATURE_VALUES)
+        )
+
+    def test_mandatory_feature_filter_is_required(self) -> None:
+        records = _valid_records()
+        records[0]["adaptive_characteristics"]["Особенности картины"] = [
+            "Галерейная натяжка",
+            "Высокая детализация изображения",
+            "Влагостойкая поверхность",
+        ]
+        self.assert_invalid(records)
+
+    def test_semantic_duplicate_feature_pairs_are_rejected(self) -> None:
+        pairs = (
+            ("Галерейная натяжка", "Изображение продолжается по бокам"),
+            ("на подрамнике", "на деревянном подрамнике"),
+        )
+        for left, right in pairs:
+            with self.subTest(left=left, right=right):
+                records = _valid_records()
+                records[0]["adaptive_characteristics"]["Особенности картины"] = [
+                    "с креплением",
+                    left,
+                    right,
+                ]
+                self.assert_invalid(records)
+
+    def test_unknown_feature_value_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["adaptive_characteristics"]["Особенности картины"] = [
+            "с креплением",
+            "Галерейная натяжка",
+            "неподтверждённая особенность",
+        ]
+        self.assert_invalid(records)
 
     def test_group_of_thirty_members_passes(self) -> None:
         records = _valid_records()

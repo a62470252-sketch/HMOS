@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.1"
+VERSION = "2.2"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -337,7 +337,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "Особенности картины",
         "ровно по `3`",
         "с креплением",
-        "подтверждения WB ещё двух точных значений",
+        "фильтр HOLSTORY",
+        "Высокая детализация изображения",
+        "на подрамнике",
     )
     if any(token not in current for token in required_current):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -355,6 +357,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "Особенности картины",
         "ровно тремя",
         "с креплением",
+        "внутренним фильтром HOLSTORY",
+        "Высокая детализация изображения",
+        "на подрамнике",
         "recovered_seo_documents_v1.json",
         "recovered_seo_documents_v2.json",
     )
@@ -412,11 +417,13 @@ def _validate_authority_records(root: Path) -> None:
         "`Особенности картины`",
         "ровно по `3`",
         "`с креплением`",
-        "пока не подтверждены как точные принимаемые значения поля",
+        "контролируемого словаря",
+        "`Высокая детализация изображения`",
+        "Смысловые дубли нельзя ставить вместе",
         "предпочтительно `28` картин",
         "допустимый максимум — `30` картин",
         "покрытие уровней `A–D`",
-        "Текущая версия `1.2`",
+        "Текущая версия `1.3`",
         "типа `КИ`",
         "эти ветки остаются fail-closed",
     )
