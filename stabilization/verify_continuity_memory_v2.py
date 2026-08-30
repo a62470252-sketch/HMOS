@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.2"
+VERSION = "2.3"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -340,6 +340,10 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "фильтр HOLSTORY",
         "Высокая детализация изображения",
         "на подрамнике",
+        "без жёсткого",
+        "`30–60`",
+        "`20–30`",
+        "`10–20`",
     )
     if any(token not in current for token in required_current):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -362,6 +366,10 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "на подрамнике",
         "recovered_seo_documents_v1.json",
         "recovered_seo_documents_v2.json",
+        "не имеет жёсткого",
+        "`30–60`",
+        "`20–30`",
+        "`10–20`",
     )
     if any(token not in data for token in required_data):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -423,7 +431,11 @@ def _validate_authority_records(root: Path) -> None:
         "предпочтительно `28` картин",
         "допустимый максимум — `30` картин",
         "покрытие уровней `A–D`",
-        "Текущая версия `1.3`",
+        "не имеет жёсткого",
+        "`30–60`",
+        "`20–30`",
+        "`10–20`",
+        "Текущая версия `1.4`",
         "типа `КИ`",
         "эти ветки остаются fail-closed",
     )

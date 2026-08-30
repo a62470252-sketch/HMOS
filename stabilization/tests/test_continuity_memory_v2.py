@@ -83,7 +83,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.2")
+        self.assertEqual(result["version"], "2.3")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -130,7 +130,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
                     memory.STATE_CONSISTENCY_INVALID,
                 )
 
-    def test_commercial_exact_three_dictionary_and_filter_are_required(self) -> None:
+    def test_commercial_feature_and_seo_rules_are_required(self) -> None:
         mutations = (
             ("ровно по `3`", "не более `3`"),
             (
@@ -149,6 +149,14 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
                 "эти ветки остаются fail-closed",
                 "эти ветки считаются поддержанными",
             ),
+            (
+                "не имеет жёсткого",
+                "имеет жёсткое",
+            ),
+            ("`30–60`", "`5–10`"),
+            ("`20–30`", "`5–10`"),
+            ("`10–20`", "`1–2`"),
+            ("Текущая версия `1.4`", "Текущая версия `1.3`"),
         )
         for current, altered in mutations:
             with self.subTest(current=current), tempfile.TemporaryDirectory() as raw:

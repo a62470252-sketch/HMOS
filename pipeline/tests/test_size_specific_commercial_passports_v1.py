@@ -36,6 +36,10 @@ def _common_facts() -> dict[str, object]:
     }
 
 
+def _seo_queries(prefix: str, count: int = 20) -> list[str]:
+    return [f"{prefix} поисковая фраза {number}" for number in range(1, count + 1)]
+
+
 def _valid_records() -> list[dict[str, object]]:
     return [
         {
@@ -44,10 +48,7 @@ def _valid_records() -> list[dict[str, object]]:
             "size": "28х35",
             "marketplace_name": "Картина городская улица на холсте 28х35 см",
             "description": "Небольшой городской сюжет для спокойного интерьера.",
-            "seo_queries": [
-                "картина с городом 28х35",
-                "городской пейзаж для кабинета",
-            ],
+            "seo_queries": _seo_queries("маленький городской сюжет"),
             "adaptive_characteristics": {
                 "Назначение подарка": ["Другу", "Коллеге для неё", "Папе"],
                 "Повод": ["Новоселье", "День рождения", "Просто так"],
@@ -71,10 +72,7 @@ def _valid_records() -> list[dict[str, object]]:
             "size": "35×44",
             "marketplace_name": "Городской пейзаж на холсте для кабинета 35х44 см",
             "description": "Средний формат с архитектурным сюжетом для рабочей зоны.",
-            "seo_queries": [
-                "интерьерная картина улица 35х44",
-                "декор стены с архитектурой",
-            ],
+            "seo_queries": _seo_queries("средний архитектурный сюжет"),
             "adaptive_characteristics": {
                 "Назначение подарка": ["Маме", "Сестре", "Любимому"],
                 "Повод": ["Юбилей", "Новый год", "Свадьба"],
@@ -112,7 +110,7 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertEqual(
             result["status"], "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
         )
-        self.assertEqual(result["version"], "1.3")
+        self.assertEqual(result["version"], "1.4")
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
         self.assertEqual(result["preferred_group_member_count"], 28)
@@ -121,6 +119,12 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertTrue(result["group_catalog_validation_required"])
         self.assertFalse(result["group_catalog_validation_executed"])
         self.assertTrue(result["manual_seo_semantic_review_required"])
+        self.assertEqual(result["active_seo_query_min"], 20)
+        self.assertEqual(result["active_seo_query_max"], 30)
+        self.assertEqual(result["seo_query_counts"], [20, 20])
+        self.assertEqual(result["recommended_artwork_seo_pool_range"], [30, 60])
+        self.assertEqual(result["recommended_seo_reserve_range"], [10, 20])
+        self.assertFalse(result["artwork_seo_pool_has_hard_maximum"])
         self.assertEqual(result["supported_seller_types"], ["КИ"])
         self.assertEqual(result["mandatory_feature_value"], "с креплением")
         self.assertIn(
@@ -201,6 +205,27 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         records[1]["seo_queries"] = deepcopy(records[0]["seo_queries"])
         self.assert_invalid(records)
 
+    def test_active_seo_query_count_accepts_twenty_and_thirty(self) -> None:
+        for count in (20, 30):
+            with self.subTest(count=count):
+                records = _valid_records()
+                records[0]["seo_queries"] = _seo_queries(
+                    "проверяемый городской сюжет",
+                    count,
+                )
+                result = _validate(records)
+                self.assertEqual(result["seo_query_counts"], [count, 20])
+
+    def test_active_seo_query_count_rejects_nineteen_and_thirty_one(self) -> None:
+        for count in (19, 31):
+            with self.subTest(count=count):
+                records = _valid_records()
+                records[0]["seo_queries"] = _seo_queries(
+                    "проверяемый городской сюжет",
+                    count,
+                )
+                self.assert_invalid(records)
+
     def test_mechanically_copied_characteristics_are_rejected(self) -> None:
         records = _valid_records()
         records[1]["adaptive_characteristics"] = deepcopy(
@@ -218,10 +243,9 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
 
     def test_normalized_duplicate_seo_query_is_rejected(self) -> None:
         records = _valid_records()
-        records[1]["seo_queries"] = [
-            "Городской запрос",
-            "городской запрос",
-        ]
+        records[1]["seo_queries"] = _seo_queries("городской запрос")
+        records[1]["seo_queries"][0] = "Городской запрос"
+        records[1]["seo_queries"][1] = "городской запрос"
         self.assert_invalid(records)
 
     def test_same_group_is_rejected(self) -> None:
@@ -353,18 +377,14 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
 
     def test_prohibited_product_claim_in_query_is_rejected(self) -> None:
         records = _valid_records()
-        records[0]["seo_queries"] = [
-            "вертикальный городской постер",
-            "городской пейзаж для кабинета",
-        ]
+        records[0]["seo_queries"] = _seo_queries("проверяемый городской сюжет")
+        records[0]["seo_queries"][0] = "вертикальный городской постер"
         self.assert_invalid(records)
 
     def test_query_exactly_repeating_characteristic_is_rejected(self) -> None:
         records = _valid_records()
-        records[0]["seo_queries"] = [
-            "города и страны",
-            "городской пейзаж для кабинета",
-        ]
+        records[0]["seo_queries"] = _seo_queries("проверяемый городской сюжет")
+        records[0]["seo_queries"][0] = "города и страны"
         self.assert_invalid(records)
 
     def test_unicode_composition_does_not_create_name_difference(self) -> None:

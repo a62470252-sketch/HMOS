@@ -13,10 +13,14 @@ import re
 import unicodedata
 
 
-VERSION = "1.3"
+VERSION = "1.4"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
 MAX_MARKETPLACE_NAME_LENGTH = 60
+MIN_ACTIVE_SEO_QUERY_COUNT = 20
+MAX_ACTIVE_SEO_QUERY_COUNT = 30
+RECOMMENDED_ARTWORK_SEO_POOL_RANGE = (30, 60)
+RECOMMENDED_SEO_RESERVE_RANGE = (10, 20)
 PREFERRED_GROUP_MEMBER_COUNT = 28
 MAX_GROUP_MEMBER_COUNT = 30
 SUPPORTED_SELLER_TYPES = frozenset({"КИ"})
@@ -550,6 +554,7 @@ def validate_size_specific_commercial_passports(
         names: list[str] = []
         descriptions: list[str] = []
         seo_fingerprints: list[str] = []
+        seo_query_counts: list[int] = []
         characteristic_fingerprints: list[str] = []
         group_keys: list[str] = []
         neighbor_artwork_fingerprints: list[str] = []
@@ -579,6 +584,12 @@ def validate_size_specific_commercial_passports(
 
             description = _text(record["description"], 4000)
             seo_queries = _text_sequence(record["seo_queries"], maximum=300)
+            if not (
+                MIN_ACTIVE_SEO_QUERY_COUNT
+                <= len(seo_queries)
+                <= MAX_ACTIVE_SEO_QUERY_COUNT
+            ):
+                raise _error()
             canonical_queries = tuple(
                 _canonical_text(value, 300) for value in seo_queries
             )
@@ -680,6 +691,7 @@ def validate_size_specific_commercial_passports(
             )
             descriptions.append(_canonical_text(description, 4000))
             seo_fingerprints.append(_fingerprint(sorted(canonical_queries)))
+            seo_query_counts.append(len(seo_queries))
             characteristic_fingerprints.append(
                 _fingerprint(canonical_adaptive)
             )
@@ -716,6 +728,16 @@ def validate_size_specific_commercial_passports(
             "group_count": len(set(group_keys)),
             "neighbor_set_count": len(set(neighbor_artwork_fingerprints)),
             "seo_profile_count": len(set(seo_fingerprints)),
+            "active_seo_query_min": MIN_ACTIVE_SEO_QUERY_COUNT,
+            "active_seo_query_max": MAX_ACTIVE_SEO_QUERY_COUNT,
+            "seo_query_counts": seo_query_counts,
+            "recommended_artwork_seo_pool_range": list(
+                RECOMMENDED_ARTWORK_SEO_POOL_RANGE
+            ),
+            "recommended_seo_reserve_range": list(
+                RECOMMENDED_SEO_RESERVE_RANGE
+            ),
+            "artwork_seo_pool_has_hard_maximum": False,
             "adaptive_characteristic_profile_count": len(
                 set(characteristic_fingerprints)
             ),
@@ -735,6 +757,8 @@ def validate_size_specific_commercial_passports(
             "group_catalog_validation_required": True,
             "group_catalog_validation_executed": False,
             "manual_seo_semantic_review_required": True,
+            "artwork_seo_pool_review_required": True,
+            "seo_reserve_and_prohibited_review_required": True,
             "files_written": False,
             "render_executed": False,
             "wb_action_executed": False,
