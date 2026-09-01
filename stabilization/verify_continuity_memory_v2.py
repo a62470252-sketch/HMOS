@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.3"
+VERSION = "2.4"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -47,6 +47,16 @@ ROOT_DOCUMENTS = (
     "CHANGELOG.md",
     "decisions/README.md",
     "HOLSTORY_AI_KNOWLEDGE/README_HOLSTORY_PROJECT_KNOWLEDGE.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
+    "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+    "HOLSTORY_Production_Rules_v1.11.md",
+    "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+    "HOLSTORY_Card_QA_Checklist_v1.7.md",
+    "pipeline/validate_size_specific_commercial_passports_v1.py",
+    "pipeline/validate_catalog_grouping_v1.py",
 )
 ACTIVE_SECURITY_DOCUMENTS = (
     "AGENTS.md",
@@ -56,6 +66,16 @@ ACTIVE_SECURITY_DOCUMENTS = (
     "CHANGELOG.md",
     "decisions/README.md",
     "HOLSTORY_AI_KNOWLEDGE/README_HOLSTORY_PROJECT_KNOWLEDGE.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
+    "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+    "HOLSTORY_Production_Rules_v1.11.md",
+    "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+    "HOLSTORY_Card_QA_Checklist_v1.7.md",
+    "pipeline/validate_size_specific_commercial_passports_v1.py",
+    "pipeline/validate_catalog_grouping_v1.py",
     "stabilization/README.md",
     "stabilization/KNOWN_GAPS.md",
 )
@@ -281,6 +301,13 @@ def _require_order(text: str, tokens: Iterable[str]) -> None:
         raise _error(STATE_CONSISTENCY_INVALID)
 
 
+def _python_version(text: str) -> str:
+    matches = re.findall(r'^VERSION = "([0-9]+\.[0-9]+)"$', text, re.MULTILINE)
+    if len(matches) != 1:
+        raise _error(STATE_CONSISTENCY_INVALID)
+    return matches[0]
+
+
 def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None:
     agents = documents["AGENTS.md"]
     start = documents["START_HERE.md"]
@@ -289,6 +316,24 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
     knowledge = documents[
         "HOLSTORY_AI_KNOWLEDGE/README_HOLSTORY_PROJECT_KNOWLEDGE.md"
     ]
+    manifest = documents[
+        "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+        "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md"
+    ]
+    index = documents[
+        "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+        "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md"
+    ]
+    production = documents[
+        "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+        "HOLSTORY_Production_Rules_v1.11.md"
+    ]
+    card_qa = documents[
+        "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+        "HOLSTORY_Card_QA_Checklist_v1.7.md"
+    ]
+    size_validator = documents["pipeline/validate_size_specific_commercial_passports_v1.py"]
+    catalog_validator = documents["pipeline/validate_catalog_grouping_v1.py"]
     stabilization = documents["stabilization/README.md"]
 
     if (
@@ -300,22 +345,24 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         start,
         ("`AGENTS.md`", "`CURRENT_STATE.md`", "`DATA_SOURCES.md`", "`decisions/README.md`"),
     )
-    if "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md" not in start:
+    if "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md" not in start:
         raise _error(STATE_CONSISTENCY_INVALID)
     _require_order(
         knowledge,
         (
-            "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md",
-            "HOLSTORY_KNOWLEDGE_INDEX_v1.10.md",
+            "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md",
+            "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
             "HOLSTORY_Production_Rules_v1.8.md",
             "HOLSTORY_Production_Rules_v1.9.md",
             "HOLSTORY_Production_Rules_v1.10.md",
+            "HOLSTORY_Production_Rules_v1.11.md",
             "HOLSTORY_SEO_Standard_v1.3.md",
             "HOLSTORY_SEO_Standard_v1.4.md",
             "HOLSTORY_SEO_Standard_v1.5.md",
             "HOLSTORY_Card_QA_Checklist_v1.4.md",
             "HOLSTORY_Card_QA_Checklist_v1.5.md",
             "HOLSTORY_Card_QA_Checklist_v1.6.md",
+            "HOLSTORY_Card_QA_Checklist_v1.7.md",
         ),
     )
     required_current = (
@@ -344,6 +391,20 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "`30–60`",
         "`20–30`",
         "`10–20`",
+        "Manifest `v1.17`",
+        "Knowledge Index `v1.11`",
+        "`v1.8 → v1.9 → v1.10 → v1.11`",
+        "`v1.4 → v1.5 → v1.6 → v1.7`",
+        "square/vertical/horizontal не смешиваются",
+        "Каждый eligible SKU входит ровно",
+        "без транзитивного",
+        "no filler",
+        "хвостов `1–2`",
+        "validate_catalog_grouping_v1.py",
+        "catalog PASS не",
+        "source-receipt schema contract",
+        "порядок сторон exact size не определяет vertical/horizontal",
+        "остаётся блокером",
     )
     if any(token not in current for token in required_current):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -370,8 +431,132 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "`30–60`",
         "`20–30`",
         "`10–20`",
+        "Manifest `v1.17`",
+        "Knowledge Index `v1.11`",
+        "`v1.8 → v1.9 → v1.10 → v1.11`",
+        "`v1.4 → v1.5 → v1.6 → v1.7`",
+        "квадратные, вертикальные и",
+        "горизонтальные пулы не смешиваются",
+        "Каждый eligible SKU входит ровно в одну",
+        "без транзитивного моста",
+        "no filler",
+        "хвостов `1–2`",
+        "validate_catalog_grouping_v1.py",
+        "не provenance и не реальный",
+        "не создаёт receipt/реестр",
+        "только formal internal consistency",
+        "Запись сторон physical size не является authority",
     )
     if any(token not in data for token in required_data):
+        raise _error(STATE_CONSISTENCY_INVALID)
+    required_knowledge = (
+        "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md",
+        "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
+        "HOLSTORY_Production_Rules_v1.11.md",
+        "HOLSTORY_Card_QA_Checklist_v1.7.md",
+        "версию\n`1.5`",
+        "validate_catalog_grouping_v1.py",
+        "версии `1.0`",
+        "square/vertical/horizontal не смешиваются",
+        "не заявляет whole-catalog PASS",
+        "scanner pipeline пока не создаёт эту receipt schema",
+        "чисел non-square размера не определяет vertical/horizontal",
+        "`40/25/15/15/5`",
+        "`сборник`",
+    )
+    required_manifest = (
+        "Project Continuity Manifest v1.17",
+        "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
+        "HOLSTORY_Production_Rules_v1.11.md",
+        "HOLSTORY_Card_QA_Checklist_v1.7.md",
+        "validate_size_specific_commercial_passports_v1.py",
+        "validate_catalog_grouping_v1.py",
+        "square/vertical/horizontal",
+        "one eligible SKU exactly one group",
+        "полное pairwise evidence без транзитивного моста",
+        "Действующий scanner pipeline пока не создаёт эту schema",
+        "vertical/horizontal из порядка сторон",
+        "Release и WB upload остаются\n`BLOCKED`",
+    )
+    required_index = (
+        "Knowledge Index v1.11",
+        "Project Continuity Manifest v1.17",
+        "HOLSTORY_Production_Rules_v1.11.md",
+        "HOLSTORY_Card_QA_Checklist_v1.7.md",
+        "validate_catalog_grouping_v1.py",
+        "square/vertical/horizontal не смешиваются",
+        "local PASS не равен catalog readiness",
+        "без доказательства provenance",
+        "не выводится из порядка сторон",
+        "`40/25/15/15/5`",
+        "`сборник`",
+    )
+    required_production = (
+        "PR-40-006 — Точная группа и соседи каждого Seller SKU",
+        "Квадратные, вертикальные и горизонтальные пулы не смешиваются",
+        "Порядок чисел физического размера не определяет `vertical`/`horizontal`",
+        "Каждый eligible SKU входит ровно в одну WB Marketplace Group",
+        "Один canonical Artwork не повторяется внутри одной группы",
+        "PR-40-007 — Совместимость без транзитивного моста",
+        "полном попарном покрытии",
+        "Целевой размер группы — `28`",
+        "Жёсткий максимум — `30`",
+        "Искусственные хвосты по `1–2`",
+        "Seller Article и WB Article являются разными полями",
+        "`WB Marketplace Group` определяет",
+        "`Group Profile` определяет",
+        "`Category Layout` определяет",
+        "PASS не означает\n   готовность группировки всего каталога",
+        "Веса `40/25/15/15/5`",
+        "Автоматическая группа `сборник` не действует",
+        "Требование одного визуального стиля",
+        "Catalog validator не доказывает происхождение receipt",
+        "успешный результат означает только formal internal consistency",
+    )
+    required_qa = (
+        "Card QA Checklist v1.7",
+        "CAT-QA-001 — Source receipt и точная identity",
+        "CAT-QA-002 — Полнота и однозначность membership",
+        "CAT-QA-003 — Однородность группы и ориентация",
+        "квадратных, вертикальных и горизонтальных пулов",
+        "Действующий scanner pipeline пока не создаёт этот объект",
+        "Порядок чисел exact size не определяет `vertical`/`horizontal`",
+        "CAT-QA-004 — Вместимость и баланс",
+        "Цель `28`",
+        "группу больше `30`",
+        "Хвост по `1–2` позиции",
+        "CAT-QA-005 — Попарная совместимость",
+        "транзитивной цепочкой",
+        "CAT-QA-006 — Разделение сущностей",
+        "CAT-QA-007 — Граница результата",
+        "`real_catalog_pass_achieved=false`",
+        "`40/25/15/15/5`",
+        "`сборник`",
+    )
+    required_catalog_validator = (
+        'STATUS = "PASS_FORMAL_CATALOG_GROUPING_CONSISTENCY"',
+        "def _validate_orientation_for_size",
+        '"orientation_evidence_ref"',
+        '"source_receipt_internal_consistency_verified": True',
+        '"source_receipt_provenance_verified": False',
+        '"source_receipt_provenance_generation_still_required": True',
+        '"real_catalog_pass_achieved": False',
+        '"declared_eligible_scope_fully_covered": True',
+        '"exactly_one_group_per_declared_sku_verified": True',
+        '"complete_pairwise_compatibility_records_present": True',
+    )
+    if (
+        any(token not in knowledge for token in required_knowledge)
+        or any(token not in manifest for token in required_manifest)
+        or any(token not in index for token in required_index)
+        or any(token not in production for token in required_production)
+        or any(token not in card_qa for token in required_qa)
+        or any(token not in catalog_validator for token in required_catalog_validator)
+        or _python_version(size_validator) != "1.5"
+        or _python_version(catalog_validator) != "1.0"
+        or "`1.5`" not in knowledge
+        or "`1.0`" not in knowledge
+    ):
         raise _error(STATE_CONSISTENCY_INVALID)
     if f"PHASE_{latest_phase}_" not in stabilization or "RELEASE_BLOCKED" not in stabilization:
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -393,6 +578,10 @@ def _validate_authority_records(root: Path) -> None:
     commercial, _ = _read_document(
         root,
         "decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md",
+    )
+    integration, _ = _read_document(
+        root,
+        "decisions/2026-09-01-grouping-rules-continuity-and-catalog-validator.md",
     )
     required_media = (
         "10 shared visual cards",
@@ -430,6 +619,16 @@ def _validate_authority_records(root: Path) -> None:
         "Смысловые дубли нельзя ставить вместе",
         "предпочтительно `28` картин",
         "допустимый максимум — `30` картин",
+        "одна группа объединяет один тип товара и один точный размер / формат",
+        "`КИ`, `КИД`, `КТ` и `КИП` не смешиваются",
+        "квадратные, вертикальные и горизонтальные пулы не смешиваются",
+        "каждый подходящий точный SKU входит ровно в одну группу",
+        "одна и та же картина не повторяется внутри группы",
+        "цепочка `A≈B`, `B≈C` не разрешает объединять",
+        "каталог распределяется сбалансированно без искусственных хвостов",
+        "не дополняется чужими сюжетами ради числа",
+        "Исторические веса сходства `40/25/15/15/5`",
+        "группы `сборник` не является действующим автоматическим",
         "покрытие уровней `A–D`",
         "не имеет жёсткого",
         "`30–60`",
@@ -439,11 +638,33 @@ def _validate_authority_records(root: Path) -> None:
         "типа `КИ`",
         "эти ветки остаются fail-closed",
     )
+    required_integration = (
+        "не изменяет и не переопределяет",
+        "один seller type и один точный размер/формат",
+        "квадратные, вертикальные и горизонтальные пулы не смешиваются",
+        "каждый eligible SKU входит ровно в одну группу",
+        "транзитивный мост не заменяет попарную совместимость",
+        "целевой размер группы равен `28`",
+        "жёсткий максимум равен `30`",
+        "необоснованных хвостов по",
+        "`1–2` позиции",
+        "Seller Article и WB Article",
+        "WB Marketplace Group, Group Profile и Category Layout",
+        "локальный PASS одного размерного пакета не означает готовность каталога",
+        "веса `40/25/15/15/5`",
+        "автоматическая группа `сборник`",
+        "не читает Excel и не создаёт реестр",
+        "Catalog validator не перечитывает XLSX",
+        "реальный catalog PASS невозможен",
+        "Orientation точного SKU является отдельным evidence-backed полем",
+        "Порядок двух чисел физического размера не",
+    )
     if (
         any(token not in media for token in required_media)
         or any(token not in product for token in required_product)
         or any(token not in depth for token in required_depth)
         or any(token not in commercial for token in required_commercial)
+        or any(token not in integration for token in required_integration)
     ):
         raise _error(STATE_CONSISTENCY_INVALID)
     assignments = re.findall(
@@ -509,6 +730,8 @@ def validate_continuity_memory(root: Path) -> dict[str, object]:
         "authority_fact_consistent": True,
         "knowledge_entrypoint_current": True,
         "commercial_passport_rule_chain_consistent": True,
+        "catalog_grouping_rule_chain_consistent": True,
+        "catalog_validator_contract_current": True,
         "mutation_allowed": False,
         "release_allowed": False,
     }

@@ -1,6 +1,6 @@
 # CURRENT STATE — HMOS / HOLSTORY
 
-Updated: 2026-08-30<br>
+Updated: 2026-09-02<br>
 Lifecycle state: `STABILIZATION`<br>
 Release state: `BLOCKED`<br>
 Phase 28 operational authorization: `USER_CONFIRMED_AUTHORIZED_NOT_YET_EXECUTED`<br>
@@ -72,9 +72,9 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   натяжке изображение продолжается на боковых сторонах картины, а холст
   закрепляется с обратной стороны подрамника; этот объективный факт может
   повторяться между размерами. Восстановлена обязательная накопительная цепочка
-  Manifest `v1.16` / Knowledge Index `v1.10` / Production Rules
-  `v1.8 → v1.9 → v1.10` / SEO Standard `v1.3 → v1.4 → v1.5` / Card QA
-  `v1.4 → v1.5 → v1.6`. Поля `Назначение подарка`, `Повод` и
+  Manifest `v1.17` / Knowledge Index `v1.11` / Production Rules
+  `v1.8 → v1.9 → v1.10 → v1.11` / SEO Standard `v1.3 → v1.4 → v1.5` /
+  Card QA `v1.4 → v1.5 → v1.6 → v1.7`. Поля `Назначение подарка`, `Повод` и
   `Особенности картины` должны содержать ровно по `3` правдивых значения.
   Для особенностей `с креплением` обязательно во всех позициях как внутренний
   фильтр HOLSTORY; ещё два значения выбираются из утверждённого правдивого
@@ -86,10 +86,31 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   Валидатор также проверяет предел названия `60`, одно значение
   `Рисунок картины`, словари подарка/повода, стандартные факты и ссылки на
   правила; полная релевантность SEO и баланс всего каталога остаются ручным
-  этапом. См.
+  этапом.
+  Полный owner-confirmed блок группировки теперь накопительно активирован без
+  изменения решения 30.08.2026. Одна группа содержит один seller type, один
+  точный размер/формат и одну ориентацию; `КИ`/`КИД`/`КТ`/`КИП` и
+  square/vertical/horizontal не смешиваются. Каждый eligible SKU входит ровно
+  в одну группу, canonical Artwork не повторяется, а каждая пара участников
+  требует подтверждения search intent и visual subject без транзитивного
+  моста. Цель `28` остаётся метрикой, максимум `30` блокирующий; меньшая группа
+  требует причины, завершённого candidate review, no filler и balance review
+  без необоснованных хвостов `1–2`.
+  Валидатор размерного пакета обновлён до `1.5` и по-прежнему честно не
+  выполняет whole-catalog QA. Добавлен отдельный read-only catalog validator
+  `pipeline/validate_catalog_grouping_v1.py` версии `1.0`. Он проверяет только
+  formal hash/schema/internal consistency переданных manifest и внешнего
+  source-receipt schema contract. Действующий scanner pipeline эту receipt
+  schema пока не создаёт; отдельный разрешённый этап доверенного provenance
+  остаётся блокером. Реальный hash-bound catalog manifest/trusted receipt не
+  создан, поэтому catalog PASS не выполнялся, группы и соседи не назначались.
+  Orientation в будущем receipt является отдельным evidence-backed полем:
+  порядок сторон exact size не определяет vertical/horizontal, кроме
+  обязательной square-классификации равных сторон. См.
   `decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md` и
+  `decisions/2026-09-01-grouping-rules-continuity-and-catalog-validator.md`,
   `pipeline/validate_size_specific_commercial_passports_v1.py`.
-  Версия `1.4` принимает только стандартные интерьерные картины `КИ`; `КИД`,
+  Версия `1.5` принимает только стандартные интерьерные картины `КИ`; `КИД`,
   `КТ`, `КИП` и другие ветки остаются fail-closed до утверждения их точных
   категорий и схем характеристик.
 - The current chat's confirmed marketplace conclusions are now durable. Beauty

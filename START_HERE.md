@@ -1,6 +1,6 @@
 # START HERE — HMOS / HOLSTORY
 
-Updated: 2026-08-30<br>
+Updated: 2026-09-02<br>
 Status: active project entry point
 
 ## Purpose
@@ -45,12 +45,34 @@ without a later direct owner instruction naming this exact task. See
 `decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md`.
 
 Для этой проверки обязательно загружается существующая накопительная цепочка:
-Manifest `v1.16`, Knowledge Index `v1.10`, Production Rules
-`v1.8 → v1.9 → v1.10`, SEO Standard `v1.3 → v1.4 → v1.5` и Card QA
-Checklist `v1.4 → v1.5 → v1.6`. Один точный Seller SKU относится к одной
-товарной ветке и получает один SEO-паспорт. Название ограничено `60`
+Manifest `v1.17`, Knowledge Index `v1.11`, Production Rules
+`v1.8 → v1.9 → v1.10 → v1.11`, SEO Standard `v1.3 → v1.4 → v1.5` и Card QA
+Checklist `v1.4 → v1.5 → v1.6 → v1.7`. Один точный Seller SKU относится к
+одной товарной ветке и получает один SEO-паспорт. Название ограничено `60`
 символами; поле называется `Повод`; `Рисунок картины` содержит одно значение
 из действующего 40-значного доказательного словаря.
+
+Окончательная группа содержит один seller type, один точный размер/формат и
+одну ориентацию. `КИ`/`КИД`/`КТ`/`КИП`, а также квадратные, вертикальные и
+горизонтальные пулы не смешиваются. Каждый eligible SKU входит ровно в одну
+группу; Artwork не повторяется; совместимость подтверждается для каждой пары
+без транзитивного моста. Цель группы — `28`, максимум — `30`; меньший размер
+требует доказанной причины, no filler и balance review без необоснованных
+хвостов `1–2`.
+
+`pipeline/validate_size_specific_commercial_passports_v1.py` версии `1.5`
+проверяет только пакет размеров одной картины. Отдельный read-only
+`pipeline/validate_catalog_grouping_v1.py` версии `1.0` проверяет полный
+eligible scope по hash-bound manifest и внешнему source-receipt schema
+contract. Действующий scanner pipeline пока не создаёт эту receipt schema;
+нужен отдельный разрешённый этап доверенного формирования provenance. Поэтому
+валидатор сообщает только formal internal consistency, а не реальный catalog
+PASS. Ни один validator не назначает группы или соседей.
+
+Orientation точного SKU приходит отдельным evidence-backed полем. Порядок
+чисел размера не определяет vertical/horizontal: `28х35` может иметь любую из
+этих ориентаций. Только равные стороны требуют square, а non-square запрещает
+square. Содержательный owner-review остаётся обязательным.
 
 По прямому решению владельца поля `Назначение подарка`, `Повод` и
 `Особенности картины` должны содержать ровно по `3` правдивых значения. Сейчас
@@ -65,7 +87,8 @@ Checklist `v1.4 → v1.5 → v1.6`. Один точный Seller SKU относ�
 `A–D`, естественность описания и каталоговая совместимость соседей требуют
 отдельной содержательной проверки даже после машинного PASS.
 
-Версия валидатора `1.2` ограничена стандартными интерьерными картинами `КИ`.
+Версия валидатора размерного пакета `1.5` ограничена стандартными интерьерными
+картинами `КИ`.
 Для `КИД`, `КТ`, `КИП` и других товарных веток она работает fail-closed до
 утверждения отдельных категорий и схем характеристик; наличие префикса не
 считается доказательством поддержки ветки.
@@ -165,7 +188,7 @@ binding. See `decisions/2026-08-24-photobank-edited-first-search-priority.md`.
 3. `DATA_SOURCES.md` — which source may supply each type of product data.
 4. `decisions/README.md` and the accepted decision records relevant to the task.
 5. The existing HMOS continuity manifest for broader project knowledge:
-   `HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md`
+   `HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md`
 
 The 2026-08-09 `USER_CONFIRMED` records in `pipeline/` are later authorities for the mass-card-generator scope. They do not silently replace unrelated Approved HMOS knowledge.
 

@@ -24,23 +24,15 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
     def _fixture(self, parent: Path) -> Path:
         target = parent / "view"
         target.mkdir()
-        for name in (
-            "AGENTS.md",
-            "START_HERE.md",
-            "CURRENT_STATE.md",
-            "DATA_SOURCES.md",
-            "CHANGELOG.md",
-        ):
-            shutil.copy2(PROJECT_ROOT / name, target / name)
-        knowledge = target / "HOLSTORY_AI_KNOWLEDGE"
-        knowledge.mkdir()
-        shutil.copy2(
-            PROJECT_ROOT
-            / "HOLSTORY_AI_KNOWLEDGE"
-            / "README_HOLSTORY_PROJECT_KNOWLEDGE.md",
-            knowledge / "README_HOLSTORY_PROJECT_KNOWLEDGE.md",
+        for relative in memory.ROOT_DOCUMENTS:
+            destination = target / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(PROJECT_ROOT / relative, destination)
+        shutil.copytree(
+            PROJECT_ROOT / "decisions",
+            target / "decisions",
+            dirs_exist_ok=True,
         )
-        shutil.copytree(PROJECT_ROOT / "decisions", target / "decisions")
         stabilization = target / "stabilization"
         stabilization.mkdir()
         for source in (PROJECT_ROOT / "stabilization").glob("*.md"):
@@ -83,7 +75,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.3")
+        self.assertEqual(result["version"], "2.4")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -95,16 +87,26 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         self.assertFalse(result["release_allowed"])
         self.assertTrue(result["knowledge_entrypoint_current"])
         self.assertTrue(result["commercial_passport_rule_chain_consistent"])
+        self.assertTrue(result["catalog_grouping_rule_chain_consistent"])
+        self.assertTrue(result["catalog_validator_contract_current"])
 
     def test_stale_knowledge_entrypoint_fails_closed(self) -> None:
         mutations = (
             (
+                "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md",
                 "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md",
-                "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.14.md",
             ),
             (
+                "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
                 "HOLSTORY_KNOWLEDGE_INDEX_v1.10.md",
-                "HOLSTORY_KNOWLEDGE_INDEX_v1.9.md",
+            ),
+            (
+                "HOLSTORY_Production_Rules_v1.11.md",
+                "HOLSTORY_Production_Rules_v1.10.md",
+            ),
+            (
+                "HOLSTORY_Card_QA_Checklist_v1.7.md",
+                "HOLSTORY_Card_QA_Checklist_v1.6.md",
             ),
             (
                 "HOLSTORY_SEO_Standard_v1.5.md",
@@ -129,6 +131,136 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
                     caught.exception.code,
                     memory.STATE_CONSISTENCY_INVALID,
                 )
+
+    def test_grouping_critical_rules_are_required_across_active_chain(self) -> None:
+        relative = (
+            "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+            "HOLSTORY_Production_Rules_v1.11.md"
+        )
+        mutations = (
+            (
+                "Квадратные, вертикальные и горизонтальные пулы не смешиваются",
+                "Ориентации можно смешивать",
+            ),
+            (
+                "Порядок чисел физического размера не определяет `vertical`/`horizontal`",
+                "Порядок чисел физического размера определяет ориентацию",
+            ),
+            (
+                "Каждый eligible SKU входит ровно в одну WB Marketplace Group",
+                "Eligible SKU может входить в несколько групп",
+            ),
+            (
+                "полном попарном покрытии",
+                "достаточно транзитивной цепочки",
+            ),
+            ("Жёсткий максимум — `30`", "Жёсткий максимум — `31`"),
+            (
+                "Искусственные хвосты по `1–2`",
+                "Хвосты разрешены без причины",
+            ),
+            (
+                "Catalog validator не доказывает происхождение receipt",
+                "Catalog validator доказывает происхождение receipt",
+            ),
+        )
+        for current, altered in mutations:
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                document = root / relative
+                source_text = document.read_text(encoding="utf-8")
+                self.assertIn(current, source_text)
+                self._write_text(
+                    document,
+                    source_text.replace(current, altered, 1),
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_catalog_validator_honest_boundary_is_required(self) -> None:
+        relative = "pipeline/validate_catalog_grouping_v1.py"
+        mutations = (
+            (
+                'STATUS = "PASS_FORMAL_CATALOG_GROUPING_CONSISTENCY"',
+                'STATUS = "PASS_CATALOG_GROUPING"',
+            ),
+            (
+                '"source_receipt_provenance_verified": False',
+                '"source_receipt_provenance_verified": True',
+            ),
+            (
+                '"source_receipt_provenance_generation_still_required": True',
+                '"source_receipt_provenance_generation_still_required": False',
+            ),
+            (
+                '"real_catalog_pass_achieved": False',
+                '"real_catalog_pass_achieved": True',
+            ),
+            (
+                "def _validate_orientation_for_size",
+                "def _orientation_from_dimension_order",
+            ),
+        )
+        for current, altered in mutations:
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                source = root / relative
+                source_text = source.read_text(encoding="utf-8")
+                self.assertIn(current, source_text)
+                self._write_text(source, source_text.replace(current, altered, 1))
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_orientation_rule_is_required_in_primary_decision(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            decision = self._decision(
+                root,
+                "2026-08-30-size-specific-passports-seo-groups-neighbors.md",
+            )
+            source_text = decision.read_text(encoding="utf-8")
+            current = "квадратные, вертикальные и горизонтальные пулы не смешиваются"
+            self.assertIn(current, source_text)
+            self._write_text(
+                decision,
+                source_text.replace(
+                    current,
+                    "ориентационные пулы можно смешивать",
+                    1,
+                ),
+            )
+            with self.assertRaises(memory.ContinuityError) as caught:
+                memory.validate_continuity_memory(root)
+            self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_active_validator_versions_are_read_from_code(self) -> None:
+        mutations = (
+            (
+                "pipeline/validate_size_specific_commercial_passports_v1.py",
+                'VERSION = "1.5"',
+                'VERSION = "1.4"',
+            ),
+            (
+                "pipeline/validate_catalog_grouping_v1.py",
+                'VERSION = "1.0"',
+                'VERSION = "0.9"',
+            ),
+        )
+        for relative, current, stale in mutations:
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                source = root / relative
+                source_text = source.read_text(encoding="utf-8")
+                self.assertIn(current, source_text)
+                self._write_text(
+                    source,
+                    source_text.replace(current, stale, 1),
+                )
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
 
     def test_commercial_feature_and_seo_rules_are_required(self) -> None:
         mutations = (

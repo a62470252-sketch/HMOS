@@ -110,7 +110,7 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertEqual(
             result["status"], "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
         )
-        self.assertEqual(result["version"], "1.4")
+        self.assertEqual(result["version"], "1.5")
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
         self.assertEqual(result["preferred_group_member_count"], 28)
@@ -118,6 +118,12 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertEqual(result["group_member_counts"], [3, 3])
         self.assertTrue(result["group_catalog_validation_required"])
         self.assertFalse(result["group_catalog_validation_executed"])
+        self.assertTrue(result["catalog_group_validator_required"])
+        self.assertFalse(result["catalog_group_validator_executed"])
+        self.assertTrue(result["orientation_pool_validation_required"])
+        self.assertFalse(result["orientation_pool_validation_executed"])
+        self.assertTrue(result["whole_catalog_membership_validation_required"])
+        self.assertFalse(result["whole_catalog_membership_validation_executed"])
         self.assertTrue(result["manual_seo_semantic_review_required"])
         self.assertEqual(result["active_seo_query_min"], 20)
         self.assertEqual(result["active_seo_query_max"], 30)

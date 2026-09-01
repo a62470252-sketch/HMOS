@@ -8,18 +8,19 @@
 
 Начинать нужно с действующего манифеста:
 
-`00_PROJECT_CONTROL/HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md`
+`00_PROJECT_CONTROL/HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md`
 
 Быстрый указатель действующих и исторических источников:
 
-`00_PROJECT_CONTROL/HOLSTORY_KNOWLEDGE_INDEX_v1.10.md`
+`00_PROJECT_CONTROL/HOLSTORY_KNOWLEDGE_INDEX_v1.11.md`
 
 Правила загружаются накопительно и именно в указанном порядке:
 
 1. Production Rules:
    `01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.8.md` →
    `01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.9.md` →
-   `01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.10.md`.
+   `01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.10.md` →
+   `01_PRODUCTION_RULES/Approved/HOLSTORY_Production_Rules_v1.11.md`.
 2. SEO Standard:
    `05_HOLSTORY_SEO/Approved/HOLSTORY_SEO_Standard_v1.3.md` →
    `05_HOLSTORY_SEO/Approved/HOLSTORY_SEO_Standard_v1.4.md` →
@@ -27,7 +28,8 @@
 3. Card QA Checklist:
    `06_HOLSTORY_QA/Approved/HOLSTORY_Card_QA_Checklist_v1.4.md` →
    `06_HOLSTORY_QA/Approved/HOLSTORY_Card_QA_Checklist_v1.5.md` →
-   `06_HOLSTORY_QA/Approved/HOLSTORY_Card_QA_Checklist_v1.6.md`.
+   `06_HOLSTORY_QA/Approved/HOLSTORY_Card_QA_Checklist_v1.6.md` →
+   `06_HOLSTORY_QA/Approved/HOLSTORY_Card_QA_Checklist_v1.7.md`.
 
 Последующая версия исправляет только конфликтующие положения предыдущих;
 остальные правила базовых версий продолжают действовать.
@@ -76,20 +78,44 @@ Product Data можно только в пределах полномочий д
 
 Дополнение проекта от 30.08.2026 не создаёт новый реестр. Оно связывает
 действующую цепочку Production Rules, SEO и QA с отдельным коммерческим
-паспортом каждого точного Seller SKU. Полное правило, включая целевой размер
-группы `28`, максимум `30`, обязательные поля по три значения и блокировку
-неподтверждённых значений поля `Особенности картины`, находится в корневом
-решении `decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md`.
-Машинно проверяемая часть выполняется существующим read-only валидатором
-`pipeline/validate_size_specific_commercial_passports_v1.py`.
-Его версия `1.2` подтверждает только стандартную ветку интерьерных картин
-`КИ`; остальные типы остаются fail-closed до утверждения своих схем.
+паспортом каждого точного Seller SKU. Первичная бизнес-authority сохраняется в
+`decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md`, а её
+накопительная интеграция — в Production Rules v1.11, Manifest v1.17,
+Knowledge Index v1.11 и Card QA v1.7.
+
+Критические правила: одна группа содержит один seller type, один точный
+размер/формат и одну ориентацию; `КИ`/`КИД`/`КТ`/`КИП` и
+square/vertical/horizontal не смешиваются; каждый eligible SKU входит ровно в
+одну группу; Artwork не повторяется; все пары подтверждены без транзитивного
+моста; цель равна `28`, максимум — `30`; меньшая группа требует доказанной
+причины, no filler и balance review без необоснованных хвостов `1–2`.
+
+Read-only validator размерного пакета
+`pipeline/validate_size_specific_commercial_passports_v1.py` имеет версию
+`1.5`, ограничен подтверждённой веткой стандартных интерьерных картин `КИ` и
+не заявляет whole-catalog PASS. Отдельный
+`pipeline/validate_catalog_grouping_v1.py` версии `1.0` проверяет полный
+eligible scope по hash-bound manifest и внешнему source-receipt schema
+contract, но только на formal hash/schema/internal consistency. Действующий
+scanner pipeline пока не создаёт эту receipt schema; доверенное формирование
+provenance требует отдельного разрешённого этапа, поэтому real catalog PASS
+остаётся недостигнутым. Validator ничего не назначает и не заменяет
+содержательный owner-review.
+
+Orientation exact SKU хранится как отдельное evidence-backed поле. Порядок
+чисел non-square размера не определяет vertical/horizontal; только equal-side
+размер обязан быть square, а non-square не может быть square.
+
+WB Marketplace Group, Group Profile и Category Layout являются разными
+identity. Индивидуальный визуальный стиль вариантов разрешён и не отменяет
+коммерческую совместимость по намерению и сюжету.
 
 Восстановленный пакет WB/MPSTATS/MarketGuru и пилот поиска от 29.08.2026
 используются как равноправные датированные источники с сохранением периода,
 метода, региона и объёма проверки. Они не отменяют требования фактической
 релевантности и не превращают фиксированные формулы весов в утверждённое
-правило.
+правило. Веса `40/25/15/15/5`, автоматическая группа `сборник` и единый
+визуальный стиль всех вариантов одной карточки не входят в active rules.
 
 ## Исторические версии
 

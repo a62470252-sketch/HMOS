@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 
-VERSION = "1.4"
+VERSION = "1.5"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
 MAX_MARKETPLACE_NAME_LENGTH = 60
@@ -152,13 +152,19 @@ REQUIRED_RULE_SOURCE_REFS = (
     "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
     "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.16.md",
     "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
     "HOLSTORY_KNOWLEDGE_INDEX_v1.10.md",
+    "HOLSTORY_AI_KNOWLEDGE/00_PROJECT_CONTROL/"
+    "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
     "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
     "HOLSTORY_Production_Rules_v1.8.md",
     "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
     "HOLSTORY_Production_Rules_v1.9.md",
     "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
     "HOLSTORY_Production_Rules_v1.10.md",
+    "HOLSTORY_AI_KNOWLEDGE/01_PRODUCTION_RULES/Approved/"
+    "HOLSTORY_Production_Rules_v1.11.md",
     "HOLSTORY_AI_KNOWLEDGE/05_HOLSTORY_SEO/Approved/"
     "HOLSTORY_SEO_Standard_v1.3.md",
     "HOLSTORY_AI_KNOWLEDGE/05_HOLSTORY_SEO/Approved/"
@@ -171,7 +177,10 @@ REQUIRED_RULE_SOURCE_REFS = (
     "HOLSTORY_Card_QA_Checklist_v1.5.md",
     "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
     "HOLSTORY_Card_QA_Checklist_v1.6.md",
+    "HOLSTORY_AI_KNOWLEDGE/06_HOLSTORY_QA/Approved/"
+    "HOLSTORY_Card_QA_Checklist_v1.7.md",
     "decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md",
+    "decisions/2026-09-01-grouping-rules-continuity-and-catalog-validator.md",
     "pipeline/recovered_seo_documents_v1.json",
     "pipeline/recovered_seo_documents_v2.json",
 )
@@ -756,6 +765,12 @@ def validate_size_specific_commercial_passports(
             ),
             "group_catalog_validation_required": True,
             "group_catalog_validation_executed": False,
+            "catalog_group_validator_required": True,
+            "catalog_group_validator_executed": False,
+            "orientation_pool_validation_required": True,
+            "orientation_pool_validation_executed": False,
+            "whole_catalog_membership_validation_required": True,
+            "whole_catalog_membership_validation_executed": False,
             "manual_seo_semantic_review_required": True,
             "artwork_seo_pool_review_required": True,
             "seo_reserve_and_prohibited_review_required": True,

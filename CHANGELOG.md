@@ -1,5 +1,46 @@
 # Project memory changelog
 
+## 2026-09-02
+
+- Независимое ревью заблокировало и исправило вывод orientation из порядка
+  сторон: non-square `28х35` может быть vertical или horizontal только по
+  отдельному evidence-backed полю; равные стороны требуют square.
+- Catalog validator больше не заявляет реальный catalog PASS или provenance
+  из XLSX. Он возвращает только formal hash/schema/internal consistency
+  внешнего receipt contract и явно оставляет trusted receipt generation
+  отдельным будущим блокером. Действующий scanner pipeline эту schema не
+  создаёт и не расширялся.
+
+## 2026-09-01
+
+- По прямому разрешению владельца полный блок из `21` действующего требования
+  группировки и соседства интегрирован накопительными версиями Production
+  Rules `v1.11`, Manifest `v1.17`, Knowledge Index `v1.11` и Card QA `v1.7`.
+  Первичное решение 30.08.2026 не изменено и остаётся business authority.
+- В active memory закреплены one type/size/orientation per group,
+  раздельность `КИ`/`КИД`/`КТ`/`КИП` и square/vertical/horizontal,
+  one eligible SKU exactly one group, no repeated Artwork, полный pairwise
+  review без транзитивного моста, target `28`, max `30`, доказанная малая
+  группа, no filler, balance/no unjustified tails и точные identity boundaries.
+- Валидатор размерного пакета обновлён до `1.5`; он сохраняет узкую границу и
+  явно сообщает, что orientation/whole-catalog membership не проверены.
+  Добавлен отдельный read-only catalog validator `v1.0`, принимающий hash-bound
+  manifest и внешний source-receipt schema contract. Он проверяет только
+  formal hash/schema/internal consistency, не читает Excel, не создаёт receipt
+  и не назначает группы или соседей. Действующий scanner pipeline пока не
+  формирует эту schema; доверенный provenance остаётся отдельным блокером.
+- Исправлено ошибочное выведение orientation из порядка сторон: non-square
+  `28х35` может быть vertical или horizontal при отдельном evidence reference.
+  Равные стороны требуют square, а non-square не может быть square.
+- Активные точки входа исправлены с ошибочного `validator v1.2` на фактическую
+  версию. Continuity-validator усиливается от фактического baseline `2.3` без
+  использования ошибочной ссылки `2.1` из внешнего аудита.
+- Веса `40/25/15/15/5`, автоматическая группа `сборник` и единый визуальный
+  стиль всех вариантов одной карточки оставлены historical/deprecated.
+- Реальные группы, соседи и catalog manifest не создавались; Approved Registry,
+  Product Data, XLSX, фотобанк, изображения и WB не изменялись. Preview,
+  render, Release, публикация, commit и push не выполнялись.
+
 ## 2026-08-30
 
 - Утверждён объём SEO для размерных коммерческих паспортов. Полный
