@@ -90,16 +90,31 @@ WB/MPSTATS/MarketGuru и новый пилот используются равн
 утверждения их точных категорий и схем характеристик валидатор обязан вернуть
 блокировку. Отдельный `pipeline/validate_catalog_grouping_v1.py` версии `1.0`
 проверяет whole-catalog manifest и внешний source-receipt schema contract, но
-не читает Excel, не создаёт receipt/реестр и не назначает группы. Действующий
-scanner pipeline пока не формирует эту schema; доверенное создание receipt
-требует отдельного разрешённого этапа. Поэтому текущий результат может
-подтвердить только formal internal consistency, не provenance и не реальный
-catalog PASS.
+сам не читает Excel, не создаёт receipt/реестр и не назначает группы.
+Действующий fail-closed scanner получил отдельный разрешённый режим и создал
+`pipeline/catalog_source_receipt_selected_90_v1.json` для точной принятой
+матрицы `15` Artwork / `90` SKU. Он проверил закрытые наборы `16` upload-книг /
+`26 055` строк и `10` поздних WB-книг / `27 388` строк через прежний безопасный
+reader, immutable bytes и повторную сверку источников. Все `90` выбранных SKU
+имеют полные exact Seller/WB/barcode identities. Для выбранных `90` SKU
+любой symbol-equivalent fallback блокируется до создания receipt. Это
+доверенный provenance только указанного scope; generic validator отдельно
+подтверждает лишь schema/hash/internal consistency переданного объекта, а не
+его происхождение и не реальный catalog PASS.
 
-Orientation точного SKU должна поступать отдельным evidence-backed полем.
+Полные `26 055` upload-позиций остаются product-existence scope, а не
+объявленным единым eligible grouping scope. Для них не собрано отдельное
+orientation evidence каждого non-square SKU. Поэтому реальный catalog PASS,
+группы и соседи не созданы. См.
+`decisions/2026-09-02-trusted-catalog-source-receipt-selected-90.md`.
+
+Orientation точного SKU должна поступать отдельным evidence-backed полем. Для
+выбранных `90` SKU источником служит только pinned `confirmed_formats` принятой
+матрицы; значение `vertical` не выведено из порядка сторон.
 Запись сторон physical size не является authority для vertical/horizontal:
-один non-square exact size может иметь обе ориентации в разных SKU. Равные
-стороны требуют square; non-square не может быть square.
+один non-square
+exact size может иметь обе ориентации в разных SKU. Равные стороны требуют
+square; non-square не может быть square.
 
 The cleaned old copy at
 `<USERPROFILE>/Downloads/Картины интерьерные (2)` is not an active source root.

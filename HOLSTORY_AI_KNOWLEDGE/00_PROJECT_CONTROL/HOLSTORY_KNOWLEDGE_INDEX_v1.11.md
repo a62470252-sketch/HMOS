@@ -61,6 +61,11 @@ Index v1.10. Предыдущие документы загружаются на
 - `pipeline/validate_catalog_grouping_v1.py` — полный eligible catalog по
   hash-bound manifest и внешнему source-receipt schema contract; только formal
   internal consistency, без доказательства provenance;
+- `pipeline/profile_size_wb_binding_applier_v1.py` — доверенное формирование
+  `pipeline/catalog_source_receipt_selected_90_v1.json` только для принятой
+  матрицы `15` Artwork / `90` SKU после полной проверки зарегистрированных
+  upload/WB XLSX; внутри этого scope допускаются только `90/90` exact
+  Seller/WB/barcode identities, любой symbol-equivalent fallback блокируется;
 - `stabilization/verify_continuity_memory_v2.py` — защита активной памяти.
 
 Ни один validator не создаёт группы, не назначает соседей и не разрешает WB

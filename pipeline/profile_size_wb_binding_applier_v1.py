@@ -101,6 +101,18 @@ REGISTERED_SOURCE_ROOT_INDEX_CONTRACT = {
     "recorded_on": "2026-08-22",
 }
 REGISTERED_WB_SOURCE_ROLE = "REGISTERED_WB_STORE_EXPORT_FACT"
+CATALOG_SOURCE_RECEIPT_SCHEMA_VERSION = "1.0"
+CATALOG_SOURCE_RECEIPT_ID = "HMOS-CATALOG-SOURCE-SELECTED-90-V1"
+CATALOG_SOURCE_RECEIPT_FILENAME = "catalog_source_receipt_selected_90_v1.json"
+CATALOG_SOURCE_RECEIPT_PATH = Path(__file__).with_name(
+    CATALOG_SOURCE_RECEIPT_FILENAME
+)
+CATALOG_RECEIPT_ORIENTATION_BY_CONFIRMED_FORMAT = {
+    "VERTICAL": "vertical",
+    "HORIZONTAL": "horizontal",
+    "SQUARE": "square",
+}
+CATALOG_RECEIPT_SUPPORTED_SELLER_TYPES = frozenset({"КИ", "КИД", "КТ", "КИП"})
 
 
 class ImmutableWorkbookSource(NamedTuple):
@@ -118,6 +130,16 @@ class GlobalWBJoinPreflight(NamedTuple):
 
     source_by_equivalence: dict[str, tuple[dict, ...]]
     target_by_equivalence: dict[str, tuple[str, ...]]
+
+
+class CatalogSourceScan(NamedTuple):
+    """One complete in-memory scan of both registered immutable source sets."""
+
+    upload_inputs: tuple[ImmutableWorkbookSource, ...]
+    wb_inputs: tuple[ImmutableWorkbookSource, ...]
+    upload_records: tuple[dict, ...]
+    wb_identity_records: tuple[dict, ...]
+    file_records: tuple[dict, ...]
 
 
 def _enforce_apply_lock(*, validate_only: bool) -> None:
@@ -1071,6 +1093,220 @@ def _scan_registered_wb_exports(
     return selected_records
 
 
+def _verify_captured_source_set_unchanged(
+    source_directory: Path,
+    inputs: tuple[ImmutableWorkbookSource, ...],
+    *,
+    error_prefix: str,
+) -> None:
+    """Recheck one closed source set after scanning without exposing its paths."""
+
+    expected_names = {item.name for item in inputs}
+    try:
+        observed_names = {
+            path.name
+            for path in source_directory.iterdir()
+            if path.is_file() and path.suffix.casefold() == ".xlsx"
+        }
+    except OSError:
+        raise _matrix_error(
+            f"{error_prefix}_DIRECTORY_UNREADABLE",
+            "one registered source directory cannot be reverified",
+        ) from None
+    if observed_names != expected_names:
+        raise _matrix_error(
+            f"{error_prefix}_FILE_SET_CHANGED",
+            "one registered closed source set changed during validation",
+        )
+    for source in inputs:
+        path = binding_runtime.contained_target(source_directory, source.name)
+        try:
+            observed = path.read_bytes()
+        except OSError:
+            raise _matrix_error(
+                f"{error_prefix}_FILE_UNAVAILABLE",
+                "one registered source workbook cannot be reverified",
+            ) from None
+        if observed != source.content:
+            raise _matrix_error(
+                f"{error_prefix}_FILE_CHANGED",
+                "one registered source workbook changed during validation",
+            )
+
+
+def _catalog_receipt_file_record(
+    workbook_input: ImmutableWorkbookSource,
+    expected_row_count: int,
+    actual_row_count: int,
+    source_role: str,
+) -> dict:
+    return {
+        "filename": workbook_input.name,
+        "byte_size": len(workbook_input.content),
+        "sha256": hashlib.sha256(workbook_input.content).hexdigest(),
+        "product_sheet": PRODUCT_SHEET_NAME,
+        "header_row": WORKBOOK_HEADER_ROW,
+        "instruction_row": WORKBOOK_INSTRUCTION_ROW,
+        "first_data_row": WORKBOOK_FIRST_DATA_ROW,
+        "required_headers": [
+            SELLER_HEADER,
+            WB_HEADER,
+            _required_barcode_header(source_role),
+        ],
+        "expected_row_count": expected_row_count,
+        "actual_row_count": actual_row_count,
+    }
+
+
+def _scan_catalog_source_sets(
+    upload_catalog_directory: Path,
+    wb_export_directory: Path,
+    *,
+    identity_scanner=None,
+) -> CatalogSourceScan:
+    """Run the existing scanner over both complete registered source sets."""
+
+    current_index, _, root_index = _load_registered_source_chain(
+        REGISTERED_SOURCE_INDEX_PATH
+    )
+    upload_source_set = root_index.get("planned_upload_catalogs")
+    wb_source_set = current_index.get("wb_store_exports")
+    if not isinstance(upload_source_set, dict) or not isinstance(wb_source_set, dict):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SOURCE_INDEX_INVALID",
+            "registered source indexes do not contain both required source sets",
+        )
+    upload_files = upload_source_set.get("files")
+    wb_files = wb_source_set.get("files")
+    if not isinstance(upload_files, list) or not isinstance(wb_files, list):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SOURCE_INDEX_INVALID",
+            "registered source indexes contain an invalid file list",
+        )
+    upload_expected = {
+        item.get("name"): item.get("seller_article_rows")
+        for item in upload_files
+        if isinstance(item, dict)
+    }
+    wb_expected = {
+        item.get("name"): item.get("record_count")
+        for item in wb_files
+        if isinstance(item, dict)
+    }
+    if (
+        len(upload_expected) != len(upload_files)
+        or len(wb_expected) != len(wb_files)
+        or any(
+            not isinstance(name, str)
+            or type(count) is not int
+            or count <= 0
+            for expected in (upload_expected, wb_expected)
+            for name, count in expected.items()
+        )
+    ):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SOURCE_INDEX_INVALID",
+            "registered source indexes contain invalid row-count metadata",
+        )
+
+    upload_inputs = _registered_upload_catalog_inputs(
+        upload_catalog_directory,
+        root_index,
+    )
+    wb_inputs = _registered_wb_export_inputs(
+        wb_export_directory,
+        index_path=REGISTERED_SOURCE_INDEX_PATH,
+    )
+    folded_names = [
+        item.name.casefold() for item in (*upload_inputs, *wb_inputs)
+    ]
+    if len(folded_names) != len(set(folded_names)):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SOURCE_FILENAME_COLLISION",
+            "registered source sets contain a cross-set filename collision",
+        )
+
+    scan = identity_scanner or _scan_workbook_identity_records
+    upload_records: list[dict] = []
+    wb_identity_records: list[dict] = []
+    file_records: list[dict] = []
+    for workbook_input in upload_inputs:
+        expected_rows = upload_expected[workbook_input.name]
+        identity_records = scan(
+            workbook_input,
+            "PRODUCT_UPLOAD_EXCEL",
+            full_workbook_mode=True,
+            expected_data_rows=expected_rows,
+        )
+        parsed_records: list[dict] = []
+        for identity_record in identity_records:
+            parsed = _parse_article(identity_record.get("seller_article"), None)
+            if parsed is None:
+                raise _matrix_error(
+                    "CATALOG_RECEIPT_UPLOAD_ARTICLE_INVALID",
+                    "one registered upload row has an invalid seller article",
+                )
+            parsed.update(identity_record)
+            parsed_records.append(parsed)
+        upload_records.extend(parsed_records)
+        file_records.append(
+            _catalog_receipt_file_record(
+                workbook_input,
+                expected_rows,
+                len(identity_records),
+                "PRODUCT_UPLOAD_EXCEL",
+            )
+        )
+    if len(upload_records) != upload_source_set.get("seller_article_rows"):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_UPLOAD_ROW_COUNT_MISMATCH",
+            "registered upload rows differ from their closed source contract",
+        )
+    _index_scanned_upload_records(upload_records)
+
+    for workbook_input in wb_inputs:
+        expected_rows = wb_expected[workbook_input.name]
+        identity_records = scan(
+            workbook_input,
+            "WB_CABINET_EXPORT",
+            full_workbook_mode=True,
+            expected_data_rows=expected_rows,
+        )
+        wb_identity_records.extend(identity_records)
+        file_records.append(
+            _catalog_receipt_file_record(
+                workbook_input,
+                expected_rows,
+                len(identity_records),
+                "WB_CABINET_EXPORT",
+            )
+        )
+    if len(wb_identity_records) != wb_source_set.get("record_count"):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_WB_ROW_COUNT_MISMATCH",
+            "registered WB rows differ from their closed source contract",
+        )
+    _index_scanned_wb_records(wb_identity_records)
+
+    _verify_captured_source_set_unchanged(
+        upload_catalog_directory,
+        upload_inputs,
+        error_prefix="CATALOG_RECEIPT_UPLOAD_SOURCE",
+    )
+    _verify_captured_source_set_unchanged(
+        wb_export_directory,
+        wb_inputs,
+        error_prefix="CATALOG_RECEIPT_WB_SOURCE",
+    )
+    return CatalogSourceScan(
+        upload_inputs=upload_inputs,
+        wb_inputs=wb_inputs,
+        upload_records=tuple(upload_records),
+        wb_identity_records=tuple(wb_identity_records),
+        file_records=tuple(file_records),
+    )
+
+
 def _matrix_authoritative_records(
     matrix: dict,
     *,
@@ -1318,6 +1554,331 @@ def _build_global_wb_join_preflight(
             for key, articles in target_by_equivalence.items()
         },
     )
+
+
+def _catalog_receipt_scope_from_matrix(matrix: dict) -> tuple[dict, ...]:
+    """Read the exact selected-90 scope and explicit orientation evidence."""
+
+    artworks = matrix.get("artworks")
+    summary = matrix.get("summary")
+    if not isinstance(artworks, list) or not isinstance(summary, dict):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SCOPE_INVALID",
+            "accepted matrix has no exact catalog receipt scope",
+        )
+    if (
+        summary.get("selected_artworks") != 15
+        or summary.get("planned_artwork_size_records") != 90
+        or len(artworks) != 15
+    ):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SCOPE_INVALID",
+            "accepted matrix does not define the exact selected 15/90 scope",
+        )
+    result: list[dict] = []
+    seen_articles: set[str] = set()
+    for artwork_index, artwork in enumerate(artworks):
+        if not isinstance(artwork, dict):
+            raise _matrix_error(
+                "CATALOG_RECEIPT_SCOPE_INVALID",
+                "accepted matrix contains an invalid artwork scope record",
+            )
+        artwork_id = artwork.get("artwork_id")
+        seller_type = artwork.get("seller_type")
+        confirmed_formats = artwork.get("confirmed_formats")
+        size_records = artwork.get("size_records")
+        if (
+            isinstance(artwork_id, bool)
+            or not isinstance(artwork_id, int)
+            or artwork_id <= 0
+            or seller_type not in CATALOG_RECEIPT_SUPPORTED_SELLER_TYPES
+            or not isinstance(confirmed_formats, list)
+            or len(confirmed_formats) != 1
+            or confirmed_formats[0]
+            not in CATALOG_RECEIPT_ORIENTATION_BY_CONFIRMED_FORMAT
+            or not isinstance(size_records, list)
+            or len(size_records) != 6
+        ):
+            raise _matrix_error(
+                "CATALOG_RECEIPT_SCOPE_INVALID",
+                "accepted matrix contains an invalid exact selected scope",
+            )
+        confirmed_format = confirmed_formats[0]
+        orientation = CATALOG_RECEIPT_ORIENTATION_BY_CONFIRMED_FORMAT[
+            confirmed_format
+        ]
+        artwork_key = f"{seller_type}{artwork_id}"
+        orientation_evidence_ref = (
+            f"pipeline/{ACCEPTED_MATRIX_FILENAME}#sha256:"
+            f"{ACCEPTED_MATRIX_SHA256}/artworks/{artwork_index}/confirmed_formats/0"
+        )
+        for record_index, record in enumerate(size_records):
+            if not isinstance(record, dict):
+                raise _matrix_error(
+                    "CATALOG_RECEIPT_SCOPE_INVALID",
+                    "accepted matrix contains an invalid size scope record",
+                )
+            exact_size = record.get("size_cm")
+            article = _seller_article_identity(record.get("seller_article"))
+            source_filename = record.get("source_file")
+            size_match = re.fullmatch(
+                r"([1-9][0-9]*)[\u0445x\u00d7]([1-9][0-9]*)",
+                exact_size if isinstance(exact_size, str) else "",
+            )
+            if (
+                size_match is None
+                or article != f"{artwork_key}({exact_size})"
+                or article in seen_articles
+                or not isinstance(source_filename, str)
+                or not source_filename
+                or Path(source_filename).name != source_filename
+                or Path(source_filename).suffix.casefold() != ".xlsx"
+            ):
+                raise _matrix_error(
+                    "CATALOG_RECEIPT_SCOPE_INVALID",
+                    "accepted matrix contains an invalid exact SKU scope record",
+                )
+            first_side, second_side = map(int, size_match.groups())
+            if (first_side == second_side) != (orientation == "square"):
+                raise _matrix_error(
+                    "CATALOG_RECEIPT_ORIENTATION_CONFLICT",
+                    "accepted matrix square evidence conflicts with the exact size",
+                )
+            seen_articles.add(article)
+            result.append(
+                {
+                    "seller_article": article,
+                    "artwork_id": artwork_id,
+                    "artwork_key": artwork_key,
+                    "seller_type": seller_type,
+                    "exact_size": exact_size,
+                    "width_cm": first_side,
+                    "height_cm": second_side,
+                    "orientation": orientation,
+                    "orientation_evidence_ref": orientation_evidence_ref,
+                    "source_filename": source_filename,
+                    "matrix_artwork_index": artwork_index,
+                    "matrix_record_index": record_index,
+                }
+            )
+    if len(result) != 90 or len(seen_articles) != 90:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SCOPE_INVALID",
+            "accepted matrix does not contain exactly 90 unique selected SKU",
+        )
+    return tuple(result)
+
+
+def _catalog_receipt_digest(receipt: dict) -> str:
+    payload = {
+        key: value for key, value in receipt.items() if key != "receipt_sha256"
+    }
+    try:
+        canonical = json.dumps(
+            payload,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, UnicodeError):
+        raise _matrix_error(
+            "CATALOG_RECEIPT_SERIALIZATION_INVALID",
+            "catalog source receipt cannot be serialized canonically",
+        ) from None
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def build_catalog_source_receipt_selected_90(
+    upload_catalog_directory: Path,
+    wb_export_directory: Path,
+    *,
+    identity_scanner=None,
+) -> dict:
+    """Build one trusted, path-free receipt for the pinned selected-90 scope."""
+
+    try:
+        pipeline_bytes_before = Path(__file__).read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_PIPELINE_UNREADABLE",
+            "the intended source pipeline cannot be captured",
+        ) from None
+    matrix = _load_accepted_matrix(ACCEPTED_MATRIX_PATH)
+    scope_records = _catalog_receipt_scope_from_matrix(matrix)
+    source_scan = _scan_catalog_source_sets(
+        upload_catalog_directory,
+        wb_export_directory,
+        identity_scanner=identity_scanner,
+    )
+    upload_by_article = _index_scanned_upload_records(
+        list(source_scan.upload_records)
+    )
+    eligible_articles = {item["seller_article"] for item in scope_records}
+    selected_upload: dict[str, dict] = {}
+    for expected in scope_records:
+        article = expected["seller_article"]
+        actual = upload_by_article.get(article)
+        if actual is None or any(
+            actual.get(field) != expected.get(field)
+            for field in (
+                "artwork_id",
+                "seller_type",
+                "width_cm",
+                "height_cm",
+            )
+        ) or actual.get("source_file") != expected["source_filename"]:
+            raise _matrix_error(
+                "CATALOG_RECEIPT_UPLOAD_SCOPE_MISMATCH",
+                "registered upload sources differ from the selected exact SKU scope",
+            )
+        selected_upload[article] = actual
+    if set(selected_upload) != eligible_articles:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_UPLOAD_SCOPE_MISMATCH",
+            "registered upload sources do not cover the selected exact SKU scope",
+        )
+
+    parsed_wb_records: list[dict] = []
+    for identity_record in source_scan.wb_identity_records:
+        parsed = _parse_article(identity_record.get("seller_article"), None)
+        if parsed is None:
+            continue
+        if (
+            _scalar(identity_record.get("wb_article")) is None
+            and _scalar(identity_record.get("barcode")) is None
+        ):
+            continue
+        parsed.update(identity_record)
+        parsed_wb_records.append(parsed)
+    global_preflight = _build_global_wb_join_preflight(
+        list(source_scan.upload_records),
+        parsed_wb_records,
+    )
+    wb_by_article = _merge_registered_wb_records(
+        {},
+        parsed_wb_records,
+        eligible_articles,
+        global_preflight=global_preflight,
+    )
+    if set(wb_by_article) != eligible_articles:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_WB_SCOPE_INCOMPLETE",
+            "registered WB sources do not contain complete identities for all selected SKU",
+        )
+    for article in sorted(eligible_articles):
+        wb_record = wb_by_article[article]
+        _validate_registered_wb_provenance(wb_record)
+        if (
+            _seller_article_identity(wb_record.get("seller_article")) != article
+            or wb_record.get("seller_article_match_method") != "EXACT"
+            or _seller_article_identity(
+                wb_record.get("source_seller_article")
+            )
+            != article
+        ):
+            raise _matrix_error(
+                "CATALOG_RECEIPT_WB_SCOPE_SYMBOL_EQUIVALENT_FORBIDDEN",
+                "the selected-90 catalog receipt requires exact WB seller identities",
+            )
+
+    eligible_skus: list[dict] = []
+    for expected in scope_records:
+        article = expected["seller_article"]
+        upload_record = selected_upload[article]
+        wb_record = wb_by_article[article]
+        wb_article = _scalar(wb_record.get("wb_article"))
+        barcode = _scalar(wb_record.get("barcode"))
+        if wb_article is None or barcode is None:
+            raise _matrix_error(
+                "CATALOG_RECEIPT_WB_SCOPE_INCOMPLETE",
+                "one selected SKU has no complete registered WB identity",
+            )
+        source_row = upload_record.get("source_row")
+        if isinstance(source_row, bool) or not isinstance(source_row, int):
+            raise _matrix_error(
+                "CATALOG_RECEIPT_SOURCE_ROW_INVALID",
+                "one selected SKU has no exact upload source row",
+            )
+        eligible_skus.append(
+            {
+                "seller_article": article,
+                "wb_article": wb_article,
+                "barcode": barcode,
+                "artwork_key": expected["artwork_key"],
+                "seller_type": expected["seller_type"],
+                "exact_size": expected["exact_size"],
+                "orientation": expected["orientation"],
+                "orientation_evidence_ref": expected[
+                    "orientation_evidence_ref"
+                ],
+                "source_filename": expected["source_filename"],
+                "source_row": source_row,
+            }
+        )
+
+    try:
+        pipeline_bytes_after = Path(__file__).read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_PIPELINE_UNREADABLE",
+            "the intended source pipeline cannot be reverified",
+        ) from None
+    if pipeline_bytes_after != pipeline_bytes_before:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_PIPELINE_CHANGED",
+            "the intended source pipeline changed during receipt generation",
+        )
+    receipt = {
+        "schema_version": CATALOG_SOURCE_RECEIPT_SCHEMA_VERSION,
+        "receipt_id": CATALOG_SOURCE_RECEIPT_ID,
+        "intended_source_pipeline": "pipeline/profile_size_wb_binding_applier_v1.py",
+        "intended_source_pipeline_sha256": hashlib.sha256(
+            pipeline_bytes_before
+        ).hexdigest(),
+        "reader_mode": "full-workbook",
+        "closed_source_set": True,
+        "immutable_bytes_captured": True,
+        "file_count": len(source_scan.file_records),
+        "files": [copy.deepcopy(item) for item in source_scan.file_records],
+        "global_identity_uniqueness_verified": True,
+        "seller_article_identity_preserved_as_text": True,
+        "wb_article_identity_preserved_as_text": True,
+        "barcode_identity_preserved_as_text": True,
+        "eligible_skus": eligible_skus,
+        "receipt_sha256": "0" * 64,
+    }
+    receipt["receipt_sha256"] = _catalog_receipt_digest(receipt)
+    return receipt
+
+
+def _write_catalog_source_receipt(receipt: dict) -> bool:
+    """Create the one canonical receipt without overwriting different bytes."""
+
+    content = _json_bytes(receipt)
+    try:
+        with CATALOG_SOURCE_RECEIPT_PATH.open("xb") as stream:
+            stream.write(content)
+        return True
+    except FileExistsError:
+        try:
+            existing = CATALOG_SOURCE_RECEIPT_PATH.read_bytes()
+        except OSError:
+            raise _matrix_error(
+                "CATALOG_RECEIPT_OUTPUT_UNREADABLE",
+                "the existing catalog source receipt cannot be verified",
+            ) from None
+        if existing != content:
+            raise _matrix_error(
+                "CATALOG_RECEIPT_OUTPUT_CONFLICT",
+                "a different catalog source receipt already exists",
+            )
+        return False
+    except OSError:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_OUTPUT_UNWRITABLE",
+            "the catalog source receipt cannot be created",
+        ) from None
 
 
 def _validate_baseline_wb_provenance(article: str, record: object) -> None:
@@ -2309,8 +2870,87 @@ def main() -> int:
         action="store_true",
         help="Validate authoritative joins and print counts without changing workspaces",
     )
+    parser.add_argument(
+        "--catalog-source-receipt-selected-90",
+        action="store_true",
+        help="Create the trusted selected-90 catalog source receipt",
+    )
+    parser.add_argument(
+        "--upload-catalog-directory",
+        type=Path,
+        help="Exact registered closed upload-catalog directory for receipt mode",
+    )
+    parser.add_argument(
+        "--wb-export-directory",
+        type=Path,
+        help="Exact registered closed WB-export directory for receipt mode",
+    )
     try:
         args = parser.parse_args()
+        if args.catalog_source_receipt_selected_90:
+            if (
+                args.locator is not None
+                or args.validate_only
+                or args.upload_catalog_directory is None
+                or args.wb_export_directory is None
+            ):
+                raise binding_runtime.BindingSafetyError(
+                    "CLI_ARGUMENT_INVALID",
+                    "catalog receipt mode arguments are invalid",
+                )
+            receipt = build_catalog_source_receipt_selected_90(
+                args.upload_catalog_directory,
+                args.wb_export_directory,
+            )
+            receipt_written = _write_catalog_source_receipt(receipt)
+            upload_files = [
+                item
+                for item in receipt["files"]
+                if BARCODES_HEADER in item["required_headers"]
+            ]
+            wb_files = [
+                item
+                for item in receipt["files"]
+                if BARCODE_HEADER in item["required_headers"]
+            ]
+            print(
+                json.dumps(
+                    {
+                        "status": "TRUSTED_CATALOG_SOURCE_RECEIPT_CREATED"
+                        if receipt_written
+                        else "TRUSTED_CATALOG_SOURCE_RECEIPT_ALREADY_IDENTICAL",
+                        "receipt_schema_version": receipt["schema_version"],
+                        "receipt_sha256": receipt["receipt_sha256"],
+                        "source_file_count": receipt["file_count"],
+                        "upload_file_count": len(upload_files),
+                        "upload_row_count": sum(
+                            item["actual_row_count"] for item in upload_files
+                        ),
+                        "wb_file_count": len(wb_files),
+                        "wb_row_count": sum(
+                            item["actual_row_count"] for item in wb_files
+                        ),
+                        "eligible_sku_count": len(receipt["eligible_skus"]),
+                        "orientation_source": "PINNED_ACCEPTED_MATRIX_CONFIRMED_FORMATS",
+                        "real_catalog_pass_achieved": False,
+                        "source_files_modified": False,
+                        "writes_performed": receipt_written,
+                        "paths_printed": False,
+                        "values_printed": False,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 0
+        if (
+            args.upload_catalog_directory is not None
+            or args.wb_export_directory is not None
+        ):
+            raise binding_runtime.BindingSafetyError(
+                "CLI_ARGUMENT_INVALID",
+                "catalog source directories require exact receipt mode",
+            )
         _enforce_apply_lock(validate_only=args.validate_only)
         selection = binding_runtime.select_locator_path(args.locator)
         locators = binding_runtime.load_locators(selection)

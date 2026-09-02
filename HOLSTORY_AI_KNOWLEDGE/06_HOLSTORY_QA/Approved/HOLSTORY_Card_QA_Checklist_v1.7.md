@@ -17,15 +17,18 @@
 
 ## CAT-QA-001 — Source receipt и точная identity
 
-Proposed receipt schema является внешним контрактом будущего доверенного этапа.
-Действующий scanner pipeline пока не создаёт этот объект, а catalog validator
-проверяет только его hash/schema/internal consistency и не доказывает
-происхождение из XLSX.
+Receipt schema остаётся внешним контрактом для catalog validator. Действующий
+fail-closed scanner создал доверенный
+`pipeline/catalog_source_receipt_selected_90_v1.json` только для принятой
+матрицы `15` Artwork / `90` SKU после полной проверки зарегистрированных
+upload/WB XLSX. Все выбранные joins должны быть exact; любой symbol-equivalent
+fallback блокируется до сериализации. Сам catalog validator проверяет только
+hash/schema/internal consistency receipt и не доказывает его происхождение из
+XLSX.
 
-**Блокировать реальный catalog PASS**, пока receipt не сформирован отдельным
-разрешённым этапом через существующий fail-closed scanner pipeline, либо если
-declared identity/SHA-256 intended source pipeline не совпадают, либо receipt
-не содержит согласованные декларации:
+**Блокировать реальный catalog PASS**, если trusted receipt выбранного scope
+отсутствует, declared identity/SHA-256 intended source pipeline не совпадают,
+receipt содержит fallback либо не содержит согласованные декларации:
 
 - immutable bytes до разбора;
 - закрытый source set и full-workbook mode;

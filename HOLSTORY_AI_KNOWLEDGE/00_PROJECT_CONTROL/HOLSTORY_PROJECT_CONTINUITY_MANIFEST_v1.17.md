@@ -53,8 +53,11 @@ Manifest v1.17 активирует накопительную интеграц�
 2. `pipeline/validate_catalog_grouping_v1.py` проверяет whole-catalog manifest
    и внешний source-receipt schema contract только на formal
    hash/schema/internal consistency, ничего не записывает и не назначает.
-   Действующий scanner pipeline пока не создаёт эту schema; trusted provenance
-   требует отдельного разрешённого этапа до реального catalog PASS.
+   Действующий fail-closed scanner создал доверенный receipt только для
+   принятой матрицы `15` Artwork / `90` SKU после полной проверки
+   зарегистрированных upload/WB XLSX. Для выбранных `90` SKU разрешены только
+   exact joins; symbol-equivalent fallback блокируется. Это не создаёт group
+   manifest и не означает реальный catalog PASS.
 3. `stabilization/verify_continuity_memory_v2.py` защищает активные версии и
    критические формулировки от потери.
 

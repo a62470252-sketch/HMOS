@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.4"
+VERSION = "2.5"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -442,9 +442,12 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "no filler",
         "хвостов `1–2`",
         "validate_catalog_grouping_v1.py",
-        "не provenance и не реальный",
         "не создаёт receipt/реестр",
-        "только formal internal consistency",
+        "catalog_source_receipt_selected_90_v1.json",
+        "любой symbol-equivalent fallback блокируется",
+        "доверенный provenance только указанного scope",
+        "подтверждает лишь schema/hash/internal consistency",
+        "его происхождение и не реальный catalog PASS",
         "Запись сторон physical size не является authority",
     )
     if any(token not in data for token in required_data):
@@ -459,7 +462,8 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "версии `1.0`",
         "square/vertical/horizontal не смешиваются",
         "не заявляет whole-catalog PASS",
-        "scanner pipeline пока не создаёт эту receipt schema",
+        "catalog_source_receipt_selected_90_v1.json",
+        "symbol-equivalent fallback блокируется",
         "чисел non-square размера не определяет vertical/horizontal",
         "`40/25/15/15/5`",
         "`сборник`",
@@ -474,7 +478,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "square/vertical/horizontal",
         "one eligible SKU exactly one group",
         "полное pairwise evidence без транзитивного моста",
-        "Действующий scanner pipeline пока не создаёт эту schema",
+        "Действующий fail-closed scanner создал доверенный receipt только",
+        "symbol-equivalent fallback блокируется",
+        "не означает реальный catalog PASS",
         "vertical/horizontal из порядка сторон",
         "Release и WB upload остаются\n`BLOCKED`",
     )
@@ -512,6 +518,8 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "Требование одного визуального стиля",
         "Catalog validator не доказывает происхождение receipt",
         "успешный результат означает только formal internal consistency",
+        "Доверенный receipt выбранных `90` SKU не является group manifest",
+        "любой symbol-equivalent fallback блокируется",
     )
     required_qa = (
         "Card QA Checklist v1.7",
@@ -519,7 +527,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "CAT-QA-002 — Полнота и однозначность membership",
         "CAT-QA-003 — Однородность группы и ориентация",
         "квадратных, вертикальных и горизонтальных пулов",
-        "Действующий scanner pipeline пока не создаёт этот объект",
+        "catalog_source_receipt_selected_90_v1.json",
+        "fallback блокируется до сериализации",
+        "не доказывает его происхождение из",
         "Порядок чисел exact size не определяет `vertical`/`horizontal`",
         "CAT-QA-004 — Вместимость и баланс",
         "Цель `28`",

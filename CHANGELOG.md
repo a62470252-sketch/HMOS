@@ -2,14 +2,30 @@
 
 ## 2026-09-02
 
+- По прямому разрешению владельца существующий fail-closed workbook scanner
+  расширен отдельным режимом формирования source receipt без изменения XLSX.
+  Создан канонический receipt выбранной матрицы `15` Artwork / `90` SKU после
+  проверки `16` upload-книг / `26 055` строк и `10` поздних WB-книг / `27 388`
+  строк, закрытых file/hash/count/layout границ, textual identities, глобальных
+  дублей и повторного совпадения bytes.
+- Orientation выбранных `90` SKU взята только из pinned `confirmed_formats`
+  принятой матрицы. Полные `26 055` upload-позиций не объявлены единым eligible
+  grouping scope; для их non-square SKU отдельное orientation evidence не
+  собрано. Group manifest, группы, соседи, pairwise evidence и реальный catalog
+  PASS не создавались.
+- Активная цепочка памяти обновлена без создания параллельных документов:
+  Manifest v1.17, Knowledge Index v1.11, Production Rules v1.11 и Card QA v1.7
+  различают доверенный receipt выбранных `90` SKU и отсутствующий catalog
+  manifest. Continuity validator v2.5 блокирует потерю exact-only границы и
+  запрета symbol-equivalent fallback в этом scope.
 - Независимое ревью заблокировало и исправило вывод orientation из порядка
   сторон: non-square `28х35` может быть vertical или horizontal только по
   отдельному evidence-backed полю; равные стороны требуют square.
 - Catalog validator больше не заявляет реальный catalog PASS или provenance
   из XLSX. Он возвращает только formal hash/schema/internal consistency
-  внешнего receipt contract и явно оставляет trusted receipt generation
-  отдельным будущим блокером. Действующий scanner pipeline эту schema не
-  создаёт и не расширялся.
+  внешнего receipt contract. Более позднее разрешённое scanner-расширение
+  закрыло generation/provenance только для выбранных `90` SKU, но не изменило
+  generic границу самого валидатора.
 
 ## 2026-09-01
 

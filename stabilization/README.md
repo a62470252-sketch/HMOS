@@ -191,6 +191,9 @@
 - `CONTINUITY_MEMORY_VALIDATOR_V2_2026-08-29.md` — owner-authorized v2
   compatibility correction, historical-v1 preservation, exact status grammar,
   path portability cleanup, and no-write verification record.
+- `CATALOG_SOURCE_RECEIPT_SELECTED_90_2026-09-02.md` — русский отчёт о
+  fail-closed проверке `26` зарегистрированных XLSX, доверенном receipt точной
+  матрицы `15` Artwork / `90` SKU и сохранённой блокировке catalog PASS.
 - `PHASE_19_CUMULATIVE_INTEGRATION_GATE_2026-08-10.md` — corrected v2r1
   68-file Phase 5–18 handoff, completed local canonical integration, and its
   aggregate verification record.

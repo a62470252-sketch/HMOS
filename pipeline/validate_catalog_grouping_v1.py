@@ -3,8 +3,10 @@
 Модуль не читает Excel, не создаёт группы и не назначает соседей. Он принимает
 hash-bound manifest и объект внешнего source-receipt schema contract, проверяя
 только их структуру, хэши и внутреннюю согласованность. Доверенное формирование
-receipt через действующий fail-closed scanner pipeline здесь не выполняется и
-остаётся обязательным отдельным этапом до реального catalog PASS.
+receipt выполняется отдельно действующим fail-closed scanner pipeline; этот
+валидатор сам не запускает scanner и не доказывает происхождение произвольного
+переданного объекта. Реальный catalog PASS по-прежнему требует точного scope,
+групп, pairwise evidence и содержательного owner-review.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ SUPPORTED_SELLER_TYPES = frozenset({"КИ", "КИД", "КТ", "КИП"})
 SUPPORTED_ORIENTATIONS = frozenset({"vertical", "horizontal", "square"})
 INTENDED_SOURCE_PIPELINE = "pipeline/profile_size_wb_binding_applier_v1.py"
 INTENDED_SOURCE_PIPELINE_SHA256 = (
-    "0581e46f2b8c1c19c0d9b2cf0c617709e17c3f1aa94cb82ee22b7a724c8983c9"
+    "673a9fd2415ab366fffd6241b8ef2b729a0d8931d17d7a959c318686cc2f78b7"
 )
 
 RECEIPT_FIELDS = frozenset(

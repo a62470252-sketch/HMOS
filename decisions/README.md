@@ -1,5 +1,6 @@
 # Accepted decision index
 
+- `2026-09-02-trusted-catalog-source-receipt-selected-90.md`
 - `2026-09-01-grouping-rules-continuity-and-catalog-validator.md`
 - `2026-08-30-size-specific-passports-seo-groups-neighbors.md`
 - `2026-08-30-russian-documents-ki827-category-and-existing-passports-recheck.md`

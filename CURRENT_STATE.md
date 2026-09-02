@@ -100,15 +100,22 @@ Canonical stabilization integration: `COMPLETE_PRIVATE_ORIGIN_SYNCED_AT_46FD147`
   выполняет whole-catalog QA. Добавлен отдельный read-only catalog validator
   `pipeline/validate_catalog_grouping_v1.py` версии `1.0`. Он проверяет только
   formal hash/schema/internal consistency переданных manifest и внешнего
-  source-receipt schema contract. Действующий scanner pipeline эту receipt
-  schema пока не создаёт; отдельный разрешённый этап доверенного provenance
-  остаётся блокером. Реальный hash-bound catalog manifest/trusted receipt не
-  создан, поэтому catalog PASS не выполнялся, группы и соседи не назначались.
-  Orientation в будущем receipt является отдельным evidence-backed полем:
-  порядок сторон exact size не определяет vertical/horizontal, кроме
-  обязательной square-классификации равных сторон. См.
+  source-receipt schema contract. Разрешённое расширение действующего
+  fail-closed scanner выполнено: создан канонический доверенный receipt
+  `pipeline/catalog_source_receipt_selected_90_v1.json` для точной принятой
+  матрицы `15` Artwork / `90` SKU. Scanner сверил `16` upload-книг / `26 055`
+  строк и `10` поздних WB-книг / `27 388` строк, проверил полный закрытый набор,
+  layout, textual identities, глобальные дубли и повторное совпадение bytes;
+  все `90/90` выбранных SKU имеют exact Seller/WB/barcode identity.
+  Orientation взята только из pinned `confirmed_formats` матрицы, а не из
+  порядка сторон: порядок сторон exact size не определяет vertical/horizontal.
+  Для полного upload-плана нет отдельного orientation evidence каждого
+  non-square SKU и нет решения о едином eligible scope. Реальный
+  catalog manifest, группы, соседи, pairwise evidence и owner-review не
+  созданы, поэтому catalog PASS не выполнялся и остаётся блокером. См.
   `decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md` и
   `decisions/2026-09-01-grouping-rules-continuity-and-catalog-validator.md`,
+  `decisions/2026-09-02-trusted-catalog-source-receipt-selected-90.md`,
   `pipeline/validate_size_specific_commercial_passports_v1.py`.
   Версия `1.5` принимает только стандартные интерьерные картины `КИ`; `КИД`,
   `КТ`, `КИП` и другие ветки остаются fail-closed до утверждения их точных

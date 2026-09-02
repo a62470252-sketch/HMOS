@@ -97,10 +97,13 @@ Read-only validator размерного пакета
 `pipeline/validate_catalog_grouping_v1.py` версии `1.0` проверяет полный
 eligible scope по hash-bound manifest и внешнему source-receipt schema
 contract, но только на formal hash/schema/internal consistency. Действующий
-scanner pipeline пока не создаёт эту receipt schema; доверенное формирование
-provenance требует отдельного разрешённого этапа, поэтому real catalog PASS
-остаётся недостигнутым. Validator ничего не назначает и не заменяет
-содержательный owner-review.
+fail-closed scanner создал доверенный
+`pipeline/catalog_source_receipt_selected_90_v1.json` только для принятой
+матрицы `15` Artwork / `90` SKU после полной проверки зарегистрированных
+upload/WB XLSX. В этом scope допустимы только `90/90` exact joins; любой
+symbol-equivalent fallback блокируется. Receipt не является group manifest,
+поэтому real catalog PASS остаётся недостигнутым. Validator ничего не назначает
+и не заменяет содержательный owner-review.
 
 Orientation exact SKU хранится как отдельное evidence-backed поле. Порядок
 чисел non-square размера не определяет vertical/horizontal; только equal-side

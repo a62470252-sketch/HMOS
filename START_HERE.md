@@ -64,15 +64,24 @@ Checklist `v1.4 → v1.5 → v1.6 → v1.7`. Один точный Seller SKU о
 проверяет только пакет размеров одной картины. Отдельный read-only
 `pipeline/validate_catalog_grouping_v1.py` версии `1.0` проверяет полный
 eligible scope по hash-bound manifest и внешнему source-receipt schema
-contract. Действующий scanner pipeline пока не создаёт эту receipt schema;
-нужен отдельный разрешённый этап доверенного формирования provenance. Поэтому
-валидатор сообщает только formal internal consistency, а не реальный catalog
-PASS. Ни один validator не назначает группы или соседей.
+contract. Действующий fail-closed scanner теперь создаёт доверенный receipt
+`pipeline/catalog_source_receipt_selected_90_v1.json` только для уже принятой
+матрицы `15` Artwork / `90` SKU: он проверяет закрытые наборы из `16` upload и
+`10` поздних WB-книг, их `53 443` строки и повторное совпадение исходных bytes.
+Generic catalog validator по-прежнему проверяет только formal
+hash/schema/internal consistency переданного объекта. Реальный catalog PASS не
+выполнялся: group manifest, pairwise evidence и owner-review отсутствуют, а
+полные `26 055` upload-позиций не объявлены единым eligible grouping scope. Ни
+один validator не назначает группы или соседей.
 
-Orientation точного SKU приходит отдельным evidence-backed полем. Порядок
-чисел размера не определяет vertical/horizontal: `28х35` может иметь любую из
-этих ориентаций. Только равные стороны требуют square, а non-square запрещает
-square. Содержательный owner-review остаётся обязательным.
+Orientation точного SKU приходит отдельным evidence-backed полем. Для
+выбранных `90` SKU она взята только из pinned `confirmed_formats` принятой
+матрицы и равна `vertical`. Порядок чисел размера не определяет
+vertical/horizontal: `28х35` может иметь любую из этих ориентаций. Только равные
+стороны требуют square, а non-square запрещает square. Для остальных
+non-square SKU отдельное orientation evidence пока не собрано. Содержательный
+owner-review остаётся обязательным. См.
+`decisions/2026-09-02-trusted-catalog-source-receipt-selected-90.md`.
 
 По прямому решению владельца поля `Назначение подарка`, `Повод` и
 `Особенности картины` должны содержать ровно по `3` правдивых значения. Сейчас
