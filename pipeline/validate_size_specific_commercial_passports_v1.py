@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 
-VERSION = "1.5"
+VERSION = "1.6"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
 MAX_MARKETPLACE_NAME_LENGTH = 60
@@ -26,6 +26,7 @@ MAX_GROUP_MEMBER_COUNT = 30
 SUPPORTED_SELLER_TYPES = frozenset({"КИ"})
 
 REQUIRED_EXACT_THREE_ADAPTIVE_FIELDS = (
+    "Наименование картины",
     "Назначение подарка",
     "Повод",
     "Особенности картины",
@@ -441,6 +442,23 @@ def _require_exact_three(
     return canonical
 
 
+def _require_exact_three_open_text(
+    mapping: dict[str, object],
+    field: str,
+) -> tuple[str, ...]:
+    """Проверить три разных текстовых значения без закрытого словаря WB."""
+
+    if field not in mapping or type(mapping[field]) not in (list, tuple):
+        raise _error()
+    values = _text_sequence(mapping[field], maximum=500)
+    if len(values) != 3:
+        raise _error()
+    canonical = tuple(_canonical_text(value, 500) for value in values)
+    if len(canonical) != len(set(canonical)):
+        raise _error()
+    return values
+
+
 def _factual_text_values(value: object, maximum: int) -> tuple[str, ...]:
     if type(value) is str:
         values = (_text(value, 500),)
@@ -618,6 +636,12 @@ def validate_size_specific_commercial_passports(
                 _canonical_text(key, 160) for key in adaptive_characteristics
             }:
                 raise _error()
+            artwork_name_values = _require_exact_three_open_text(
+                adaptive_characteristics,
+                "Наименование картины",
+            )
+            if any(_has_prohibited_seo_claim(value) for value in artwork_name_values):
+                raise _error()
             _require_exact_three(
                 adaptive_characteristics,
                 "Назначение подарка",
@@ -772,6 +796,7 @@ def validate_size_specific_commercial_passports(
             "whole_catalog_membership_validation_required": True,
             "whole_catalog_membership_validation_executed": False,
             "manual_seo_semantic_review_required": True,
+            "artwork_name_search_evidence_manual_review_required": True,
             "artwork_seo_pool_review_required": True,
             "seo_reserve_and_prohibited_review_required": True,
             "files_written": False,

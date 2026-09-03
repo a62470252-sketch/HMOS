@@ -50,6 +50,11 @@ def _valid_records() -> list[dict[str, object]]:
             "description": "Небольшой городской сюжет для спокойного интерьера.",
             "seo_queries": _seo_queries("маленький городской сюжет"),
             "adaptive_characteristics": {
+                "Наименование картины": [
+                    "Картина с городом",
+                    "Городской пейзаж",
+                    "Городская улица",
+                ],
                 "Назначение подарка": ["Другу", "Коллеге для неё", "Папе"],
                 "Повод": ["Новоселье", "День рождения", "Просто так"],
                 "Особенности картины": [
@@ -74,6 +79,11 @@ def _valid_records() -> list[dict[str, object]]:
             "description": "Средний формат с архитектурным сюжетом для рабочей зоны.",
             "seo_queries": _seo_queries("средний архитектурный сюжет"),
             "adaptive_characteristics": {
+                "Наименование картины": [
+                    "Интерьерная картина с городом",
+                    "Архитектурный пейзаж",
+                    "Картина городская улица",
+                ],
                 "Назначение подарка": ["Маме", "Сестре", "Любимому"],
                 "Повод": ["Юбилей", "Новый год", "Свадьба"],
                 "Особенности картины": [
@@ -110,7 +120,7 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertEqual(
             result["status"], "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
         )
-        self.assertEqual(result["version"], "1.5")
+        self.assertEqual(result["version"], "1.6")
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
         self.assertEqual(result["preferred_group_member_count"], 28)
@@ -125,6 +135,18 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertTrue(result["whole_catalog_membership_validation_required"])
         self.assertFalse(result["whole_catalog_membership_validation_executed"])
         self.assertTrue(result["manual_seo_semantic_review_required"])
+        self.assertTrue(
+            result["artwork_name_search_evidence_manual_review_required"]
+        )
+        self.assertEqual(
+            result["required_exact_three_fields"],
+            [
+                "Наименование картины",
+                "Назначение подарка",
+                "Повод",
+                "Особенности картины",
+            ],
+        )
         self.assertEqual(result["active_seo_query_min"], 20)
         self.assertEqual(result["active_seo_query_max"], 30)
         self.assertEqual(result["seo_query_counts"], [20, 20])
@@ -287,6 +309,12 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
 
     def test_each_owner_exact_three_field_rejects_two_and_four_values(self) -> None:
         candidates = {
+            "Наименование картины": [
+                "Картина с городом",
+                "Городской пейзаж",
+                "Городская улица",
+                "Интерьерная картина с городом",
+            ],
             "Назначение подарка": ["Другу", "Маме", "Папе", "Сестре"],
             "Повод": ["Новоселье", "День рождения", "Просто так", "Юбилей"],
             "Особенности картины": list(TEST_FEATURE_VALUES),
@@ -297,6 +325,24 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
                     records = _valid_records()
                     records[0]["adaptive_characteristics"][field] = four[:count]
                     self.assert_invalid(records)
+
+    def test_artwork_names_must_be_distinct_after_normalization(self) -> None:
+        records = _valid_records()
+        records[0]["adaptive_characteristics"]["Наименование картины"] = [
+            "Картина с городом",
+            "картина с городом",
+            "Городская улица",
+        ]
+        self.assert_invalid(records)
+
+    def test_prohibited_claim_in_artwork_name_is_rejected(self) -> None:
+        records = _valid_records()
+        records[0]["adaptive_characteristics"]["Наименование картины"] = [
+            "Картина с городом",
+            "Городской пейзаж",
+            "Картина маслом с городом",
+        ]
+        self.assert_invalid(records)
 
     def test_unknown_recipient_is_rejected(self) -> None:
         records = _valid_records()

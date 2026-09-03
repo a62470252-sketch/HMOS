@@ -75,7 +75,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.6")
+        self.assertEqual(result["version"], "2.7")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -408,7 +408,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         mutations = (
             (
                 "pipeline/validate_size_specific_commercial_passports_v1.py",
-                'VERSION = "1.5"',
+                'VERSION = "1.6"',
                 'VERSION = "1.4"',
             ),
             (
