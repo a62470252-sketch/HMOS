@@ -75,7 +75,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.5")
+        self.assertEqual(result["version"], "2.6")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -86,9 +86,178 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         self.assertFalse(result["mutation_allowed"])
         self.assertFalse(result["release_allowed"])
         self.assertTrue(result["knowledge_entrypoint_current"])
+        self.assertTrue(result["start_commercial_rules_current"])
         self.assertTrue(result["commercial_passport_rule_chain_consistent"])
         self.assertTrue(result["catalog_grouping_rule_chain_consistent"])
         self.assertTrue(result["catalog_validator_contract_current"])
+
+    def test_start_commercial_clauses_cannot_be_removed_or_changed(self) -> None:
+        mutations = (
+            ("ровно по `3`", "не более `3`"),
+            ("`с креплением` обязательно", "`с креплением` необязательно"),
+            ("фильтр HOLSTORY", "необязательный признак"),
+            ("Ещё два значения", "Ещё одно значение"),
+            ("утверждённого расширенного", "ещё не утверждённого"),
+            ("по факту конкретного товара", "для отличия от другого размера"),
+            ("`Высокая детализация изображения`", "`Неутверждённая детализация`"),
+            ("Смысловые дубли нельзя", "Смысловые дубли можно"),
+            ("`на деревянном подрамнике`", "`ложное свойство`"),
+            ("Полный словарь закреплён в", "Неподтверждённый черновик хранится в"),
+            ("Если трёх подтверждённых правдивых значений нет", "В любом случае"),
+            ("не имеет жёсткого верхнего ограничения", "имеет жёсткий верхний предел"),
+            ("обычный ориентир — `30–60`", "обязательный предел — `30–60`"),
+            ("`30–60`", "`20–30`"),
+            ("`20–30`", "`10–20`"),
+            ("`10–20`", "`20–30`"),
+            ("без числовой нормы", "с обязательной числовой нормой"),
+            ("Количество нельзя добивать", "Количество можно добивать"),
+            ("целиком загружать в WB как список ключей", "использовать для проверки"),
+            ("даже после машинного PASS", "только до машинного PASS"),
+        )
+        for current, altered in mutations:
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                start = root / "START_HERE.md"
+                original = start.read_text(encoding="utf-8")
+                self.assertIn(current, original)
+                self._write_text(start, original.replace(current, altered, 1))
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_restoring_either_stale_start_paragraph_fails_closed(self) -> None:
+        mutations = (
+            (
+                "По прямому решению владельца поля",
+                "Восстановленный пакет WB/MPSTATS/MarketGuru",
+                "По прямому решению владельца поля `Назначение подарка`, `Повод` и\n"
+                "`Особенности картины` должны содержать ровно по `3` правдивых значения. Сейчас\n"
+                "для поля WB `Особенности картины` подтверждено только точное значение\n"
+                "`с креплением`. Факты `галерейная натяжка` и `на деревянном подрамнике` нельзя\n"
+                "молча считать значениями этого поля. До подтверждения WB ещё двух точных\n"
+                "значений финальный коммерческий паспорт остаётся заблокированным.\n\n",
+            ),
+            (
+                "Полный доказательный SEO-пул картины",
+                "Версия валидатора размерного пакета",
+                "Точное количество SEO-запросов пока не утверждено. Релевантность, уровни\n"
+                "`A–D`, естественность описания и каталоговая совместимость соседей требуют\n"
+                "отдельной содержательной проверки даже после машинного PASS.\n\n",
+            ),
+        )
+        for first, last, stale in mutations:
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                start = root / "START_HERE.md"
+                original = start.read_text(encoding="utf-8")
+                self.assertIn(first, original)
+                self.assertIn(last, original)
+                begin = original.index(first)
+                end = original.index(last, begin)
+                self._write_text(start, original[:begin] + stale + original[end:])
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_stale_start_claims_fail_even_when_current_rules_remain(self) -> None:
+        claims = (
+            "Для поля WB `Особенности картины` подтверждено только точное значение `с креплением`.",
+            "Факты `галерейная натяжка` и `на деревянном подрамнике` нельзя молча считать значениями этого поля.",
+            "До подтверждения WB ещё двух точных значений финальный коммерческий паспорт остаётся заблокированным.",
+            "Точное количество SEO-запросов пока не утверждено.",
+        )
+        for claim in claims:
+            for position in ("before", "after"):
+                for formatting in ("original", "reflowed"):
+                    with self.subTest(claim=claim, position=position, formatting=formatting):
+                        with tempfile.TemporaryDirectory() as raw:
+                            root = self._fixture(Path(raw))
+                            start = root / "START_HERE.md"
+                            original = start.read_text(encoding="utf-8")
+                            anchor = (
+                                "По прямому решению владельца поля"
+                                if position == "before"
+                                else "Версия валидатора размерного пакета"
+                            )
+                            self.assertIn(anchor, original)
+                            injected = claim
+                            if formatting == "reflowed":
+                                injected = "\n".join(claim.replace("`", "").upper().split())
+                            self._write_text(
+                                start, original.replace(anchor, injected + "\n\n" + anchor, 1)
+                            )
+                            with self.assertRaises(memory.ContinuityError) as caught:
+                                memory.validate_continuity_memory(root)
+                            self.assertEqual(
+                                caught.exception.code, memory.STATE_CONSISTENCY_INVALID
+                            )
+
+    def test_start_current_section_is_unique_and_not_satisfied_by_history(self) -> None:
+        heading = "## Текущая архитектура паспортов по размерам"
+        for mutation in ("missing", "duplicate", "history_only"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as raw:
+                root = self._fixture(Path(raw))
+                start = root / "START_HERE.md"
+                original = start.read_text(encoding="utf-8")
+                self.assertEqual(original.count(heading), 1)
+                if mutation == "missing":
+                    altered = original.replace(heading, "## Историческая архитектура", 1)
+                elif mutation == "duplicate":
+                    altered = original + "\n" + heading + "\n"
+                else:
+                    first = original.index("По прямому решению владельца поля")
+                    last = original.index("Версия валидатора размерного пакета", first)
+                    altered = (
+                        original[:first] + original[last:]
+                        + "\n## Историческая справка\n\n" + original[first:last]
+                    )
+                self._write_text(start, altered)
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory.validate_continuity_memory(root)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_equivalent_atx_headings_cannot_hide_duplicate_start_sections(self) -> None:
+        original = (PROJECT_ROOT / "START_HERE.md").read_text(encoding="utf-8")
+        heading = "## Текущая архитектура паспортов по размерам"
+        self.assertEqual(original.count(heading), 1)
+        variants = (
+            heading + " ##",
+            " " + heading,
+            "   " + heading + " ###",
+            heading.replace("## ", "##  ", 1),
+            heading.replace("## ", "##\t", 1),
+            heading.upper(),
+        )
+        for variant in variants:
+            with self.subTest(heading=variant):
+                # Единственный эквивалентно оформленный раздел остаётся допустимым.
+                memory._validate_start_commercial_rules(original.replace(heading, variant, 1))
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory._validate_start_commercial_rules(
+                        original + "\n" + variant
+                        + "\n\nТочное количество SEO-запросов пока не утверждено.\n"
+                    )
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_start_formatting_and_separate_historical_evidence_are_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = self._fixture(Path(raw))
+            start = root / "START_HERE.md"
+            original = start.read_text(encoding="utf-8")
+            first = original.index("По прямому решению владельца поля")
+            last = original.index("Версия валидатора размерного пакета", first)
+            reflowed = "\n".join(original[first:last].replace("`", "").split())
+            self._write_text(start, original[:first] + reflowed + "\n\n" + original[last:])
+            changelog = root / "CHANGELOG.md"
+            self._write_text(
+                changelog,
+                changelog.read_text(encoding="utf-8")
+                + "\nИсторическая ошибка, больше не действует: "
+                + "Точное количество SEO-запросов пока не утверждено.\n",
+            )
+            self.assertEqual(
+                memory.validate_continuity_memory(root)["status"], "PASS_NO_WRITE"
+            )
 
     def test_stale_knowledge_entrypoint_fails_closed(self) -> None:
         mutations = (

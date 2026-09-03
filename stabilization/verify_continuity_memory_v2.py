@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.5"
+VERSION = "2.6"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -308,6 +308,70 @@ def _python_version(text: str) -> str:
     return matches[0]
 
 
+def _validate_start_commercial_rules(text: str) -> None:
+    def normalized(value: str) -> str:
+        return " ".join(re.sub(r"`", "", value).split()).casefold()
+
+    # Проверяем действующий раздел, а не совпадения в исторических примечаниях.
+    # Учитываем допустимые отступы, пробелы и завершающие # у Markdown H2.
+    headings = tuple(re.finditer(
+        r"^ {0,3}##[ \t]+([^\r\n]*?)(?:[ \t]+#+[ \t]*)?\r?$",
+        text,
+        re.MULTILINE,
+    ))
+    selected = [
+        index
+        for index, heading in enumerate(headings)
+        if normalized(heading.group(1)) == "текущая архитектура паспортов по размерам"
+    ]
+    if len(selected) != 1:
+        raise _error(STATE_CONSISTENCY_INVALID)
+    index = selected[0]
+    end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+    section = text[headings[index].end():end]
+
+    required_clauses = (
+        "поля Назначение подарка, Повод и Особенности картины должны содержать "
+        "ровно по 3 правдивых значения.",
+        "Для особенностей с креплением обязательно во всех позициях КИ "
+        "как внутренний фильтр HOLSTORY.",
+        "Ещё два значения выбираются из утверждённого расширенного правдивого "
+        "словаря по факту конкретного товара.",
+        "Высокая детализация изображения подтверждена владельцем для всех позиций.",
+        "Смысловые дубли нельзя ставить вместе: Галерейная натяжка / "
+        "Изображение продолжается по бокам и на подрамнике / "
+        "на деревянном подрамнике.",
+        "Полный словарь закреплён в "
+        "decisions/2026-08-30-size-specific-passports-seo-groups-neighbors.md.",
+        "Если трёх подтверждённых правдивых значений нет, паспорт остаётся "
+        "заблокированным.",
+        "Полный доказательный SEO-пул картины не имеет жёсткого верхнего "
+        "ограничения; обычный ориентир — 30–60 релевантных запросов.",
+        "Активный набор каждого точного размерного артикула содержит 20–30 "
+        "запросов; обычный ориентир резерва — 10–20, а запрещённые запросы "
+        "хранятся отдельно без числовой нормы.",
+        "Количество нельзя добивать нерелевантными фразами; внутренний SEO-блок "
+        "нельзя целиком загружать в WB как список ключей.",
+        "Релевантность, уровни A–D, естественность описания и каталоговая "
+        "совместимость соседей требуют отдельной содержательной проверки "
+        "даже после машинного PASS.",
+    )
+    active = normalized(section)
+    if any(active.count(normalized(clause)) != 1 for clause in required_clauses):
+        raise _error(STATE_CONSISTENCY_INVALID)
+
+    # Правильная запись рядом не должна маскировать возврат старой блокировки.
+    stale_clauses = (
+        "подтверждено только точное значение с креплением",
+        "Факты галерейная натяжка и на деревянном подрамнике нельзя молча "
+        "считать значениями этого поля",
+        "До подтверждения WB ещё двух точных значений",
+        "Точное количество SEO-запросов пока не утверждено",
+    )
+    if any(normalized(clause) in active for clause in stale_clauses):
+        raise _error(STATE_CONSISTENCY_INVALID)
+
+
 def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None:
     agents = documents["AGENTS.md"]
     start = documents["START_HERE.md"]
@@ -347,6 +411,7 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
     )
     if "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md" not in start:
         raise _error(STATE_CONSISTENCY_INVALID)
+    _validate_start_commercial_rules(start)
     _require_order(
         knowledge,
         (
@@ -739,6 +804,7 @@ def validate_continuity_memory(root: Path) -> dict[str, object]:
         "release_block_consistent": True,
         "authority_fact_consistent": True,
         "knowledge_entrypoint_current": True,
+        "start_commercial_rules_current": True,
         "commercial_passport_rule_chain_consistent": True,
         "catalog_grouping_rule_chain_consistent": True,
         "catalog_validator_contract_current": True,
