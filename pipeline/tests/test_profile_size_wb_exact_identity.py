@@ -59,10 +59,19 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         *,
         source_role="WB_CABINET_EXPORT",
         seller_header=None,
+        wb_header=None,
+        barcode_header=None,
         seller_instruction=None,
         data_row=5,
         wb_article=123456,
         barcode="0001234567890",
+        owner_fields=False,
+        missing_owner_header=None,
+        duplicate_owner_header=None,
+        owner_overrides=None,
+        owner_header_overrides=None,
+        owner_instruction_overrides=None,
+        packed_weight_instructions=None,
     ):
         from io import BytesIO
 
@@ -80,14 +89,17 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
         worksheet.cell(
             self.applier.WORKBOOK_HEADER_ROW,
             2,
-            self.applier.WB_HEADER,
+            wb_header or self.applier.WB_HEADER,
         )
         worksheet.cell(
             self.applier.WORKBOOK_HEADER_ROW,
             3,
-            self.applier.BARCODE_HEADER
-            if source_role == "WB_CABINET_EXPORT"
-            else self.applier.BARCODES_HEADER,
+            barcode_header
+            or (
+                self.applier.BARCODE_HEADER
+                if source_role == "WB_CABINET_EXPORT"
+                else self.applier.BARCODES_HEADER
+            ),
         )
         worksheet.cell(
             self.applier.WORKBOOK_INSTRUCTION_ROW,
@@ -99,6 +111,89 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
             2,
             self.applier.WB_INSTRUCTION,
         )
+        if owner_fields:
+            field_headers = (
+                self.applier.UPLOAD_OWNER_REVIEW_HEADERS
+                if source_role == "PRODUCT_UPLOAD_EXCEL"
+                else self.applier.WB_OWNER_REVIEW_HEADERS
+            )
+            ordered_headers = [
+                field
+                for field in self.applier.OWNER_REVIEW_PRODUCT_FIELDS
+                if field in field_headers
+            ]
+            default_values = {
+                self.applier.SELLER_CATEGORY_HEADER: "Картины",
+                self.applier.KIZ_HEADER: "Нет",
+                self.applier.PRICE_HEADER: 1499,
+                self.applier.PACKED_WEIGHT_HEADER: 0.5,
+                self.applier.ITEM_HEIGHT_HEADER: 1,
+                self.applier.PACKAGE_HEIGHT_HEADER: 2,
+                self.applier.PACKAGE_LENGTH_HEADER: 36,
+                self.applier.PACKAGE_WIDTH_HEADER: 29,
+                self.applier.PICTURE_COUNT_HEADER: 1,
+                self.applier.PACKAGE_CONTENTS_HEADER: "Картина — 1 шт.",
+                self.applier.PICTURE_SIZE_HEADER: "28х35 см",
+                self.applier.COUNTRY_HEADER: "Россия",
+                self.applier.FRAGILITY_HEADER: "Хрупкое",
+            }
+            default_values.update(owner_overrides or {})
+            header_overrides = owner_header_overrides or {}
+            instruction_overrides = owner_instruction_overrides or {}
+            column = 4
+            for field in ordered_headers:
+                if (
+                    source_role == "PRODUCT_UPLOAD_EXCEL"
+                    and field == self.applier.PACKED_WEIGHT_HEADER
+                ):
+                    instructions = (
+                        (None, self.applier.PACKED_WEIGHT_INSTRUCTION)
+                        if packed_weight_instructions is None
+                        else packed_weight_instructions
+                    )
+                    for instruction in instructions:
+                        worksheet.cell(
+                            self.applier.WORKBOOK_HEADER_ROW,
+                            column,
+                            header_overrides.get(field, field),
+                        )
+                        worksheet.cell(data_row, column, default_values[field])
+                        if instruction is not None:
+                            worksheet.cell(
+                                self.applier.WORKBOOK_INSTRUCTION_ROW,
+                                column,
+                                instruction,
+                            )
+                        column += 1
+                    continue
+                header_value = (
+                    f"{field} изменён"
+                    if field == missing_owner_header
+                    else header_overrides.get(field, field)
+                )
+                worksheet.cell(self.applier.WORKBOOK_HEADER_ROW, column, header_value)
+                worksheet.cell(data_row, column, default_values[field])
+                instruction = instruction_overrides.get(
+                    field,
+                    self.applier.OWNER_REVIEW_INSTRUCTION_CONTRACT[field],
+                )
+                worksheet.cell(
+                    self.applier.WORKBOOK_INSTRUCTION_ROW,
+                    column,
+                    instruction,
+                )
+                column += 1
+            if duplicate_owner_header is not None:
+                worksheet.cell(
+                    self.applier.WORKBOOK_HEADER_ROW,
+                    column,
+                    duplicate_owner_header,
+                )
+                worksheet.cell(
+                    data_row,
+                    column,
+                    default_values[duplicate_owner_header],
+                )
         worksheet.cell(data_row, 1, "SYNTH 900001(20х30)")
         worksheet.cell(data_row, 2, wb_article)
         worksheet.cell(data_row, 3, barcode)
@@ -786,6 +881,57 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
             )
         self.assertEqual(caught.exception.code, "WORKBOOK_FIRST_DATA_ROW_INVALID")
 
+    def test_identity_headers_reject_leading_and_trailing_spaces(self) -> None:
+        cases = (
+            (
+                "seller_article",
+                "WB_CABINET_EXPORT",
+                "seller_header",
+                self.applier.SELLER_HEADER,
+            ),
+            (
+                "wb_article",
+                "WB_CABINET_EXPORT",
+                "wb_header",
+                self.applier.WB_HEADER,
+            ),
+            (
+                "wb_barcode",
+                "WB_CABINET_EXPORT",
+                "barcode_header",
+                self.applier.BARCODE_HEADER,
+            ),
+            (
+                "upload_barcodes",
+                "PRODUCT_UPLOAD_EXCEL",
+                "barcode_header",
+                self.applier.BARCODES_HEADER,
+            ),
+        )
+        for case, source_role, argument, exact_header in cases:
+            for position, altered_header in (
+                ("leading", f" {exact_header}"),
+                ("trailing", f"{exact_header} "),
+            ):
+                source = self._synthetic_workbook_source(
+                    source_role=source_role,
+                    **{argument: altered_header},
+                )
+                with self.subTest(
+                    case=case,
+                    position=position,
+                ), self.assertRaises(
+                    self.applier.binding_runtime.BindingSafetyError
+                ) as caught:
+                    self.applier._scan_workbook_identity_records(
+                        source,
+                        source_role,
+                    )
+                self.assertEqual(
+                    caught.exception.code,
+                    "WORKBOOK_HEADER_NOT_EXACT",
+                )
+
     def test_workbook_identifiers_preserve_text_and_reject_lossy_numeric_cells(self) -> None:
         records = self.applier._scan_workbook_identity_records(
             self._synthetic_workbook_source(
@@ -863,6 +1009,193 @@ class ExactSellerArticleIdentityTests(unittest.TestCase):
                 expected_data_rows=2,
             )
         self.assertEqual(caught.exception.code, "WORKBOOK_SOURCE_ROW_COUNT_MISMATCH")
+
+    def test_owner_review_fields_are_read_only_from_exact_header_row(self) -> None:
+        source = self._synthetic_workbook_source(
+            source_role="PRODUCT_UPLOAD_EXCEL",
+            wb_article=None,
+            barcode=None,
+            owner_fields=True,
+        )
+        # openpyxl serializes a synthetic empty-string cell as a missing cell;
+        # the registered upload workbooks themselves expose the exact "" value.
+        with patch.dict(
+            self.applier.OWNER_REVIEW_INSTRUCTION_CONTRACT,
+            {self.applier.PRICE_HEADER: None},
+        ):
+            records = self.applier._scan_workbook_identity_records(
+                source,
+                "PRODUCT_UPLOAD_EXCEL",
+                include_owner_review_fields=True,
+            )
+        self.assertEqual(len(records), 1)
+        fields = records[0]["source_bound_fields"]
+        self.assertEqual(set(fields), set(self.applier.UPLOAD_OWNER_REVIEW_HEADERS))
+        self.assertEqual(
+            fields[self.applier.ITEM_HEIGHT_HEADER],
+            {"value": 1, "value_type": "integer"},
+        )
+        self.assertEqual(
+            fields[self.applier.PACKAGE_HEIGHT_HEADER],
+            {"value": 2, "value_type": "integer"},
+        )
+
+    def test_owner_review_missing_or_duplicate_header_fails_closed(self) -> None:
+        for source, source_role, expected_code in (
+            (
+                self._synthetic_workbook_source(
+                    source_role="PRODUCT_UPLOAD_EXCEL",
+                    wb_article=None,
+                    barcode=None,
+                    owner_fields=True,
+                    missing_owner_header=self.applier.PACKAGE_WIDTH_HEADER,
+                ),
+                "PRODUCT_UPLOAD_EXCEL",
+                "WORKBOOK_SOURCE_FIELD_HEADER_MISSING",
+            ),
+            (
+                self._synthetic_workbook_source(
+                    owner_fields=True,
+                    duplicate_owner_header=self.applier.PACKAGE_WIDTH_HEADER,
+                ),
+                "WB_CABINET_EXPORT",
+                "WORKBOOK_HEADER_DUPLICATE",
+            ),
+        ):
+            with self.subTest(expected_code=expected_code), self.assertRaises(
+                self.applier.binding_runtime.BindingSafetyError
+            ) as caught:
+                self.applier._scan_workbook_identity_records(
+                    source,
+                    source_role,
+                    include_owner_review_fields=True,
+                )
+            self.assertEqual(caught.exception.code, expected_code)
+
+    def test_owner_review_rejects_unsupported_source_value_type(self) -> None:
+        import datetime
+
+        source = self._synthetic_workbook_source(
+            owner_fields=True,
+            owner_overrides={
+                self.applier.PACKAGE_CONTENTS_HEADER: datetime.date(2026, 9, 4)
+            },
+        )
+        with self.assertRaises(
+            self.applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            self.applier._scan_workbook_identity_records(
+                source,
+                "WB_CABINET_EXPORT",
+                include_owner_review_fields=True,
+            )
+        self.assertEqual(caught.exception.code, "WORKBOOK_SOURCE_FIELD_TYPE_UNSAFE")
+
+    def test_owner_review_headers_require_exact_raw_strings(self) -> None:
+        for field in self.applier.OWNER_REVIEW_PRODUCT_FIELDS:
+            source = self._synthetic_workbook_source(
+                source_role="PRODUCT_UPLOAD_EXCEL",
+                wb_article=None,
+                barcode=None,
+                owner_fields=True,
+                owner_header_overrides={field: f" {field}"},
+            )
+            with self.subTest(field=field), self.assertRaises(
+                self.applier.binding_runtime.BindingSafetyError
+            ) as caught:
+                self.applier._scan_workbook_identity_records(
+                    source,
+                    "PRODUCT_UPLOAD_EXCEL",
+                    include_owner_review_fields=True,
+                )
+            self.assertEqual(
+                caught.exception.code,
+                "WORKBOOK_SOURCE_FIELD_HEADER_NOT_EXACT",
+            )
+
+    def test_owner_review_instructions_follow_exact_closed_schema(self) -> None:
+        cases = (
+            (
+                "PRODUCT_UPLOAD_EXCEL",
+                self.applier.UPLOAD_OWNER_REVIEW_HEADERS
+                - {self.applier.PACKED_WEIGHT_HEADER},
+            ),
+            (
+                "WB_CABINET_EXPORT",
+                self.applier.WB_OWNER_REVIEW_HEADERS,
+            ),
+        )
+        for source_role, fields in cases:
+            for field in fields:
+                source = self._synthetic_workbook_source(
+                    source_role=source_role,
+                    wb_article=None
+                    if source_role == "PRODUCT_UPLOAD_EXCEL"
+                    else 123456,
+                    barcode=None
+                    if source_role == "PRODUCT_UPLOAD_EXCEL"
+                    else "0001234567890",
+                    owner_fields=True,
+                    owner_instruction_overrides={field: "Посторонняя инструкция"},
+                )
+                contract_patch = (
+                    {self.applier.PRICE_HEADER: None}
+                    if source_role == "PRODUCT_UPLOAD_EXCEL"
+                    else {}
+                )
+                with patch.dict(
+                    self.applier.OWNER_REVIEW_INSTRUCTION_CONTRACT,
+                    contract_patch,
+                ), self.subTest(
+                    source_role=source_role,
+                    field=field,
+                ), self.assertRaises(
+                    self.applier.binding_runtime.BindingSafetyError
+                ) as caught:
+                    self.applier._scan_workbook_identity_records(
+                        source,
+                        source_role,
+                        include_owner_review_fields=True,
+                    )
+                self.assertEqual(
+                    caught.exception.code,
+                    "WORKBOOK_SOURCE_FIELD_INSTRUCTION_INVALID",
+                )
+
+    def test_upload_packed_weight_marker_contract_fails_closed(self) -> None:
+        cases = {
+            "zero_markers": (None, None),
+            "two_markers": (
+                self.applier.PACKED_WEIGHT_INSTRUCTION,
+                self.applier.PACKED_WEIGHT_INSTRUCTION,
+            ),
+            "three_duplicate_headers": (
+                None,
+                None,
+                self.applier.PACKED_WEIGHT_INSTRUCTION,
+            ),
+            "foreign_instruction": (None, "Единица измерения: г"),
+        }
+        for case, instructions in cases.items():
+            source = self._synthetic_workbook_source(
+                source_role="PRODUCT_UPLOAD_EXCEL",
+                wb_article=None,
+                barcode=None,
+                owner_fields=True,
+                packed_weight_instructions=instructions,
+            )
+            with self.subTest(case=case), self.assertRaises(
+                self.applier.binding_runtime.BindingSafetyError
+            ) as caught:
+                self.applier._scan_workbook_identity_records(
+                    source,
+                    "PRODUCT_UPLOAD_EXCEL",
+                    include_owner_review_fields=True,
+                )
+            self.assertEqual(
+                caught.exception.code,
+                "WORKBOOK_SOURCE_FIELD_HEADER_AMBIGUOUS",
+            )
 
     def test_registered_upload_catalog_scan_uses_streaming_mode(self) -> None:
         workbook_input = self.applier.ImmutableWorkbookSource(

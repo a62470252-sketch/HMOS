@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import copy
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 
@@ -91,7 +94,7 @@ class CatalogSourceReceiptIntegrationTests(unittest.TestCase):
         self.assertEqual(len(sku_by_article), 90)
         self.assertEqual(
             receipt["intended_source_pipeline_sha256"],
-            hashlib.sha256(Path(applier.__file__).read_bytes()).hexdigest(),
+            applier.HISTORICAL_CATALOG_SOURCE_RECEIPT_PIPELINE_SHA256,
         )
 
     def _fixture(self, root: Path):
@@ -172,10 +175,16 @@ class CatalogSourceReceiptIntegrationTests(unittest.TestCase):
         }
 
     def _build(self, fixture: dict, scanner):
+        compatible_scanner_sha256 = hashlib.sha256(
+            Path(applier.__file__).read_bytes()
+        ).hexdigest()
         with patch.multiple(
             applier,
             ACCEPTED_MATRIX_PATH=fixture["matrix_path"],
             ACCEPTED_MATRIX_SHA256=fixture["matrix_sha256"],
+            HISTORICAL_CATALOG_SOURCE_RECEIPT_PIPELINE_SHA256=(
+                compatible_scanner_sha256
+            ),
             _load_registered_source_chain=lambda _path: (
                 fixture["current_index"],
                 {},
@@ -189,7 +198,24 @@ class CatalogSourceReceiptIntegrationTests(unittest.TestCase):
                 identity_scanner=scanner,
             )
 
-    def test_existing_scanner_builds_validator_exact_receipt_in_full_mode(self) -> None:
+    def _review(self, fixture: dict, scanner, seller_article: str):
+        with patch.multiple(
+            applier,
+            _load_registered_source_chain=lambda _path: (
+                fixture["current_index"],
+                {},
+                fixture["root_index"],
+            ),
+            _load_registered_source_index=lambda _path: fixture["current_index"],
+        ):
+            return applier.build_owner_review_product_fields(
+                fixture["upload_directory"],
+                fixture["wb_directory"],
+                seller_article,
+                identity_scanner=scanner,
+            )
+
+    def test_compatible_receipt_builder_uses_full_exact_scan(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             fixture = self._fixture(Path(raw))
             observed = []
@@ -257,12 +283,98 @@ class CatalogSourceReceiptIntegrationTests(unittest.TestCase):
             receipt["intended_source_pipeline_sha256"],
             hashlib.sha256(Path(applier.__file__).read_bytes()).hexdigest(),
         )
-        receipt_id, receipt_sha256, sku_by_article = (
-            catalog_validator._validate_receipt(receipt)
+
+    def test_current_receipt_builder_is_blocked_before_source_scan(self) -> None:
+        def scanner(*_args, **_kwargs):
+            raise AssertionError("receipt migration guard must run before source scan")
+
+        with self.assertRaises(
+            applier.binding_runtime.BindingSafetyError
+        ) as caught:
+            applier.build_catalog_source_receipt_selected_90(
+                Path("unused-upload"),
+                Path("unused-wb"),
+                identity_scanner=scanner,
+            )
+        self.assertEqual(
+            caught.exception.code,
+            "CATALOG_RECEIPT_PIPELINE_MIGRATION_REQUIRED",
         )
-        self.assertEqual(receipt_id, applier.CATALOG_SOURCE_RECEIPT_ID)
-        self.assertEqual(receipt_sha256, receipt["receipt_sha256"])
-        self.assertEqual(len(sku_by_article), 90)
+
+    def test_receipt_cli_reports_migration_block_without_writer(self) -> None:
+        output = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            [
+                str(applier.__file__),
+                "--catalog-source-receipt-selected-90",
+                "--upload-catalog-directory",
+                "unused-upload",
+                "--wb-export-directory",
+                "unused-wb",
+            ],
+        ), patch.object(
+            applier,
+            "_write_catalog_source_receipt",
+        ) as writer, patch.object(
+            applier,
+            "_scan_catalog_source_sets",
+        ) as scanner, redirect_stdout(output):
+            return_code = applier.main()
+        payload = json.loads(output.getvalue())
+        self.assertEqual(return_code, 2)
+        self.assertEqual(payload["status"], "BLOCKED")
+        self.assertEqual(
+            payload["error_code"],
+            "CATALOG_RECEIPT_PIPELINE_MIGRATION_REQUIRED",
+        )
+        self.assertFalse(payload["writes_performed"])
+        writer.assert_not_called()
+        scanner.assert_not_called()
+
+    def test_owner_review_cli_never_calls_writer_or_apply(self) -> None:
+        review = {
+            "status": "READ_ONLY_OWNER_REVIEW",
+            "seller_article": "КИ1487(28х35)",
+            "fields": [],
+            "controls": {"writes_performed": False},
+        }
+        output = io.StringIO()
+        with patch.object(
+            sys,
+            "argv",
+            [
+                str(applier.__file__),
+                "--owner-review-product-fields",
+                "--seller-article",
+                "КИ1487(28х35)",
+                "--upload-catalog-directory",
+                "upload",
+                "--wb-export-directory",
+                "wb",
+            ],
+        ), patch.object(
+            applier,
+            "build_owner_review_product_fields",
+            return_value=review,
+        ) as build_review, patch.object(
+            applier,
+            "_write_catalog_source_receipt",
+        ) as writer, patch.object(
+            applier,
+            "_apply_to_profile_workspaces",
+        ) as apply_to_workspaces, redirect_stdout(output):
+            return_code = applier.main()
+        self.assertEqual(return_code, 0)
+        self.assertEqual(json.loads(output.getvalue()), review)
+        build_review.assert_called_once_with(
+            Path("upload"),
+            Path("wb"),
+            "КИ1487(28х35)",
+        )
+        writer.assert_not_called()
+        apply_to_workspaces.assert_not_called()
 
     def test_symbol_equivalent_wb_identity_is_forbidden_in_selected_90(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -288,6 +400,102 @@ class CatalogSourceReceiptIntegrationTests(unittest.TestCase):
             caught.exception.code,
             "CATALOG_RECEIPT_WB_SCOPE_SYMBOL_EQUIVALENT_FORBIDDEN",
         )
+
+    def test_owner_review_uses_full_scan_and_preserves_field_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            fixture = self._fixture(Path(raw))
+            upload_values = {
+                applier.SELLER_CATEGORY_HEADER: "Картины",
+                applier.KIZ_HEADER: "Нет",
+                applier.PRICE_HEADER: 1499,
+                applier.PACKED_WEIGHT_HEADER: 0.5,
+                applier.ITEM_HEIGHT_HEADER: 1,
+                applier.PACKAGE_HEIGHT_HEADER: 2,
+                applier.PACKAGE_LENGTH_HEADER: 36,
+                applier.PACKAGE_WIDTH_HEADER: 29,
+                applier.PICTURE_COUNT_HEADER: 1,
+                applier.PACKAGE_CONTENTS_HEADER: "Картина — 1 шт.",
+                applier.PICTURE_SIZE_HEADER: "28х35 см",
+                applier.COUNTRY_HEADER: "Россия",
+                applier.FRAGILITY_HEADER: "Хрупкое",
+            }
+            wb_values = {
+                field: value
+                for field, value in upload_values.items()
+                if field in applier.WB_OWNER_REVIEW_HEADERS
+            }
+            wb_values[applier.ITEM_HEIGHT_HEADER] = 44
+
+            def typed(value):
+                if type(value) is int:
+                    value_type = "integer"
+                elif type(value) is float:
+                    value_type = "decimal"
+                else:
+                    value_type = "text"
+                return {"value": value, "value_type": value_type}
+
+            for record in fixture["upload_records"]:
+                record["source_bound_fields"] = {
+                    field: typed(value) for field, value in upload_values.items()
+                }
+            for record in fixture["wb_records"]:
+                record["source_bound_fields"] = {
+                    field: typed(value) for field, value in wb_values.items()
+                }
+
+            observed = []
+
+            def scanner(
+                source,
+                source_role,
+                *,
+                full_workbook_mode,
+                expected_data_rows,
+                include_owner_review_fields,
+            ):
+                observed.append(
+                    (
+                        source_role,
+                        full_workbook_mode,
+                        expected_data_rows,
+                        include_owner_review_fields,
+                    )
+                )
+                if source_role == "PRODUCT_UPLOAD_EXCEL":
+                    return copy.deepcopy(fixture["upload_records"])
+                return copy.deepcopy(fixture["wb_records"])
+
+            review = self._review(
+                fixture,
+                scanner,
+                "КИ900001(35х28)",
+            )
+
+        self.assertEqual(
+            observed,
+            [
+                ("PRODUCT_UPLOAD_EXCEL", True, 90, True),
+                ("WB_CABINET_EXPORT", True, 90, True),
+            ],
+        )
+        self.assertEqual(review["status"], "READ_ONLY_OWNER_REVIEW")
+        self.assertEqual(review["field_count"], 13)
+        by_field = {item["field"]: item for item in review["fields"]}
+        self.assertEqual(by_field[applier.KIZ_HEADER]["value"], "Нет")
+        self.assertEqual(by_field[applier.KIZ_HEADER]["authority"], "REGISTERED_UPLOAD_CATALOG")
+        self.assertEqual(by_field[applier.SELLER_CATEGORY_HEADER]["authority"], "REGISTERED_WB_STORE_EXPORT")
+        self.assertEqual(by_field[applier.ITEM_HEIGHT_HEADER]["value"], 1)
+        self.assertEqual(
+            by_field[applier.ITEM_HEIGHT_HEADER]["comparison_source"]["value"],
+            44,
+        )
+        self.assertEqual(
+            [warning["code"] for warning in review["warnings"]],
+            ["KNOWN_LATE_WB_ITEM_HEIGHT_CONFLICT"],
+        )
+        self.assertTrue(review["controls"]["source_bytes_revalidated_after_read"])
+        self.assertFalse(review["controls"]["writes_performed"])
 
     def test_source_change_during_scan_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

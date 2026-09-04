@@ -4,6 +4,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import re
 from collections import defaultdict
 from io import BytesIO
@@ -17,6 +18,19 @@ SELLER_HEADER = "\u0410\u0440\u0442\u0438\u043a\u0443\u043b \u043f\u0440\u043e\u
 WB_HEADER = "\u0410\u0440\u0442\u0438\u043a\u0443\u043b WB"
 BARCODE_HEADER = "\u0411\u0430\u0440\u043a\u043e\u0434"
 BARCODES_HEADER = "\u0411\u0430\u0440\u043a\u043e\u0434\u044b"
+SELLER_CATEGORY_HEADER = "Категория продавца"
+KIZ_HEADER = "КИЗ"
+PRICE_HEADER = "Цена"
+PACKED_WEIGHT_HEADER = "Вес с упаковкой (кг)"
+ITEM_HEIGHT_HEADER = "Высота предмета"
+PACKAGE_HEIGHT_HEADER = "Высота упаковки"
+PACKAGE_LENGTH_HEADER = "Длина упаковки"
+PACKAGE_WIDTH_HEADER = "Ширина упаковки"
+PICTURE_COUNT_HEADER = "Количество картин"
+PACKAGE_CONTENTS_HEADER = "Комплектация"
+PICTURE_SIZE_HEADER = "Размер картины"
+COUNTRY_HEADER = "Страна производства"
+FRAGILITY_HEADER = "Хрупкость"
 CYRILLIC_X = "\u0445"
 MULTIPLICATION_SIGN = "\u00d7"
 WB_NOT_ASSIGNED_RU = "\u043d\u0435 \u043f\u0440\u0438\u0441\u0432\u043e\u0435\u043d"
@@ -32,6 +46,19 @@ WB_INSTRUCTION = (
     "\u0423\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u043f\u0440\u0438\u0441\u0432\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044f "
     "\u043f\u043e\u0441\u043b\u0435 \u0443\u0441\u043f\u0435\u0448\u043d\u043e\u0433\u043e \u0441\u043e\u0437\u0434\u0430\u043d\u0438\u044f \u0442\u043e\u0432\u0430\u0440\u0430."
 )
+PACKED_WEIGHT_INSTRUCTION = "Единица измерения: кг"
+CENTIMETER_INSTRUCTION = "Единица измерения: см"
+SELLER_CATEGORY_INSTRUCTION = (
+    "Категория выбирается строго из справочника, справочник можно посмотреть "
+    "через единичное создание карточек."
+)
+KIZ_INSTRUCTION = (
+    'Поставьте значение в "Не нужен", если уверены, что для этого товара не '
+    'нужна маркировка КИЗ - проверьте на сайте "Честный знак"'
+)
+MAX_VALUES_1_INSTRUCTION = "Максимальное количество значений: 1"
+MAX_VALUES_3_INSTRUCTION = "Максимальное количество значений: 3"
+MAX_VALUES_12_INSTRUCTION = "Максимальное количество значений: 12"
 EXCEL_MAX_EXACT_DECIMAL_INTEGER = 999_999_999_999_999
 
 ARTICLE_RE = re.compile(r"^\s*([^\d(]+?)\s*\(?(\d+)\)?")
@@ -107,12 +134,61 @@ CATALOG_SOURCE_RECEIPT_FILENAME = "catalog_source_receipt_selected_90_v1.json"
 CATALOG_SOURCE_RECEIPT_PATH = Path(__file__).with_name(
     CATALOG_SOURCE_RECEIPT_FILENAME
 )
+HISTORICAL_CATALOG_SOURCE_RECEIPT_PIPELINE_SHA256 = (
+    "673a9fd2415ab366fffd6241b8ef2b729a0d8931d17d7a959c318686cc2f78b7"
+)
 CATALOG_RECEIPT_ORIENTATION_BY_CONFIRMED_FORMAT = {
     "VERTICAL": "vertical",
     "HORIZONTAL": "horizontal",
     "SQUARE": "square",
 }
 CATALOG_RECEIPT_SUPPORTED_SELLER_TYPES = frozenset({"КИ", "КИД", "КТ", "КИП"})
+OWNER_REVIEW_PRODUCT_FIELDS = (
+    SELLER_CATEGORY_HEADER,
+    KIZ_HEADER,
+    PRICE_HEADER,
+    PACKED_WEIGHT_HEADER,
+    ITEM_HEIGHT_HEADER,
+    PACKAGE_HEIGHT_HEADER,
+    PACKAGE_LENGTH_HEADER,
+    PACKAGE_WIDTH_HEADER,
+    PICTURE_COUNT_HEADER,
+    PACKAGE_CONTENTS_HEADER,
+    PICTURE_SIZE_HEADER,
+    COUNTRY_HEADER,
+    FRAGILITY_HEADER,
+)
+UPLOAD_OWNER_REVIEW_HEADERS = frozenset(OWNER_REVIEW_PRODUCT_FIELDS)
+WB_OWNER_REVIEW_HEADERS = frozenset(
+    field
+    for field in OWNER_REVIEW_PRODUCT_FIELDS
+    if field not in {KIZ_HEADER, PRICE_HEADER}
+)
+OWNER_CONFIRMED_SOURCE_VALUES = {
+    ITEM_HEIGHT_HEADER: "1",
+    PACKAGE_HEIGHT_HEADER: "2",
+}
+OWNER_REVIEW_FIELD_AUTHORITY = {
+    field: "REGISTERED_UPLOAD_CATALOG"
+    if field in {KIZ_HEADER, PRICE_HEADER, ITEM_HEIGHT_HEADER, PACKAGE_HEIGHT_HEADER}
+    else "REGISTERED_WB_STORE_EXPORT"
+    for field in OWNER_REVIEW_PRODUCT_FIELDS
+}
+OWNER_REVIEW_INSTRUCTION_CONTRACT = {
+    SELLER_CATEGORY_HEADER: SELLER_CATEGORY_INSTRUCTION,
+    KIZ_HEADER: KIZ_INSTRUCTION,
+    PRICE_HEADER: "",
+    PACKED_WEIGHT_HEADER: PACKED_WEIGHT_INSTRUCTION,
+    ITEM_HEIGHT_HEADER: CENTIMETER_INSTRUCTION,
+    PACKAGE_HEIGHT_HEADER: CENTIMETER_INSTRUCTION,
+    PACKAGE_LENGTH_HEADER: CENTIMETER_INSTRUCTION,
+    PACKAGE_WIDTH_HEADER: CENTIMETER_INSTRUCTION,
+    PICTURE_COUNT_HEADER: MAX_VALUES_3_INSTRUCTION,
+    PACKAGE_CONTENTS_HEADER: MAX_VALUES_12_INSTRUCTION,
+    PICTURE_SIZE_HEADER: MAX_VALUES_3_INSTRUCTION,
+    COUNTRY_HEADER: MAX_VALUES_1_INSTRUCTION,
+    FRAGILITY_HEADER: MAX_VALUES_1_INSTRUCTION,
+}
 
 
 class ImmutableWorkbookSource(NamedTuple):
@@ -223,17 +299,43 @@ def _parse_article(value: object, target_ids: set[int] | None) -> dict | None:
     }
 
 
-def _header_map(row: tuple[object, ...]) -> dict[str, int]:
+def _header_map(
+    row: tuple[object, ...],
+    *,
+    unique_headers: frozenset[str] = frozenset(),
+    exact_headers: frozenset[str] = frozenset(),
+) -> dict[str, int]:
     header: dict[str, int] = {}
-    identity_headers = {SELLER_HEADER, WB_HEADER, BARCODE_HEADER, BARCODES_HEADER}
+    identity_headers = frozenset(
+        {
+            SELLER_HEADER,
+            WB_HEADER,
+            BARCODE_HEADER,
+            BARCODES_HEADER,
+        }
+    )
+    unique = {
+        *identity_headers,
+        *unique_headers,
+    }
     for index, value in enumerate(row):
         text = _scalar(value)
         if text is None:
             continue
-        if text in header and text in identity_headers:
+        if text in identity_headers and value != text:
+            raise _matrix_error(
+                "WORKBOOK_HEADER_NOT_EXACT",
+                "one required identity header is not an exact raw string match",
+            )
+        if text in exact_headers and value != text:
+            raise _matrix_error(
+                "WORKBOOK_SOURCE_FIELD_HEADER_NOT_EXACT",
+                "one approved source-bound header is not an exact raw string match",
+            )
+        if text in header and text in unique:
             raise _matrix_error(
                 "WORKBOOK_HEADER_DUPLICATE",
-                "one authoritative workbook contains a duplicate identity header",
+                "one authoritative workbook contains a duplicate required header",
             )
         header.setdefault(text, index)
     return header
@@ -271,6 +373,37 @@ def _workbook_identifier_text(cell: object, field: str) -> str | None:
     )
 
 
+def _workbook_source_field_value(cell: object) -> dict[str, object]:
+    """Preserve one approved scalar cell without lossy text normalization."""
+
+    value = getattr(cell, "value", None) if cell is not None else None
+    if value in (None, ""):
+        return {"value": None, "value_type": "blank"}
+    if isinstance(value, str):
+        return {"value": value, "value_type": "text"}
+    if type(value) is bool:
+        return {"value": value, "value_type": "boolean"}
+    if type(value) is int:
+        return {"value": value, "value_type": "integer"}
+    if type(value) is float and math.isfinite(value):
+        return {"value": value, "value_type": "decimal"}
+    raise _matrix_error(
+        "WORKBOOK_SOURCE_FIELD_TYPE_UNSAFE",
+        "one approved source-bound field is not a supported scalar value",
+    )
+
+
+def _owner_review_headers(source_role: str) -> frozenset[str]:
+    if source_role == "PRODUCT_UPLOAD_EXCEL":
+        return UPLOAD_OWNER_REVIEW_HEADERS
+    if source_role == "WB_CABINET_EXPORT":
+        return WB_OWNER_REVIEW_HEADERS
+    raise _matrix_error(
+        "WORKBOOK_SOURCE_ROLE_INVALID",
+        "one authoritative workbook has an unsupported source role",
+    )
+
+
 def _cell_at(row: tuple[object, ...], index: int) -> object | None:
     return row[index] if index < len(row) else None
 
@@ -286,7 +419,12 @@ def _one_row(worksheet: object, row_number: int) -> tuple[object, ...] | None:
     )
 
 
-def _validated_product_sheet(workbook: object, source_role: str):
+def _validated_product_sheet(
+    workbook: object,
+    source_role: str,
+    *,
+    include_owner_review_fields: bool = False,
+):
     barcode_header = _required_barcode_header(source_role)
     if PRODUCT_SHEET_NAME not in workbook.sheetnames:
         raise _matrix_error(
@@ -300,7 +438,24 @@ def _validated_product_sheet(workbook: object, source_role: str):
             "WORKBOOK_HEADER_INVALID",
             "one authoritative workbook has no exact header row",
         )
-    header = _header_map(tuple(getattr(cell, "value", None) for cell in header_row))
+    owner_review_headers = (
+        _owner_review_headers(source_role)
+        if include_owner_review_fields
+        else frozenset()
+    )
+    header_values = tuple(getattr(cell, "value", None) for cell in header_row)
+    unique_owner_headers = owner_review_headers
+    if source_role == "PRODUCT_UPLOAD_EXCEL":
+        unique_owner_headers = frozenset(
+            field
+            for field in owner_review_headers
+            if field != PACKED_WEIGHT_HEADER
+        )
+    header = _header_map(
+        header_values,
+        unique_headers=unique_owner_headers,
+        exact_headers=owner_review_headers,
+    )
     required = {SELLER_HEADER, WB_HEADER, barcode_header}
     alternate_barcode_header = (
         BARCODE_HEADER if barcode_header == BARCODES_HEADER else BARCODES_HEADER
@@ -310,6 +465,20 @@ def _validated_product_sheet(workbook: object, source_role: str):
             "WORKBOOK_HEADER_INVALID",
             "one authoritative workbook does not match the exact header contract",
         )
+    if include_owner_review_fields and source_role == "PRODUCT_UPLOAD_EXCEL":
+        if not owner_review_headers.issubset(header):
+            raise _matrix_error(
+                "WORKBOOK_SOURCE_FIELD_HEADER_MISSING",
+                "one authoritative workbook lacks an approved source-bound header",
+            )
+    if include_owner_review_fields and source_role == "WB_CABINET_EXPORT":
+        if (
+            KIZ_HEADER in header or PRICE_HEADER in header
+        ):
+            raise _matrix_error(
+                "WORKBOOK_SOURCE_FIELD_HEADER_UNEXPECTED",
+                "one registered WB workbook contains a field reserved to upload catalogs",
+            )
     instruction_row = _one_row(worksheet, WORKBOOK_INSTRUCTION_ROW)
     if instruction_row is None:
         raise _matrix_error(
@@ -340,6 +509,48 @@ def _validated_product_sheet(workbook: object, source_role: str):
             "WORKBOOK_INSTRUCTION_ROW_INVALID",
             "one authoritative workbook instruction row differs from its contract",
         )
+    if include_owner_review_fields and source_role == "PRODUCT_UPLOAD_EXCEL":
+        packed_weight_columns = [
+            index
+            for index, value in enumerate(header_values)
+            if value == PACKED_WEIGHT_HEADER
+        ]
+        instructed_weight_columns = [
+            index
+            for index in packed_weight_columns
+            if getattr(_cell_at(instruction_row, index), "value", None)
+            == PACKED_WEIGHT_INSTRUCTION
+        ]
+        if (
+            len(packed_weight_columns) != 2
+            or len(instructed_weight_columns) != 1
+            or {
+                getattr(_cell_at(instruction_row, index), "value", None)
+                for index in packed_weight_columns
+            }
+            != {None, PACKED_WEIGHT_INSTRUCTION}
+        ):
+            raise _matrix_error(
+                "WORKBOOK_SOURCE_FIELD_HEADER_AMBIGUOUS",
+                "the upload workbook packed-weight header cannot be resolved safely",
+            )
+        header[PACKED_WEIGHT_HEADER] = instructed_weight_columns[0]
+    if include_owner_review_fields and source_role == "WB_CABINET_EXPORT":
+        owner_review_headers = frozenset(
+            field for field in owner_review_headers if field in header
+        )
+    if include_owner_review_fields:
+        for field in owner_review_headers:
+            observed_instruction = getattr(
+                _cell_at(instruction_row, header[field]),
+                "value",
+                None,
+            )
+            if observed_instruction != OWNER_REVIEW_INSTRUCTION_CONTRACT[field]:
+                raise _matrix_error(
+                    "WORKBOOK_SOURCE_FIELD_INSTRUCTION_INVALID",
+                    "one approved source-bound field differs from its exact instruction contract",
+                )
     first_data_row = _one_row(worksheet, WORKBOOK_FIRST_DATA_ROW)
     if first_data_row is None or _workbook_identifier_text(
         _cell_at(first_data_row, header[SELLER_HEADER]),
@@ -349,7 +560,7 @@ def _validated_product_sheet(workbook: object, source_role: str):
             "WORKBOOK_FIRST_DATA_ROW_INVALID",
             "one authoritative workbook does not begin product data at the exact row",
         )
-    return worksheet, header, barcode_header
+    return worksheet, header, barcode_header, owner_review_headers
 
 
 def _scan_workbook_identity_records(
@@ -358,6 +569,7 @@ def _scan_workbook_identity_records(
     *,
     full_workbook_mode: bool = True,
     expected_data_rows: int | None = None,
+    include_owner_review_fields: bool = False,
 ) -> list[dict]:
     try:
         from openpyxl import load_workbook
@@ -419,9 +631,10 @@ def _scan_workbook_identity_records(
         ) from None
     records: list[dict] = []
     try:
-        worksheet, header, barcode_header = _validated_product_sheet(
+        worksheet, header, barcode_header, owner_review_headers = _validated_product_sheet(
             workbook,
             source_role,
+            include_owner_review_fields=include_owner_review_fields,
         )
         seller_column = header[SELLER_HEADER]
         wb_column = header[WB_HEADER]
@@ -452,17 +665,24 @@ def _scan_workbook_identity_records(
                         "one authoritative workbook row has identities without a seller article",
                     )
                 continue
-            records.append(
-                {
-                    "seller_article": seller_article,
-                    "source_role": source_role,
-                    "source_file": workbook_source.name,
-                    "source_sheet": worksheet.title,
-                    "source_row": row_number,
-                    "wb_article": wb_article,
-                    "barcode": barcode,
+            record = {
+                "seller_article": seller_article,
+                "source_role": source_role,
+                "source_file": workbook_source.name,
+                "source_sheet": worksheet.title,
+                "source_row": row_number,
+                "wb_article": wb_article,
+                "barcode": barcode,
+            }
+            if include_owner_review_fields:
+                record["source_bound_fields"] = {
+                    field: _workbook_source_field_value(
+                        _cell_at(row, header[field])
+                    )
+                    for field in OWNER_REVIEW_PRODUCT_FIELDS
+                    if field in owner_review_headers
                 }
-            )
+            records.append(record)
         if expected_data_rows is not None and len(records) != expected_data_rows:
             raise _matrix_error(
                 "WORKBOOK_SOURCE_ROW_COUNT_MISMATCH",
@@ -1163,6 +1383,7 @@ def _scan_catalog_source_sets(
     wb_export_directory: Path,
     *,
     identity_scanner=None,
+    include_owner_review_fields: bool = False,
 ) -> CatalogSourceScan:
     """Run the existing scanner over both complete registered source sets."""
 
@@ -1232,11 +1453,16 @@ def _scan_catalog_source_sets(
     file_records: list[dict] = []
     for workbook_input in upload_inputs:
         expected_rows = upload_expected[workbook_input.name]
+        scan_options = {
+            "full_workbook_mode": True,
+            "expected_data_rows": expected_rows,
+        }
+        if include_owner_review_fields:
+            scan_options["include_owner_review_fields"] = True
         identity_records = scan(
             workbook_input,
             "PRODUCT_UPLOAD_EXCEL",
-            full_workbook_mode=True,
-            expected_data_rows=expected_rows,
+            **scan_options,
         )
         parsed_records: list[dict] = []
         for identity_record in identity_records:
@@ -1266,11 +1492,16 @@ def _scan_catalog_source_sets(
 
     for workbook_input in wb_inputs:
         expected_rows = wb_expected[workbook_input.name]
+        scan_options = {
+            "full_workbook_mode": True,
+            "expected_data_rows": expected_rows,
+        }
+        if include_owner_review_fields:
+            scan_options["include_owner_review_fields"] = True
         identity_records = scan(
             workbook_input,
             "WB_CABINET_EXPORT",
-            full_workbook_mode=True,
-            expected_data_rows=expected_rows,
+            **scan_options,
         )
         wb_identity_records.extend(identity_records)
         file_records.append(
@@ -1704,6 +1935,12 @@ def build_catalog_source_receipt_selected_90(
             "CATALOG_RECEIPT_PIPELINE_UNREADABLE",
             "the intended source pipeline cannot be captured",
         ) from None
+    pipeline_sha256 = hashlib.sha256(pipeline_bytes_before).hexdigest()
+    if pipeline_sha256 != HISTORICAL_CATALOG_SOURCE_RECEIPT_PIPELINE_SHA256:
+        raise _matrix_error(
+            "CATALOG_RECEIPT_PIPELINE_MIGRATION_REQUIRED",
+            "catalog receipt creation is blocked until its pinned scanner is migrated",
+        )
     matrix = _load_accepted_matrix(ACCEPTED_MATRIX_PATH)
     scope_records = _catalog_receipt_scope_from_matrix(matrix)
     source_scan = _scan_catalog_source_sets(
@@ -1833,9 +2070,7 @@ def build_catalog_source_receipt_selected_90(
         "schema_version": CATALOG_SOURCE_RECEIPT_SCHEMA_VERSION,
         "receipt_id": CATALOG_SOURCE_RECEIPT_ID,
         "intended_source_pipeline": "pipeline/profile_size_wb_binding_applier_v1.py",
-        "intended_source_pipeline_sha256": hashlib.sha256(
-            pipeline_bytes_before
-        ).hexdigest(),
+        "intended_source_pipeline_sha256": pipeline_sha256,
         "reader_mode": "full-workbook",
         "closed_source_set": True,
         "immutable_bytes_captured": True,
@@ -2039,8 +2274,307 @@ def _merge_registered_wb_records(
             "source_sheet": record.get("source_sheet"),
             "source_row": record.get("source_row"),
         }
+        if "source_bound_fields" in record:
+            combined[article]["source_bound_fields"] = copy.deepcopy(
+                record["source_bound_fields"]
+            )
         _validate_registered_wb_provenance(combined[article])
     return combined
+
+
+def _validated_source_bound_fields(
+    record: dict,
+    expected_fields: frozenset[str],
+) -> dict[str, dict[str, object]]:
+    fields = record.get("source_bound_fields")
+    if not isinstance(fields, dict) or set(fields) != set(expected_fields):
+        raise _matrix_error(
+            "OWNER_REVIEW_SOURCE_FIELDS_INVALID",
+            "one authoritative row does not contain the exact approved field set",
+        )
+    validated: dict[str, dict[str, object]] = {}
+    for field, item in fields.items():
+        if (
+            not isinstance(item, dict)
+            or set(item) != {"value", "value_type"}
+            or item.get("value_type")
+            not in {"blank", "text", "boolean", "integer", "decimal"}
+        ):
+            raise _matrix_error(
+                "OWNER_REVIEW_SOURCE_FIELDS_INVALID",
+                "one authoritative source-bound value has invalid metadata",
+            )
+        value = item.get("value")
+        value_type = item["value_type"]
+        valid = (
+            (value_type == "blank" and value is None)
+            or (value_type == "text" and isinstance(value, str) and value != "")
+            or (value_type == "boolean" and type(value) is bool)
+            or (value_type == "integer" and type(value) is int)
+            or (
+                value_type == "decimal"
+                and type(value) is float
+                and math.isfinite(value)
+            )
+        )
+        if not valid:
+            raise _matrix_error(
+                "OWNER_REVIEW_SOURCE_FIELDS_INVALID",
+                "one authoritative source-bound value cannot be preserved exactly",
+            )
+        validated[field] = copy.deepcopy(item)
+    return validated
+
+
+def _source_value_comparison_key(item: dict[str, object]) -> str | None:
+    value = item["value"]
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value.strip()
+    if type(value) is bool:
+        return "true" if value else "false"
+    if type(value) is int:
+        return str(value)
+    if type(value) is float:
+        return str(int(value)) if value.is_integer() else repr(value)
+    raise AssertionError("validated source value has an unsupported type")
+
+
+def _source_field_evidence(record: dict, field: str) -> dict[str, object]:
+    fields = record["source_bound_fields"]
+    value = copy.deepcopy(fields[field])
+    return {
+        **value,
+        "source_role": record.get("source_role"),
+        "source_file": record.get("source_file"),
+        "source_sheet": record.get("source_sheet"),
+        "source_row": record.get("source_row"),
+    }
+
+
+def build_owner_review_product_fields(
+    upload_catalog_directory: Path,
+    wb_export_directory: Path,
+    seller_article: str,
+    *,
+    identity_scanner=None,
+) -> dict:
+    """Extract the approved source-bound fields after one complete safe scan."""
+
+    if (
+        not isinstance(seller_article, str)
+        or not seller_article
+        or seller_article.isspace()
+        or _parse_article(seller_article, None) is None
+    ):
+        raise _matrix_error(
+            "OWNER_REVIEW_SELLER_ARTICLE_INVALID",
+            "owner-review mode requires one exact valid seller article",
+        )
+    try:
+        pipeline_bytes_before = Path(__file__).read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "OWNER_REVIEW_PIPELINE_UNREADABLE",
+            "the source scanner cannot be captured before owner review",
+        ) from None
+
+    source_scan = _scan_catalog_source_sets(
+        upload_catalog_directory,
+        wb_export_directory,
+        identity_scanner=identity_scanner,
+        include_owner_review_fields=True,
+    )
+    upload_by_article = _index_scanned_upload_records(
+        list(source_scan.upload_records)
+    )
+    upload_record = upload_by_article.get(seller_article)
+    if upload_record is None:
+        raise _matrix_error(
+            "OWNER_REVIEW_UPLOAD_ARTICLE_MISSING",
+            "the exact seller article is absent from the registered upload plan",
+        )
+    upload_fields = _validated_source_bound_fields(
+        upload_record,
+        UPLOAD_OWNER_REVIEW_HEADERS,
+    )
+
+    parsed_wb_records: list[dict] = []
+    for identity_record in source_scan.wb_identity_records:
+        parsed = _parse_article(identity_record.get("seller_article"), None)
+        if parsed is None:
+            continue
+        if (
+            _scalar(identity_record.get("wb_article")) is None
+            and _scalar(identity_record.get("barcode")) is None
+        ):
+            continue
+        parsed.update(identity_record)
+        parsed_wb_records.append(parsed)
+    global_preflight = _build_global_wb_join_preflight(
+        list(source_scan.upload_records),
+        parsed_wb_records,
+    )
+    wb_by_article = _merge_registered_wb_records(
+        {},
+        parsed_wb_records,
+        {seller_article},
+        global_preflight=global_preflight,
+    )
+    wb_record = wb_by_article.get(seller_article)
+    if wb_record is None:
+        raise _matrix_error(
+            "OWNER_REVIEW_WB_ARTICLE_MISSING",
+            "the seller article has no complete identity in the registered WB export",
+        )
+    _validate_registered_wb_provenance(wb_record)
+    if wb_record.get("seller_article_match_method") != "EXACT":
+        raise _matrix_error(
+            "OWNER_REVIEW_EXACT_WB_MATCH_REQUIRED",
+            "owner-review extraction requires an exact WB seller-article match",
+        )
+    wb_fields = _validated_source_bound_fields(
+        wb_record,
+        WB_OWNER_REVIEW_HEADERS,
+    )
+
+    warnings: list[dict[str, object]] = []
+    fields: list[dict[str, object]] = []
+    for field in OWNER_REVIEW_PRODUCT_FIELDS:
+        authority = OWNER_REVIEW_FIELD_AUTHORITY[field]
+        selected_record = (
+            upload_record
+            if authority == "REGISTERED_UPLOAD_CATALOG"
+            else wb_record
+        )
+        selected = (
+            upload_fields[field]
+            if authority == "REGISTERED_UPLOAD_CATALOG"
+            else wb_fields[field]
+        )
+        comparison = wb_fields.get(field) if selected_record is upload_record else upload_fields.get(field)
+        selected_key = _source_value_comparison_key(selected)
+        comparison_key = (
+            _source_value_comparison_key(comparison)
+            if comparison is not None
+            else None
+        )
+
+        owner_confirmed = OWNER_CONFIRMED_SOURCE_VALUES.get(field)
+        if owner_confirmed is not None:
+            upload_key = _source_value_comparison_key(upload_fields[field])
+            if upload_key != owner_confirmed:
+                raise _matrix_error(
+                    "OWNER_REVIEW_CONFIRMED_UPLOAD_VALUE_CONFLICT",
+                    "one owner-confirmed value differs from its registered upload row",
+                )
+            selected_record = upload_record
+            selected = upload_fields[field]
+            selected_key = upload_key
+            comparison = wb_fields.get(field)
+            comparison_key = (
+                _source_value_comparison_key(comparison)
+                if comparison is not None
+                else None
+            )
+
+        if selected_key is None:
+            warnings.append(
+                {
+                    "code": "AUTHORITATIVE_SOURCE_VALUE_BLANK",
+                    "field": field,
+                    "message": "Утверждённый источник содержит пустое значение.",
+                }
+            )
+        if comparison is not None and comparison_key != selected_key:
+            warning_code = "REGISTERED_SOURCE_VALUE_CONFLICT"
+            if (
+                field == ITEM_HEIGHT_HEADER
+                and selected_key == "1"
+                and comparison_key in {"40", "44"}
+            ):
+                warning_code = "KNOWN_LATE_WB_ITEM_HEIGHT_CONFLICT"
+            warnings.append(
+                {
+                    "code": warning_code,
+                    "field": field,
+                    "selected_value": copy.deepcopy(selected["value"]),
+                    "comparison_value": copy.deepcopy(comparison["value"]),
+                    "message": (
+                        "Значения зарегистрированных источников различаются; "
+                        "применение не выполнялось."
+                    ),
+                }
+            )
+        field_record = {
+            "field": field,
+            "value": copy.deepcopy(selected["value"]),
+            "value_type": selected["value_type"],
+            "authority": authority,
+            "owner_confirmed_value": owner_confirmed,
+            "selected_source": _source_field_evidence(selected_record, field),
+        }
+        if comparison is not None:
+            comparison_record = wb_record if selected_record is upload_record else upload_record
+            field_record["comparison_source"] = _source_field_evidence(
+                comparison_record,
+                field,
+            )
+        fields.append(field_record)
+
+    try:
+        pipeline_bytes_after = Path(__file__).read_bytes()
+    except OSError:
+        raise _matrix_error(
+            "OWNER_REVIEW_PIPELINE_UNREADABLE",
+            "the source scanner cannot be reverified after owner review",
+        ) from None
+    if pipeline_bytes_after != pipeline_bytes_before:
+        raise _matrix_error(
+            "OWNER_REVIEW_PIPELINE_CHANGED",
+            "the source scanner changed during owner review",
+        )
+
+    upload_file_count = len(source_scan.upload_inputs)
+    wb_file_count = len(source_scan.wb_inputs)
+    return {
+        "status": "READ_ONLY_OWNER_REVIEW",
+        "seller_article": seller_article,
+        "wb_article": _scalar(wb_record.get("wb_article")),
+        "barcode": _scalar(wb_record.get("barcode")),
+        "seller_article_match_method": wb_record["seller_article_match_method"],
+        "registered_wb_source_set": "WB_STORE_EXPORT_2026-08-26_07-50",
+        "registered_wb_source_recorded_on": "2026-08-27",
+        "registered_upload_source_recorded_on": "2026-08-22",
+        "price_semantics": "APPROVED_AS_OF_THE_DATE_OF_ITS_SOURCE_WORKBOOK",
+        "field_count": len(fields),
+        "fields": fields,
+        "warnings": warnings,
+        "registered_newly_available_fields_vs_earlier_wb_source": [
+            ITEM_HEIGHT_HEADER,
+            PICTURE_COUNT_HEADER,
+            PACKAGE_CONTENTS_HEADER,
+            PICTURE_SIZE_HEADER,
+            COUNTRY_HEADER,
+            FRAGILITY_HEADER,
+        ],
+        "controls": {
+            "scanner_sha256": hashlib.sha256(pipeline_bytes_before).hexdigest(),
+            "source_index_file": REGISTERED_SOURCE_INDEX_FILENAME,
+            "source_index_sha256": REGISTERED_SOURCE_INDEX_SHA256,
+            "upload_file_count": upload_file_count,
+            "upload_row_count": len(source_scan.upload_records),
+            "wb_file_count": wb_file_count,
+            "wb_row_count": len(source_scan.wb_identity_records),
+            "global_identity_uniqueness_verified": True,
+            "full_workbook_mode": True,
+            "source_bytes_revalidated_after_read": True,
+            "source_files_modified": False,
+            "writes_performed": False,
+            "application_authorized": False,
+        },
+    }
 
 
 def _validate_scanned_sources_against_matrix(
@@ -2876,6 +3410,15 @@ def main() -> int:
         help="Create the trusted selected-90 catalog source receipt",
     )
     parser.add_argument(
+        "--owner-review-product-fields",
+        action="store_true",
+        help="Read approved source-bound fields for one exact seller article",
+    )
+    parser.add_argument(
+        "--seller-article",
+        help="Exact seller article for read-only owner-review field extraction",
+    )
+    parser.add_argument(
         "--upload-catalog-directory",
         type=Path,
         help="Exact registered closed upload-catalog directory for receipt mode",
@@ -2887,10 +3430,16 @@ def main() -> int:
     )
     try:
         args = parser.parse_args()
+        if args.catalog_source_receipt_selected_90 and args.owner_review_product_fields:
+            raise binding_runtime.BindingSafetyError(
+                "CLI_ARGUMENT_INVALID",
+                "catalog receipt and owner-review modes are mutually exclusive",
+            )
         if args.catalog_source_receipt_selected_90:
             if (
                 args.locator is not None
                 or args.validate_only
+                or args.seller_article is not None
                 or args.upload_catalog_directory is None
                 or args.wb_export_directory is None
             ):
@@ -2943,13 +3492,33 @@ def main() -> int:
                 )
             )
             return 0
+        if args.owner_review_product_fields:
+            if (
+                args.locator is not None
+                or args.validate_only
+                or args.seller_article is None
+                or args.upload_catalog_directory is None
+                or args.wb_export_directory is None
+            ):
+                raise binding_runtime.BindingSafetyError(
+                    "CLI_ARGUMENT_INVALID",
+                    "owner-review mode arguments are invalid",
+                )
+            review = build_owner_review_product_fields(
+                args.upload_catalog_directory,
+                args.wb_export_directory,
+                args.seller_article,
+            )
+            print(json.dumps(review, ensure_ascii=False, indent=2))
+            return 0
         if (
             args.upload_catalog_directory is not None
             or args.wb_export_directory is not None
+            or args.seller_article is not None
         ):
             raise binding_runtime.BindingSafetyError(
                 "CLI_ARGUMENT_INVALID",
-                "catalog source directories require exact receipt mode",
+                "catalog source arguments require an exact read-only mode",
             )
         _enforce_apply_lock(validate_only=args.validate_only)
         selection = binding_runtime.select_locator_path(args.locator)
