@@ -75,7 +75,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.7")
+        self.assertEqual(result["version"], "2.8")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -87,12 +87,84 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         self.assertFalse(result["release_allowed"])
         self.assertTrue(result["knowledge_entrypoint_current"])
         self.assertTrue(result["start_commercial_rules_current"])
+        self.assertTrue(result["source_receipt_creation_status_current"])
         self.assertTrue(result["commercial_passport_rule_chain_consistent"])
         self.assertTrue(result["catalog_grouping_rule_chain_consistent"])
         self.assertTrue(result["catalog_validator_contract_current"])
 
+    @staticmethod
+    def _receipt_documents() -> dict[str, str]:
+        return {
+            relative: (PROJECT_ROOT / relative).read_text(encoding="utf-8")
+            for relative in ("START_HERE.md", "CURRENT_STATE.md", "DATA_SOURCES.md")
+        }
+
+    def test_receipt_status_cannot_be_removed_or_changed(self) -> None:
+        original = self._receipt_documents()
+        mutations = (
+            ("Создание новой квитанции источников заблокировано", "Создание разрешено"),
+            ("CATALOG_RECEIPT_PIPELINE_MIGRATION_REQUIRED", "MIGRATION_NOT_REQUIRED"),
+            ("Историческая квитанция сохранена без изменений и остаётся валидной.", ""),
+        )
+        for relative in original:
+            for current, altered in mutations:
+                with self.subTest(relative=relative, current=current):
+                    documents = dict(original)
+                    self.assertIn(current, documents[relative])
+                    documents[relative] = documents[relative].replace(current, altered, 1)
+                    with self.assertRaises(memory.ContinuityError) as caught:
+                        memory._validate_source_receipt_status(documents)
+                    self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_stale_receipt_claim_fails_even_beside_current_status(self) -> None:
+        original = self._receipt_documents()
+        claims = (
+            "Действующий fail-closed scanner теперь создаёт доверенный receipt.",
+            "ДЕЙСТВУЮЩИЙ fail-closed scanner теперь\nсоздаёт доверенный `receipt`.",
+        )
+        for relative in original:
+            for claim in claims:
+                with self.subTest(relative=relative, claim=claim):
+                    documents = dict(original)
+                    documents[relative] = documents[relative].replace(
+                        "Создание новой квитанции", claim + "\nСоздание новой квитанции", 1
+                    )
+                    with self.assertRaises(memory.ContinuityError) as caught:
+                        memory._validate_source_receipt_status(documents)
+                    self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_receipt_status_in_history_cannot_replace_active_section(self) -> None:
+        original = self._receipt_documents()
+        headings = {
+            "START_HERE.md": "Текущая архитектура паспортов по размерам",
+            "CURRENT_STATE.md": "Immediate owner-visible status",
+            "DATA_SOURCES.md": "Правило размерных коммерческих паспортов",
+        }
+        for relative, heading in headings.items():
+            with self.subTest(relative=relative):
+                documents = dict(original)
+                marker = "## " + heading
+                self.assertIn(marker, documents[relative])
+                documents[relative] = documents[relative].replace(
+                    marker, "## Исторические сведения", 1
+                ) + "\n" + marker + "\n\nСтатус не указан.\n"
+                with self.assertRaises(memory.ContinuityError) as caught:
+                    memory._validate_source_receipt_status(documents)
+                self.assertEqual(caught.exception.code, memory.STATE_CONSISTENCY_INVALID)
+
+    def test_receipt_status_allows_markdown_reflow(self) -> None:
+        documents = {
+            relative: text.replace("`", "").replace(
+                "до отдельной миграции", "до\n  отдельной   миграции"
+            )
+            for relative, text in self._receipt_documents().items()
+        }
+        memory._validate_source_receipt_status(documents)
+
     def test_start_commercial_clauses_cannot_be_removed_or_changed(self) -> None:
         mutations = (
+            ("поле\n`Тип картины` должно содержать ровно три различных значения.",
+             "поле\n`Тип картины` может содержать одно значение."),
             ("ровно по `3`", "не более `3`"),
             ("`с креплением` обязательно", "`с креплением` необязательно"),
             ("фильтр HOLSTORY", "необязательный признак"),
@@ -408,7 +480,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         mutations = (
             (
                 "pipeline/validate_size_specific_commercial_passports_v1.py",
-                'VERSION = "1.6"',
+                'VERSION = "1.7"',
                 'VERSION = "1.4"',
             ),
             (

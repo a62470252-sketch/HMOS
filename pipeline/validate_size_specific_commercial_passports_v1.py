@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 
-VERSION = "1.6"
+VERSION = "1.7"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
 MAX_MARKETPLACE_NAME_LENGTH = 60
@@ -677,6 +677,11 @@ def validate_size_specific_commercial_passports(
             _facts, factual_values = _validate_factual_characteristics(
                 record["factual_characteristics"]
             )
+            # Решение 2026-09-03-pilot-flowers-vases-and-impasto-separation.md:
+            # ровно три разных значения только для КИ1487(28х35).
+            # Полнота не заменяет проверку смысла и актуального словаря WB.
+            if (artwork_key.upper(), size) == ("КИ1487", "28х35"):
+                _require_exact_three_open_text(_facts, "Тип картины")
             if set(canonical_queries) & (set(adaptive_values) | set(factual_values)):
                 raise _error()
 

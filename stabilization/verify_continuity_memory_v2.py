@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.7"
+VERSION = "2.8"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -308,10 +308,11 @@ def _python_version(text: str) -> str:
     return matches[0]
 
 
-def _validate_start_commercial_rules(text: str) -> None:
-    def normalized(value: str) -> str:
-        return " ".join(re.sub(r"`", "", value).split()).casefold()
+def _normalized_markdown_text(value: str) -> str:
+    return " ".join(re.sub(r"`", "", value).split()).casefold()
 
+
+def _active_markdown_section(text: str, title: str) -> str:
     # Проверяем действующий раздел, а не совпадения в исторических примечаниях.
     # Учитываем допустимые отступы, пробелы и завершающие # у Markdown H2.
     headings = tuple(re.finditer(
@@ -322,13 +323,18 @@ def _validate_start_commercial_rules(text: str) -> None:
     selected = [
         index
         for index, heading in enumerate(headings)
-        if normalized(heading.group(1)) == "текущая архитектура паспортов по размерам"
+        if _normalized_markdown_text(heading.group(1)) == _normalized_markdown_text(title)
     ]
     if len(selected) != 1:
         raise _error(STATE_CONSISTENCY_INVALID)
     index = selected[0]
     end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
-    section = text[headings[index].end():end]
+    return text[headings[index].end():end]
+
+
+def _validate_start_commercial_rules(text: str) -> None:
+    normalized = _normalized_markdown_text
+    section = _active_markdown_section(text, "Текущая архитектура паспортов по размерам")
 
     required_clauses = (
         "поля Наименование картины, Назначение подарка, Повод и Особенности "
@@ -358,6 +364,8 @@ def _validate_start_commercial_rules(text: str) -> None:
         "Релевантность, уровни A–D, естественность описания и каталоговая "
         "совместимость соседей требуют отдельной содержательной проверки "
         "даже после машинного PASS.",
+        "Для КИ1487(28х35) отдельно действует прямое решение от 04.09.2026: "
+        "поле Тип картины должно содержать ровно три различных значения.",
     )
     active = normalized(section)
     if any(active.count(normalized(clause)) != 1 for clause in required_clauses):
@@ -373,6 +381,26 @@ def _validate_start_commercial_rules(text: str) -> None:
     )
     if any(normalized(clause) in active for clause in stale_clauses):
         raise _error(STATE_CONSISTENCY_INVALID)
+
+
+def _validate_source_receipt_status(documents: dict[str, str]) -> None:
+    # Это проверка согласованности памяти, а не запуск или миграция сканера.
+    required = (
+        "Создание новой квитанции источников заблокировано до отдельной миграции "
+        "закреплённого хэша сканера: CATALOG_RECEIPT_PIPELINE_MIGRATION_REQUIRED.",
+        "Историческая квитанция сохранена без изменений и остаётся валидной.",
+    )
+    sections = (
+        ("START_HERE.md", "Текущая архитектура паспортов по размерам"),
+        ("CURRENT_STATE.md", "Immediate owner-visible status"),
+        ("DATA_SOURCES.md", "Правило размерных коммерческих паспортов"),
+    )
+    for relative, title in sections:
+        active = _normalized_markdown_text(_active_markdown_section(documents[relative], title))
+        if any(active.count(_normalized_markdown_text(clause)) != 1 for clause in required):
+            raise _error(STATE_CONSISTENCY_INVALID)
+        if "действующий fail-closed scanner теперь создаёт доверенный receipt" in active:
+            raise _error(STATE_CONSISTENCY_INVALID)
 
 
 def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None:
@@ -415,6 +443,7 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
     if "HOLSTORY_PROJECT_CONTINUITY_MANIFEST_v1.17.md" not in start:
         raise _error(STATE_CONSISTENCY_INVALID)
     _validate_start_commercial_rules(start)
+    _validate_source_receipt_status(documents)
     _require_order(
         knowledge,
         (
@@ -527,7 +556,7 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
         "HOLSTORY_Production_Rules_v1.11.md",
         "HOLSTORY_Card_QA_Checklist_v1.7.md",
-        "версию\n`1.6`",
+        "версию\n`1.7`",
         "validate_catalog_grouping_v1.py",
         "версии `1.0`",
         "square/vertical/horizontal не смешиваются",
@@ -632,9 +661,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         or any(token not in production for token in required_production)
         or any(token not in card_qa for token in required_qa)
         or any(token not in catalog_validator for token in required_catalog_validator)
-        or _python_version(size_validator) != "1.6"
+        or _python_version(size_validator) != "1.7"
         or _python_version(catalog_validator) != "1.0"
-        or "`1.6`" not in knowledge
+        or "`1.7`" not in knowledge
         or "`1.0`" not in knowledge
     ):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -811,6 +840,7 @@ def validate_continuity_memory(root: Path) -> dict[str, object]:
         "authority_fact_consistent": True,
         "knowledge_entrypoint_current": True,
         "start_commercial_rules_current": True,
+        "source_receipt_creation_status_current": True,
         "commercial_passport_rule_chain_consistent": True,
         "catalog_grouping_rule_chain_consistent": True,
         "catalog_validator_contract_current": True,
