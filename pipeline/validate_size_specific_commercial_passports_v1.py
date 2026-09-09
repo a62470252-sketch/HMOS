@@ -13,7 +13,7 @@ import re
 import unicodedata
 
 
-VERSION = "1.7"
+VERSION = "1.8"
 STATUS = "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
 ERROR_CODE = "SSP001_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS_INVALID"
 MAX_MARKETPLACE_NAME_LENGTH = 60
@@ -24,6 +24,9 @@ RECOMMENDED_SEO_RESERVE_RANGE = (10, 20)
 PREFERRED_GROUP_MEMBER_COUNT = 28
 MAX_GROUP_MEMBER_COUNT = 30
 SUPPORTED_SELLER_TYPES = frozenset({"КИ"})
+KI1487_28X35_PICTURE_TYPE_VALUES = frozenset(
+    {"интерьерная", "настенная", "декоративная"}
+)
 
 REQUIRED_EXACT_THREE_ADAPTIVE_FIELDS = (
     "Наименование картины",
@@ -678,10 +681,12 @@ def validate_size_specific_commercial_passports(
                 record["factual_characteristics"]
             )
             # Решение 2026-09-03-pilot-flowers-vases-and-impasto-separation.md:
-            # ровно три разных значения только для КИ1487(28х35).
-            # Полнота не заменяет проверку смысла и актуального словаря WB.
+            # утверждённая тройка относится только к КИ1487(28х35).
+            # Проверка не заменяет техническую сверку актуальной карточки WB.
             if (artwork_key.upper(), size) == ("КИ1487", "28х35"):
-                _require_exact_three_open_text(_facts, "Тип картины")
+                _require_exact_three(
+                    _facts, "Тип картины", KI1487_28X35_PICTURE_TYPE_VALUES
+                )
             if set(canonical_queries) & (set(adaptive_values) | set(factual_values)):
                 raise _error()
 

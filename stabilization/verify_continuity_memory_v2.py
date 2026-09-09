@@ -25,7 +25,7 @@ class RedactedArgumentParser(argparse.ArgumentParser):
         raise ContinuityError(ARGUMENTS_INVALID)
 
 
-VERSION = "2.8"
+VERSION = "2.9"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 MAX_INDEXED_FILES = 512
@@ -366,6 +366,12 @@ def _validate_start_commercial_rules(text: str) -> None:
         "даже после машинного PASS.",
         "Для КИ1487(28х35) отдельно действует прямое решение от 04.09.2026: "
         "поле Тип картины должно содержать ровно три различных значения.",
+        "09.09.2026 владелец подтвердил для этого SKU точную тройку: интерьерная, "
+        "настенная, декоративная. Она заменяет прежнюю формулировку "
+        "интерьерная картина и ожидание двух значений только для КИ1487(28х35).",
+        "Скриншоты показывают другую карточку, КИ1486 размером 35×44, и не доказывают "
+        "проверку или сохранение КИ1487 в WB. Перед загрузкой остаётся обязательной "
+        "техническая проверка актуального поля и значений точной карточки КИ1487.",
     )
     active = normalized(section)
     if any(active.count(normalized(clause)) != 1 for clause in required_clauses):
@@ -378,6 +384,7 @@ def _validate_start_commercial_rules(text: str) -> None:
         "считать значениями этого поля",
         "До подтверждения WB ещё двух точных значений",
         "Точное количество SEO-запросов пока не утверждено",
+        "формальной полноты не подбирает два отсутствующих значения",
     )
     if any(normalized(clause) in active for clause in stale_clauses):
         raise _error(STATE_CONSISTENCY_INVALID)
@@ -556,7 +563,7 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         "HOLSTORY_KNOWLEDGE_INDEX_v1.11.md",
         "HOLSTORY_Production_Rules_v1.11.md",
         "HOLSTORY_Card_QA_Checklist_v1.7.md",
-        "версию\n`1.7`",
+        "версию\n`1.8`",
         "validate_catalog_grouping_v1.py",
         "версии `1.0`",
         "square/vertical/horizontal не смешиваются",
@@ -661,9 +668,9 @@ def _validate_active_state(documents: dict[str, str], latest_phase: int) -> None
         or any(token not in production for token in required_production)
         or any(token not in card_qa for token in required_qa)
         or any(token not in catalog_validator for token in required_catalog_validator)
-        or _python_version(size_validator) != "1.7"
+        or _python_version(size_validator) != "1.8"
         or _python_version(catalog_validator) != "1.0"
-        or "`1.7`" not in knowledge
+        or "`1.8`" not in knowledge
         or "`1.0`" not in knowledge
     ):
         raise _error(STATE_CONSISTENCY_INVALID)

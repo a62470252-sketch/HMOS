@@ -75,7 +75,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         ]
         self.assertEqual(before, after)
         self.assertGreaterEqual(expected_decisions, 109)
-        self.assertEqual(result["version"], "2.8")
+        self.assertEqual(result["version"], "2.9")
         self.assertEqual(result["status"], "PASS_NO_WRITE")
         self.assertEqual(result["decision_count"], expected_decisions)
         self.assertEqual(result["stabilization_report_count"], len(report_names))
@@ -165,6 +165,13 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         mutations = (
             ("поле\n`Тип картины` должно содержать ровно три различных значения.",
              "поле\n`Тип картины` может содержать одно значение."),
+            ("точную тройку: `интерьерная`,", "точную тройку: `интерьерная картина`,"),
+            ("`настенная`, `декоративная`. Она заменяет", "`настенная`, `панно`. Она заменяет"),
+            ("ожидание двух значений только для КИ1487(28х35)", "значения всех товаров"),
+            ("КИ1486 размером 35×44", "КИ1487 размером 28×35"),
+            ("и не доказывают\nпроверку или сохранение", "и доказывают\nпроверку или сохранение"),
+            ("техническая проверка актуального поля и значений точной карточки КИ1487",
+             "автоматическая загрузка без проверки"),
             ("ровно по `3`", "не более `3`"),
             ("`с креплением` обязательно", "`с креплением` необязательно"),
             ("фильтр HOLSTORY", "необязательный признак"),
@@ -480,7 +487,7 @@ class ContinuityMemoryV2Tests(unittest.TestCase):
         mutations = (
             (
                 "pipeline/validate_size_specific_commercial_passports_v1.py",
-                'VERSION = "1.7"',
+                'VERSION = "1.8"',
                 'VERSION = "1.4"',
             ),
             (

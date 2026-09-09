@@ -95,7 +95,7 @@ square/vertical/horizontal не смешиваются; каждый eligible SK
 
 Read-only validator размерного пакета
 `pipeline/validate_size_specific_commercial_passports_v1.py` имеет версию
-`1.7`, ограничен подтверждённой веткой стандартных интерьерных картин `КИ` и
+`1.8`, ограничен подтверждённой веткой стандартных интерьерных картин `КИ` и
 не заявляет whole-catalog PASS. Отдельный
 `pipeline/validate_catalog_grouping_v1.py` версии `1.0` проверяет полный
 eligible scope по hash-bound manifest и внешнему source-receipt schema

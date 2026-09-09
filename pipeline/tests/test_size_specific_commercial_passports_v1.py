@@ -130,7 +130,7 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assertEqual(
             result["status"], "PASS_SIZE_SPECIFIC_COMMERCIAL_PASSPORTS"
         )
-        self.assertEqual(result["version"], "1.7")
+        self.assertEqual(result["version"], "1.8")
         self.assertEqual(result["size_profile_count"], 2)
         self.assertEqual(result["group_count"], 2)
         self.assertEqual(result["preferred_group_member_count"], 28)
@@ -423,8 +423,8 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
         self.assert_invalid(_records_for_artwork("КИ1487"))
 
     def test_ki1487_28x35_picture_type_requires_exactly_three_values(self) -> None:
-        # Эти строки не являются предложениями или подтверждёнными типами WB.
-        values = [f"Тестовое значение {number}" for number in range(1, 5)]
+        # Первые три значения подтверждены владельцем только для КИ1487(28х35).
+        values = ["интерьерная", "настенная", "декоративная", "Тестовое значение"]
         for count in (0, 1, 2, 4):
             with self.subTest(count=count):
                 records = _records_for_artwork("КИ1487")
@@ -438,22 +438,46 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
                 )
                 result = _validate(records)
                 self.assertEqual(result["status"], subject.STATUS)
-                self.assertEqual(result["version"], "1.7")
+                self.assertEqual(result["version"], "1.8")
                 self.assertFalse(result["wb_action_executed"])
 
     def test_ki1487_28x35_single_string_picture_type_is_rejected(self) -> None:
+        for value in ("интерьерная", "интерьерная картина"):
+            with self.subTest(value=value):
+                records = _records_for_artwork("КИ1487")
+                records[0]["factual_characteristics"]["Тип картины"] = value
+                self.assert_invalid(records)
+
+    def test_ki1487_28x35_unconfirmed_picture_types_are_rejected(self) -> None:
+        for replacement in ("интерьерная картина", "Тестовое значение"):
+            for index in range(3):
+                with self.subTest(replacement=replacement, index=index):
+                    records = _records_for_artwork("КИ1487")
+                    values = ["интерьерная", "настенная", "декоративная"]
+                    values[index] = replacement
+                    records[0]["factual_characteristics"]["Тип картины"] = values
+                    self.assert_invalid(records)
         records = _records_for_artwork("КИ1487")
-        records[0]["factual_characteristics"]["Тип картины"] = "интерьерная картина"
+        records[0]["factual_characteristics"]["Тип картины"] = [
+            f"Тестовое значение {number}" for number in range(1, 4)
+        ]
         self.assert_invalid(records)
 
+    def test_ki1487_28x35_confirmed_picture_type_order_does_not_matter(self) -> None:
+        records = _records_for_artwork("КИ1487")
+        records[0]["factual_characteristics"]["Тип картины"] = [
+            "декоративная", "настенная", "интерьерная"
+        ]
+        self.assertEqual(_validate(records)["status"], subject.STATUS)
+
     def test_ki1487_28x35_duplicate_picture_types_are_rejected(self) -> None:
-        for duplicate in ("Тестовое значение 1", "тестовое значение 1!"):
+        for duplicate in ("интерьерная", "Интерьерная!"):
             with self.subTest(duplicate=duplicate):
                 records = _records_for_artwork("КИ1487")
                 records[0]["factual_characteristics"]["Тип картины"] = [
-                    "Тестовое значение 1",
+                    "интерьерная",
                     duplicate,
-                    "Тестовое значение 2",
+                    "настенная",
                 ]
                 self.assert_invalid(records)
 
@@ -466,14 +490,14 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
                     records[0]["size"] = "28×35"
                     self.assert_invalid(records)
                     records[0]["factual_characteristics"]["Тип картины"] = [
-                        "Тестовое значение 1",
-                        "Тестовое значение 2",
-                        "Тестовое значение 3",
+                        "интерьерная",
+                        "настенная",
+                        "декоративная",
                     ]
                     self.assertEqual(_validate(records)["status"], subject.STATUS)
 
     def test_other_artworks_keep_optional_picture_type_and_maximum_three(self) -> None:
-        for artwork_key in ("КИ1488", "КИ14870", "КИ9000"):
+        for artwork_key in ("КИ1486", "КИ1488", "КИ14870", "КИ9000"):
             for count in (None, 1, 2, 3, 4):
                 with self.subTest(artwork_key=artwork_key, count=count):
                     records = _records_for_artwork(artwork_key)
@@ -492,9 +516,9 @@ class SizeSpecificCommercialPassportsTests(unittest.TestCase):
             with self.subTest(count=count):
                 records = _records_for_artwork("КИ1487")
                 records[0]["factual_characteristics"]["Тип картины"] = [
-                    "Тестовое значение 1",
-                    "Тестовое значение 2",
-                    "Тестовое значение 3",
+                    "интерьерная",
+                    "настенная",
+                    "декоративная",
                 ]
                 if count is not None:
                     records[1]["factual_characteristics"]["Тип картины"] = [
