@@ -1,0 +1,51 @@
+{
+    "schema_version":  "1.0",
+    "artifact_type":  "HOLSTORY_REGISTRY_RECONCILIATION_CONFIRMATION",
+    "artifact_status":  "CONFIRMED",
+    "confirmed_on":  "2026-08-09",
+    "confirmed_by":  "USER_IN_ACTIVE_THREAD",
+    "confirmed_decision":  {
+                               "corporate_data_authority_snapshot":  {
+                                                                         "path":  "registry/HMOS_Product_Master_Registry_v1.1.xlsx",
+                                                                         "sha256":  "9F4A2900EDD02D2EF97B3318E59BA731A782BDB9AF234B12BD72AC00F207DCA9",
+                                                                         "authority_scope":  [
+                                                                                                 "Products",
+                                                                                                 "Product Passports",
+                                                                                                 "SKUs",
+                                                                                                 "ID Ledger",
+                                                                                                 "ID Control",
+                                                                                                 "Corporate Change History"
+                                                                                             ]
+                                                                     },
+                               "control_logic_donor":  {
+                                                           "path":  "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+                                                           "sha256":  "1674501347DF754746D3B54EA1450FE265B6DD5BA2BF1DCC99EED4FFB286D9CA",
+                                                           "donor_scope":  [
+                                                                               "Variant Code Control design",
+                                                                               "Additional validation concepts",
+                                                                               "Related formulas only after controlled review and rebasing"
+                                                                           ],
+                                                           "authoritative_for_corporate_rows":  false
+                                                       },
+                               "full_canonical_workbook_status":  "DOES_NOT_YET_EXIST",
+                               "required_target":  "NEW_SEPARATE_RECONCILED_HASH_PINNED_SNAPSHOT",
+                               "source_workbooks_must_remain_unchanged":  true,
+                               "dirty_repository_must_remain_read_only":  true
+                           },
+    "explicitly_not_confirmed":  [
+                                     "Artwork 525 to PROD-000001/PASS-000001/SKU-000001 mapping",
+                                     "Any mapping for the other 14 artworks",
+                                     "Exact pilot SKU/size",
+                                     "A reconciled target workbook hash",
+                                     "HeroGenerator binding",
+                                     "Release or WB upload permission"
+                                 ],
+    "next_gate":  {
+                      "gate_id":  "RECONCILED_REGISTRY_BUILD_AND_ACCEPTANCE",
+                      "status":  "AUTHORIZED_TO_PREPARE_ISOLATED_CANDIDATE_ONLY"
+                  },
+    "source_candidates_superseded":  [
+                                         "registry_reconciliation_decision_candidate_v0.1.json",
+                                         "registry_reconciliation_decision_candidate_v0.2.json"
+                                     ]
+}

@@ -1,0 +1,167 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_PROFILE_ASSET_PACK_REGISTRY_REPORT",
+  "artifact_status": "BLOCKED_ASSET_PACKS_INCOMPLETE",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "input_blueprint": {
+    "path": "profile_asset_pack_blueprints_candidate_v0.1.json",
+    "sha256": "4322C735A76B8F565F5F7C13129AB81E89D95E39A01A4E8E3A6BE0D06369D8CD"
+  },
+  "input_manifests": [
+    {
+      "path": "ASSET-PACK-CEREMONIAL-FIGURE-01-manifest_candidate_v0.1.json",
+      "sha256": "21504FFCDB5A0372CFF2A9442F89D8937ADE9644B7DBD1C4908434D94C7BF473"
+    },
+    {
+      "path": "ASSET-PACK-LIGHT-LARGE-FLORAL-01-manifest_candidate_v0.1.json",
+      "sha256": "259871C3A0931D094C3D4B500831DE97FF2CCC935AD33F24F91DEB73D6C9CF5E"
+    },
+    {
+      "path": "ASSET-PACK-URBAN-REFLECTIONS-01-manifest_candidate_v0.1.json",
+      "sha256": "D8BF85816EE42BD4FED89C0299D5698CB8518BCEBE19F65AE81B3620F69D1A2C"
+    }
+  ],
+  "report": {
+    "profile_count": 3,
+    "pack_count": 3,
+    "ready_pack_count": 0,
+    "blocked_pack_count": 3,
+    "cross_profile_reuse_errors": [],
+    "generation_allowed": false,
+    "reports": [
+      {
+        "profile_id": "GP-CEREMONIAL-FIGURE-01",
+        "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+        "artwork_ids": [
+          518,
+          510,
+          525,
+          512,
+          966
+        ],
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "required_slot_count": 17,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "missing_slots": [
+          "BG-HERO-01",
+          "BG-ATMOSPHERE-01",
+          "SCENE-INTERIOR-01",
+          "SYSTEM-PALETTE-01",
+          "SYSTEM-DETAIL-01",
+          "SYSTEM-SIZE-01",
+          "SYSTEM-MATERIAL-01",
+          "SYSTEM-COMPLETE-01",
+          "SCENE-GIFT-01",
+          "BG-CLOSING-01",
+          "SYSTEM-SUPPORT-01",
+          "TEXTURE-PRIMARY-01",
+          "LIGHT-PRIMARY-01",
+          "SHADOW-PRODUCT-01",
+          "ACCENT-SYSTEM-01",
+          "TYPE-DISPLAY-01",
+          "TYPE-UTILITY-01"
+        ],
+        "errors": [],
+        "computed_pack_sha256": "ECE5A0CB525C39DBEE6BA16FCC9D1C02912D3FB8446949A795CF686A3D495E86",
+        "resolved_assets": [],
+        "fallback_used": false,
+        "network_used": false,
+        "image_generation_performed": false
+      },
+      {
+        "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+        "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+        "artwork_ids": [
+          1101,
+          2008,
+          1136,
+          396,
+          598
+        ],
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "required_slot_count": 17,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "missing_slots": [
+          "BG-HERO-01",
+          "BG-ATMOSPHERE-01",
+          "SCENE-INTERIOR-01",
+          "SYSTEM-PALETTE-01",
+          "SYSTEM-DETAIL-01",
+          "SYSTEM-SIZE-01",
+          "SYSTEM-MATERIAL-01",
+          "SYSTEM-COMPLETE-01",
+          "SCENE-GIFT-01",
+          "BG-CLOSING-01",
+          "SYSTEM-SUPPORT-01",
+          "TEXTURE-PRIMARY-01",
+          "LIGHT-PRIMARY-01",
+          "SHADOW-PRODUCT-01",
+          "ACCENT-SYSTEM-01",
+          "TYPE-DISPLAY-01",
+          "TYPE-UTILITY-01"
+        ],
+        "errors": [],
+        "computed_pack_sha256": "F5B15B15DC59A3804E2456B82ED4AD851E33AEC3CC0774EC847D69511E1AEF45",
+        "resolved_assets": [],
+        "fallback_used": false,
+        "network_used": false,
+        "image_generation_performed": false
+      },
+      {
+        "profile_id": "GP-URBAN-REFLECTIONS-01",
+        "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+        "artwork_ids": [
+          1048,
+          1042,
+          1047,
+          1050,
+          1043
+        ],
+        "gate_status": "BLOCKED_MISSING_ASSETS",
+        "generation_allowed": false,
+        "required_slot_count": 17,
+        "present_slot_count": 0,
+        "missing_slot_count": 17,
+        "missing_slots": [
+          "BG-HERO-01",
+          "BG-ATMOSPHERE-01",
+          "SCENE-INTERIOR-01",
+          "SYSTEM-PALETTE-01",
+          "SYSTEM-DETAIL-01",
+          "SYSTEM-SIZE-01",
+          "SYSTEM-MATERIAL-01",
+          "SYSTEM-COMPLETE-01",
+          "SCENE-GIFT-01",
+          "BG-CLOSING-01",
+          "SYSTEM-SUPPORT-01",
+          "TEXTURE-PRIMARY-01",
+          "LIGHT-PRIMARY-01",
+          "SHADOW-PRODUCT-01",
+          "ACCENT-SYSTEM-01",
+          "TYPE-DISPLAY-01",
+          "TYPE-UTILITY-01"
+        ],
+        "errors": [],
+        "computed_pack_sha256": "D406C575BD7AEE6F7FEBAFA3700CF4F24F110D72353EECF5F12CF18E7C4D6733",
+        "resolved_assets": [],
+        "fallback_used": false,
+        "network_used": false,
+        "image_generation_performed": false
+      }
+    ],
+    "fallback_used": false,
+    "network_used": false,
+    "image_generation_performed": false
+  },
+  "runtime_policy": {
+    "local_only": true,
+    "network_used": false,
+    "image_generation_performed": false,
+    "fallback_used": false,
+    "heavy_work_min_available_memory_mb": 1024
+  }
+}

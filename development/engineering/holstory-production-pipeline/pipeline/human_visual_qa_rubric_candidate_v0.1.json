@@ -1,0 +1,176 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_HUMAN_VISUAL_QA_RUBRIC",
+  "artifact_status": "CANDIDATE_NOT_EXECUTED",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "review_levels": [
+    {
+      "level": "PROFILE_PILOT",
+      "scope": "One complete 11-slide pilot per Group Profile",
+      "required_before": "Batch generation"
+    },
+    {
+      "level": "ARTWORK_SET",
+      "scope": "Every complete 11-slide artwork set",
+      "required_before": "Media Master approval"
+    },
+    {
+      "level": "SKU_RELEASE_PACKAGE",
+      "scope": "Every derived exact-SKU package",
+      "required_before": "Release approval and WB packaging"
+    }
+  ],
+  "non_scoreable_blockers": [
+    "Wrong artwork or profile",
+    "Product stretched, cropped deceptively, or represented as 3:4",
+    "Unapproved Product/SKU fact or claim",
+    "Interior scale inconsistent with exact SKU",
+    "Decorative object implied as included",
+    "Unreadable mandatory information",
+    "Missing slide or duplicated release asset",
+    "Visible fallback, placeholder, watermark, secret, or generation artifact",
+    "Human reviewer cannot confidently identify what is being sold"
+  ],
+  "scored_criteria": [
+    {
+      "criterion_id": "HQ-01",
+      "name": "Artwork primacy",
+      "question": "Does the artwork remain the visual protagonist rather than the template or decor?",
+      "weight": 1.5
+    },
+    {
+      "criterion_id": "HQ-02",
+      "name": "Profile coherence",
+      "question": "Does the set unmistakably belong to the confirmed Ceremonial, Floral, or Urban direction?",
+      "weight": 1.25
+    },
+    {
+      "criterion_id": "HQ-03",
+      "name": "Premium credibility",
+      "question": "Does the presentation feel intentional and valuable without fake luxury or unsupported claims?",
+      "weight": 1
+    },
+    {
+      "criterion_id": "HQ-04",
+      "name": "Emotional relevance",
+      "question": "Do atmosphere and gift slides create a believable desire for this exact artwork?",
+      "weight": 1
+    },
+    {
+      "criterion_id": "HQ-05",
+      "name": "Information hierarchy",
+      "question": "Can a buyer understand the main message and supporting facts in the intended reading order?",
+      "weight": 1.25
+    },
+    {
+      "criterion_id": "HQ-06",
+      "name": "Product truth",
+      "question": "Do size, proportions, materials, contents, and scene scale feel honest and internally consistent?",
+      "weight": 1.5
+    },
+    {
+      "criterion_id": "HQ-07",
+      "name": "Interior plausibility",
+      "question": "Does the interior look lived-in and physically plausible rather than like generic AI stock imagery?",
+      "weight": 1
+    },
+    {
+      "criterion_id": "HQ-08",
+      "name": "Set progression",
+      "question": "Do the 11 slides move from attention to emotion, evidence, gift value, closing, and trust without repetition?",
+      "weight": 1
+    },
+    {
+      "criterion_id": "HQ-09",
+      "name": "Mobile legibility",
+      "question": "Are important elements readable and visually stable on a phone?",
+      "weight": 1.25
+    },
+    {
+      "criterion_id": "HQ-10",
+      "name": "Distinctiveness",
+      "question": "Would this set be recognisable as HOLSTORY rather than a generic marketplace template?",
+      "weight": 1
+    }
+  ],
+  "scoring": {
+    "scale": {
+      "1": "Unacceptable",
+      "2": "Weak",
+      "3": "Usable but not release-ready",
+      "4": "Strong",
+      "5": "Exceptional"
+    },
+    "candidate_thresholds": {
+      "minimum_each_criterion": 4,
+      "minimum_weighted_average": 4.2,
+      "non_scoreable_blockers_allowed": 0
+    },
+    "averaging_cannot_override_blocker": true
+  },
+  "reviewer_roles": {
+    "product_owner": {
+      "required": true,
+      "responsibility": "Product truth, brand intent, and final approval"
+    },
+    "visual_reviewer": {
+      "required": true,
+      "responsibility": "Composition, hierarchy, profile coherence, realism, and repetition"
+    },
+    "technical_qa_evidence_required_before_human_release_review": true,
+    "same_person_may_fill_both_roles_only_with_explicit_record": true
+  },
+  "review_record": {
+    "required_fields": [
+      "review_id",
+      "review_level",
+      "artwork_id",
+      "sku_id_if_release",
+      "asset_hashes",
+      "reviewer_roles",
+      "criterion_scores",
+      "blocker_findings",
+      "major_findings",
+      "decision",
+      "decision_timestamp",
+      "approved_render_plan_sha256"
+    ],
+    "allowed_decisions": [
+      "APPROVED",
+      "APPROVED_WITH_RECORDED_MINOR_ISSUES",
+      "REVISION_REQUIRED",
+      "REJECTED"
+    ]
+  },
+  "current_execution": {
+    "pilot_sets_available": false,
+    "human_qa_executed": false,
+    "approval_claimed": false
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_geometry_review": {
+    "card_canvas": "1200x1600_PX_3_TO_4",
+    "product_ratio_source": "EXACT_CONFIRMED_SKU_WIDTH_HEIGHT_CM",
+    "reject_stretch": true,
+    "reject_false_product_3_to_4": true,
+    "reject_unapproved_cross_size_substitution": true,
+    "gallery_wrap": {
+      "full_size_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "front_visible_dimensions_must_be_derived": true,
+      "head_on_view_must_use_front_visible_ratio": true,
+      "angled_view_must_show_continuous_source_content": true,
+      "reject_mirror_wrap": true,
+      "reject_stretched_wrap": true,
+      "reject_solid_color_wrap_substitution": true,
+      "reject_full_image_ratio_as_front_face_ratio": true
+    }
+  }
+}

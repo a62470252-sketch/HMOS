@@ -1,0 +1,210 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_PROFILE_AWARE_GENERATION_POLICY",
+  "artifact_status": "CANDIDATE_PREFLIGHT_IMPLEMENTED_NO_GENERATION",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "selection_chain": [
+    "Exact confirmed artwork_id",
+    "Confirmed Group Profile",
+    "Exact hash-pinned profile asset pack",
+    "Exact approved Product/Passport/SKU variant",
+    "Deterministic RenderPlan",
+    "Local render",
+    "Technical QA",
+    "Human visual QA",
+    "Release approval",
+    "WB package"
+  ],
+  "hard_blocks": {
+    "unknown_artwork_id": true,
+    "artwork_id_965": true,
+    "missing_or_wrong_profile_pack": true,
+    "missing_product_passport_sku": true,
+    "unapproved_physical_size": true,
+    "registry_hash_mismatch": true,
+    "missing_mapping_approval": true,
+    "memory_below_1_gb_for_image_or_heavy_work": true,
+    "aspect_ratio_substitution": true,
+    "automatic_fallback": true,
+    "placeholder_in_release": true,
+    "missing_gallery_wrap_geometry": true,
+    "non_continuous_or_substituted_wrap_edge": true
+  },
+  "profile_routing": {
+    "GP-CEREMONIAL-FIGURE-01": {
+      "visual_mode": "CEREMONIAL_MUSEUM_GALLERY",
+      "required_pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "current_status": "BLOCKED_PACK_INCOMPLETE_0_OF_17"
+    },
+    "GP-LIGHT-LARGE-FLORAL-01": {
+      "visual_mode": "LIGHT_EDITORIAL_FLORAL_GALLERY",
+      "required_pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "current_status": "BLOCKED_PACK_INCOMPLETE_0_OF_17"
+    },
+    "GP-URBAN-REFLECTIONS-01": {
+      "visual_mode": "ARCHITECTURAL_URBAN_REFLECTIONS",
+      "required_pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "current_status": "BLOCKED_PACK_INCOMPLETE_0_OF_17"
+    }
+  },
+  "eleven_slide_sales_system": [
+    {
+      "slide_id": "Slide01",
+      "role": "Hero",
+      "sales_function": "PREMIUM_VISUAL_GALLERY"
+    },
+    {
+      "slide_id": "Slide02",
+      "role": "Atmosphere",
+      "sales_function": "EMOTIONAL_ENGAGEMENT"
+    },
+    {
+      "slide_id": "Slide03",
+      "role": "Interior",
+      "sales_function": "PREMIUM_VISUAL_GALLERY"
+    },
+    {
+      "slide_id": "Slide04",
+      "role": "Palette",
+      "sales_function": "PRACTICAL_PRODUCT_EVIDENCE"
+    },
+    {
+      "slide_id": "Slide05",
+      "role": "Details",
+      "sales_function": "PREMIUM_VISUAL_GALLERY"
+    },
+    {
+      "slide_id": "Slide06",
+      "role": "Sizes",
+      "sales_function": "PRACTICAL_PRODUCT_EVIDENCE"
+    },
+    {
+      "slide_id": "Slide07",
+      "role": "Materials",
+      "sales_function": "PRACTICAL_PRODUCT_EVIDENCE"
+    },
+    {
+      "slide_id": "Slide08",
+      "role": "Completeness",
+      "sales_function": "PRACTICAL_PRODUCT_EVIDENCE"
+    },
+    {
+      "slide_id": "Slide09",
+      "role": "Gift",
+      "sales_function": "EMOTIONAL_ENGAGEMENT"
+    },
+    {
+      "slide_id": "Slide10",
+      "role": "Closing",
+      "sales_function": "PREMIUM_VISUAL_GALLERY"
+    },
+    {
+      "slide_id": "Slide11",
+      "role": "Support",
+      "sales_function": "TRUST_AND_SUPPORT"
+    }
+  ],
+  "geometry_policy": {
+    "output_canvas": {
+      "width_px": 1200,
+      "height_px": 1600,
+      "ratio": "3:4"
+    },
+    "output_canvas_meaning": "Finished card with all infographic",
+    "artwork_ratio_source": "Exact approved SKU physical dimensions and source image",
+    "fit_mode": "CONTAIN",
+    "stretch_allowed": false,
+    "false_3_to_4_product_representation_allowed": false,
+    "crop_policy": "Only non-destructive detail crops on Slide05; full product geometry remains explicit elsewhere",
+    "gallery_wrap": {
+      "full_size_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "derive_front_visible_dimensions": true,
+      "front_view_fit_geometry": "DERIVED_FRONT_VISIBLE_RATIO",
+      "angled_view_geometry": "DERIVED_FRONT_PLUS_CONTINUOUS_EDGE_STRIP",
+      "edge_source_policy": "EXACT_SOURCE_STRIP_ONLY",
+      "mirror_wrap_allowed": false,
+      "stretch_wrap_allowed": false,
+      "solid_or_generated_wrap_allowed": false
+    }
+  },
+  "api_security_policy": {
+    "external_api_permitted": true,
+    "conditions": [
+      "API key is supplied through an approved secret store or process environment",
+      "API key never appears in source, JSON, prompt logs, output metadata, screenshots, or Git",
+      "Only minimum necessary non-sensitive data is transmitted",
+      "Product registries, barcodes, owner data, and unreleased business files stay local unless explicitly approved",
+      "Provider retention and training settings are reviewed before transmission",
+      "Generated files are downloaded locally and remote job identifiers are not treated as release evidence"
+    ],
+    "violation_behavior": "BLOCK_EXTERNAL_CALL"
+  },
+  "media_and_release_policy": {
+    "media_master_scope": "Artwork/profile design source, not automatically a valid SKU package",
+    "exact_sku_package_assets": 11,
+    "cross_size_reuse": "Requires explicit compatibility decision per slide and per SKU",
+    "technical_qa_required": true,
+    "human_visual_qa_required": true,
+    "release_gate_required": true,
+    "wb_upload_before_release_gate": false
+  },
+  "preflight_engine": {
+    "engine": "profile_aware_preflight_engine_candidate_v0_1.py",
+    "current_report": "profile_aware_preflight_report_candidate_v0.1.json",
+    "joins": [
+      "Confirmed exact Group Profile scope",
+      "Confirmed profile visual directions",
+      "Confirmed Product/Passport/SKU mapping records",
+      "Corporate registry authority and generator-binding state",
+      "Three hash-pinned profile asset-pack reports",
+      "Deterministic 15x11 RenderPlans",
+      "Available-memory safety gate",
+      "Release state"
+    ],
+    "blocked_job_behavior": "DO_NOT_EMIT_GENERATION_JOB",
+    "current_status": "IMPLEMENTED_CURRENT_STATE_BLOCKED_15_OF_15"
+  },
+  "current_result": {
+    "generation_allowed": false,
+    "reason": "All three pack manifests are present but remain 0/17; 14 Product/Passport/SKU mappings are missing; reconciled registry binding and executable RenderPlans are not complete",
+    "image_generation_performed": false,
+    "gallery_wrap_runtime_calculation": "IMPLEMENTED_18_OF_18_RENDERPLAN_TESTS_PASS",
+    "gallery_wrap_source_continuity_visual_qa": "PENDING",
+    "profile_aware_preflight": "IMPLEMENTED_CURRENT_REPORT_BLOCKED_15_OF_15"
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_product_and_size_policy": {
+    "model": "ONE_ARTWORK_ONE_PRODUCT",
+    "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
+    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY",
+    "card_canvas_is_product_size": false,
+    "card_canvas_ratio": "3:4",
+    "product_ratio_source": "EXACT_CONFIRMED_SKU_WIDTH_HEIGHT_CM",
+    "missing_size_or_asset_behavior": "BLOCK_GENERATION",
+    "automatic_size_inference_allowed": false,
+    "gallery_wrap": {
+      "owner_confirmation_date": "2026-08-09",
+      "size_semantics": "FULL_IMAGE_INCLUDES_WRAP_EDGES",
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "wrap_edge_cm_each_side": 1,
+      "front_visible_width_formula": "full_image_width_cm - 2 * wrap_edge_cm_each_side",
+      "front_visible_height_formula": "full_image_height_cm - 2 * wrap_edge_cm_each_side",
+      "full_image_ratio_formula": "full_image_width_cm:full_image_height_cm",
+      "front_visible_ratio_formula": "front_visible_width_cm:front_visible_height_cm",
+      "head_on_render_uses": "FRONT_VISIBLE_GEOMETRY",
+      "angled_render_uses": "FRONT_VISIBLE_GEOMETRY_PLUS_CONTINUOUS_WRAP_SURFACE",
+      "mirror_wrap_allowed": false,
+      "stretched_wrap_allowed": false,
+      "solid_color_wrap_substitution_allowed": false,
+      "generic_or_generated_edge_content_allowed": false
+    }
+  }
+}

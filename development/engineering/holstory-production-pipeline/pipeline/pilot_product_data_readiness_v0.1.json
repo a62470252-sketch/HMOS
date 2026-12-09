@@ -1,0 +1,868 @@
+{
+    "schema_version":  "0.1",
+    "analysis_type":  "Pilot Product and SKU Data Readiness Audit",
+    "analysis_status":  "READ_ONLY_SNAPSHOT_REBASED_TO_CONFIRMED_GROUP_PROFILES",
+    "scope":  "Fifteen artworks in three confirmed Group Profiles; operational 35 x 44 evidence only.",
+    "guardrails":  [
+                       "Confirmed Group Profile membership does not imply Product/SKU or Release Gate pass.",
+                       "An operational WB row is not an approved Product Passport or corporate SKU.",
+                       "Only Artwork 525 has a confirmed corporate Product/Passport/SKU chain.",
+                       "No unique artwork name is inferred from a generic store title.",
+                       "No Registry, Product Passport, SKU, generator, or release file is modified by this readiness snapshot."
+                   ],
+    "sources":  {
+                    "cluster_candidates":  "visual_collection_clusters_confirmed_v1.0.json",
+                    "source_image_memberships":  "LOCAL_ONLY_NOT_COMMITTED/similarity_clusters/cluster_memberships.csv",
+                    "operations_snapshot":  "LOCAL_ONLY_NOT_COMMITTED/HOLSTORY_CURRENT_STATE_AND_OPERATIONS_MASTER_Batch_58_v1.3_2026-08-02.xlsx",
+                    "binding_product_master_registry":  "registry/HMOS_Product_Master_Registry_v1.1.xlsx",
+                    "binding_registry_fixture_link":  "development/engineering/drafts/TPL-0001_Hero_Compatible_Fixture_v0.2.md"
+                },
+    "binding_registry_evidence":  {
+                                      "registry_path":  "registry/HMOS_Product_Master_Registry_v1.1.xlsx",
+                                      "registry_sha256":  "9f4a2900edd02d2ef97b3318e59ba731a782bdb9af234b12bd72ac00f207dca9",
+                                      "declared_document_type":  "Authoritative Product Master Registry",
+                                      "declared_authority":  "Binding physical Registry implementation",
+                                      "declared_registry_status":  "Approved — operational",
+                                      "product":  {
+                                                      "product_id":  "PROD-000001",
+                                                      "internal_name":  "«Египетская кошка»",
+                                                      "verification_state":  "PASS"
+                                                  },
+                                      "passport":  {
+                                                       "passport_id":  "PASS-000001",
+                                                       "product_id":  "PROD-000001",
+                                                       "status":  "Утверждён",
+                                                       "record_version":  "v1.2",
+                                                       "material":  "MAT-0001 — Холст синтетический",
+                                                       "dimensions":  "SIZE-0004 — 35 × 44 см",
+                                                       "verification_result":  "PASS"
+                                                   },
+                                      "sku":  {
+                                                  "sku_id":  "SKU-000001",
+                                                  "product_id":  "PROD-000001",
+                                                  "passport_id":  "PASS-000001",
+                                                  "size":  "SIZE-0004 — 35 × 44 см",
+                                                  "status":  "Создан",
+                                                  "verification_state":  "PASS"
+                                              },
+                                      "artwork_525_link_evidence":  {
+                                                                        "fixture_path":  "development/engineering/drafts/TPL-0001_Hero_Compatible_Fixture_v0.2.md",
+                                                                        "fixture_exists":  true,
+                                                                        "mentions_525_source":  true,
+                                                                        "mentions_product_id":  true,
+                                                                        "mentions_passport_id":  true,
+                                                                        "mentions_sku_id":  true,
+                                                                        "mentions_product_name":  true,
+                                                                        "exact_link_demonstrated":  true
+                                                                    },
+                                      "knowledge_copy_comparison":  {
+                                                                        "knowledge_copy_path":  "HOLSTORY_AI_KNOWLEDGE/08_PRODUCT_DATA/Approved/HMOS_Product_Master_Registry_v1.1.xlsx",
+                                                                        "knowledge_copy_exists":  true,
+                                                                        "knowledge_copy_sha256":  "1674501347df754746d3b54ea1450fe265b6dd5ba2bf1dcc99eed4ffb286d9ca",
+                                                                        "same_bytes_as_binding_registry":  false,
+                                                                        "interpretation":  "SOURCE_DIVERGENCE_REQUIRES_NO_SILENT_SUBSTITUTION"
+                                                                    }
+                                  },
+    "summary":  {
+                    "candidate_cluster_count":  3,
+                    "artwork_count":  15,
+                    "confirmed_source_image_count":  15,
+                    "operational_35x44_record_count":  15,
+                    "authoritative_product_passport_and_sku_count":  1,
+                    "blocked_missing_approved_product_data_count":  14
+                },
+    "records":  [
+                    {
+                        "artwork_id":  "396",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-LIGHT-LARGE-FLORAL-01",
+                                                          "candidate_name":  "Светлая крупноцветковая ботаника",
+                                                          "membership":  "BOUNDARY",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\396.png",
+                                             "source_exists":  true,
+                                             "sha256":  "767ec6877465f7dafb59a669d56060ec99a133ac92047f1eb1478032be2ac6a8",
+                                             "pixels":  "800×1000",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ396(35х44)",
+                                                         "wb_article":  "1183607163",
+                                                         "barcode":  "2052546156961",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на холсте «Нежные пионы»",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1551
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "510",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-CEREMONIAL-FIGURE-01",
+                                                          "candidate_name":  "Центральный церемониальный образ с металлическим декором",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\510.jpeg",
+                                             "source_exists":  true,
+                                             "sha256":  "a13caeb6956e5654ff55d0c35a73ce49e5a5cef2530948024ba1e1724027ce10",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ510(35х44)",
+                                                         "wb_article":  "1183606837",
+                                                         "barcode":  "2052546154158",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная афро портрет с золотыми акцентами",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1276
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "512",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-CEREMONIAL-FIGURE-01",
+                                                          "candidate_name":  "Центральный церемониальный образ с металлическим декором",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\512.jpeg",
+                                             "source_exists":  true,
+                                             "sha256":  "14fe3e71e59bcc7742bf0dce52da87c3da54f3fa7363aaf57b7d56584f4a40b1",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ512(35х44)",
+                                                         "wb_article":  "1183606909",
+                                                         "barcode":  "2052546154363",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1338
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "518",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-CEREMONIAL-FIGURE-01",
+                                                          "candidate_name":  "Центральный церемониальный образ с металлическим декором",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\518.jpeg",
+                                             "source_exists":  true,
+                                             "sha256":  "2f3ca0784830b198e5689296a61d5a2af48b9e2e8f11398bd183b98640cdeae1",
+                                             "pixels":  "800×1000",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ518(35х44)",
+                                                         "wb_article":  "1183606915",
+                                                         "barcode":  "2052546154578",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на холсте 35×44",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1344
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "525",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-CEREMONIAL-FIGURE-01",
+                                                          "candidate_name":  "Центральный церемониальный образ с металлическим декором",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\525.jpeg",
+                                             "source_exists":  true,
+                                             "sha256":  "8c751a6858fe9c22084ee6fbdc8c10c97e0b8432c565833165739d8c4b92fb7e",
+                                             "pixels":  "800×1000",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ525(35х44)",
+                                                         "wb_article":  "1183606922",
+                                                         "barcode":  "2052546154899",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина на холсте интерьерная на подрамнике",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1351
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "AUTHORITATIVE_PRODUCT_PASSPORT_AND_SKU_AVAILABLE",
+                                                       "product_id":  "PROD-000001",
+                                                       "passport_id":  "PASS-000001",
+                                                       "sku_id":  "SKU-000001",
+                                                       "approved_product_name":  "«Египетская кошка»"
+                                                   },
+                        "generation_readiness":  "READY_FOR_GROUP_PROFILE_TEST_AFTER_GROUP_CONFIRMATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "598",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-LIGHT-LARGE-FLORAL-01",
+                                                          "candidate_name":  "Светлая крупноцветковая ботаника",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\598.jpeg",
+                                             "source_exists":  true,
+                                             "sha256":  "a6710bfb3cac7b2743a5c0d4c1488be7862693e9d1ebf66ceb962d6b29da028d",
+                                             "pixels":  "800×1000",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ598(35х44)",
+                                                         "wb_article":  "1183607008",
+                                                         "barcode":  "2052546156428",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1423
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "966",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-CEREMONIAL-FIGURE-01",
+                                                          "candidate_name":  "Центральный церемониальный образ с металлическим декором",
+                                                          "membership":  "BOUNDARY",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1 - 1000\\КИ прямоуг. 1 - 1000\\966.jpg",
+                                             "source_exists":  true,
+                                             "sha256":  "f2e1d64c703008527f69560e27591486fa97ec2ed7a69fb4b262ed76ef6cb2ed",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ966(35х44)",
+                                                         "wb_article":  "1183606721",
+                                                         "barcode":  "2052546152154",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  11,
+                                                         "photo_status_in_snapshot":  "HAS_PHOTOS",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1172
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1042",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-URBAN-REFLECTIONS-01",
+                                                          "candidate_name":  "Живописная городская перспектива с отражениями",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1042.png",
+                                             "source_exists":  true,
+                                             "sha256":  "2a64858025f722a1d25ebc24fe381d9b665ffa5c8ff28c014878f32813b08061",
+                                             "pixels":  "900×1125",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1042(35х44)",
+                                                         "wb_article":  "1183606177",
+                                                         "barcode":  "2052546148003",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  859
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1043",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-URBAN-REFLECTIONS-01",
+                                                          "candidate_name":  "Живописная городская перспектива с отражениями",
+                                                          "membership":  "BOUNDARY",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1043.png",
+                                             "source_exists":  true,
+                                             "sha256":  "b2a102d6c76537901f6a21b4ec683cd0ede8058eb765cb523ac3d4d1e3b1f001",
+                                             "pixels":  "900×1125",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1043(35х44)",
+                                                         "wb_article":  "1183606178",
+                                                         "barcode":  "2052546148027",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  860
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1047",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-URBAN-REFLECTIONS-01",
+                                                          "candidate_name":  "Живописная городская перспектива с отражениями",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1047.jpg",
+                                             "source_exists":  true,
+                                             "sha256":  "7869fe179a39676cd98466b6ee18ca44651dd4cd08427e21c27ad483fb2f3380",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1047(35х44)",
+                                                         "wb_article":  "1183606182",
+                                                         "barcode":  "2052546148270",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  864
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1048",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-URBAN-REFLECTIONS-01",
+                                                          "candidate_name":  "Живописная городская перспектива с отражениями",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1048.jpeg",
+                                             "source_exists":  true,
+                                             "sha256":  "2c65c6ba54a123e9fee181464b7c77cc288c50e0de6382145ad489e2dcce19a2",
+                                             "pixels":  "900×1125",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1048(35х44)",
+                                                         "wb_article":  "1183606183",
+                                                         "barcode":  "2052546148324",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  865
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1050",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-URBAN-REFLECTIONS-01",
+                                                          "candidate_name":  "Живописная городская перспектива с отражениями",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1050.png",
+                                             "source_exists":  true,
+                                             "sha256":  "b0d841ce57de65a92ad9217a8034acf404bfd4db1571150e405052a5463aef4d",
+                                             "pixels":  "900×1126",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1050(35х44)",
+                                                         "wb_article":  "1183606185",
+                                                         "barcode":  "2052546148416",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  867
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1101",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-LIGHT-LARGE-FLORAL-01",
+                                                          "candidate_name":  "Светлая крупноцветковая ботаника",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1101.jpg",
+                                             "source_exists":  true,
+                                             "sha256":  "1e61f5fcd1f6b1b2555be30b7646e62d6a705b9f50b242d4fdb5f78513f94b8c",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1101(35х44)",
+                                                         "wb_article":  "1183606858",
+                                                         "barcode":  "2052546153977",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1297
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "1136",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-LIGHT-LARGE-FLORAL-01",
+                                                          "candidate_name":  "Светлая крупноцветковая ботаника",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 1000 - 2000\\КИ прямоуг. 1000 - 2000\\1136.jpg",
+                                             "source_exists":  true,
+                                             "sha256":  "7caf0b30dc4c79e8cc7efad028f27bc56caef3c0efb5287d748b1fee2a2dfe8b",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ1136(35х44)",
+                                                         "wb_article":  "1183607307",
+                                                         "barcode":  "2052546159597",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.7,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1660
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    },
+                    {
+                        "artwork_id":  "2008",
+                        "visual_collection_cluster":  {
+                                                          "candidate_id":  "VCC-CANDIDATE-LIGHT-LARGE-FLORAL-01",
+                                                          "candidate_name":  "Светлая крупноцветковая ботаника",
+                                                          "membership":  "CORE",
+                                                          "candidate_status":  "CANDIDATE_NOT_CONFIRMED"
+                                                      },
+                        "source_image":  {
+                                             "source_path":  "C:\\Users\\anna-\\Desktop\\Все картины\\фото банк\\КИ прямоуг. 2000 - 3000\\КИ прямоуг. 2000 - 3000\\2008.jpg",
+                                             "source_exists":  true,
+                                             "sha256":  "5565e9ad0259ac1f9cd28670686047862fe9b38043e5f7cade29def1285b674d",
+                                             "pixels":  "2000×2500",
+                                             "orientation":  "PORTRAIT",
+                                             "match_status":  "MATCH_TIER1_UNIQUE"
+                                         },
+                        "operational_35x44_record":  {
+                                                         "seller_article":  "КИ2008(35х44)",
+                                                         "wb_article":  "1187497418",
+                                                         "barcode":  "2052588047197",
+                                                         "brand":  "Holstory",
+                                                         "category":  "Картины",
+                                                         "size":  "35х44",
+                                                         "weight_kg":  0.8,
+                                                         "package_height_cm":  2,
+                                                         "package_length_cm":  45,
+                                                         "package_width_cm":  36,
+                                                         "current_store_title":  "Картина интерьерная на стену (35х44см)",
+                                                         "store_title_authority":  "OPERATIONAL_ONLY_NOT_PRODUCT_IDENTITY_AUTHORITY",
+                                                         "description_status":  "POPULATED",
+                                                         "photo_count_in_snapshot":  0,
+                                                         "photo_status_in_snapshot":  "MISSING_IN_EXPORT",
+                                                         "seo_status":  "NOT_AUDITED",
+                                                         "qa_status":  "NOT_AUDITED",
+                                                         "wb_group_change_state":  "CHANGE_REQUIRED_FROZEN",
+                                                         "wb_permission":  "OWNER_PERMISSION_REQUIRED",
+                                                         "operations_source_row":  1989
+                                                     },
+                        "corporate_product_data":  {
+                                                       "authority_status":  "OPERATIONAL_WB_RECORD_ONLY",
+                                                       "product_id":  null,
+                                                       "passport_id":  null,
+                                                       "sku_id":  null,
+                                                       "approved_product_name":  null
+                                                   },
+                        "generation_readiness":  "BLOCKED_FOR_FACTUAL_11_SLIDE_GENERATION",
+                        "blockers":  [
+                                         "VCC_CANDIDATE_NOT_CONFIRMED",
+                                         "APPROVED_PRODUCT_IDENTITY_NOT_AVAILABLE",
+                                         "APPROVED_PRODUCT_PASSPORT_NOT_AVAILABLE",
+                                         "CORPORATE_SKU_LINK_NOT_AVAILABLE"
+                                     ]
+                    }
+                ]
+}

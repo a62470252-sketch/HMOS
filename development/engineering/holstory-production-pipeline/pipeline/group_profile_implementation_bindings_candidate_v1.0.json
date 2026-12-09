@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY Group Profile Implementation Bindings — Pilot",
+  "artifact_status": "CANDIDATE_LOGIC_COMPLETE_ASSETS_PENDING",
+  "scope": "Implementation-only bindings for the symbolic pilot variation axes. These bindings do not change the confirmed Group Profile meaning and do not authorize rendering before local asset packs and integration tests pass.",
+  "immutable_sources": {
+    "profile_definition_sha256": "d1d2f63313a06d0a2bc18f8706f8a5ced4f2e2edf9353d38975a1ace81df063d",
+    "slide_contract_sha256": "8333c207d13ad2e5f578afebdea81cf2e099b7362949766771b4bc2d8c174af2",
+    "slide_contract_amendment": {
+      "owner_confirmed_on": "2026-08-09",
+      "scope": "CONTINUOUS_1_CM_GALLERY_WRAP_GEOMETRY",
+      "profiles_or_artwork_membership_changed": false
+    }
+  },
+  "runtime_contract": {
+    "network_required": false,
+    "external_api_required": false,
+    "secrets_allowed": false,
+    "automatic_profile_fallback_allowed": false,
+    "automatic_asset_fallback_allowed": false,
+    "generation_allowed": false,
+    "generation_block_reason": "Three profile-specific local asset packs are not yet present and hash-pinned.",
+    "asset_path_policy": "relative_path_below_generator_root_only"
+  },
+  "project_override_policy": {
+    "allowed": [
+      "group_profile_selection",
+      "group_profile_tokens",
+      "slide.template",
+      "slide.lighting_template",
+      "slide.placements",
+      "slide.placement_overrides",
+      "slide.text_overlays.font",
+      "slide.text_overlays.font_size",
+      "slide.text_overlays.color",
+      "slide.palette_strength",
+      "slide.profile_background_role",
+      "slide.profile_scene_family",
+      "slide.profile_angle_route",
+      "slide.profile_detail_route",
+      "slide.profile_copy_shape"
+    ],
+    "forbidden": [
+      "slide.id",
+      "slide.renderer",
+      "slide.enabled",
+      "slide.verification_field",
+      "release_readiness",
+      "product_registry",
+      "repository_root",
+      "production_canvas",
+      "mobile_export",
+      "artwork_fidelity_lock",
+      "input_directory",
+      "output_directory_preview",
+      "output_directory_release",
+      "brand_requirements",
+      "ocr_requirements"
+    ]
+  },
+  "symbolic_axis_bindings": {
+    "angle": {
+      "A1": {
+        "01": "left_side_visible_close_three_quarter",
+        "02": "right_side_visible_medium_context",
+        "03": "wide_front_oblique",
+        "09": "right_side_visible_context",
+        "10": "wide_left_oblique"
+      },
+      "A2": {
+        "01": "right_side_visible_close_three_quarter",
+        "02": "left_side_visible_medium_context",
+        "03": "wide_right_oblique",
+        "09": "left_side_visible_context",
+        "10": "wide_front_oblique"
+      },
+      "A3": {
+        "01": "upper_edge_and_left_side_visible_close_three_quarter",
+        "02": "lower_edge_and_right_side_visible_medium_context",
+        "03": "wide_left_oblique",
+        "09": "right_side_visible_context",
+        "10": "wide_right_oblique"
+      }
+    },
+    "background": {
+      "B1": {
+        "01": "role_1",
+        "02": "role_2",
+        "03": "role_1",
+        "04": "role_2",
+        "05": "role_1",
+        "06": "technical_subsystem",
+        "07": "technical_subsystem",
+        "08": "technical_subsystem",
+        "09": "role_2",
+        "10": "role_1",
+        "11": "technical_subsystem"
+      },
+      "B2": {
+        "01": "role_2",
+        "02": "role_1",
+        "03": "role_2",
+        "04": "role_1",
+        "05": "role_2",
+        "06": "technical_subsystem",
+        "07": "technical_subsystem",
+        "08": "technical_subsystem",
+        "09": "role_1",
+        "10": "role_2",
+        "11": "technical_subsystem"
+      },
+      "B3": {
+        "01": "balanced_role_1_role_2",
+        "02": "role_2",
+        "03": "role_1",
+        "04": "balanced_role_1_role_2",
+        "05": "role_1",
+        "06": "technical_subsystem",
+        "07": "technical_subsystem",
+        "08": "technical_subsystem",
+        "09": "role_2",
+        "10": "balanced_role_1_role_2",
+        "11": "technical_subsystem"
+      }
+    },
+    "details": {
+      "D1": {
+        "crop_count": 3,
+        "layout": "asymmetric_three_crop",
+        "overlap_allowed": false,
+        "full_artwork_allowed": false
+      },
+      "D2": {
+        "crop_count": 4,
+        "layout": "modular_four_crop",
+        "overlap_allowed": false,
+        "full_artwork_allowed": false
+      },
+      "D3": {
+        "crop_count": 3,
+        "layout": "vertical_rhythm_three_crop",
+        "overlap_allowed": false,
+        "full_artwork_allowed": false
+      }
+    },
+    "text": {
+      "T1": {
+        "copy_shape": "one_observable_tone_phrase",
+        "maximum_characters": 32,
+        "product_claim_allowed": false
+      },
+      "T2": {
+        "copy_shape": "two_observable_tone_rhythm",
+        "maximum_characters": 42,
+        "product_claim_allowed": false
+      },
+      "T3": {
+        "copy_shape": "one_short_observational_sentence",
+        "maximum_characters": 54,
+        "product_claim_allowed": false
+      }
+    }
+  },
+  "profile_bindings": [
+    {
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "visual_collection_cluster_id": "VCC-CEREMONIAL-FIGURE-01",
+      "hero": {
+        "H1": "art_left_text_right",
+        "H2": "art_right_text_left",
+        "H3": "art_center_upper_information_lower"
+      },
+      "scene": {
+        "S1": "dark_contemporary_gallery",
+        "S2": "warm_stone_interior",
+        "S3": "restrained_study"
+      },
+      "asset_pack": null,
+      "asset_status": "MISSING"
+    },
+    {
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "visual_collection_cluster_id": "VCC-LIGHT-LARGE-FLORAL-01",
+      "hero": {
+        "H1": "art_left_text_right",
+        "H2": "art_right_text_left",
+        "H3": "art_center_lower_air_above"
+      },
+      "scene": {
+        "S1": "light_living_room",
+        "S2": "calm_bedroom",
+        "S3": "quiet_reading_corner"
+      },
+      "asset_pack": null,
+      "asset_status": "MISSING"
+    },
+    {
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "visual_collection_cluster_id": "VCC-URBAN-REFLECTIONS-01",
+      "hero": {
+        "H1": "art_left_text_right",
+        "H2": "art_right_text_left",
+        "H3": "art_center_offset_architectural_axis"
+      },
+      "scene": {
+        "S1": "modern_living_room",
+        "S2": "minimal_home_office",
+        "S3": "urban_loft"
+      },
+      "asset_pack": null,
+      "asset_status": "MISSING"
+    }
+  ]
+}

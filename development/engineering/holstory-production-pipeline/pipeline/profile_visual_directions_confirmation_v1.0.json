@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "HOLSTORY_PROFILE_VISUAL_DIRECTIONS_CONFIRMATION",
+  "artifact_status": "CONFIRMED",
+  "confirmed_on": "2026-08-09",
+  "confirmed_by": "USER_IN_ACTIVE_THREAD",
+  "immutable_scope": {
+    "profile_count": 3,
+    "artwork_count": 15,
+    "logical_slides_per_set": 11,
+    "artwork_id_966_required": true,
+    "artwork_id_965_forbidden": true
+  },
+  "confirmed_profiles": [
+    {
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "artwork_ids": [
+        518,
+        510,
+        525,
+        512,
+        966
+      ],
+      "asset_pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "confirmed_direction": "RESTRAINED_MUSEUM_CEREMONIAL_GALLERY",
+      "palette": [
+        "#191A1D",
+        "#E8DDC7",
+        "#A88748"
+      ],
+      "core_expression": "Museum-like composition, warm directional light, tactile dark surfaces, restrained brass accents",
+      "rejected_direction": "Generic beige/floral, pseudo-Egyptian kitsch, fake luxury"
+    },
+    {
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "artwork_ids": [
+        1101,
+        2008,
+        1136,
+        396,
+        598
+      ],
+      "asset_pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "confirmed_direction": "LIGHT_EDITORIAL_FLORAL_GALLERY",
+      "palette": [
+        "#F4EEE6",
+        "#B7CFD0",
+        "#DFA5A9"
+      ],
+      "core_expression": "Airy editorial structure, morning daylight, porcelain field, controlled aqua and blush",
+      "rejected_direction": "One beige style, wedding-card romanticism, artificial bokeh"
+    },
+    {
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "artwork_ids": [
+        1048,
+        1042,
+        1047,
+        1050,
+        1043
+      ],
+      "asset_pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "confirmed_direction": "ARCHITECTURAL_TWILIGHT_URBAN_GALLERY",
+      "palette": [
+        "#18232D",
+        "#759AA8",
+        "#D98B2B"
+      ],
+      "core_expression": "Architectural twilight, graphite structure, steel-blue depth, selective amber light",
+      "rejected_direction": "Generic beige/floral, cyberpunk neon, heavy grunge"
+    }
+  ],
+  "shared_sales_system": [
+    "PREMIUM_VISUAL_GALLERY",
+    "EMOTIONAL_ENGAGEMENT",
+    "PRACTICAL_PRODUCT_EVIDENCE",
+    "TRUST_AND_SUPPORT"
+  ],
+  "confirmation_effect": {
+    "visual_direction_gate_passed": true,
+    "asset_files_created": false,
+    "asset_pack_ready_count": 0,
+    "image_generation_authorized_without_complete_packs": false,
+    "automatic_fallback_allowed": false,
+    "product_sku_release_gate_bypassed": false
+  }
+}

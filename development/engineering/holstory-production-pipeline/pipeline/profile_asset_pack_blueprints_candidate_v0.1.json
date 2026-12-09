@@ -1,0 +1,376 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_PROFILE_ASSET_PACK_BLUEPRINTS",
+  "artifact_status": "VISUAL_DIRECTIONS_CONFIRMED_ASSETS_NOT_CREATED",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "scope": {
+    "profile_count": 3,
+    "exact_pack_count": 3,
+    "logical_slides_per_pack": 11,
+    "image_generation_performed": false,
+    "asset_paths_invented": false,
+    "fallback_assets_allowed": false
+  },
+  "shared_pack_contract": {
+    "required_slots_per_pack": 17,
+    "required_slots": [
+      {
+        "slot_id": "BG-HERO-01",
+        "role": "Unique hero background",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide01"
+        ],
+        "format_policy": "LOCAL_RASTER_OR_APPROVED_PROCEDURAL_RENDER"
+      },
+      {
+        "slot_id": "BG-ATMOSPHERE-01",
+        "role": "Emotional atmosphere background",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide02"
+        ],
+        "format_policy": "LOCAL_RASTER_OR_APPROVED_PROCEDURAL_RENDER"
+      },
+      {
+        "slot_id": "SCENE-INTERIOR-01",
+        "role": "Scale-aware interior scene",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide03"
+        ],
+        "format_policy": "LOCAL_RASTER_WITH_DOCUMENTED_PERSPECTIVE"
+      },
+      {
+        "slot_id": "SYSTEM-PALETTE-01",
+        "role": "Profile palette and color-chip system",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide04"
+        ],
+        "format_policy": "LOCAL_VECTOR_OR_CODE_NATIVE"
+      },
+      {
+        "slot_id": "SYSTEM-DETAIL-01",
+        "role": "Artwork detail crop composition",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide05"
+        ],
+        "format_policy": "CODE_NATIVE_CROP_RECIPE"
+      },
+      {
+        "slot_id": "SYSTEM-SIZE-01",
+        "role": "Exact SKU size diagram",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide06"
+        ],
+        "format_policy": "CODE_NATIVE_VECTOR_TEMPLATE"
+      },
+      {
+        "slot_id": "SYSTEM-MATERIAL-01",
+        "role": "Verified material facts panel",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide07"
+        ],
+        "format_policy": "CODE_NATIVE_VECTOR_TEMPLATE"
+      },
+      {
+        "slot_id": "SYSTEM-COMPLETE-01",
+        "role": "Verified package completeness panel",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide08"
+        ],
+        "format_policy": "CODE_NATIVE_VECTOR_TEMPLATE"
+      },
+      {
+        "slot_id": "SCENE-GIFT-01",
+        "role": "Gift context scene",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide09"
+        ],
+        "format_policy": "LOCAL_RASTER_OR_APPROVED_PROCEDURAL_RENDER"
+      },
+      {
+        "slot_id": "BG-CLOSING-01",
+        "role": "Closing gallery background distinct from hero",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide10"
+        ],
+        "format_policy": "LOCAL_RASTER_OR_APPROVED_PROCEDURAL_RENDER"
+      },
+      {
+        "slot_id": "SYSTEM-SUPPORT-01",
+        "role": "Trust and support panel",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide11"
+        ],
+        "format_policy": "CODE_NATIVE_VECTOR_TEMPLATE"
+      },
+      {
+        "slot_id": "TEXTURE-PRIMARY-01",
+        "role": "Profile-specific material texture",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide01",
+          "Slide04",
+          "Slide10"
+        ],
+        "format_policy": "LOCAL_RASTER_WITH_PROVENANCE"
+      },
+      {
+        "slot_id": "LIGHT-PRIMARY-01",
+        "role": "Profile-specific lighting overlay",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide01",
+          "Slide02",
+          "Slide03",
+          "Slide09",
+          "Slide10"
+        ],
+        "format_policy": "LOCAL_RASTER_OR_CODE_NATIVE"
+      },
+      {
+        "slot_id": "SHADOW-PRODUCT-01",
+        "role": "Product grounding shadow without geometry distortion",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide01",
+          "Slide03",
+          "Slide10"
+        ],
+        "format_policy": "CODE_NATIVE_OR_LOCAL_RASTER"
+      },
+      {
+        "slot_id": "ACCENT-SYSTEM-01",
+        "role": "Profile-specific lines, markers, and badges",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide01",
+          "Slide04",
+          "Slide06",
+          "Slide07",
+          "Slide08",
+          "Slide11"
+        ],
+        "format_policy": "LOCAL_VECTOR_OR_CODE_NATIVE"
+      },
+      {
+        "slot_id": "TYPE-DISPLAY-01",
+        "role": "Licensed local display typeface",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide01",
+          "Slide02",
+          "Slide09",
+          "Slide10"
+        ],
+        "format_policy": "LOCAL_FONT_WITH_LICENSE_RECORD"
+      },
+      {
+        "slot_id": "TYPE-UTILITY-01",
+        "role": "Licensed local utility typeface",
+        "required_file_count": 1,
+        "slide_usage": [
+          "Slide04",
+          "Slide06",
+          "Slide07",
+          "Slide08",
+          "Slide11"
+        ],
+        "format_policy": "LOCAL_FONT_WITH_LICENSE_RECORD"
+      }
+    ],
+    "ready_definition": [
+      "Every required slot has a local path",
+      "Every file has SHA-256",
+      "Every external asset has provenance and usage rights",
+      "Both typefaces have a local license record",
+      "No path resolves outside the approved generator root",
+      "No remote URL, secret, API key, or provider credential is embedded",
+      "Profile-specific visual QA is approved by a human",
+      "The pack manifest is hash-pinned"
+    ],
+    "missing_slot_behavior": "BLOCK_GENERATION",
+    "wrong_profile_behavior": "BLOCK_GENERATION",
+    "generic_beige_floral_fallback_behavior": "BLOCK_GENERATION",
+    "cross_profile_asset_reuse": "FORBIDDEN_UNLESS_EXPLICITLY_APPROVED_AND_HASH_PINNED"
+  },
+  "profiles": [
+    {
+      "profile_id": "GP-CEREMONIAL-FIGURE-01",
+      "pack_id": "ASSET-PACK-CEREMONIAL-FIGURE-01",
+      "pack_status": "MISSING",
+      "artwork_ids": [
+        518,
+        510,
+        525,
+        512,
+        966
+      ],
+      "palette": {
+        "ink": "#191A1D",
+        "parchment": "#E8DDC7",
+        "brass": "#A88748"
+      },
+      "strategic_role": "Premium ceremonial gallery with restrained emotional gravity",
+      "visual_direction": {
+        "atmosphere": "Museum-like, composed, warm directional light, tactile dark surfaces",
+        "hero": "Centered or intentionally offset artwork with generous negative space and one brass accent",
+        "interior": "Architectural interior using stone, dark timber, linen, and controlled warm light",
+        "typography_roles": {
+          "display": "HIGH_CONTRAST_EDITORIAL_SERIF",
+          "utility": "HUMANIST_SANS"
+        },
+        "emotional_message": "A meaningful interior object and considered gift, without unsupported historical claims",
+        "practical_system": "Parchment technical panels, ink typography, brass measurement markers"
+      },
+      "must_not_use": [
+        "The current generic beige floral composition",
+        "Papyrus or pseudo-Egyptian kitsch",
+        "Fake gold frames not present in the exact SKU",
+        "Religious, historical, handmade, or museum-authenticity claims without approved data",
+        "Crushed shadows that hide the artwork",
+        "Decor that competes with the artwork"
+      ],
+      "user_decision_needed": null,
+      "visual_direction_confirmation": {
+        "status": "OWNER_CONFIRMED",
+        "confirmed_on": "2026-08-09",
+        "primary": "RESTRAINED_MUSEUM_HERO_AND_CLOSING",
+        "secondary": "WARM_RESIDENTIAL_INTERIOR_AND_GIFT",
+        "technical": "PARCHMENT_INK_BRASS"
+      }
+    },
+    {
+      "profile_id": "GP-LIGHT-LARGE-FLORAL-01",
+      "pack_id": "ASSET-PACK-LIGHT-LARGE-FLORAL-01",
+      "pack_status": "MISSING",
+      "artwork_ids": [
+        1101,
+        2008,
+        1136,
+        396,
+        598
+      ],
+      "palette": {
+        "porcelain": "#F4EEE6",
+        "mist_aqua": "#B7CFD0",
+        "blush": "#DFA5A9"
+      },
+      "strategic_role": "Airy editorial floral gallery with freshness and generous scale",
+      "visual_direction": {
+        "atmosphere": "Morning daylight, breathable spacing, soft but controlled color",
+        "hero": "Large artwork presence on a pale structured field with restrained botanical rhythm",
+        "interior": "Light contemporary room with natural textiles and no generic stock-photo luxury",
+        "typography_roles": {
+          "display": "ELEGANT_EDITORIAL_SERIF",
+          "utility": "CLEAN_GEOMETRIC_SANS"
+        },
+        "emotional_message": "Freshness, calm, and a thoughtful gift without wedding or perfume-advertising cliches",
+        "practical_system": "Porcelain technical panels, aqua structure, blush emphasis only for key facts"
+      },
+      "must_not_use": [
+        "One beige style for every slide",
+        "Excessive roses, petals, or decorative florals outside the artwork",
+        "Wedding-card styling",
+        "Artificial bokeh",
+        "Low-contrast pastel text",
+        "Decor that changes the perceived colors of the artwork"
+      ],
+      "user_decision_needed": null,
+      "visual_direction_confirmation": {
+        "status": "OWNER_CONFIRMED",
+        "confirmed_on": "2026-08-09",
+        "primary": "FRESH_EDITORIAL_HERO_AND_ATMOSPHERE",
+        "secondary": "SOFT_ROMANTIC_GIFT_ONLY",
+        "technical": "PORCELAIN_AQUA_CLEAN_PANELS"
+      }
+    },
+    {
+      "profile_id": "GP-URBAN-REFLECTIONS-01",
+      "pack_id": "ASSET-PACK-URBAN-REFLECTIONS-01",
+      "pack_status": "MISSING",
+      "artwork_ids": [
+        1048,
+        1042,
+        1047,
+        1050,
+        1043
+      ],
+      "palette": {
+        "graphite": "#18232D",
+        "steel_blue": "#759AA8",
+        "amber": "#D98B2B"
+      },
+      "strategic_role": "Architectural urban gallery built around reflection, depth, and controlled energy",
+      "visual_direction": {
+        "atmosphere": "Architectural twilight, glass and metal cues, selective amber light",
+        "hero": "Strong grid, crisp scale, reflection-inspired geometry without cyberpunk effects",
+        "interior": "Modern urban interior with concrete, glass, walnut, and measured warm lighting",
+        "typography_roles": {
+          "display": "CONDENSED_ARCHITECTURAL_GROTESK",
+          "utility": "NEUTRAL_INFORMATION_SANS"
+        },
+        "emotional_message": "Contemporary city energy and reflective calm rather than speed or nightlife",
+        "practical_system": "Graphite technical panels, steel-blue diagrams, amber decision markers"
+      },
+      "must_not_use": [
+        "The current generic beige floral composition",
+        "Cyberpunk neon",
+        "Heavy grunge",
+        "Fake city logos or location claims",
+        "Mirror effects applied to the artwork itself",
+        "Blue grading that changes artwork colors"
+      ],
+      "user_decision_needed": null,
+      "visual_direction_confirmation": {
+        "status": "OWNER_CONFIRMED",
+        "confirmed_on": "2026-08-09",
+        "primary": "ARCHITECTURAL_TWILIGHT_HERO_AND_CLOSING",
+        "secondary": "BRIGHT_CONTEMPORARY_INTERIOR",
+        "technical": "GRAPHITE_STEEL_BLUE_AMBER"
+      }
+    }
+  ],
+  "next_gate": {
+    "gate_id": "PROFILE_ASSET_CREATION",
+    "profile_visual_direction_approval": "PASS_3_OF_3",
+    "assets_present": false,
+    "generator_enablement_allowed": false
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_asset_scope": {
+    "three_profile_specific_packs_required": true,
+    "product_geometry_may_not_be_supplied_by_profile_fallback": true,
+    "size_specific_product_asset_binding_required": true,
+    "unconfirmed_size_asset_generation_allowed": false,
+    "gallery_wrap_source_contract": {
+      "full_product_source_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "front_and_four_edge_regions_must_share_one_source": true,
+      "profile_asset_may_not_replace_product_wrap_content": true,
+      "missing_wrap_source_behavior": "BLOCK_GENERATION"
+    }
+  },
+  "owner_visual_direction_confirmation": {
+    "status": "THREE_OF_THREE_CONFIRMED",
+    "confirmed_on": "2026-08-09",
+    "confirmation_text": "??????????? ??? ???????????"
+  }
+}

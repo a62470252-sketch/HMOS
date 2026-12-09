@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.holstory.invalid/render-plan-schema-candidate-v1.0.json",
+  "title": "HOLSTORY RenderPlan Candidate v1.0",
+  "description": "Local-only non-rendering contract. Engineering candidate requiring review; not approved Project Knowledge. Gallery-wrap geometry is mandatory before release.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "artifact_status",
+    "runtime_policy",
+    "input_artifacts",
+    "summary",
+    "plans",
+    "canonical_payload_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0-candidate"
+    },
+    "artifact_type": {
+      "const": "HOLSTORY_RENDER_PLAN_DRY_RUN"
+    },
+    "artifact_status": {
+      "const": "CANDIDATE_BLOCKED_NO_RENDER"
+    },
+    "runtime_policy": {
+      "type": "object",
+      "required": [
+        "local_only",
+        "network_used",
+        "external_api_called",
+        "secrets_embedded",
+        "profile_fallback_allowed",
+        "asset_fallback_allowed",
+        "aspect_ratio_substitution_allowed",
+        "image_rendering_performed",
+        "heavy_work_min_available_memory_gb",
+        "gallery_wrap_size_semantics",
+        "gallery_wrap_edge_cm_each_side",
+        "gallery_wrap_mode",
+        "front_visible_geometry_derived",
+        "source_continuity_visual_qa_performed"
+      ]
+    },
+    "input_artifacts": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "filename",
+          "sha256"
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "artwork_count",
+        "logical_slides_per_artwork",
+        "slide_instruction_count",
+        "blocked_plan_count",
+        "media_master_generation_allowed_count",
+        "wb_release_allowed_count",
+        "gallery_wrap_geometry_derived_count",
+        "gallery_wrap_source_continuity_verified_count"
+      ],
+      "properties": {
+        "artwork_count": {
+          "const": 15
+        },
+        "logical_slides_per_artwork": {
+          "const": 11
+        },
+        "slide_instruction_count": {
+          "const": 165
+        },
+        "blocked_plan_count": {
+          "const": 15
+        },
+        "media_master_generation_allowed_count": {
+          "const": 0
+        },
+        "wb_release_allowed_count": {
+          "const": 0
+        },
+        "gallery_wrap_geometry_derived_count": {
+          "const": 15
+        },
+        "gallery_wrap_source_continuity_verified_count": {
+          "const": 0
+        }
+      }
+    },
+    "plans": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": [
+          "render_plan_id",
+          "artwork_id",
+          "profile_id",
+          "profile_version",
+          "vcc_id",
+          "plan_status",
+          "selector_sku_token",
+          "selector_sku_token_authority",
+          "canvas",
+          "artwork_geometry",
+          "variant_binding",
+          "selection",
+          "resolved_implementation_binding",
+          "profile_asset_binding",
+          "data_evidence",
+          "set_constraints",
+          "slides",
+          "blockers",
+          "release"
+        ],
+        "properties": {
+          "artwork_id": {
+            "type": "integer"
+          },
+          "plan_status": {
+            "const": "BLOCKED_NO_RENDER"
+          },
+          "canvas": {
+            "type": "object",
+            "required": [
+              "width_px",
+              "height_px",
+              "ratio",
+              "purpose"
+            ]
+          },
+          "artwork_geometry": {
+            "type": "object",
+            "required": [
+              "current_operational_size_label",
+              "width_cm",
+              "height_cm",
+              "physical_ratio",
+              "is_universal_artwork_ratio",
+              "fit_policy",
+              "size_semantics",
+              "full_image_width_cm",
+              "full_image_height_cm",
+              "front_visible_width_cm",
+              "front_visible_height_cm",
+              "full_image_ratio",
+              "front_visible_ratio",
+              "gallery_wrap_geometry"
+            ],
+            "properties": {
+              "gallery_wrap_geometry": {
+                "type": "object",
+                "required": [
+                  "size_semantics",
+                  "full_image_width_cm",
+                  "full_image_height_cm",
+                  "wrap_edge_cm_each_side",
+                  "wrap_mode",
+                  "front_visible_width_cm",
+                  "front_visible_height_cm",
+                  "full_image_ratio",
+                  "front_visible_ratio",
+                  "front_source_region_cm",
+                  "edge_source_policy",
+                  "mirror_wrap_allowed",
+                  "stretched_wrap_allowed",
+                  "solid_or_generated_wrap_allowed",
+                  "runtime_geometry_calculation_implemented",
+                  "source_region_continuity_verified",
+                  "release_eligible"
+                ],
+                "properties": {
+                  "size_semantics": {
+                    "const": "FULL_IMAGE_INCLUDES_WRAP_EDGES"
+                  },
+                  "full_image_width_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 2
+                  },
+                  "full_image_height_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 2
+                  },
+                  "wrap_edge_cm_each_side": {
+                    "const": 1
+                  },
+                  "wrap_mode": {
+                    "const": "CONTINUOUS_IMAGE"
+                  },
+                  "front_visible_width_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "front_visible_height_cm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "full_image_ratio": {
+                    "type": "string"
+                  },
+                  "front_visible_ratio": {
+                    "type": "string"
+                  },
+                  "front_source_region_cm": {
+                    "type": "object",
+                    "required": [
+                      "left",
+                      "top",
+                      "right",
+                      "bottom"
+                    ]
+                  },
+                  "edge_source_policy": {
+                    "const": "EXACT_CONTINUOUS_SOURCE_STRIPS_ONLY"
+                  },
+                  "mirror_wrap_allowed": {
+                    "const": false
+                  },
+                  "stretched_wrap_allowed": {
+                    "const": false
+                  },
+                  "solid_or_generated_wrap_allowed": {
+                    "const": false
+                  },
+                  "runtime_geometry_calculation_implemented": {
+                    "const": true
+                  },
+                  "source_region_continuity_verified": {
+                    "const": false
+                  },
+                  "release_eligible": {
+                    "const": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "slides": {
+            "type": "array",
+            "minItems": 11,
+            "maxItems": 11,
+            "items": {
+              "type": "object",
+              "required": [
+                "slide_id",
+                "sequence",
+                "role",
+                "commercial_layer",
+                "technical",
+                "required_inputs",
+                "composition",
+                "forbidden",
+                "variant_binding_policy",
+                "plan_status"
+              ],
+              "properties": {
+                "slide_id": {
+                  "type": "string",
+                  "pattern": "^Slide(0[1-9]|1[01])$"
+                },
+                "sequence": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 11
+                },
+                "plan_status": {
+                  "const": "BLOCKED_NO_RENDER"
+                }
+              }
+            }
+          },
+          "blockers": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "release": {
+            "type": "object",
+            "required": [
+              "media_master_generation_allowed",
+              "wb_package_generation_allowed",
+              "wb_upload_allowed"
+            ],
+            "properties": {
+              "media_master_generation_allowed": {
+                "const": false
+              },
+              "wb_package_generation_allowed": {
+                "const": false
+              },
+              "wb_upload_allowed": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "canonical_payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

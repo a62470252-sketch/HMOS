@@ -1,0 +1,139 @@
+{
+  "schema_version": "0.1-candidate",
+  "artifact_type": "HOLSTORY_RELEASE_GATE_STATE_MACHINE",
+  "artifact_status": "CANDIDATE_NOT_ACTIVE",
+  "project_knowledge_status": "ENGINEERING_CANDIDATE_REVIEW_REQUIRED",
+  "states": [
+    "S00_SCOPE_CONFIRMED",
+    "S10_REGISTRY_AUTHORITY_APPROVED",
+    "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
+    "S30_EXACT_SKU_VARIANT_APPROVED",
+    "S40_PROFILE_ASSET_PACK_READY",
+    "S50_RENDER_PLAN_READY",
+    "S60_PROFILE_PILOT_APPROVED",
+    "S70_MEDIA_MASTER_SET_COMPLETE",
+    "S80_TECHNICAL_QA_PASS",
+    "S90_HUMAN_VISUAL_QA_PASS",
+    "S100_RELEASE_APPROVED",
+    "S110_WB_PACKAGE_READY"
+  ],
+  "transitions": [
+    {
+      "from": "S00_SCOPE_CONFIRMED",
+      "to": "S10_REGISTRY_AUTHORITY_APPROVED",
+      "requires": [
+        "Approved registry authority manifest and pinned hash"
+      ]
+    },
+    {
+      "from": "S10_REGISTRY_AUTHORITY_APPROVED",
+      "to": "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
+      "requires": [
+        "Explicit artwork-to-Product/Passport/SKU mapping approval"
+      ]
+    },
+    {
+      "from": "S20_ARTWORK_PRODUCT_MAPPING_APPROVED",
+      "to": "S30_EXACT_SKU_VARIANT_APPROVED",
+      "requires": [
+        "Exact physical size, SKU, source image, and channel identifiers",
+        "Full image dimensions, 1 cm continuous wrap on each side, and derived front-visible geometry"
+      ]
+    },
+    {
+      "from": "S30_EXACT_SKU_VARIANT_APPROVED",
+      "to": "S40_PROFILE_ASSET_PACK_READY",
+      "requires": [
+        "Complete local profile pack, provenance, licenses, SHA-256, human direction approval"
+      ]
+    },
+    {
+      "from": "S40_PROFILE_ASSET_PACK_READY",
+      "to": "S50_RENDER_PLAN_READY",
+      "requires": [
+        "Deterministic 11-slide RenderPlan with no blockers"
+      ]
+    },
+    {
+      "from": "S50_RENDER_PLAN_READY",
+      "to": "S60_PROFILE_PILOT_APPROVED",
+      "requires": [
+        "One complete technical and human-approved pilot per profile"
+      ]
+    },
+    {
+      "from": "S60_PROFILE_PILOT_APPROVED",
+      "to": "S70_MEDIA_MASTER_SET_COMPLETE",
+      "requires": [
+        "All confirmed artwork-level 11-slide Media Masters"
+      ]
+    },
+    {
+      "from": "S70_MEDIA_MASTER_SET_COMPLETE",
+      "to": "S80_TECHNICAL_QA_PASS",
+      "requires": [
+        "Technical QA contract PASS with evidence",
+        "Technical verification of full-image, front-visible, and continuous-wrap geometry"
+      ]
+    },
+    {
+      "from": "S80_TECHNICAL_QA_PASS",
+      "to": "S90_HUMAN_VISUAL_QA_PASS",
+      "requires": [
+        "Human visual rubric approval",
+        "Human confirmation that front and angled views preserve continuous gallery wrap"
+      ]
+    },
+    {
+      "from": "S90_HUMAN_VISUAL_QA_PASS",
+      "to": "S100_RELEASE_APPROVED",
+      "requires": [
+        "Explicit release approval and owner permission"
+      ]
+    },
+    {
+      "from": "S100_RELEASE_APPROVED",
+      "to": "S110_WB_PACKAGE_READY",
+      "requires": [
+        "Current WB rules verified and exact 11-asset package assembled"
+      ]
+    }
+  ],
+  "forbidden_transitions": [
+    "No transition may be skipped",
+    "No average QA score may override a blocker",
+    "No Media Master implies SKU compatibility",
+    "No WB package may be created from Preview placeholders",
+    "No generator may upload directly",
+    "No automatic fallback may satisfy a missing prerequisite",
+    "No full-image ratio may be presented as the front-visible ratio",
+    "No mirror, stretch, solid color, or generated content may replace continuous wrap"
+  ],
+  "current_state": {
+    "project_scope": "S00_SCOPE_CONFIRMED",
+    "registry_authority": "ROOT_CORPORATE_HASH_OWNER_CONFIRMED; GENERATOR_RECONCILIATION_AND_REBIND_PENDING",
+    "artwork_525": "S20_MAPPING_AND_WRAP_RULE_OWNER_CONFIRMED; RUNTIME_GEOMETRY_CALCULATION_18_OF_18_PASS; S30_BLOCKED_EXACT_SOURCE_REGION_AND_VISUAL_CONTINUITY_EVIDENCE",
+    "other_14_artworks": "BLOCKED_BEFORE_S20",
+    "profile_asset_packs": "THREE_MANIFESTS_PRESENT; EACH_0_OF_17; S40_BLOCKED_ASSETS_MISSING",
+    "wb_package_ready_count": 0
+  },
+  "governance": {
+    "repository_disposition": "KEEP_FOR_DRAFT_PR_ENGINEERING_REVIEW",
+    "owner_decision_date": "2026-08-09",
+    "approved_project_knowledge": false,
+    "production_eligible": false,
+    "release_eligible": false,
+    "requires_owner_review": true
+  },
+  "owner_confirmed_product_model": {
+    "model": "ONE_ARTWORK_ONE_PRODUCT",
+    "sku_variant_rule": "ONE_EXISTING_CONFIRMED_PHYSICAL_SIZE_ONE_SKU_VARIANT",
+    "initial_size_scope": "EXISTING_CONFIRMED_SIZES_ONLY",
+    "gallery_wrap": {
+      "full_size_includes_wrap_edges": true,
+      "wrap_edge_cm_each_side": 1,
+      "wrap_mode": "CONTINUOUS_IMAGE",
+      "confirmed_35x44_front_visible_size_cm": "33x42"
+    }
+  }
+}
